@@ -897,7 +897,9 @@ function formatValue(value, key = "") {
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (value === null) return "—";
   if (typeof value === "number") {
-    const formatted = Number.isInteger(value) ? value.toLocaleString() : value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    // Negative zero (or a tiny negative that rounds to zero) must not display as "-0".
+    const formatted = (Number.isInteger(value) ? value.toLocaleString() : value.toLocaleString(undefined, { maximumFractionDigits: 2 }))
+      .replace(/^-(0(?:[.,]0+)?)$/, "$1");
     if (/percent/i.test(key)) return `${formatted}%`;
     if (/seconds/i.test(key)) return `${formatted}s`;
     return formatted;
