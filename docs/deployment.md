@@ -119,7 +119,7 @@ The Pages artifact contains:
 - `app.js`
 - WebAssembly bindings and the compiled calculation module
 - `data/app-data.v1.json`
-- An empty favicon and `.nojekyll`
+- The Pointy Stick favicon (`favicon.png`, also copied to `favicon.ico`) and `.nojekyll`
 
 It does not contain SQLite, scraper checkpoints, debug HTML, validation reports, the provenance manifest, `data/mobs.raw.jsonl.gz`, a server executable, or secrets. Pages never ships the raw mob archive.
 

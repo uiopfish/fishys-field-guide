@@ -39,6 +39,7 @@ const MAX_BUILD_SKILL_IDS: usize = 32;
 const INDEX_HTML: &str = include_str!("../web/index.html");
 const STYLES_CSS: &str = include_str!("../web/styles.css");
 const APP_JS: &str = include_str!("../web/app.js");
+const FAVICON_PNG: &[u8] = include_bytes!("../web/favicon.png");
 
 pub struct WebData {
     items: Vec<Item>,
@@ -307,10 +308,10 @@ fn route(data: &WebData, method: &str, target: &str, body: &[u8]) -> Response {
             "/" | "/index.html" => Response::text(200, "text/html; charset=utf-8", INDEX_HTML),
             "/styles.css" => Response::text(200, "text/css; charset=utf-8", STYLES_CSS),
             "/app.js" => Response::text(200, "text/javascript; charset=utf-8", APP_JS),
-            "/favicon.ico" => Response {
+            "/favicon.png" | "/favicon.ico" => Response {
                 status: 200,
-                content_type: "image/x-icon",
-                body: Vec::new(),
+                content_type: "image/png",
+                body: FAVICON_PNG.to_vec(),
             },
             "/api/summary" => summary(data),
             "/api/items" => list_items(data, query),
@@ -1329,5 +1330,16 @@ mod tests {
         assert_eq!(route(&data, "POST", "/api/build/inspect", b"{").status, 400);
         assert_eq!(route(&data, "GET", "/api/nope", &[]).status, 404);
         assert_eq!(route(&data, "DELETE", "/api/items", &[]).status, 405);
+    }
+
+    #[test]
+    fn favicon_routes_serve_the_embedded_png() {
+        let data = data();
+        for path in ["/favicon.png", "/favicon.ico"] {
+            let response = route(&data, "GET", path, &[]);
+            assert_eq!(response.status, 200);
+            assert_eq!(response.content_type, "image/png");
+            assert!(response.body.starts_with(b"\x89PNG\r\n\x1a\n"), "{path}");
+        }
     }
 }

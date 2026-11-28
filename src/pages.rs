@@ -56,7 +56,9 @@ pub fn assemble_pages() -> Result<()> {
     )?;
     fs::write(format!("{DIST_DIR}/app.js"), fs::read("web/app.js")?)?;
     fs::write(format!("{DIST_DIR}/.nojekyll"), [])?;
-    fs::write(format!("{DIST_DIR}/favicon.ico"), [])?;
+    let favicon = fs::read("web/favicon.png")?;
+    fs::write(format!("{DIST_DIR}/favicon.png"), &favicon)?;
+    fs::write(format!("{DIST_DIR}/favicon.ico"), &favicon)?;
 
     let index = fs::read_to_string("web/index.html")?
         .replace("data-runtime=\"server\"", "data-runtime=\"static\"");
