@@ -220,56 +220,116 @@ test("database v4 links import and export compatible build state", async ({ page
   await expect(page.locator("#build-code-status")).toContainText("Database link copied.");
 });
 
-test("build and equipment comparison shows signed, colored deltas", async ({ page }) => {
-  const build = {
-    level: 50,
-    progression: "spawn",
-    allocated: { stamina: 0, strength: 98, agility: 0, intellect: 0 },
-    equipment: [{ slot: "main-hand", slot_index: 0, item_slug: "crystal-sword-654" }],
-    skills: [],
-    active_skill_effects: [],
-    faction_notoriety: null,
-    guild_level: null
-  };
-  const consoleErrors = [];
-  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+const comparisonBuild = (weapon = "crystal-sword-654") => ({
+  level: 50,
+  progression: "spawn",
+  allocated: { stamina: 0, strength: 98, agility: 0, intellect: 0 },
+  equipment: [{ slot: "main-hand", slot_index: 0, item_slug: weapon }],
+  skills: [],
+  active_skill_effects: [],
+  faction_notoriety: null,
+  guild_level: null
+});
+
+async function openBuildLabWith(page, build) {
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
   await page.evaluate(value => { localStorage.clear(); localStorage.setItem("fo2-dps:build", JSON.stringify(value)); }, build);
   await page.reload({ waitUntil: "networkidle" });
   await page.locator("#tab-build").click();
   await expect(page.locator("#build-result .build-sheet")).toBeVisible({ timeout: 30000 });
-  await expect(page.locator("#build-compare")).toBeHidden();
-  await page.locator("[data-compare-action=pin-header]").click();
-  await expect(page.locator('#build-compare [data-compare-key="basic-dps"] [data-compare-delta]')).toHaveText("0", { timeout: 30000 });
+}
 
-  const row = (root, key) => page.locator(`${root} [data-compare-key="${key}"]`);
+const chip = (page, root, key) => page.locator(`${root} .delta-chip[data-delta-key="${key}"]`);
+
+test("pinned baseline decorates the sheet with inline deltas and swap previews use chips", async ({ page }) => {
+  const consoleErrors = [];
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  await openBuildLabWith(page, comparisonBuild());
+  await expect(page.locator("#build-compare")).toHaveCount(0);
+  await page.locator("#build-result [data-compare-action=pin]").click();
+  await expect(page.locator("#build-compare [data-compare-a]")).toContainText("A: Pinned baseline", { timeout: 30000 });
+  await expect(page.locator("#build-compare [data-compare-b]")).toHaveText("B: Current build");
+  await expect(page.locator("#build-result .delta-chip")).toHaveCount(0);
+  await expect(page.locator("#build-result .compare-table")).toHaveCount(0);
+
   await page.locator('[data-slot="main-hand"]').click();
   await page.locator("#picker-search").fill("dark alien");
   await page.locator('[data-picker-compare="dark-alien-sword-819"]').click();
-  await expect(row("#picker-compare", "damage-max").locator("[data-compare-delta]")).toHaveText("-35 (worse)", { timeout: 30000 });
-  await expect(row("#picker-compare", "damage-max").locator("[data-compare-delta]")).toHaveAttribute("data-tone", "bad");
-  await expect(row("#picker-compare", "attack-interval").locator("[data-compare-delta]")).toHaveText("-0.3s (better)");
-  await expect(row("#picker-compare", "attack-interval").locator("[data-compare-delta]")).toHaveAttribute("data-tone", "good");
-  await expect(row("#picker-compare", "attack_speed").locator("[data-compare-delta]")).toHaveAttribute("data-tone", "good");
-  await expect(row("#picker-compare", "required-strength").locator("[data-compare-delta]")).toHaveAttribute("data-tone", "neutral");
+  await expect(chip(page, "#picker-compare", "damage-max")).toHaveAttribute("data-delta", "-35", { timeout: 30000 });
+  await expect(chip(page, "#picker-compare", "damage-max")).toHaveAttribute("data-tone", "bad");
+  await expect(chip(page, "#picker-compare", "attack-interval")).toHaveAttribute("data-delta", "-0.3s");
+  await expect(chip(page, "#picker-compare", "attack-interval")).toHaveAttribute("data-tone", "good");
+  await expect(chip(page, "#picker-compare", "attack_speed")).toHaveAttribute("data-tone", "good");
+  await expect(chip(page, "#picker-compare", "required-strength")).toHaveAttribute("data-tone", "neutral");
+  await expect(page.locator('#picker-compare [data-swap-stat="max-health"] .delta-chip')).toHaveCount(0);
   await expect(page.locator("#picker-compare-heading")).toBeFocused();
   await page.locator("#picker-compare [data-picker-compare-equip]").click();
   await expect(page.locator('[data-slot="main-hand"]')).toHaveAttribute("data-tooltip-slug", "dark-alien-sword-819");
 
-  await expect(row("#build-compare", "damage-max").locator("[data-compare-delta]")).toHaveText("-35 (worse)", { timeout: 30000 });
-  await expect(row("#build-compare", "basic-dps").locator("[data-compare-delta]")).toHaveText("+6.08 (better)");
-  await expect(row("#build-compare", "strength-total").locator("[data-compare-base]")).toHaveText("125");
-  await expect(row("#build-compare", "strength-total").locator("[data-compare-next]")).toHaveText("130");
-  await expect(row("#build-compare", "progression").locator("[data-compare-delta]")).toHaveText("—");
+  await expect(chip(page, "#build-result", "damage-max")).toHaveAttribute("data-delta", "-35", { timeout: 30000 });
+  await expect(chip(page, "#build-result", "damage-max")).toHaveAttribute("title", /Build A: 288/);
+  await expect(chip(page, "#build-result", "damage-max").locator(".sr-only")).toHaveText(", worse than Build A (288)");
+  await expect(chip(page, "#build-result", "basic-dps")).toHaveAttribute("data-delta", "+6.08");
+  await expect(chip(page, "#build-result", "attack-interval")).toHaveAttribute("data-tone", "good");
+  await expect(chip(page, "#build-result", "strength-total")).toHaveAttribute("data-delta", "+5");
+  await expect(chip(page, "#build-result", "damage-min")).toHaveCount(0);
+  await expect(page.locator("#build-compare [data-compare-worse]")).toHaveText("1 worse");
 
   await page.locator("#build-compare [data-compare-action=swap]").click();
-  await expect(page.locator('[data-slot="main-hand"]')).toHaveAttribute("data-tooltip-slug", "crystal-sword-654");
-  await expect(row("#build-compare", "damage-max").locator("[data-compare-delta]")).toHaveText("+35 (better)", { timeout: 30000 });
+  await expect(page.locator("#build-compare [data-compare-b]")).toContainText("B: Pinned baseline");
+  await expect(chip(page, "#build-result", "damage-max")).toHaveAttribute("data-delta", "+35", { timeout: 30000 });
+  await expect(page.locator('[data-slot="main-hand"]')).toHaveAttribute("data-tooltip-slug", "dark-alien-sword-819");
   await page.reload({ waitUntil: "networkidle" });
   await page.locator("#tab-build").click();
-  await expect(row("#build-compare", "damage-max").locator("[data-compare-delta]")).toHaveText("+35 (better)", { timeout: 30000 });
+  await expect(chip(page, "#build-result", "damage-max")).toHaveAttribute("data-delta", "+35", { timeout: 30000 });
   await page.locator("#build-compare [data-compare-action=clear]").click();
-  await expect(page.locator("#build-compare")).toBeHidden();
-  await expect(page.locator("[data-compare-action=pin-header]")).toBeVisible();
+  await expect(page.locator("#build-compare")).toHaveCount(0);
+  await expect(page.locator("#build-result .delta-chip")).toHaveCount(0);
+  expect(consoleErrors).toEqual([]);
+});
+
+test("two imported build codes compare without changing the workspace", async ({ page }) => {
+  const consoleErrors = [];
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  const workspace = { ...comparisonBuild("dull-wooden-sword-15"), level: 10, allocated: { stamina: 0, strength: 18, agility: 0, intellect: 0 } };
+  const v1Code = build => Buffer.from(JSON.stringify({ v: 1, build }), "utf8").toString("base64");
+  await openBuildLabWith(page, workspace);
+
+  await page.locator("#build-result [data-compare-action=setup]").click();
+  await expect(page.locator("#compare-dialog")).toBeVisible();
+  await expect(page.locator('#compare-form input[name="compare-a"][value="pinned"]')).toBeDisabled();
+  await page.locator("#compare-a-code").fill("definitely-not-a-build-code");
+  await expect(page.locator('#compare-form input[name="compare-a"][value="code"]')).toBeChecked();
+  await page.locator("#compare-b-code").fill(v1Code(comparisonBuild("dark-alien-sword-819")));
+  await expect(page.locator('#compare-form input[name="compare-b"][value="code"]')).toBeChecked();
+  await page.locator("#compare-submit").click();
+  await expect(page.locator("#compare-a-error")).toHaveText("Build A: Unsupported or invalid build code");
+  await expect(page.locator("#compare-dialog")).toBeVisible();
+
+  await page.locator("#compare-a-code").fill(v1Code(comparisonBuild()));
+  await page.locator("#compare-submit").click();
+  await expect(page.locator("#compare-dialog")).toBeHidden();
+  await expect(page.locator("#build-compare [data-compare-a]")).toHaveText("A: Build code · Lv 50 Spawn · Crystal Sword", { timeout: 30000 });
+  await expect(page.locator("#build-compare [data-compare-b]")).toHaveText("B: Build code · Lv 50 Spawn · Dark Alien Sword");
+  await expect(page.locator("#build-result .build-sheet-header .eyebrow")).toContainText("Build B");
+  await expect(chip(page, "#build-result", "damage-max")).toHaveAttribute("data-delta", "-35", { timeout: 30000 });
+  await expect(chip(page, "#build-result", "basic-dps")).toHaveAttribute("data-delta", "+6.08");
+  await expect(page.locator("#build-level")).toHaveValue("10");
+  await expect(page.locator('[data-slot="main-hand"]')).toHaveAttribute("data-tooltip-slug", "dull-wooden-sword-15");
+
+  await page.locator("#build-compare [data-compare-action=view-current]").click();
+  await expect(page.locator("#build-compare [data-compare-b]")).toHaveText("B: Current build");
+  await expect(page.locator("#build-result .build-sheet-header h2")).toContainText("Level 10");
+  await expect(chip(page, "#build-result", "level")).toHaveAttribute("data-delta", "-40", { timeout: 30000 });
+
+  await page.locator("#build-compare [data-compare-action=setup]").click();
+  await page.locator('#compare-form input[name="compare-b"][value="code"]').check();
+  await page.locator("#compare-b-code").fill(v1Code(comparisonBuild("dark-alien-sword-819")));
+  await page.locator("#compare-submit").click();
+  await expect(page.locator("#build-compare [data-compare-action=load-b]")).toBeVisible({ timeout: 30000 });
+  await page.locator("#build-compare [data-compare-action=load-b]").click();
+  await expect(page.locator('[data-slot="main-hand"]')).toHaveAttribute("data-tooltip-slug", "dark-alien-sword-819");
+  await expect(page.locator("#build-level")).toHaveValue("50");
+  await expect(page.locator("#build-compare [data-compare-b]")).toHaveText("B: Current build");
   expect(consoleErrors).toEqual([]);
 });
