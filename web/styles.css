@@ -713,6 +713,19 @@ pre { margin: 0; padding: 17px; border-top: 1px solid var(--line); background: r
 .game-tooltip-prices strong { color: var(--yellow); }
 .game-tooltip-requirements { margin-top: 8px; border-top: 1px solid rgba(var(--lavender-rgb), .24); color: var(--subtext-1); }
 .game-tooltip-loading { color: var(--subtext-0); }
+.game-tooltip-compare { margin-top: 8px; padding: 5px 8px; border-left: 2px solid var(--mauve); background: rgba(var(--mauve-rgb), .09); color: var(--subtext-1); font-size: 11px; }
+.game-tooltip-compare strong { color: var(--text); }
+.game-tooltip .delta-chip { display: inline-flex; margin-left: 6px; vertical-align: baseline; cursor: inherit; }
+.game-tooltip .delta-chip + .delta-chip { margin-left: 4px; }
+.game-tooltip-lost { color: var(--overlay-1); }
+.game-tooltip-impact { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(var(--lavender-rgb), .24); }
+.game-tooltip-impact > strong { display: block; color: var(--mauve); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+.game-tooltip-impact-body { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 4px; }
+.impact-stat { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.impact-stat small { color: var(--subtext-0); font-size: 10px; }
+.impact-stat .delta-chip { margin-left: 2px; }
+.impact-warning { flex-basis: 100%; color: var(--red); }
+.game-tooltip-impact-loading { color: var(--overlay-1); font-style: italic; }
 .toast-region { position: fixed; z-index: 80; right: 20px; bottom: 20px; display: grid; gap: 8px; }
 .toast { max-width: 360px; padding: 11px 14px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--surface-0); box-shadow: var(--shadow); font-size: 12px; animation: toast-in .2s ease both; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }

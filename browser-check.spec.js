@@ -333,3 +333,39 @@ test("two imported build codes compare without changing the workspace", async ({
   await expect(page.locator("#build-compare [data-compare-b]")).toHaveText("B: Current build");
   expect(consoleErrors).toEqual([]);
 });
+
+test("picker item tooltips show deltas against the equipped item and lazy build impact", async ({ page }) => {
+  const consoleErrors = [];
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  await openBuildLabWith(page, comparisonBuild());
+  const tooltip = page.locator("#game-tooltip");
+
+  await page.locator('[data-slot="main-hand"]').hover();
+  await expect(tooltip.locator(".game-tooltip-heading")).toContainText("Crystal Sword", { timeout: 30000 });
+  await expect(tooltip.locator("[data-tooltip-compare]")).toHaveCount(0);
+  await expect(tooltip.locator(".game-tooltip-impact")).toHaveCount(0);
+  await page.mouse.move(1, 1);
+
+  await page.locator('[data-slot="main-hand"]').click();
+  await page.locator("#picker-search").fill("dark alien");
+  await page.locator('[data-pick="dark-alien-sword-819"]').hover();
+  await expect(tooltip.locator("[data-tooltip-compare]")).toHaveText("vs equipped: Crystal Sword", { timeout: 30000 });
+  await expect(tooltip.locator('.delta-chip[data-delta-key="damage_max"]')).toHaveAttribute("data-delta", "-30");
+  await expect(tooltip.locator('.delta-chip[data-delta-key="damage_max"]')).toHaveAttribute("data-tone", "bad");
+  await expect(tooltip.locator('.delta-chip[data-delta-key="attack_speed"]')).toHaveAttribute("data-delta", "-0.3s");
+  await expect(tooltip.locator('.delta-chip[data-delta-key="attack_speed"]')).toHaveAttribute("data-tone", "good");
+  await expect(tooltip.locator('.delta-chip[data-delta-key="required-strength"]')).toHaveAttribute("data-tone", "neutral");
+  await expect(tooltip.locator('.game-tooltip-impact[data-impact-state="ready"]')).toBeVisible({ timeout: 30000 });
+  await expect(tooltip.locator('[data-impact-key="basic-dps"] .delta-chip')).toHaveAttribute("data-delta", "+6.08");
+  await expect(tooltip.locator('[data-impact-key="basic-dps"] .delta-chip')).toHaveAttribute("data-tone", "good");
+  const box = await tooltip.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(1000);
+
+  await page.mouse.move(1, 1);
+  await page.locator("#picker-search").fill("dull wooden");
+  await page.locator('[data-pick="dull-wooden-sword-15"]').focus();
+  await expect(tooltip.locator(".game-tooltip-heading")).toContainText("Dull Wooden Sword", { timeout: 30000 });
+  await expect(tooltip.locator('.game-tooltip-lost .delta-chip[data-delta-key="stat-strength"]')).toHaveAttribute("data-tone", "bad");
+  expect(consoleErrors).toEqual([]);
+});

@@ -77,6 +77,8 @@ const state = {
   buildInspectionBuild: null,
   compare: { a: null, b: { source: "current" }, pinned: null, cache: new Map() },
   pickerCompareRequestId: 0,
+  swapCache: new Map(),
+  tooltipEvent: null,
   tooltipTarget: null,
   tooltipRequestId: 0
 };
@@ -1169,12 +1171,12 @@ function comparisonCounts(comparison) {
 }
 
 // Small inline chip appended to an existing value; nothing is rendered when the value is unchanged.
-function deltaChip(row, { prefix = "", baseName = "Build A" } = {}) {
+function deltaChip(row, { prefix = "", baseName = "Build A", focusable = true } = {}) {
   if (!row || !row.delta.changed) return "";
   const { tone, text } = row.delta;
   const baseline = comparisonCell(row.base);
   const verdict = tone === "good" ? "better" : tone === "bad" ? "worse" : "changed";
-  return `<span class="delta-chip delta-${tone}" data-delta-key="${escapeHtml(row.key)}" data-delta="${escapeHtml(text)}" data-tone="${tone}" tabindex="0" title="${escapeHtml(`${row.label} · ${baseName}: ${baseline}`)}">${escapeHtml(prefix)}${escapeHtml(text)}<span class="sr-only">, ${verdict} than ${escapeHtml(baseName)} (${escapeHtml(baseline)})</span></span>`;
+  return `<span class="delta-chip delta-${tone}" data-delta-key="${escapeHtml(row.key)}" data-delta="${escapeHtml(text)}" data-tone="${tone}"${focusable ? ' tabindex="0"' : ""} title="${escapeHtml(`${row.label} · ${baseName}: ${baseline}`)}">${escapeHtml(prefix)}${escapeHtml(text)}<span class="sr-only">, ${verdict} than ${escapeHtml(baseName)} (${escapeHtml(baseline)})</span></span>`;
 }
 
 function snapshotKey(side) { return JSON.stringify(side.build); }
@@ -1462,16 +1464,37 @@ function swapPreviewMarkup(comparison, itemRows, hasEquipped) {
     <section class="sheet-section"><div class="sheet-heading"><h3>Item stats</h3><span>Missing bonuses count as no bonus</span></div>${itemMarkup}</section>`;
 }
 
+// Inspect the build with `slug` substituted into the picker slot; cached per (build, slot, index, candidate).
+function swapInspection(context, slug) {
+  const key = slotKey(context.slot, context.index);
+  const baseBuild = buildFromGuided();
+  const candidateBuild = { ...baseBuild, equipment: baseBuild.equipment.filter(entry => slotKey(entry.slot, Number(entry.slot_index || 0)) !== key) };
+  candidateBuild.equipment.push({ slot: context.slot, slot_index: context.index, item_slug: slug });
+  const cacheKey = JSON.stringify([baseBuild, context.slot, context.index, slug]);
+  const cached = state.swapCache.get(cacheKey);
+  if (cached) return cached;
+  const baseJson = JSON.stringify(baseBuild);
+  const basePromise = state.buildInspection && JSON.stringify(state.buildInspectionBuild) === baseJson
+    ? Promise.resolve({ build: state.buildInspection })
+    : api("/api/build/inspect", { method: "POST", body: baseJson });
+  const promise = Promise.all([basePromise, api("/api/build/inspect", { method: "POST", body: JSON.stringify(candidateBuild) })])
+    .then(([baseData, nextData]) => ({
+      baseData,
+      nextData,
+      comparison: diffComparison(comparisonEntries(baseData.build, baseBuild), comparisonEntries(nextData.build, candidateBuild))
+    }));
+  promise.catch(() => state.swapCache.delete(cacheKey));
+  state.swapCache.set(cacheKey, promise);
+  if (state.swapCache.size > 80) state.swapCache.delete(state.swapCache.keys().next().value);
+  return promise;
+}
+
 async function showPickerComparison(item) {
   const context = state.picker;
   if (!context || !item) return;
   const pane = $("#picker-compare");
   const requestId = ++state.pickerCompareRequestId;
-  const key = slotKey(context.slot, context.index);
   const equipped = currentPickerSelection();
-  const baseBuild = buildFromGuided();
-  const candidateBuild = { ...baseBuild, equipment: baseBuild.equipment.filter(entry => slotKey(entry.slot, Number(entry.slot_index || 0)) !== key) };
-  candidateBuild.equipment.push({ slot: context.slot, slot_index: context.index, item_slug: item.slug });
   const backToResults = () => {
     hidePickerComparison();
     $$("[data-picker-compare]", $("#picker-results")).find(button => button.dataset.pickerCompare === item.slug)?.focus();
@@ -1480,14 +1503,12 @@ async function showPickerComparison(item) {
   pane.hidden = false;
   pane.innerHTML = loadingMarkup(`Previewing ${item.name}…`);
   try {
-    const [baseData, nextData, currentItem] = await Promise.all([
-      api("/api/build/inspect", { method: "POST", body: JSON.stringify(baseBuild) }),
-      api("/api/build/inspect", { method: "POST", body: JSON.stringify(candidateBuild) }),
+    const [{ baseData, nextData, comparison }, currentItem] = await Promise.all([
+      swapInspection(context, item.slug),
       equipped?.item_slug ? itemDetailForCompare(equipped.item_slug) : Promise.resolve(null)
     ]);
     if (requestId !== state.pickerCompareRequestId || state.picker !== context) return;
     const sameItem = currentItem?.slug === item.slug;
-    const comparison = diffComparison(comparisonEntries(baseData.build, baseBuild), comparisonEntries(nextData.build, candidateBuild));
     const counts = comparisonCounts(comparison);
     const baseErrors = new Set((baseData.build.issues || []).filter(issue => issue.kind === "error").map(issue => issue.message));
     const newErrors = (nextData.build.issues || []).filter(issue => issue.kind === "error" && !baseErrors.has(issue.message));
@@ -2052,29 +2073,87 @@ function tooltipShell(image, title, subtitle, content) {
   return `<div class="game-tooltip-heading">${image ? `<img src="${escapeHtml(image)}" alt="">` : ""}<div><strong>${escapeHtml(title)}</strong>${subtitle ? `<span>${escapeHtml(subtitle)}</span>` : ""}</div></div>${content}`;
 }
 
-function itemTooltipMarkup(item) {
+// `compare` (picker only): { equipped: item | null, impact: boolean }. Lines then carry deltas against the equipped item;
+// a bonus the candidate lacks is listed as a dimmed 0 line so its loss stays visible.
+function itemTooltipMarkup(item, compare = null) {
+  const rows = compare ? new Map(itemComparisonRows(compare.equipped, item).map(row => [row.key, row])) : null;
+  const equipped = compare?.equipped || null;
+  const chip = (key, prefix = "") => {
+    const row = rows?.get(key);
+    if (!row || (!equipped && !key.startsWith("stat-"))) return "";
+    return deltaChip(row, { prefix, baseName: equipped ? "Equipped" : "Empty slot", focusable: false });
+  };
+  const line = (text, chips = "", dim = false) => `<span class="${dim ? "game-tooltip-lost" : ""}">${escapeHtml(text)}${chips}</span>`;
   const combatLines = [];
-  if (item.damage_min != null) combatLines.push(`${formatValue(item.damage_min)}–${formatValue(item.damage_max ?? item.damage_min)} Damage`);
-  if (item.attack_speed != null) combatLines.push(`${formatValue(item.attack_speed)} Attack Speed`);
-  for (const [key, label] of ITEM_TOOLTIP_STATS) if (item.stats?.[key] != null) combatLines.push(`${signedValue(item.stats[key])} ${label}`);
+  if (item.damage_min != null) combatLines.push(line(`${formatValue(item.damage_min)}–${formatValue(item.damage_max ?? item.damage_min)} Damage`, chip("damage_min", "min ") + chip("damage_max", "max ")));
+  else if (equipped?.damage_min != null) combatLines.push(line("— Damage", chip("damage_max"), true));
+  if (item.attack_speed != null) combatLines.push(line(`${formatValue(item.attack_speed)} Attack Speed`, chip("attack_speed")));
+  else if (equipped?.attack_speed != null) combatLines.push(line("— Attack Speed", chip("attack_speed"), true));
+  for (const [key, label] of ITEM_TOOLTIP_STATS) {
+    if (item.stats?.[key] != null) combatLines.push(line(`${signedValue(item.stats[key])} ${label}`, chip(`stat-${key}`)));
+    else if (equipped?.stats?.[key] != null) combatLines.push(line(`0 ${label}`, chip(`stat-${key}`), true));
+  }
   const requirements = [];
-  if (item.ascension) requirements.push("Ascension");
-  else if (item.rebirth) requirements.push("Rebirth");
-  if (item.requirements?.level != null) requirements.push(`Level ${formatValue(item.requirements.level)}`);
+  if (item.ascension) requirements.push(line("Ascension"));
+  else if (item.rebirth) requirements.push(line("Rebirth"));
+  if (item.requirements?.level != null) requirements.push(line(`Level ${formatValue(item.requirements.level)}`, chip("required-level")));
   for (const key of ["stamina", "strength", "agility", "intellect", "faction_notoriety", "guild_level"]) {
-    if (item.requirements?.[key] != null) requirements.push(`${humanize(key)} ${formatValue(item.requirements[key])}`);
+    if (item.requirements?.[key] != null) requirements.push(line(`${humanize(key)} ${formatValue(item.requirements[key])}`, chip(`required-${key}`)));
   }
   const sets = (item.item_sets || []).map(set => `<div class="game-tooltip-set"><strong>${escapeHtml(set.name)} Set Bonus</strong>${(set.bonuses || []).map(bonus => `<span>Bonus at ${formatValue(bonus.required_pieces)} Pieces: ${escapeHtml((bonus.effects || []).map(effect => `${effect.stat} ${effect.value}`).join(" · "))}</span>`).join("")}</div>`).join("");
   const prices = [
-    item.market_price == null ? "" : `<span>Market median price: <strong>${formatValue(item.market_price)} coins</strong></span>`,
+    item.market_price == null ? "" : `<span>Market median price: <strong>${formatValue(item.market_price)} coins</strong>${chip("market-price")}</span>`,
     item.recently_sold_price == null ? "" : `<span>Recently sold for: <strong>${formatValue(item.recently_sold_price)} coins</strong></span>`,
     item.sellable_to_shops ? (item.shop_price == null ? "" : `<span>Shop value: <strong>${formatValue(item.shop_price)} coins</strong></span>`) : "<span>NOT SELLABLE TO SHOPS</span>"
   ].filter(Boolean).join("");
-  const content = `${item.description ? `<p class="game-tooltip-description">${escapeHtml(item.description)}</p>` : ""}
-    ${combatLines.length ? `<div class="game-tooltip-lines">${combatLines.map(line => `<span>${escapeHtml(line)}</span>`).join("")}</div>` : ""}
-    ${sets}${prices ? `<div class="game-tooltip-prices">${prices}</div>` : ""}
-    ${requirements.length ? `<div class="game-tooltip-requirements">${requirements.map(line => `<span>${escapeHtml(line)}</span>`).join("")}</div>` : ""}`;
+  const sameItem = Boolean(equipped && equipped.slug === item.slug);
+  const compareHead = !compare ? ""
+    : sameItem ? '<div class="game-tooltip-compare" data-tooltip-compare>Currently equipped in this slot</div>'
+    : equipped ? `<div class="game-tooltip-compare" data-tooltip-compare>vs equipped: <strong>${escapeHtml(equipped.name || equipped.slug)}</strong></div>`
+    : '<div class="game-tooltip-compare" data-tooltip-compare>Empty slot · bonuses shown as gains</div>';
+  const impact = compare?.impact && !sameItem
+    ? '<div class="game-tooltip-impact" data-impact-state="loading" aria-live="polite"><strong>Build impact</strong><div class="game-tooltip-impact-body"><span class="game-tooltip-impact-loading">Calculating…</span></div></div>'
+    : "";
+  const content = `${compareHead}${item.description ? `<p class="game-tooltip-description">${escapeHtml(item.description)}</p>` : ""}
+    ${combatLines.length ? `<div class="game-tooltip-lines">${combatLines.join("")}</div>` : ""}
+    ${impact}${sets}${prices ? `<div class="game-tooltip-prices">${prices}</div>` : ""}
+    ${requirements.length ? `<div class="game-tooltip-requirements">${requirements.join("")}</div>` : ""}`;
   return tooltipShell(item.image_url, item.name || item.slug, item.item_type, content);
+}
+
+const TOOLTIP_IMPACT_STATS = [["basic-dps", "DPS"], ["attack-power", "Attack Power"], ["armor", "Armor"], ["max-health", "Health"], ["crit", "Crit"]];
+
+function tooltipImpactMarkup(comparison) {
+  const stats = TOOLTIP_IMPACT_STATS.map(([key, label]) => {
+    const row = comparison.get(key);
+    return `<span class="impact-stat" data-impact-key="${key}"><small>${escapeHtml(label)}</small>${escapeHtml(comparisonCell(row?.next))}${deltaChip(row, { baseName: "Equipped", focusable: false })}</span>`;
+  }).join("");
+  const errors = comparison.get("errors");
+  const warning = errors?.delta.tone === "bad" ? `<span class="impact-warning">Adds ${escapeHtml(errors.delta.text.replace(/^\+/, ""))} validation ${errors.delta.text === "+1" ? "error" : "errors"}</span>` : "";
+  return stats + warning;
+}
+
+function pickerTooltipContext(target) {
+  const context = state.picker;
+  if (!context || context.kind !== "item" || context.category === "outfit" || !target.closest("#picker-results") || !$("#item-picker").open) return null;
+  return { context, equippedSlug: currentPickerSelection()?.item_slug || null };
+}
+
+function scheduleTooltipImpact(target, requestId, context, slug) {
+  clearTimeout(state.tooltipImpactTimer);
+  state.tooltipImpactTimer = setTimeout(async () => {
+    if (requestId !== state.tooltipRequestId) return;
+    let markup;
+    let status = "ready";
+    try { markup = tooltipImpactMarkup((await swapInspection(context, slug)).comparison); }
+    catch (error) { markup = `<span class="impact-warning">${escapeHtml(error.message || error)}</span>`; status = "error"; }
+    if (requestId !== state.tooltipRequestId || state.tooltipTarget !== target || state.picker !== context) return;
+    const section = $("#game-tooltip .game-tooltip-impact");
+    if (!section) return;
+    section.dataset.impactState = status;
+    $(".game-tooltip-impact-body", section).innerHTML = markup;
+    positionGameTooltip(state.tooltipEvent, target);
+  }, 200);
 }
 
 function skillTooltipMarkup(skill) {
@@ -2116,6 +2195,7 @@ function positionGameTooltip(event, target) {
 }
 
 function hideGameTooltip() {
+  clearTimeout(state.tooltipImpactTimer);
   state.tooltipTarget = null;
   state.tooltipRequestId += 1;
   setGameTooltipVisible(false);
@@ -2143,9 +2223,17 @@ async function showGameTooltip(target, event) {
         if (detail.image_url) state.itemImages.set(slug, detail.image_url);
       }
     }
+    const picker = kind === "item" ? pickerTooltipContext(target) : null;
+    let equipped = null;
+    if (picker?.equippedSlug) {
+      try { equipped = await itemDetailForCompare(picker.equippedSlug); }
+      catch { equipped = null; }
+    }
     if (requestId !== state.tooltipRequestId || state.tooltipTarget !== target) return;
-    tooltip.innerHTML = kind === "item" ? itemTooltipMarkup(detail) : skillTooltipMarkup(detail);
+    const compare = picker && (equipped || !picker.equippedSlug) ? { equipped, impact: true } : null;
+    tooltip.innerHTML = kind === "item" ? itemTooltipMarkup(detail, compare) : skillTooltipMarkup(detail);
     positionGameTooltip(event, target);
+    if (compare && equipped?.slug !== slug) scheduleTooltipImpact(target, requestId, picker.context, slug);
   } catch (error) {
     if (requestId !== state.tooltipRequestId || state.tooltipTarget !== target) return;
     tooltip.innerHTML = `<div class="game-tooltip-loading">${escapeHtml(error.message || error)}</div>`;
@@ -2157,10 +2245,13 @@ function initGameTooltips() {
   document.addEventListener("pointerover", event => {
     const target = event.target.closest?.("[data-tooltip-kind][data-tooltip-slug]");
     if (!target || target === state.tooltipTarget) return;
+    state.tooltipEvent = { clientX: event.clientX, clientY: event.clientY };
     showGameTooltip(target, event);
   });
   document.addEventListener("pointermove", event => {
-    if (state.tooltipTarget) positionGameTooltip(event, state.tooltipTarget);
+    if (!state.tooltipTarget) return;
+    state.tooltipEvent = { clientX: event.clientX, clientY: event.clientY };
+    positionGameTooltip(event, state.tooltipTarget);
   });
   document.addEventListener("pointerout", event => {
     const from = event.target.closest?.("[data-tooltip-kind][data-tooltip-slug]");
@@ -2169,7 +2260,7 @@ function initGameTooltips() {
   });
   document.addEventListener("focusin", event => {
     const target = event.target.closest?.("[data-tooltip-kind][data-tooltip-slug]");
-    if (target) showGameTooltip(target, null);
+    if (target) { state.tooltipEvent = null; showGameTooltip(target, null); }
   });
   document.addEventListener("focusout", event => {
     if (event.target.closest?.("[data-tooltip-kind][data-tooltip-slug]")) hideGameTooltip();
