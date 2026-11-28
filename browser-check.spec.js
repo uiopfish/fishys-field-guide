@@ -219,3 +219,57 @@ test("database v4 links import and export compatible build state", async ({ page
   expect(JSON.parse(Buffer.from(exported.slice(3), "base64url").toString("utf8"))).toEqual(payload);
   await expect(page.locator("#build-code-status")).toContainText("Database link copied.");
 });
+
+test("build and equipment comparison shows signed, colored deltas", async ({ page }) => {
+  const build = {
+    level: 50,
+    progression: "spawn",
+    allocated: { stamina: 0, strength: 98, agility: 0, intellect: 0 },
+    equipment: [{ slot: "main-hand", slot_index: 0, item_slug: "crystal-sword-654" }],
+    skills: [],
+    active_skill_effects: [],
+    faction_notoriety: null,
+    guild_level: null
+  };
+  const consoleErrors = [];
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  await page.evaluate(value => { localStorage.clear(); localStorage.setItem("fo2-dps:build", JSON.stringify(value)); }, build);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator("#tab-build").click();
+  await expect(page.locator("#build-result .build-sheet")).toBeVisible({ timeout: 30000 });
+  await expect(page.locator("#build-compare")).toBeHidden();
+  await page.locator("[data-compare-action=pin-header]").click();
+  await expect(page.locator('#build-compare [data-compare-key="basic-dps"] [data-compare-delta]')).toHaveText("0", { timeout: 30000 });
+
+  const row = (root, key) => page.locator(`${root} [data-compare-key="${key}"]`);
+  await page.locator('[data-slot="main-hand"]').click();
+  await page.locator("#picker-search").fill("dark alien");
+  await page.locator('[data-picker-compare="dark-alien-sword-819"]').click();
+  await expect(row("#picker-compare", "damage-max").locator("[data-compare-delta]")).toHaveText("-35 (worse)", { timeout: 30000 });
+  await expect(row("#picker-compare", "damage-max").locator("[data-compare-delta]")).toHaveAttribute("data-tone", "bad");
+  await expect(row("#picker-compare", "attack-interval").locator("[data-compare-delta]")).toHaveText("-0.3s (better)");
+  await expect(row("#picker-compare", "attack-interval").locator("[data-compare-delta]")).toHaveAttribute("data-tone", "good");
+  await expect(row("#picker-compare", "attack_speed").locator("[data-compare-delta]")).toHaveAttribute("data-tone", "good");
+  await expect(row("#picker-compare", "required-strength").locator("[data-compare-delta]")).toHaveAttribute("data-tone", "neutral");
+  await expect(page.locator("#picker-compare-heading")).toBeFocused();
+  await page.locator("#picker-compare [data-picker-compare-equip]").click();
+  await expect(page.locator('[data-slot="main-hand"]')).toHaveAttribute("data-tooltip-slug", "dark-alien-sword-819");
+
+  await expect(row("#build-compare", "damage-max").locator("[data-compare-delta]")).toHaveText("-35 (worse)", { timeout: 30000 });
+  await expect(row("#build-compare", "basic-dps").locator("[data-compare-delta]")).toHaveText("+6.08 (better)");
+  await expect(row("#build-compare", "strength-total").locator("[data-compare-base]")).toHaveText("125");
+  await expect(row("#build-compare", "strength-total").locator("[data-compare-next]")).toHaveText("130");
+  await expect(row("#build-compare", "progression").locator("[data-compare-delta]")).toHaveText("—");
+
+  await page.locator("#build-compare [data-compare-action=swap]").click();
+  await expect(page.locator('[data-slot="main-hand"]')).toHaveAttribute("data-tooltip-slug", "crystal-sword-654");
+  await expect(row("#build-compare", "damage-max").locator("[data-compare-delta]")).toHaveText("+35 (better)", { timeout: 30000 });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator("#tab-build").click();
+  await expect(row("#build-compare", "damage-max").locator("[data-compare-delta]")).toHaveText("+35 (better)", { timeout: 30000 });
+  await page.locator("#build-compare [data-compare-action=clear]").click();
+  await expect(page.locator("#build-compare")).toBeHidden();
+  await expect(page.locator("[data-compare-action=pin-header]")).toBeVisible();
+  expect(consoleErrors).toEqual([]);
+});

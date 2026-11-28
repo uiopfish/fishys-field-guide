@@ -74,6 +74,9 @@ const state = {
   loadingSkills: new Set(),
   activeSkills: { buffs: Array(5).fill(null), pet: null },
   buildInspection: null,
+  buildInspectionBuild: null,
+  compare: { baseline: null, inspection: null, inspectedKey: "", error: null, changedOnly: false },
+  pickerCompareRequestId: 0,
   tooltipTarget: null,
   tooltipRequestId: 0
 };
@@ -983,7 +986,8 @@ function renderBuildSheet(container, data) {
   const attackRecommendations = inspection.recommended_attack_skills || { top: [], model_notes: [] };
 
   container.innerHTML = `<div class="build-sheet">
-    <header class="build-sheet-header"><div><p class="eyebrow">Live character sheet</p><h2>Level ${escapeHtml(inspection.level)} ${escapeHtml(humanize(inspection.progression))}</h2><p>${inspection.allocated_points.toLocaleString()} assigned · ${inspection.unspent_points.toLocaleString()} unassigned</p></div><span class="build-state ${errors.length ? "invalid" : "valid"}">${errors.length ? `${errors.length} invalid` : "Valid build"}</span></header>
+    <header class="build-sheet-header"><div><p class="eyebrow">Live character sheet</p><h2>Level ${escapeHtml(inspection.level)} ${escapeHtml(humanize(inspection.progression))}</h2><p>${inspection.allocated_points.toLocaleString()} assigned · ${inspection.unspent_points.toLocaleString()} unassigned</p></div><div class="build-sheet-actions"><span class="build-state ${errors.length ? "invalid" : "valid"}">${errors.length ? `${errors.length} invalid` : "Valid build"}</span><button class="text-button" type="button" data-compare-action="pin-header" title="Snapshot this build and compare later edits against it" ${state.compare.baseline ? "hidden" : ""}>Pin as comparison baseline</button></div></header>
+    <section class="sheet-section compare-section" id="build-compare" aria-labelledby="build-compare-heading" hidden></section>
     <section class="derived-stat-grid">${statCards.map(([label, value]) => `<article class="derived-stat"><span>${escapeHtml(label)}</span><strong>${escapeHtml(formatValue(value))}</strong></article>`).join("")}</section>
     <section class="sheet-section"><div class="sheet-heading"><h3>Attribute breakdown</h3><span>Base values are 20</span></div><div class="table-wrap"><table class="stat-table"><thead><tr><th>Attribute</th><th>Base</th><th>Allocated</th><th>Gear</th><th>Set</th><th>Buff / pet</th><th>Total</th></tr></thead><tbody>${attributes.map(attribute => `<tr><th>${humanize(attribute)}</th><td>20</td><td>${formatValue(build.allocated?.[attribute] || 0)}</td><td>${formatValue(itemStats[attribute] || 0)}</td><td>${formatValue(setStats[attribute] || 0)}</td><td>${formatValue(activeStats[attribute] || 0)}</td><td><strong>${formatValue(finalAttributes[attribute])}</strong></td></tr>`).join("")}</tbody></table></div></section>
 
@@ -994,6 +998,383 @@ function renderBuildSheet(container, data) {
     <section class="sheet-section unresolved-section"><div class="sheet-heading"><h3>Mechanics still unresolved</h3><span>Not silently guessed</span></div><ul class="note-list">${(derived.unresolved || []).map(note => `<li>${escapeHtml(note)}</li>`).join("")}</ul></section>
     <details class="raw-result"><summary>View raw JSON</summary><pre>${escapeHtml(pretty(data))}</pre></details>
   </div>`;
+  renderBuildComparison();
+}
+
+const COMPARE_BASELINE_KEY = "build-baseline";
+const COMPARE_CHANGED_ONLY_KEY = "compare-changed-only";
+const HIGHER = "higher";
+const LOWER = "lower";
+
+function readComparisonBaseline() {
+  try {
+    const value = JSON.parse(localStorage.getItem(storageKey(COMPARE_BASELINE_KEY)) || "null");
+    return value && typeof value.build === "object" && value.build && !Array.isArray(value.build) ? { ...value, build: migrateBuild(value.build) } : null;
+  } catch { return null; }
+}
+
+function readComparisonChangedOnly() {
+  try { return localStorage.getItem(storageKey(COMPARE_CHANGED_ONLY_KEY)) === "true"; }
+  catch { return false; }
+}
+
+function clearStoredBaseline() {
+  try { localStorage.removeItem(storageKey(COMPARE_BASELINE_KEY)); } catch { /* Storage can be disabled. */ }
+}
+
+function comparisonNumber(value) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return value ?? null;
+  return Object.is(value, -0) ? 0 : value;
+}
+
+// Every numeric value the live character sheet shows, flattened into comparable rows.
+// `better` is "higher", "lower", or null (neutral: no colour). `optional` rows are hidden when absent on both sides,
+// and `zeroGroup` rows (direct modifiers) are hidden when the whole group is zero on both sides, like the sheet does.
+function comparisonEntries(inspection, build) {
+  const rows = [];
+  const add = (section, key, label, value, options = {}) => rows.push({ section, key, label, value: comparisonNumber(value), better: null, unit: "", missing: "—", ...options });
+  const derived = inspection.confirmed_derived_stats || {};
+  const itemStats = inspection.item_stats || {};
+  const setStats = inspection.set_bonus_stats || {};
+  const activeStats = inspection.active_effect_stats || {};
+  const finalAttributes = inspection.final_attributes || {};
+  const energyRegen = inspection.active_energy_regen || {};
+  const unresolved = "Unresolved";
+  const tick = derived.out_of_combat_regen_tick_seconds;
+
+  const sheet = "Derived stats";
+  add(sheet, "max-health", "Maximum health", derived.maximum_health, { better: HIGHER, missing: unresolved });
+  add(sheet, "max-energy", "Maximum energy", derived.maximum_energy, { better: HIGHER, missing: unresolved });
+  add(sheet, "damage-min", "Damage (min)", derived.panel_damage_min, { better: HIGHER, missing: unresolved });
+  add(sheet, "damage-max", "Damage (max)", derived.panel_damage_max, { better: HIGHER, missing: unresolved });
+  add(sheet, "basic-hit", "Expected noncritical hit", derived.expected_noncritical_basic_attack_hit, { better: HIGHER, missing: unresolved });
+  add(sheet, "basic-dps", "Expected basic-attack DPS", derived.expected_basic_attack_dps, { better: HIGHER, missing: unresolved });
+  add(sheet, "attack-power", "Attack Power", derived.attack_power, { better: HIGHER, missing: unresolved });
+  add(sheet, "armor", "Armor", derived.armor, { better: HIGHER, missing: unresolved });
+  add(sheet, "attack-interval", "Attack interval", derived.attack_interval_seconds, { better: LOWER, unit: "s", missing: unresolved });
+  add(sheet, "crit", "Critical chance", derived.displayed_crit_percent, { better: HIGHER, unit: "%", missing: unresolved });
+  add(sheet, "dodge", "Dodge chance", derived.displayed_dodge_percent, { better: HIGHER, unit: "%", missing: unresolved });
+  add(sheet, "ooc-hp-regen", "Out-of-combat HP regen (per tick)", derived.out_of_combat_health_regen_per_tick_candidate, { better: HIGHER, missing: unresolved });
+  add(sheet, "ooc-energy-regen", "Out-of-combat Energy regen (per tick)", derived.out_of_combat_energy_regen_per_tick_candidate, { better: HIGHER, missing: unresolved });
+  add(sheet, "regen-tick", "Out-of-combat regen tick", tick, { unit: "s", missing: unresolved });
+  add(sheet, "combat-energy-regen", "In-combat Energy regen (/sec)", energyRegen.expected_energy_per_second, { better: HIGHER, missing: unresolved });
+
+  const character = "Character";
+  add(character, "level", "Level", inspection.level);
+  add(character, "progression", "Progression", inspection.progression == null ? null : humanize(inspection.progression));
+  add(character, "allocation-budget", "Attribute points available", inspection.allocation_budget);
+  add(character, "allocated-points", "Attribute points assigned", inspection.allocated_points);
+  add(character, "unspent-points", "Attribute points unassigned", inspection.unspent_points);
+
+  const attributes = "Attributes";
+  for (const attribute of ALLOCATED_ATTRIBUTES) {
+    const name = humanize(attribute);
+    add(attributes, `${attribute}-total`, `${name} · Total`, finalAttributes[attribute], { better: HIGHER, emphasis: true });
+    add(attributes, `${attribute}-base`, `${name} · Base`, 20);
+    add(attributes, `${attribute}-allocated`, `${name} · Allocated`, build?.allocated?.[attribute] ?? 0);
+    add(attributes, `${attribute}-gear`, `${name} · Gear`, itemStats[attribute] ?? 0, { better: HIGHER });
+    add(attributes, `${attribute}-set`, `${name} · Set`, setStats[attribute] ?? 0, { better: HIGHER });
+    add(attributes, `${attribute}-active`, `${name} · Buff / pet`, activeStats[attribute] ?? 0, { better: HIGHER });
+  }
+
+  const modifiers = "Direct modifiers";
+  const modifierDefinitions = [
+    ["attack_power", "Attack Power"], ["crit", "Crit"], ["flat_damage", "Flat Damage"], ["max_health", "Maximum Health"],
+    ["max_energy", "Maximum Energy"], ["health_regen", "Health Regen"], ["energy_regen", "Energy Regen"],
+    ["cast_time_reduction", "Cast Time Reduction"], ["attack_speed_reduction_ms", "Attack Speed Reduction (ms)"]
+  ];
+  for (const [key, label] of modifierDefinitions) {
+    const item = key === "attack_speed_reduction_ms" ? 0 : itemStats[key] || 0;
+    const set = key === "attack_speed_reduction_ms" ? 0 : setStats[key] || 0;
+    const active = activeStats[key] || 0;
+    const group = `modifier-${key}`;
+    add(modifiers, `${group}-total`, `${label} · Total`, item + set + active, { better: HIGHER, emphasis: true, zeroGroup: group });
+    add(modifiers, `${group}-gear`, `${label} · Gear`, item, { better: HIGHER, zeroGroup: group });
+    add(modifiers, `${group}-set`, `${label} · Set`, set, { better: HIGHER, zeroGroup: group });
+    add(modifiers, `${group}-active`, `${label} · Active`, active, { better: HIGHER, zeroGroup: group });
+  }
+
+  const skills = "Top castable attack skills";
+  const recommendations = inspection.recommended_attack_skills || {};
+  const top = recommendations.top || [];
+  add(skills, "castable-skills", "Eligible attack skills", recommendations.castable_distinct_skills ?? null, { better: HIGHER });
+  for (let index = 0; index < 3; index += 1) {
+    const skill = top[index];
+    const name = skill ? `${skill.skill_name}${skill.rank == null ? "" : ` · Rank ${skill.rank}`}` : null;
+    add(skills, `skill-${index}-name`, `#${index + 1} skill`, name, { optional: true, missing: "None" });
+    add(skills, `skill-${index}-sustained`, `#${index + 1} sustained DPS`, skill ? skill.sustained_expected_dps : null, { better: HIGHER, optional: true, missing: "None" });
+    add(skills, `skill-${index}-burst`, `#${index + 1} burst DPS`, skill ? skill.standalone_expected_dps : null, { better: HIGHER, optional: true, missing: "None" });
+  }
+
+  const validation = "Validation";
+  const issues = inspection.issues || [];
+  add(validation, "errors", "Validation errors", issues.filter(issue => issue.kind === "error").length, { better: LOWER });
+  add(validation, "unresolved", "Unresolved rules", issues.filter(issue => issue.kind === "unresolved").length);
+  return rows;
+}
+
+function comparisonCell(row) {
+  if (!row || row.value == null) return row?.missing ?? "—";
+  if (typeof row.value === "number") return `${formatValue(row.value)}${row.unit || ""}`;
+  return formatValue(row.value);
+}
+
+function comparisonDelta(base, next, better, unit = "") {
+  const a = base?.value;
+  const b = next?.value;
+  if (typeof a !== "number" || typeof b !== "number" || !Number.isFinite(a) || !Number.isFinite(b)) {
+    return { text: "—", tone: "none", changed: comparisonCell(base) !== comparisonCell(next) };
+  }
+  let delta = b - a;
+  if (Math.abs(delta) < 1e-9) delta = 0;
+  const magnitude = Math.abs(delta) < 0.005 ? Math.abs(delta) : Math.round(Math.abs(delta) * 100) / 100;
+  const text = delta === 0 ? `0${unit}` : `${delta > 0 ? "+" : "-"}${formatValue(magnitude)}${unit}`;
+  const tone = delta === 0 || !better ? "neutral" : ((delta > 0) === (better === HIGHER) ? "good" : "bad");
+  return { text, tone, changed: delta !== 0 };
+}
+
+function diffComparison(baseRows, nextRows) {
+  const baseByKey = new Map(baseRows.map(row => [row.key, row]));
+  const nextByKey = new Map(nextRows.map(row => [row.key, row]));
+  const keys = [...new Set([...nextRows.map(row => row.key), ...baseRows.map(row => row.key)])];
+  const rows = keys.map(key => {
+    const base = baseByKey.get(key);
+    const next = nextByKey.get(key);
+    const template = next || base;
+    return { ...template, base, next, delta: comparisonDelta(base, next, template.better, template.unit) };
+  });
+  const nonZeroGroups = new Set(rows.filter(row => row.zeroGroup && (row.base?.value || row.next?.value)).map(row => row.zeroGroup));
+  return rows.filter(row => {
+    if (row.zeroGroup && !nonZeroGroups.has(row.zeroGroup)) return false;
+    if (row.optional && row.base?.value == null && row.next?.value == null) return false;
+    return true;
+  });
+}
+
+function comparisonSummaryMarkup(rows) {
+  const better = rows.filter(row => row.delta.tone === "good").length;
+  const worse = rows.filter(row => row.delta.tone === "bad").length;
+  const changed = rows.filter(row => row.delta.changed).length;
+  return `<div class="compare-summary"><span class="compare-chip delta-good" data-compare-better="${better}">${better} better</span><span class="compare-chip delta-bad" data-compare-worse="${worse}">${worse} worse</span><span class="compare-chip">${changed} changed</span></div>`;
+}
+
+function comparisonTableMarkup(rows, { baseLabel, nextLabel, changedOnly, caption }) {
+  const visible = changedOnly ? rows.filter(row => row.delta.changed) : rows;
+  if (!visible.length) return `<p class="sheet-empty compare-empty">${changedOnly ? "No values changed." : "Nothing to compare."}</p>`;
+  const sections = [];
+  for (const row of visible) {
+    let section = sections.find(entry => entry.name === row.section);
+    if (!section) { section = { name: row.section, rows: [] }; sections.push(section); }
+    section.rows.push(row);
+  }
+  const toneLabel = { good: "better", bad: "worse" };
+  const showSections = sections.length > 1;
+  return `<div class="table-wrap"><table class="stat-table compare-table"><caption class="sr-only">${escapeHtml(caption)}</caption><thead><tr><th scope="col">Stat</th><th scope="col">${escapeHtml(baseLabel)}</th><th scope="col">${escapeHtml(nextLabel)}</th><th scope="col">Change</th></tr></thead>${sections.map(section => `<tbody>${showSections ? `<tr class="compare-section-row"><th scope="rowgroup" colspan="4">${escapeHtml(section.name)}</th></tr>` : ""}${section.rows.map(row => `<tr data-compare-key="${escapeHtml(row.key)}"${row.emphasis ? ' class="compare-emphasis"' : ""}><th scope="row">${escapeHtml(row.label)}</th><td data-compare-base>${escapeHtml(comparisonCell(row.base))}</td><td data-compare-next>${escapeHtml(comparisonCell(row.next))}</td><td class="compare-delta delta-${row.delta.tone}" data-compare-delta data-tone="${row.delta.tone}">${escapeHtml(row.delta.text)}${toneLabel[row.delta.tone] ? `<span class="sr-only"> (${toneLabel[row.delta.tone]})</span>` : ""}</td></tr>`).join("")}</tbody>`).join("")}</table></div>`;
+}
+
+function baselineLabel(baseline) {
+  const build = baseline.build || {};
+  const when = baseline.saved_at ? new Date(baseline.saved_at) : null;
+  const time = when && !Number.isNaN(when.getTime()) ? when.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : null;
+  return [baseline.label || `Level ${build.level ?? "?"} ${humanize(build.progression || "spawn")}`, time].filter(Boolean).join(" · ");
+}
+
+function setComparisonBaseline(build, label = null) {
+  const baseline = { build: JSON.parse(JSON.stringify(build)), label, saved_at: new Date().toISOString() };
+  state.compare.baseline = baseline;
+  state.compare.inspection = null;
+  state.compare.inspectedKey = "";
+  state.compare.error = null;
+  store(COMPARE_BASELINE_KEY, JSON.stringify(baseline));
+}
+
+async function ensureBaselineInspection() {
+  const baseline = state.compare.baseline;
+  if (!baseline) return null;
+  const key = JSON.stringify(baseline.build);
+  if (state.compare.inspectedKey === key && state.compare.inspection) return state.compare.inspection;
+  try {
+    const data = await api("/api/build/inspect", { method: "POST", body: JSON.stringify(baseline.build) });
+    if (state.compare.baseline !== baseline) return null;
+    state.compare.inspection = data.build;
+    state.compare.inspectedKey = key;
+    state.compare.error = null;
+    return data.build;
+  } catch (error) {
+    if (state.compare.baseline === baseline) state.compare.error = error;
+    return null;
+  }
+}
+
+function buildComparisonMarkup() {
+  const { baseline, inspection, error, changedOnly } = state.compare;
+  const current = state.buildInspection;
+  if (!baseline || !current) return "";
+  let body;
+  if (error) body = errorMarkup(error, "Could not inspect the baseline build");
+  else if (!inspection) body = loadingMarkup("Inspecting baseline build…");
+  else {
+    const rows = diffComparison(comparisonEntries(inspection, baseline.build), comparisonEntries(current, state.buildInspectionBuild || buildFromGuided()));
+    body = `<div class="compare-toolbar">${comparisonSummaryMarkup(rows)}<label class="compare-toggle"><input type="checkbox" data-compare-changed-only ${changedOnly ? "checked" : ""}> Changed only</label></div>
+      ${comparisonTableMarkup(rows, { baseLabel: "Baseline", nextLabel: "Current", changedOnly, caption: "Baseline build compared with the current build" })}`;
+  }
+  return `<div class="sheet-heading compare-heading"><div><h3 id="build-compare-heading">Build comparison</h3><small class="compare-baseline-label">Baseline: ${escapeHtml(baselineLabel(baseline))}</small></div><div class="compare-actions"><button class="text-button" type="button" data-compare-action="pin">Pin current as baseline</button><button class="text-button" type="button" data-compare-action="swap">Swap with current</button><button class="text-button" type="button" data-compare-action="clear">Clear</button></div></div>${body}`;
+}
+
+function renderBuildComparison() {
+  const section = $("#build-compare");
+  if (!section) return;
+  const markup = buildComparisonMarkup();
+  section.hidden = !markup;
+  section.innerHTML = markup;
+  const pinHeader = $("[data-compare-action=pin-header]");
+  if (pinHeader) pinHeader.hidden = Boolean(state.compare.baseline);
+}
+
+async function refreshBuildComparison() {
+  renderBuildComparison();
+  if (!state.compare.baseline) return;
+  await ensureBaselineInspection();
+  renderBuildComparison();
+}
+
+function initBuildComparison() {
+  state.compare.baseline = readComparisonBaseline();
+  state.compare.changedOnly = readComparisonChangedOnly();
+  const result = $("#build-result");
+  result.addEventListener("click", event => {
+    const button = event.target.closest("[data-compare-action]");
+    if (!button) return;
+    const action = button.dataset.compareAction;
+    if (action === "pin" || action === "pin-header") {
+      setComparisonBaseline(buildFromGuided());
+      if (state.buildInspection && JSON.stringify(state.compare.baseline.build) === JSON.stringify(state.buildInspectionBuild)) {
+        state.compare.inspection = state.buildInspection;
+        state.compare.inspectedKey = JSON.stringify(state.compare.baseline.build);
+      }
+      refreshBuildComparison().then(() => $("#build-compare [data-compare-action=pin]")?.focus());
+      toast("Current build pinned as comparison baseline");
+    } else if (action === "clear") {
+      state.compare.baseline = null;
+      state.compare.inspection = null;
+      state.compare.inspectedKey = "";
+      clearStoredBaseline();
+      renderBuildComparison();
+      $("[data-compare-action=pin-header]")?.focus();
+      toast("Comparison baseline cleared");
+    } else if (action === "swap") {
+      const previous = state.compare.baseline;
+      if (!previous) return;
+      setComparisonBaseline(buildFromGuided(), "Previous build");
+      $("#build-json").value = pretty(previous.build);
+      applyBuildToGuided(previous.build);
+      syncBuildFromGuided();
+      toast("Swapped baseline and current build");
+    }
+  });
+  result.addEventListener("change", event => {
+    if (!event.target.matches("[data-compare-changed-only]")) return;
+    state.compare.changedOnly = event.target.checked;
+    store(COMPARE_CHANGED_ONLY_KEY, String(state.compare.changedOnly));
+    renderBuildComparison();
+    $("#build-compare [data-compare-changed-only]")?.focus();
+  });
+}
+
+// Equipment swap preview inside the item picker: inspect the build with the candidate substituted.
+const itemCompareFields = () => [
+  ["damage_min", "Damage (min)", HIGHER, item => item.damage_min],
+  ["damage_max", "Damage (max)", HIGHER, item => item.damage_max],
+  ["attack_speed", "Attack speed (seconds)", LOWER, item => item.attack_speed],
+  ...ITEM_TOOLTIP_STATS.map(([key, label]) => [`stat-${key}`, label, HIGHER, item => item.stats?.[key], true]),
+  ["required-level", "Required level", null, item => item.requirements?.level ?? item.level_requirement],
+  ...["stamina", "strength", "agility", "intellect"].map(key => [`required-${key}`, `Required ${humanize(key)}`, null, item => item.requirements?.[key]]),
+  ["market-price", "Market median price", null, item => item.market_price]
+];
+
+function itemComparisonRows(currentItem, candidateItem) {
+  return itemCompareFields().map(([key, label, better, read, isBonus]) => {
+    const base = currentItem ? comparisonNumber(read(currentItem)) : null;
+    const next = candidateItem ? comparisonNumber(read(candidateItem)) : null;
+    const baseRow = { value: base, unit: "", missing: "—" };
+    const nextRow = { value: next, unit: "", missing: "—" };
+    // An absent stat bonus is a known "no bonus", so bonus deltas compare it as zero; other fields stay unknown.
+    const delta = isBonus && (base != null || next != null)
+      ? comparisonDelta({ value: base ?? 0 }, { value: next ?? 0 }, better)
+      : comparisonDelta(baseRow, nextRow, better);
+    return { key, label, section: "Item stats", base: baseRow, next: nextRow, delta };
+  }).filter(row => row.base.value != null || row.next.value != null);
+}
+
+async function itemDetailForCompare(slug) {
+  const cached = state.itemDetails.get(slug);
+  if (cached?.stats) return cached;
+  const detail = await api(`/api/items/${encodeURIComponent(slug)}`);
+  state.itemDetails.set(slug, detail);
+  state.itemNames.set(slug, detail.name);
+  if (detail.image_url) state.itemImages.set(slug, detail.image_url);
+  return detail;
+}
+
+function hidePickerComparison() {
+  const pane = $("#picker-compare");
+  state.pickerCompareRequestId += 1;
+  pane.hidden = true;
+  pane.innerHTML = "";
+  $("#picker-results").hidden = false;
+}
+
+function swapItemCardMarkup(item, heading) {
+  if (!item) return `<div class="swap-item empty"><span class="eyebrow">${escapeHtml(heading)}</span><span class="picker-icon" aria-hidden="true">+</span><strong>Empty slot</strong></div>`;
+  return `<div class="swap-item"><span class="eyebrow">${escapeHtml(heading)}</span><span class="picker-icon" aria-hidden="true">${item.image_url ? `<img src="${escapeHtml(item.image_url)}" alt="">` : escapeHtml((item.name?.[0] || "◆").toUpperCase())}</span><strong>${escapeHtml(item.name || item.slug)}</strong><small>${escapeHtml(item.item_type || "")}</small></div>`;
+}
+
+async function showPickerComparison(item) {
+  const context = state.picker;
+  if (!context || !item) return;
+  const pane = $("#picker-compare");
+  const requestId = ++state.pickerCompareRequestId;
+  const key = slotKey(context.slot, context.index);
+  const equipped = currentPickerSelection();
+  const baseBuild = buildFromGuided();
+  const candidateBuild = { ...baseBuild, equipment: baseBuild.equipment.filter(entry => slotKey(entry.slot, Number(entry.slot_index || 0)) !== key) };
+  candidateBuild.equipment.push({ slot: context.slot, slot_index: context.index, item_slug: item.slug });
+  const backToResults = () => {
+    hidePickerComparison();
+    $$("[data-picker-compare]", $("#picker-results")).find(button => button.dataset.pickerCompare === item.slug)?.focus();
+  };
+  $("#picker-results").hidden = true;
+  pane.hidden = false;
+  pane.innerHTML = loadingMarkup(`Previewing ${item.name}…`);
+  try {
+    const [baseData, nextData, currentItem] = await Promise.all([
+      api("/api/build/inspect", { method: "POST", body: JSON.stringify(baseBuild) }),
+      api("/api/build/inspect", { method: "POST", body: JSON.stringify(candidateBuild) }),
+      equipped?.item_slug ? itemDetailForCompare(equipped.item_slug) : Promise.resolve(null)
+    ]);
+    if (requestId !== state.pickerCompareRequestId || state.picker !== context) return;
+    const sameItem = currentItem?.slug === item.slug;
+    const buildRows = diffComparison(comparisonEntries(baseData.build, baseBuild), comparisonEntries(nextData.build, candidateBuild));
+    const itemRows = itemComparisonRows(currentItem, item);
+    const baseErrors = new Set((baseData.build.issues || []).filter(issue => issue.kind === "error").map(issue => issue.message));
+    const newErrors = (nextData.build.issues || []).filter(issue => issue.kind === "error" && !baseErrors.has(issue.message));
+    const buildTable = changedOnly => comparisonTableMarkup(buildRows, { baseLabel: "Equipped", nextLabel: "Candidate", changedOnly, caption: "Build with the equipped item compared with the build using the candidate" });
+    pane.innerHTML = `<div class="picker-compare-head"><button class="text-button" type="button" data-picker-compare-back>← Back to results</button><h3 id="picker-compare-heading" tabindex="-1">Swap preview · ${escapeHtml(context.label)}</h3></div>
+      <div class="swap-items">${swapItemCardMarkup(currentItem, "Equipped")}<span class="swap-arrow" aria-hidden="true">→</span>${swapItemCardMarkup(item, "Candidate")}</div>
+      ${sameItem ? '<p class="compare-note">This item is already equipped in this slot.</p>' : ""}
+      ${newErrors.length ? `<div class="compare-errors" role="alert"><strong>Equipping it would add ${newErrors.length} validation ${newErrors.length === 1 ? "error" : "errors"}:</strong><ul class="note-list">${newErrors.map(issue => `<li>${escapeHtml(issue.message)}</li>`).join("")}</ul></div>` : ""}
+      <section class="sheet-section compare-section"><div class="sheet-heading"><h3>Build impact</h3><label class="compare-toggle"><input type="checkbox" data-picker-compare-changed-only checked> Changed only</label></div><div class="compare-toolbar">${comparisonSummaryMarkup(buildRows)}</div><div data-picker-compare-table>${buildTable(true)}</div></section>
+      <section class="sheet-section compare-section"><div class="sheet-heading"><h3>Item stats</h3><span>Missing bonuses count as no bonus</span></div>${comparisonTableMarkup(itemRows, { baseLabel: currentItem ? "Equipped" : "Empty", nextLabel: "Candidate", changedOnly: false, caption: "Equipped item stats compared with the candidate item stats" })}</section>
+      <div class="picker-compare-actions"><button class="button secondary" type="button" data-picker-compare-back>Back to results</button><button class="button primary" type="button" data-picker-compare-equip ${sameItem ? "disabled" : ""}>Equip ${escapeHtml(item.name)}</button></div>`;
+    $$("[data-picker-compare-back]", pane).forEach(button => button.addEventListener("click", backToResults));
+    $("[data-picker-compare-equip]", pane).addEventListener("click", () => { hidePickerComparison(); selectPickerItem(item); });
+    $("[data-picker-compare-changed-only]", pane).addEventListener("change", event => { $("[data-picker-compare-table]", pane).innerHTML = buildTable(event.target.checked); });
+    $("#picker-compare-heading").focus();
+  } catch (error) {
+    if (requestId !== state.pickerCompareRequestId) return;
+    pane.innerHTML = `${errorMarkup(error, "Could not preview this swap")}<div class="picker-compare-actions"><button class="button secondary" type="button" data-picker-compare-back>Back to results</button></div>`;
+    $("[data-picker-compare-back]", pane).addEventListener("click", backToResults);
+  }
 }
 
 function loadingMarkup(label) { return `<div class="result-loading"><div><div class="spinner"></div>${escapeHtml(label)}</div></div>`; }
@@ -1022,9 +1403,14 @@ async function inspectBuildLive() {
   const result = $("#build-result");
   const status = $("#build-live-status");
   try {
-    const data = await api("/api/build/inspect", { method: "POST", body: JSON.stringify(buildFromGuided()) });
+    const inspectedBuild = buildFromGuided();
+    const [data] = await Promise.all([
+      api("/api/build/inspect", { method: "POST", body: JSON.stringify(inspectedBuild) }),
+      ensureBaselineInspection()
+    ]);
     const inspection = data.build;
     state.buildInspection = inspection;
+    state.buildInspectionBuild = inspectedBuild;
     applyBuildStatsToScenarios();
     const errors = (inspection.issues || []).filter(issue => issue.kind === "error");
     const unresolved = (inspection.issues || []).filter(issue => issue.kind === "unresolved");
@@ -1675,6 +2061,7 @@ async function loadPickerItems() {
   const controller = new AbortController();
   state.pickerController = controller;
   const timeout = setTimeout(() => controller.abort(), 10_000);
+  hidePickerComparison();
   region.innerHTML = loadingMarkup(`Searching ${context.label.toLowerCase()} items…`);
   const params = new URLSearchParams({ slot: context.slot, search: $("#picker-search").value.trim(), sort: "required-level-name", limit: 100 });
   try {
@@ -1682,15 +2069,17 @@ async function loadPickerItems() {
     if (requestId !== state.pickerRequestId || state.picker !== context) return;
     $("#picker-count").textContent = `${Number(data.total || 0).toLocaleString()} matching items`;
     const selected = currentPickerSelection();
+    const comparable = context.category !== "outfit";
     const unequip = selected ? `<button class="picker-unequip" type="button" data-unequip>Unequip current item</button>` : "";
     region.innerHTML = unequip + (data.records || []).map(item => `<article class="picker-item ${selected?.item_slug === item.slug || selected?.slug === item.slug ? "selected" : ""}" data-required-level="${Number(item.level_requirement || 0)}" data-display-name="${escapeHtml(item.name.toLocaleLowerCase())}">
       <button class="picker-select" type="button" data-pick="${escapeHtml(item.slug)}" data-tooltip-kind="item" data-tooltip-slug="${escapeHtml(item.slug)}">
         <span class="picker-icon" aria-hidden="true">${item.image_url ? `<img src="${escapeHtml(item.image_url)}" alt="">` : escapeHtml((item.name?.[0] || "◆").toUpperCase())}</span>
         <span class="picker-copy"><strong>${escapeHtml(item.name)}</strong>${item.description ? `<small class="picker-description">${escapeHtml(item.description)}</small>` : ""}<small>${escapeHtml(item.item_type)}</small><small>${escapeHtml(requirementText(item))}</small></span>
       </button>
-      <button class="picker-details" type="button" data-picker-details="${escapeHtml(item.slug)}">Details</button>
+      <span class="picker-actions">${comparable ? `<button class="picker-details" type="button" data-picker-compare="${escapeHtml(item.slug)}" aria-label="${escapeHtml(`Compare ${item.name} with the equipped item`)}">Compare</button>` : ""}<button class="picker-details" type="button" data-picker-details="${escapeHtml(item.slug)}">Details</button></span>
     </article>`).join("") || '<div class="empty-state">No compatible items match this search.</div>';
     $$('[data-pick]', region).forEach(button => button.addEventListener("click", () => selectPickerItem((data.records || []).find(item => item.slug === button.dataset.pick))));
+    $$('[data-picker-compare]', region).forEach(button => button.addEventListener("click", () => showPickerComparison((data.records || []).find(item => item.slug === button.dataset.pickerCompare))));
     $$('[data-picker-details]', region).forEach(button => button.addEventListener("click", () => openDetail(button.dataset.pickerDetails, "items")));
     $('[data-unequip]', region)?.addEventListener("click", () => selectPickerItem(null));
   } catch (error) {
@@ -1897,6 +2286,22 @@ async function initEditors() {
       button.disabled = false;
     }
   });
+  $("#compare-build-code").addEventListener("click", async () => {
+    const button = $("#compare-build-code");
+    button.disabled = true;
+    try {
+      const decoded = await decodeBuildCode($("#build-code").value);
+      setComparisonBaseline(decoded.build, decoded.source === "database" ? "Database build code" : "Build code");
+      await refreshBuildComparison();
+      $("#build-code-status").textContent = "Build code set as the comparison baseline; your current build was kept.";
+      $("#build-compare")?.scrollIntoView({ block: "nearest" });
+      toast("Comparison baseline set from build code");
+    } catch (error) {
+      $("#build-code-status").textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
   $("#import-build").addEventListener("change", async event => {
     const file = event.target.files?.[0]; if (!file) return;
     try {
@@ -2013,6 +2418,7 @@ async function init() {
   initYokouMode();
   initTabs();
   initExplorer();
+  initBuildComparison();
   await initEditors();
   initGrindingMode();
   initDialog();
