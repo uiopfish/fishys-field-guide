@@ -369,17 +369,17 @@ mod tests {
             ))
         );
         assert!(
-            components(skill("uber-pet-hot-potato-egg-3235")).any(|component| matches!(
+            components(skill("uber-pet-seahorse-egg-3005")).any(|component| matches!(
                 component,
                 SkillEffectComponent::TimedStatModifier { stat, value }
-                    if stat == "Attack power" && *value == 1300
+                    if stat == "Attack power" && *value == 600
             ))
         );
         assert!(
-            components(skill("uber-pet-hot-potato-egg-3235")).any(|component| matches!(
+            components(skill("uber-pet-seahorse-egg-3005")).any(|component| matches!(
                 component,
                 SkillEffectComponent::TimedStatModifier { stat, value }
-                    if stat == "Crit" && *value == 14
+                    if stat == "Crit" && *value == 10
             ))
         );
         assert!(
@@ -412,11 +412,47 @@ mod tests {
                 .contains("Crosses roads for loot, not questions.")
         );
 
-        let hot_potato = skill("pet-hot-potato-egg-3234");
+        let anglerfish = skill("pet-anglerfish-egg-3000");
         assert!(matches!(
-            hot_potato.duration,
+            anglerfish.duration,
             Some(SkillDuration::Seconds(seconds)) if seconds == 1_800.0
         ));
-        assert!(hot_potato.effects[0].details.contains("for 30 minutes."));
+        assert!(anglerfish.effects[0].details.contains("for 30 minutes."));
+
+        // "Gain N HP" on a teaching item is Max health while the effect is active.
+        let sewage = skill("sewage-supremacy-1st-edition-2849");
+        for (expected_stat, expected_value) in [("Max health", 5_000), ("Armor", 14_000)] {
+            assert!(components(sewage).any(|component| matches!(
+                component,
+                SkillEffectComponent::TimedStatModifier { stat, value }
+                    if stat == expected_stat && *value == expected_value
+            )));
+        }
+        assert!(components(sewage).any(|component| matches!(
+            component,
+            SkillEffectComponent::Periodic {
+                resource: EffectResource::Health,
+                direction: EffectDirection::Gain,
+                amount: EffectAmount::Range { min: 220, max: 380 },
+                interval_seconds: 5,
+            }
+        )));
+    }
+
+    #[test]
+    fn supplemental_records_never_duplicate_canonical_name_and_rank() {
+        let canonical: Vec<Skill> =
+            serde_json::from_str(include_str!("../data/skills.json")).unwrap();
+        let supplemental: Vec<Skill> =
+            serde_json::from_str(include_str!("../data/skills-supplemental.json")).unwrap();
+        for skill in &supplemental {
+            assert!(
+                !canonical
+                    .iter()
+                    .any(|other| other.name == skill.name && other.rank == skill.rank),
+                "{} duplicates a canonical record",
+                skill.slug
+            );
+        }
     }
 }

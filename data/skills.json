@@ -864,15 +864,14 @@
     "effects": [
       {
         "effect_type": "Timed effect",
-        "details": "Armor +20,000 · Morph effect",
+        "details": "Armor +20,000",
         "components": [
           {
             "TimedStatModifier": {
               "stat": "Armor",
               "value": 20000
             }
-          },
-          "Morph"
+          }
         ]
       }
     ]
@@ -1805,6 +1804,83 @@
     ]
   },
   {
+    "name": "Clownin' Around",
+    "slug": "clownin-around-372",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "None"
+      },
+      {
+        "label": "Base cast time",
+        "value": "Instant"
+      },
+      {
+        "label": "Duration",
+        "value": "30 seconds"
+      },
+      {
+        "label": "Cooldown",
+        "value": "20 seconds"
+      },
+      {
+        "label": "Energy cost",
+        "value": "None"
+      }
+    ],
+    "level_requirement": null,
+    "attribute_requirements": [],
+    "cast_time": 0.0,
+    "duration": {
+      "Seconds": 30.0
+    },
+    "cooldown": {
+      "Seconds": 20.0
+    },
+    "energy_cost": null,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Armor -12,000 · Attack power -400 · Crit -12 · 300 energy lost every 5 seconds",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Armor",
+              "value": -12000
+            }
+          },
+          {
+            "TimedStatModifier": {
+              "stat": "Attack power",
+              "value": -400
+            }
+          },
+          {
+            "TimedStatModifier": {
+              "stat": "Crit",
+              "value": -12
+            }
+          },
+          {
+            "Periodic": {
+              "resource": "Energy",
+              "direction": "Loss",
+              "amount": {
+                "Fixed": 300
+              },
+              "interval_seconds": 5
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Coal Lung",
     "slug": "coal-lung-294",
     "rank": 1,
@@ -2705,6 +2781,54 @@
               "text": "Transfers 1,000 energy."
             }
           }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Driftwood Teleport",
+    "slug": "driftwood-teleport-374",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "10"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "No timed duration"
+      },
+      {
+        "label": "Cooldown",
+        "value": "10 seconds"
+      },
+      {
+        "label": "Energy cost",
+        "value": "100"
+      }
+    ],
+    "level_requirement": 10,
+    "attribute_requirements": [],
+    "cast_time": 1.0,
+    "duration": "NoTimedDuration",
+    "cooldown": {
+      "Seconds": 10.0
+    },
+    "energy_cost": 100,
+    "effects": [
+      {
+        "effect_type": "Teleport",
+        "details": "Teleports the caster.",
+        "components": [
+          "Teleport"
         ]
       }
     ]
@@ -4466,7 +4590,7 @@
       },
       {
         "label": "Level requirement",
-        "value": "76"
+        "value": "75"
       },
       {
         "label": "Base cast time",
@@ -4485,7 +4609,7 @@
         "value": "100"
       }
     ],
-    "level_requirement": 76,
+    "level_requirement": 75,
     "attribute_requirements": [],
     "cast_time": 1.0,
     "duration": "NoTimedDuration",
@@ -4733,7 +4857,7 @@
       },
       {
         "label": "Level requirement",
-        "value": "40"
+        "value": "35"
       },
       {
         "label": "Base cast time",
@@ -4752,7 +4876,7 @@
         "value": "100"
       }
     ],
-    "level_requirement": 40,
+    "level_requirement": 35,
     "attribute_requirements": [],
     "cast_time": 1.0,
     "duration": "NoTimedDuration",
@@ -17542,6 +17666,46 @@
     ]
   },
   {
+    "name": "Screenshot",
+    "slug": "screenshot-373",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "None"
+      },
+      {
+        "label": "Base cast time",
+        "value": "Instant"
+      },
+      {
+        "label": "Duration",
+        "value": "No timed duration"
+      },
+      {
+        "label": "Cooldown",
+        "value": "1 minute"
+      },
+      {
+        "label": "Energy cost",
+        "value": "None"
+      }
+    ],
+    "level_requirement": null,
+    "attribute_requirements": [],
+    "cast_time": 0.0,
+    "duration": "NoTimedDuration",
+    "cooldown": {
+      "Seconds": 60.0
+    },
+    "energy_cost": null,
+    "effects": []
+  },
+  {
     "name": "Scurvy",
     "slug": "scurvy-260",
     "rank": 1,
@@ -18946,6 +19110,46 @@
         ]
       }
     ]
+  },
+  {
+    "name": "Stuck",
+    "slug": "stuck-371",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "None"
+      },
+      {
+        "label": "Base cast time",
+        "value": "Instant"
+      },
+      {
+        "label": "Duration",
+        "value": "No timed duration"
+      },
+      {
+        "label": "Cooldown",
+        "value": "5 minutes"
+      },
+      {
+        "label": "Energy cost",
+        "value": "None"
+      }
+    ],
+    "level_requirement": null,
+    "attribute_requirements": [],
+    "cast_time": 0.0,
+    "duration": "NoTimedDuration",
+    "cooldown": {
+      "Seconds": 300.0
+    },
+    "energy_cost": null,
+    "effects": []
   },
   {
     "name": "Stung",

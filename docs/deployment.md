@@ -45,7 +45,7 @@ cargo run -- validate-data
 cargo run -- build-web-bundle
 ```
 
-`build-web-bundle` writes `web/data/app-data.v1.json`. Despite the retained filename, the generated file uses bundle schema version 2. Commit it with the corresponding normalized data and frontend changes. Its current combined size is about 4.17 MiB.
+`build-web-bundle` writes `web/data/app-data.v1.json`. Despite the retained filename, the generated file uses bundle schema version 2. Commit it with the corresponding normalized data and frontend changes. Its current combined size is about 4.52 MiB.
 
 The bundle generator:
 
@@ -125,7 +125,7 @@ It does not contain SQLite, scraper checkpoints, debug HTML, validation reports,
 
 ## Limitations
 
-The tracked `data/mobs.json` is a normalized 467-record snapshot of about 2.5 MiB with no source HTML, raw tables, or raw cells. A successful bulk `mobs` collection also writes the lossless source evidence to `data/mobs.raw.jsonl.gz` (about 5.8 MiB, gzip JSONL), plus `data/mobs.provenance.json` and the scrape report. The archive is gitignored and remains local unless an operator stores it elsewhere; it is not part of Pages, the repository, or a documented release-asset upload. The tracked provenance manifest contains checksums for the normalized snapshot and exact archive so a retained copy can be verified.
+The tracked `data/mobs.json` is a normalized 470-record snapshot of about 2.5 MiB with no source HTML, raw tables, or raw cells. A successful bulk `mobs` collection also writes the lossless source evidence to `data/mobs.raw.jsonl.gz` (about 5.8 MiB, gzip JSONL), plus `data/mobs.provenance.json` and the scrape report. The archive is gitignored and remains local unless an operator stores it elsewhere; it is not part of Pages, the repository, or a documented release-asset upload. The tracked provenance manifest contains checksums for the normalized snapshot and exact archive so a retained copy can be verified.
 
 - The repository and deployed game data are public.
 - There is no private guild authentication in the free static design.
