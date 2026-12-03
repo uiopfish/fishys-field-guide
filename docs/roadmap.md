@@ -70,7 +70,7 @@ Current status: `src/mechanics.rs` implements published attribute-allocation bud
 
 Represent level/progression, base attributes, equipment slots, active set tiers, skills, buffs, pets, and morphs.
 
-Separate build validation from derived-stat calculation. Item attribute requirements are displayed but not enforced on the final saved build because temporary effects and equipment swaps permit overequipping. Locally cast pets and attack skills still require the build's local level, progression, attributes, and sufficient Energy.
+Separate build validation from derived-stat calculation. Item attribute requirements are displayed but not enforced on the final saved build because temporary effects and equipment swaps permit overequipping. Locally cast pets and attack skills still require the build's local level, progression, attributes (including active morph and pet stats), and sufficient Energy.
 
 Deliverable: a character build that produces an inspectable stat breakdown.
 

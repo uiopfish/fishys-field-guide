@@ -39,7 +39,7 @@ Source: https://db.fantasyonline2.com/guides/builds-and-progression
 - Rebirth allocation budget: `displayed level × 2 + floor(displayed level ÷ 4)`.
 - Ascension uses the Rebirth rule plus 20 points per level above 100.
 - Item attribute requirements are checked when an item is initially equipped, but the game allows overequipping: temporary morphs, cross-buffs, and equipment swaps can satisfy the requirement, and the item remains equipped after those stats are lost. Saved-build validation must therefore display item requirements but must not require the final build to meet them.
-- Buffs and morphs may be supplied by another player, so the receiving build does not need to meet their attribute requirements. Pets and attack skills are locally cast and do require the build to meet their attribute requirements.
+- Buffs and morphs may be supplied by another player, so the receiving build does not need to meet their attribute requirements. Pets and attack skills are locally cast and do require the build to meet their attribute requirements. Active morph and pet stats count toward these self-cast requirements (confirmed by the project owner), so morphs such as Metamorphs can be chained, and a pet such as the uber Alley Cat (+20 all) can help reach an attack-skill requirement. A pet's own stats cannot help summon that same pet.
 - A character may have at most five active buff/morph effects and one active pet. Morphs use the same five slots as buffs. Pets are available only from Rebirth onward; Spawn builds cannot activate a pet.
 - Level, progression, faction-notoriety, and guild-level restrictions are distinct from attribute overequipping and remain validated where published.
 

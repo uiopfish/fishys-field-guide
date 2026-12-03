@@ -352,10 +352,14 @@ pub struct BuildInspection {
     pub set_bonus_stats: AggregatedItemStats,
     pub active_effect_stats: AggregatedItemStats,
     /// Base + allocated + item attributes. Item attribute requirements are
-    /// informational because the game permits overequipping; locally cast
-    /// pets and attack skills still validate against this total.
+    /// informational because the game permits overequipping.
     /// Whether set bonuses also satisfy skill requirements is not yet confirmed.
     pub requirement_attributes: AttributeTotals,
+    /// Requirement attributes plus the attribute modifiers of active morphs
+    /// and the active pet. Locally cast attack skills validate against this
+    /// total because morph and pet stats count toward self-cast requirements.
+    /// A pet's own summon requirement excludes that pet's stats.
+    pub self_cast_attributes: AttributeTotals,
     /// Requirement attributes plus the active highest set-tier attributes.
     pub final_attributes: AttributeTotals,
     pub equipment: Vec<EquippedItemInspection>,
@@ -514,7 +518,31 @@ pub fn inspect_build(
             }
         }
     }
-    let selected_skills = inspect_skills(build, skills, requirement_attributes, &mut issues);
+    let morph_stats =
+        aggregate_active_effect_stats_for(build, skills, |role| role == ActiveSkillRole::Morph);
+    let pet_stats =
+        aggregate_active_effect_stats_for(build, skills, |role| role == ActiveSkillRole::Pet);
+    let pet_attributes = AttributeTotals {
+        stamina: pet_stats.stamina,
+        strength: pet_stats.strength,
+        agility: pet_stats.agility,
+        intellect: pet_stats.intellect,
+    };
+    let self_cast_attributes = AttributeTotals {
+        stamina: requirement_attributes.stamina + morph_stats.stamina + pet_attributes.stamina,
+        strength: requirement_attributes.strength + morph_stats.strength + pet_attributes.strength,
+        agility: requirement_attributes.agility + morph_stats.agility + pet_attributes.agility,
+        intellect: requirement_attributes.intellect
+            + morph_stats.intellect
+            + pet_attributes.intellect,
+    };
+    let selected_skills = inspect_skills(
+        build,
+        skills,
+        self_cast_attributes,
+        pet_attributes,
+        &mut issues,
+    );
     let active_effect_stats = aggregate_active_effect_stats(build, skills);
     let active_energy_regen = aggregate_active_energy_regen(build, skills);
     let final_attributes = AttributeTotals {
@@ -543,7 +571,7 @@ pub fn inspect_build(
     let recommended_attack_skills = recommend_attack_skills(
         build,
         skills,
-        requirement_attributes,
+        self_cast_attributes,
         &confirmed_derived_stats,
         active_energy_regen.expected_energy_per_second,
     );
@@ -558,6 +586,7 @@ pub fn inspect_build(
         set_bonus_stats,
         active_effect_stats,
         requirement_attributes,
+        self_cast_attributes,
         final_attributes,
         equipment: equipment_inspection,
         active_set_tiers,
@@ -937,6 +966,14 @@ fn add_set_effect(
 }
 
 fn aggregate_active_effect_stats(build: &CharacterBuild, skills: &[Skill]) -> AggregatedItemStats {
+    aggregate_active_effect_stats_for(build, skills, |_| true)
+}
+
+fn aggregate_active_effect_stats_for(
+    build: &CharacterBuild,
+    skills: &[Skill],
+    include_role: impl Fn(ActiveSkillRole) -> bool,
+) -> AggregatedItemStats {
     let skill_by_slug: BTreeMap<_, _> = skills
         .iter()
         .map(|skill| (skill.slug.as_str(), skill))
@@ -946,6 +983,9 @@ fn aggregate_active_effect_stats(build: &CharacterBuild, skills: &[Skill]) -> Ag
     let mut totals = AggregatedItemStats::default();
 
     for active in &build.active_skill_effects {
+        if !include_role(active.role) {
+            continue;
+        }
         if !active_keys.insert((active.skill_slug.as_str(), active.role))
             || !selected.contains(active.skill_slug.as_str())
         {
@@ -1046,6 +1086,7 @@ fn inspect_skills(
     build: &CharacterBuild,
     skills: &[Skill],
     attributes: AttributeTotals,
+    pet_attributes: AttributeTotals,
     issues: &mut Vec<BuildIssue>,
 ) -> Vec<SkillSelectionInspection> {
     let skill_by_slug: BTreeMap<_, _> = skills
@@ -1113,10 +1154,25 @@ fn inspect_skills(
             });
             continue;
         };
+        // A pet's own stats cannot help summon that pet.
+        let is_active_pet = build
+            .active_skill_effects
+            .iter()
+            .any(|active| active.role == ActiveSkillRole::Pet && active.skill_slug == *slug);
+        let skill_attributes = if is_active_pet {
+            AttributeTotals {
+                stamina: attributes.stamina - pet_attributes.stamina,
+                strength: attributes.strength - pet_attributes.strength,
+                agility: attributes.agility - pet_attributes.agility,
+                intellect: attributes.intellect - pet_attributes.intellect,
+            }
+        } else {
+            attributes
+        };
         validate_skill_requirements(
             build,
             skill,
-            attributes,
+            skill_attributes,
             externally_supplied.contains(slug.as_str()),
             issues,
         );
@@ -1242,7 +1298,7 @@ fn validate_skill_requirements(
                 BuildIssueKind::Error,
                 skill,
                 format!(
-                    "requires {} {required}, final equipped total is {actual}",
+                    "requires {} {required}, self-cast total (equipment + active morphs/pet) is {actual}",
                     requirement.attribute
                 ),
             ),
@@ -2076,6 +2132,120 @@ mod tests {
             .map(|issue| issue.source_slug.as_deref())
             .collect();
         assert_eq!(requirement_errors, vec![Some("pet"), Some("attack")]);
+    }
+
+    #[test]
+    fn active_morph_and_pet_stats_count_toward_self_cast_requirements() {
+        fn skill(
+            slug: &str,
+            requirement: Option<u32>,
+            components: Vec<SkillEffectComponent>,
+        ) -> Skill {
+            Skill {
+                name: slug.into(),
+                slug: slug.into(),
+                rank: None,
+                quick_facts: Vec::new(),
+                level_requirement: None,
+                attribute_requirements: requirement
+                    .map(|amount| {
+                        vec![SkillAttributeRequirement {
+                            attribute: "Intellect".into(),
+                            amount: Some(amount),
+                            value: format!("{amount} Intellect"),
+                        }]
+                    })
+                    .unwrap_or_default(),
+                cast_time: None,
+                duration: None,
+                cooldown: None,
+                energy_cost: None,
+                effects: vec![SkillEffect {
+                    effect_type: "Test".into(),
+                    details: String::new(),
+                    components,
+                }],
+            }
+        }
+        let intellect = |value| SkillEffectComponent::TimedStatModifier {
+            stat: "Intellect".into(),
+            value,
+        };
+        let skills = vec![
+            skill(
+                "int-morph",
+                None,
+                vec![intellect(80), SkillEffectComponent::Morph],
+            ),
+            skill("int-buff", None, vec![intellect(80)]),
+            skill(
+                "int-pet",
+                None,
+                vec![intellect(80), SkillEffectComponent::Pet],
+            ),
+            skill(
+                "int-pet-required",
+                Some(100),
+                vec![intellect(80), SkillEffectComponent::Pet],
+            ),
+            skill("pet", Some(100), vec![SkillEffectComponent::Pet]),
+            skill(
+                "attack",
+                Some(100),
+                vec![SkillEffectComponent::DirectDamage {
+                    amount: EffectAmount::Fixed(10),
+                }],
+            ),
+        ];
+        let active = |slug: &str, role| ActiveSkillEffect {
+            skill_slug: slug.into(),
+            role,
+        };
+
+        // Base 20 Intellect + 80 from an active morph meets the 100 requirement.
+        let mut selected = build(Vec::new());
+        selected.progression = Progression::Rebirth;
+        selected.skills = vec!["int-morph".into(), "pet".into(), "attack".into()];
+        selected.active_skill_effects = vec![
+            active("int-morph", ActiveSkillRole::Morph),
+            active("pet", ActiveSkillRole::Pet),
+        ];
+        let inspection = inspect_build(&selected, &[], &[], &skills);
+        assert!(inspection.is_valid(), "{:?}", inspection.issues);
+        assert_eq!(inspection.requirement_attributes.intellect, 20);
+        assert_eq!(inspection.self_cast_attributes.intellect, 100);
+
+        // The same stats from a non-morph buff do not count toward self-casting.
+        selected.skills = vec!["int-buff".into(), "pet".into(), "attack".into()];
+        selected.active_skill_effects = vec![
+            active("int-buff", ActiveSkillRole::Buff),
+            active("pet", ActiveSkillRole::Pet),
+        ];
+        let inspection = inspect_build(&selected, &[], &[], &skills);
+        assert!(!inspection.is_valid());
+        assert_eq!(inspection.self_cast_attributes.intellect, 20);
+
+        // An active pet's stats count toward attack-skill requirements...
+        selected.skills = vec!["int-pet".into(), "attack".into()];
+        selected.active_skill_effects = vec![active("int-pet", ActiveSkillRole::Pet)];
+        let inspection = inspect_build(&selected, &[], &[], &skills);
+        assert!(inspection.is_valid(), "{:?}", inspection.issues);
+        assert_eq!(inspection.self_cast_attributes.intellect, 100);
+
+        // ...but not toward that pet's own summon requirement.
+        selected.skills = vec!["int-pet-required".into()];
+        selected.active_skill_effects = vec![active("int-pet-required", ActiveSkillRole::Pet)];
+        let inspection = inspect_build(&selected, &[], &[], &skills);
+        let errors: Vec<_> = inspection
+            .issues
+            .iter()
+            .filter(|issue| issue.kind == BuildIssueKind::Error)
+            .map(|issue| issue.message.as_str())
+            .collect();
+        assert_eq!(
+            errors,
+            vec!["requires Intellect 100, self-cast total (equipment + active morphs/pet) is 20"]
+        );
     }
 
     #[test]
