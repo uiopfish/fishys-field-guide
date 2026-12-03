@@ -2,6 +2,9 @@
 
 const EXPECTED_WEB_BUILD_ID = "2026-10-06-database-build-v4-v31";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
+// Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
+const STATIC_ASSET_VERSIONS = {};
+const versionedAsset = path => STATIC_ASSET_VERSIONS[path] ? `${path}?v=${STATIC_ASSET_VERSIONS[path]}` : path;
 let staticRuntimePromise = null;
 
 const EXAMPLES = {
@@ -598,12 +601,12 @@ function restoreGrindingPreferences() {
 async function loadStaticRuntime() {
   if (!staticRuntimePromise) {
     staticRuntimePromise = Promise.all([
-      import("./pkg/fo2_dps.js"),
-      fetch("./data/app-data.v1.json")
+      import(versionedAsset("./pkg/fo2_dps.js")),
+      fetch(versionedAsset("./data/app-data.v1.json"))
     ]).then(async ([wasm, bundleResponse]) => {
       if (!bundleResponse.ok) throw new Error(`Could not load static game data: ${bundleResponse.status} ${bundleResponse.statusText}`);
       const bundle = await bundleResponse.text();
-      await wasm.default();
+      await wasm.default({ module_or_path: new URL(versionedAsset("./pkg/fo2_dps_bg.wasm"), document.baseURI) });
       wasm.initialize(bundle);
       return wasm;
     });
