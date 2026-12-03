@@ -402,6 +402,13 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .active-set-effects strong { color: var(--gold-pale); font-size: 12px; }
 .active-set-empty { margin: 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 7px; color: var(--faint); font-size: 11px; }
 .button.mini { min-height: 33px; padding: 6px 10px; font-size: 11px; }
+.loadout-editor .collection-heading { flex-wrap: wrap; }
+.build-slots { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.build-slots-label { margin-right: 4px; color: var(--faint); font-size: 9px; font-weight: 750; text-transform: uppercase; letter-spacing: .08em; }
+.build-slots button { width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: rgba(var(--crust-rgb), .24); color: var(--muted); cursor: pointer; font: 750 12px var(--font-ui); }
+.build-slots button:hover { border-color: var(--blue); color: var(--text); }
+.build-slots button.saved { color: var(--subtext-1); }
+.build-slots button[aria-checked="true"] { border-color: rgba(var(--blue-rgb), .65); background: rgba(var(--blue-rgb), .14); color: var(--text); }
 .loadout-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
 .loadout-tabs:has(button[hidden]) { grid-template-columns: repeat(2, 1fr); }
 .loadout-tabs button { min-height: 48px; padding: 7px; border: 1px solid var(--line); border-radius: 5px; background: rgba(var(--crust-rgb), .24); color: var(--muted); cursor: pointer; font-size: 11px; font-weight: 750; }

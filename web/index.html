@@ -130,12 +130,12 @@
             <div class="attribute-control"><div><span>Intellect</span><strong id="build-total-intellect">20</strong></div><label for="build-intellect">Allocated points</label><input id="build-intellect" type="number" min="0" step="1"></div>
           </div></fieldset>
           <section class="loadout-editor" aria-labelledby="equipment-heading">
-            <div class="collection-heading"><div><h3 id="equipment-heading">Character window</h3><p>Choose a slot to search compatible items</p></div></div>
+            <div class="collection-heading"><div><h3 id="equipment-heading">Character window</h3><p>Choose a slot to search compatible items</p></div><div class="build-slots" role="radiogroup" aria-label="Saved build"><span class="build-slots-label" aria-hidden="true">Build</span><button type="button" role="radio" aria-checked="true" data-build-slot="1" aria-label="Build 1">1</button><button type="button" role="radio" aria-checked="false" data-build-slot="2" aria-label="Build 2">2</button><button type="button" role="radio" aria-checked="false" data-build-slot="3" aria-label="Build 3">3</button><button type="button" role="radio" aria-checked="false" data-build-slot="4" aria-label="Build 4">4</button><button type="button" role="radio" aria-checked="false" data-build-slot="5" aria-label="Build 5">5</button></div></div>
             <div class="character-loadout">
               <div class="loadout-tabs" role="tablist" aria-label="Loadout category">
                 <button type="button" role="tab" aria-selected="true" data-loadout-tab="equipment">Equipment <span id="equipment-count">0/16</span></button>
-                <button type="button" role="tab" aria-selected="false" data-loadout-tab="outfit">Outfit <span id="outfit-count">0/10</span></button>
                 <button type="button" role="tab" aria-selected="false" data-loadout-tab="implants" id="implants-tab" hidden>Implants <span id="implant-count">0/6</span></button>
+                <button type="button" role="tab" aria-selected="false" data-loadout-tab="outfit">Outfit <span id="outfit-count">0/10</span></button>
               </div>
               <div id="loadout-equipment" class="slot-board equipment-board" data-loadout-panel="equipment"></div>
               <div id="loadout-outfit" class="slot-board outfit-board" data-loadout-panel="outfit" hidden></div>

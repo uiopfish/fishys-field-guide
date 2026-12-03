@@ -73,6 +73,7 @@ const state = {
   skillDetails: new Map(),
   loadingSkills: new Set(),
   activeSkills: { buffs: Array(5).fill(null), pet: null },
+  buildSlots: { active: 1, slots: {} },
   buildInspection: null,
   buildInspectionBuild: null,
   compare: { a: null, b: { source: "current" }, pinned: null, cache: new Map() },
@@ -2018,6 +2019,53 @@ function renderGrindingLeaderboard(container, data) {
   }));
 }
 
+const BUILD_SLOT_COUNT = 5;
+
+function readBuildSlots() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey("build-slots")) || "null");
+    const active = Number(stored?.active);
+    if (stored && Number.isInteger(active) && active >= 1 && active <= BUILD_SLOT_COUNT) {
+      return { active, slots: stored.slots && typeof stored.slots === "object" ? stored.slots : {} };
+    }
+  } catch { /* Fall back to a single active slot. */ }
+  return { active: 1, slots: {} };
+}
+
+function renderBuildSlots() {
+  const { active, slots } = state.buildSlots;
+  $$('[data-build-slot]').forEach(button => {
+    const slot = Number(button.dataset.buildSlot);
+    const isActive = slot === active;
+    button.setAttribute("aria-checked", String(isActive));
+    button.tabIndex = isActive ? 0 : -1;
+    button.classList.toggle("saved", isActive || Boolean(slots[slot]));
+    button.title = isActive ? `Build ${slot} (editing)` : slots[slot] ? `Switch to build ${slot}` : `Start build ${slot} (empty)`;
+  });
+}
+
+// The active slot lives in the regular "build"/"outfit" storage; inactive slots are kept in "build-slots".
+function switchBuildSlot(slot) {
+  const current = state.buildSlots.active;
+  if (slot === current || slot < 1 || slot > BUILD_SLOT_COUNT) return;
+  const build = buildFromGuided();
+  state.buildSlots.slots[current] = { build, outfit: structuredClone(state.outfit) };
+  const saved = state.buildSlots.slots[slot];
+  const next = saved?.build
+    ? migrateBuild(structuredClone(saved.build))
+    : { ...structuredClone(EXAMPLES.build), level: build.level, progression: build.progression };
+  state.outfit = saved?.outfit ? structuredClone(saved.outfit) : {};
+  delete state.buildSlots.slots[slot];
+  state.buildSlots.active = slot;
+  store("build-slots", JSON.stringify(state.buildSlots));
+  store("outfit", JSON.stringify(state.outfit));
+  $("#build-json").value = pretty(next);
+  applyBuildToGuided(next);
+  syncBuildFromGuided();
+  renderBuildSlots();
+  toast(saved ? `Switched to build ${slot}` : `Started empty build ${slot}`);
+}
+
 function setLoadoutTab(name) {
   $$('[data-loadout-tab]').forEach(button => button.setAttribute("aria-selected", button.dataset.loadoutTab === name));
   $$('[data-loadout-panel]').forEach(panel => { panel.hidden = panel.dataset.loadoutPanel !== name; });
@@ -2450,6 +2498,19 @@ async function initEditors() {
   }
   $("#build-progression").addEventListener("input", () => { syncBuildFromGuided(); applyBuildToGuided(buildFromGuided()); });
   $$('[data-loadout-tab]').forEach(button => button.addEventListener("click", () => setLoadoutTab(button.dataset.loadoutTab)));
+  state.buildSlots = readBuildSlots();
+  renderBuildSlots();
+  $$('[data-build-slot]').forEach(button => {
+    button.addEventListener("click", () => switchBuildSlot(Number(button.dataset.buildSlot)));
+    button.addEventListener("keydown", event => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const target = ((state.buildSlots.active - 1 + step + BUILD_SLOT_COUNT) % BUILD_SLOT_COUNT) + 1;
+      switchBuildSlot(target);
+      $(`[data-build-slot="${target}"]`)?.focus();
+    });
+  });
   ["#enc-order", "#enc-assume-survival", "#enc-hit", "#enc-speed", "#enc-crit", "#enc-dodge", "#enc-health", "#enc-mob-hit", "#enc-energy", "#enc-energy-rate"].forEach(selector => $(selector).addEventListener("input", syncGrindFromGuided));
   $("#enc-assume-survival").addEventListener("input", applyBuildStatsToScenarios);
   ["#grind-profile", "#grind-travel", "#grind-recovery", "#grind-respawn", "#grind-price", "#grind-threshold"].forEach(selector => $(selector).addEventListener("input", syncGrindFromGuided));
