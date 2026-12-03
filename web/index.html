@@ -262,7 +262,17 @@
           <button type="button" class="button mini secondary" data-attribute-step="10">+10</button>
           <button type="button" class="button mini secondary" data-attribute-max>Max</button>
         </div>
-        <div class="attribute-actions"><button class="button" type="submit" value="apply">Apply</button><button class="button secondary" type="button" data-close-attribute>Cancel</button></div>
+        <div class="attribute-actions"><button class="button primary" type="submit" value="apply">Apply</button><button class="button secondary" type="button" data-close-attribute>Cancel</button></div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-dialog-title" aria-describedby="reset-dialog-message">
+    <form method="dialog" class="dialog-shell" id="reset-form">
+      <header class="dialog-header"><div><p class="eyebrow">Stat points</p><h2 id="reset-dialog-title">Reset stat points?</h2></div><button class="close-button" type="button" data-close-reset aria-label="Close reset confirmation">×</button></header>
+      <div class="dialog-content">
+        <p id="reset-dialog-message" class="confirm-message">All <strong id="reset-dialog-points">0</strong> assigned points in <strong id="reset-dialog-build">build 1</strong> go back to unassigned.</p>
+        <div class="attribute-actions"><button class="button danger" type="submit" value="reset">Reset points</button><button class="button secondary" type="button" data-close-reset autofocus>Cancel</button></div>
       </div>
     </form>
   </dialog>

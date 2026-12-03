@@ -2360,10 +2360,16 @@ function applyAttributeDialog() {
   syncBuildFromGuided(attribute);
 }
 
-function resetAttributes() {
+function openResetDialog() {
   const build = buildFromGuided();
-  if (!ALLOCATED_ATTRIBUTES.some(attribute => Number(build.allocated?.[attribute]) > 0)) return;
-  if (!window.confirm("Reset all stat points for this build?")) return;
+  const assigned = ALLOCATED_ATTRIBUTES.reduce((sum, attribute) => sum + (Number(build.allocated?.[attribute]) || 0), 0);
+  if (assigned <= 0) return;
+  $("#reset-dialog-points").textContent = assigned.toLocaleString();
+  $("#reset-dialog-build").textContent = `build ${state.buildSlots.active}`;
+  $("#reset-dialog").showModal();
+}
+
+function resetAttributes() {
   for (const attribute of ALLOCATED_ATTRIBUTES) $(`#build-${attribute}`).value = 0;
   syncBuildFromGuided();
   toast("Stat points reset");
@@ -2850,7 +2856,9 @@ async function initEditors() {
   $("#build-progression").addEventListener("input", () => { syncBuildFromGuided(); applyBuildToGuided(buildFromGuided()); });
   $$('[data-loadout-tab]').forEach(button => button.addEventListener("click", () => setLoadoutTab(button.dataset.loadoutTab)));
   $$('[data-attribute-edit]').forEach(button => button.addEventListener("click", () => openAttributeDialog(button.dataset.attributeEdit)));
-  $("#reset-attributes").addEventListener("click", resetAttributes);
+  $("#reset-attributes").addEventListener("click", openResetDialog);
+  $$('[data-close-reset]').forEach(button => button.addEventListener("click", () => $("#reset-dialog").close("cancel")));
+  $("#reset-form").addEventListener("submit", resetAttributes);
   $("#attribute-dialog-input").addEventListener("input", updateAttributeDialogRemaining);
   $$('[data-attribute-step]').forEach(button => button.addEventListener("click", () => {
     const input = $("#attribute-dialog-input");

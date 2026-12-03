@@ -984,8 +984,8 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .game-reset:hover, .game-reset:focus-visible { background: rgba(var(--red-rgb), .38); color: var(--text); }
 .game-reset svg { width: 16px; height: 16px; }
 
-#attribute-dialog { width: min(420px, calc(100% - 30px)); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--text); background: var(--base); }
-#attribute-dialog::backdrop { background: rgba(var(--shadow-rgb), .7); backdrop-filter: blur(5px); }
+#attribute-dialog, #reset-dialog { width: min(420px, calc(100% - 30px)); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--text); background: var(--base); }
+#attribute-dialog::backdrop, #reset-dialog::backdrop { background: rgba(var(--shadow-rgb), .7); backdrop-filter: blur(5px); }
 .attribute-budget { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 16px; }
 .attribute-budget > div { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: rgba(var(--crust-rgb), .26); }
 .attribute-budget dt { color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
@@ -994,6 +994,10 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 #attribute-form label small { color: var(--faint); font-weight: 500; }
 .attribute-stepper { display: grid; grid-template-columns: auto auto minmax(70px, 1fr) auto auto auto; gap: 5px; }
 .attribute-stepper input { min-width: 0; text-align: center; font-size: 16px; font-weight: 700; }
+.confirm-message { margin: 0; color: var(--subtext-1); font-size: 13px; line-height: 1.5; }
+.confirm-message strong { color: var(--text); }
+.button.danger { color: var(--text); background: rgba(var(--red-rgb), .22); border-color: rgba(var(--red-rgb), .7); }
+.button.danger:hover { background: rgba(var(--red-rgb), .36); border-color: var(--red); }
 .attribute-actions { display: flex; flex-direction: row-reverse; gap: 8px; margin-top: 18px; }
 
 @media (max-width: 520px) {

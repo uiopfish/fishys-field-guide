@@ -109,10 +109,19 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
     await page.locator('#attribute-dialog [value="apply"]').click();
     await expect(page.locator("#attribute-dialog")).toBeHidden();
   };
-  page.once("dialog", dialog => dialog.accept());
+  page.on("dialog", dialog => { throw new Error(`Unexpected native dialog: ${dialog.message()}`); });
   await page.locator("#build-progression").selectOption("spawn");
   await page.locator("#build-level").fill("1");
+  await setAttributePoints("stamina", 1);
   await page.locator("#reset-attributes").click();
+  await expect(page.locator("#reset-dialog")).toBeVisible();
+  await expect(page.locator("#reset-dialog-points")).toHaveText("1");
+  await page.locator("#reset-dialog .button.secondary[data-close-reset]").click();
+  await expect(page.locator("#reset-dialog")).toBeHidden();
+  await expect(page.locator("#build-stamina")).toHaveValue("1");
+  await page.locator("#reset-attributes").click();
+  await page.locator('#reset-dialog [value="reset"]').click();
+  await expect(page.locator("#reset-dialog")).toBeHidden();
   for (const attribute of ["stamina", "strength", "agility", "intellect"]) {
     await expect(page.locator(`#build-${attribute}`)).toHaveValue("0");
   }
