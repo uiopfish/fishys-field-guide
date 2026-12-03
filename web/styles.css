@@ -952,8 +952,6 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .game-window .equipment-board .slot-ring.slot-index-0, .game-window .equipment-board .slot-trinket.slot-index-0, .game-window .equipment-board .slot-relic, .game-window .equipment-board .slot-guild { grid-column: 4; }
 .game-window .equipment-board .slot-ring.slot-index-1, .game-window .equipment-board .slot-trinket.slot-index-1, .game-window .equipment-board .slot-mount, .game-window .equipment-board .slot-faction { grid-column: 5; }
 .game-window .equipment-board .slot-main-hand, .game-window .equipment-board .slot-off-hand, .game-window .equipment-board .slot-guild, .game-window .equipment-board .slot-faction { align-self: end; }
-.character-figure { grid-column: 3; grid-row: 1 / 5; display: grid; place-items: center; }
-.character-figure svg { width: 70%; max-height: 100%; fill: rgba(var(--lavender-rgb), .16); stroke: rgba(var(--lavender-rgb), .32); stroke-width: 1.5; }
 .game-window .implants-board { max-width: none; grid-template-columns: repeat(3, var(--slot)); grid-template-rows: repeat(3, var(--slot)); padding-block: calc(var(--slot) / 2 + 6px); }
 .game-window .outfit-board { grid-template-columns: repeat(5, var(--slot)); grid-auto-rows: var(--slot); padding-block: var(--slot); }
 
@@ -962,18 +960,20 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .game-stat, .game-attribute { display: flex; align-items: center; gap: 7px; min-height: 25px; font-size: 12px; }
 .game-stat dt, .game-stat-name { display: flex; align-items: center; gap: 7px; color: var(--subtext-1); font-weight: 650; }
 .game-stat dd { margin: 0 0 0 auto; color: var(--text); font-variant-numeric: tabular-nums; font-weight: 650; text-align: right; white-space: nowrap; }
-.game-stat-icon { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 2px; background: var(--overlay-1); transform: rotate(45deg); }
-.stat-armor .game-stat-icon { background: var(--sapphire); }
-.stat-damage .game-stat-icon { background: var(--text); }
-.stat-attack-power .game-stat-icon { background: var(--peach); }
-.stat-attack-speed .game-stat-icon { background: var(--yellow); }
-.stat-critical .game-stat-icon { background: var(--red); }
-.stat-dodge .game-stat-icon { background: var(--teal); }
+.game-stat-icon { --stat-icon-highlight: rgba(255, 255, 255, .55); --stat-icon-shadow: rgba(var(--crust-rgb), .85); width: 16px; height: 16px; flex: 0 0 auto; color: var(--overlay-1); filter: drop-shadow(1px 1px 0 rgba(var(--crust-rgb), .9)); }
+.game-stat-icon svg { display: block; width: 100%; height: 100%; }
+.stat-armor .game-stat-icon { color: var(--sapphire); }
+.stat-damage .game-stat-icon { color: var(--text); }
+.stat-attack-power .game-stat-icon { color: var(--peach); }
+.stat-attack-speed .game-stat-icon { color: var(--yellow); }
+.stat-critical .game-stat-icon { color: var(--red); }
+.stat-dodge .game-stat-icon { color: var(--teal); }
+:root[data-theme="latte"] .game-stat-icon { --stat-icon-shadow: rgba(0, 0, 0, .35); filter: none; }
 .attr-stamina { --attr: var(--green); }
 .attr-strength { --attr: var(--red); }
 .attr-agility { --attr: var(--blue); }
 .attr-intellect { --attr: var(--mauve); }
-.game-attribute .game-stat-icon { background: var(--attr); }
+.game-attribute .game-stat-icon { color: var(--attr); }
 .game-attribute strong { margin-left: auto; color: var(--attr); font-variant-numeric: tabular-nums; font-weight: 750; }
 .game-plus { width: 22px; height: 22px; flex: 0 0 auto; display: grid; place-items: center; padding: 0; border: 2px solid var(--line-strong); border-radius: 3px; background: rgba(var(--blue-rgb), .16); color: var(--text); font: 800 14px/1 var(--font-ui); cursor: pointer; }
 .game-plus:hover, .game-plus:focus-visible { border-color: var(--gold-pale); background: rgba(var(--blue-rgb), .3); }

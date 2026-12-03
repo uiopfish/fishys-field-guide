@@ -1696,7 +1696,7 @@ function slotButton(config, selected, category) {
 
 function renderSlotBoard(equipment = []) {
   const byKey = new Map(equipment.map(entry => [slotKey(entry.slot, Number(entry.slot_index || 0)), entry]));
-  $("#loadout-equipment").innerHTML = EQUIPMENT_SLOTS.map(config => slotButton(config, byKey.get(slotKey(config[0], config[1])), "equipment")).join("") + CHARACTER_FIGURE;
+  $("#loadout-equipment").innerHTML = EQUIPMENT_SLOTS.map(config => slotButton(config, byKey.get(slotKey(config[0], config[1])), "equipment")).join("");
   $("#loadout-implants").innerHTML = IMPLANT_SLOTS.map(config => slotButton(config, byKey.get(slotKey(config[0], config[1])), "implants")).join("");
   $("#loadout-outfit").innerHTML = OUTFIT_SLOTS.map(config => slotButton(config, state.outfit[slotKey(config[0], config[1])], "outfit")).join("");
   $("#equipment-count").textContent = `${equipment.filter(entry => !entry.slot.startsWith("implant-")).length}/16`;
@@ -2023,7 +2023,172 @@ function renderGrindingLeaderboard(container, data) {
   }));
 }
 
-const CHARACTER_FIGURE = `<div class="character-figure" aria-hidden="true"><svg viewBox="0 0 64 96"><circle cx="32" cy="17" r="12"/><path d="M14 40c0-7 6-12 13-12h10c7 0 13 5 13 12v20h-7v32H34V66h-4v26h-9V60h-7z"/></svg></div>`;
+
+// 12×12 pixel-art stat icons. X = stat colour, o = highlight, k = shadow, . = transparent.
+const STAT_ICONS = {
+  armor: [
+    "..XXXXXXXX..",
+    ".XooXXXXXXX.",
+    ".XoXXXXXXXk.",
+    ".XoXXXXXXXk.",
+    ".XoXXXXXXXk.",
+    ".XXXXXXXXXk.",
+    "..XXXXXXXk..",
+    "..XXXXXXXk..",
+    "...XXXXXk...",
+    "....XXXk....",
+    ".....Xk.....",
+    "............"
+  ],
+  damage: [
+    "...XXXXXX...",
+    "..XoXXXXXX..",
+    ".XoXXXXXXXX.",
+    ".XXXXXXXXXX.",
+    ".XkkXXXXkkX.",
+    ".XkkXXXXkkX.",
+    ".XXXXkkXXXX.",
+    "..XXXXXXXX..",
+    "...XXXXXX...",
+    "...XkXkXk...",
+    "...XXXXXX...",
+    "............"
+  ],
+  "attack-power": [
+    "..........oX",
+    ".........oXX",
+    "........oXX.",
+    ".......oXX..",
+    "......oXX...",
+    ".....oXX....",
+    ".k..oXX.....",
+    "..kXXX......",
+    "...kk.......",
+    "..kXXk......",
+    ".kk..k......",
+    "kk.........."
+  ],
+  "attack-speed": [
+    "......XXXX..",
+    ".....XooX...",
+    "....XoXX....",
+    "...XXXX.....",
+    "..XXXXXXXX..",
+    "......XXX...",
+    ".....XXX....",
+    "....XXX.....",
+    "...XXk......",
+    "..XXk.......",
+    "..Xk........",
+    "............"
+  ],
+  critical: [
+    ".....XX.....",
+    ".....XX.....",
+    "..X..XX..X..",
+    "...X.XX.X...",
+    "....XXXX....",
+    "XXXXXooXXXXX",
+    "XXXXXooXXXXX",
+    "....XXXX....",
+    "...X.XX.X...",
+    "..X..XX..X..",
+    ".....XX.....",
+    ".....XX....."
+  ],
+  dodge: [
+    "......XXX...",
+    ".....XoXX...",
+    ".....XoXX...",
+    ".....XXXX...",
+    "XX...XXXX...",
+    ".....XXXXX..",
+    "XXX..XXXXXX.",
+    ".....XXXXXXX",
+    ".XX..XXXXXXX",
+    ".....kkkkkkk",
+    "............",
+    "............"
+  ],
+  stamina: [
+    "............",
+    ".XXX....XXX.",
+    "XooXX..XXXXX",
+    "XoXXXXXXXXXX",
+    "XXXXXXXXXXXk",
+    "XXXXXXXXXXXk",
+    ".XXXXXXXXXk.",
+    "..XXXXXXXk..",
+    "...XXXXXk...",
+    "....XXXk....",
+    ".....Xk.....",
+    "............"
+  ],
+  strength: [
+    "............",
+    ".oX......oX.",
+    ".XX......XX.",
+    "oXX......oXX",
+    "XXXooooooXXX",
+    "XXXXXXXXXXXX",
+    "XXX......XXX",
+    ".XX......XX.",
+    ".XX......XX.",
+    "............",
+    "............",
+    "............"
+  ],
+  agility: [
+    "............",
+    "Xo....Xo....",
+    ".XX....XX...",
+    "..XX....XX..",
+    "...XX....XX.",
+    "....XX....XX",
+    "...XX....XX.",
+    "..XX....XX..",
+    ".XX....XX...",
+    "Xk....Xk....",
+    "............",
+    "............"
+  ],
+  intellect: [
+    "........o...",
+    "........X...",
+    "......XXoXX.",
+    "........X...",
+    "........X...",
+    "......X.....",
+    ".....XX.....",
+    "....XX......",
+    "...XX.......",
+    "..XX........",
+    ".Xk.........",
+    "kk.........."
+  ]
+};
+const STAT_ICON_FILLS = { X: "currentColor", o: "var(--stat-icon-highlight)", k: "var(--stat-icon-shadow)" };
+
+function statIconSvg(rows) {
+  const rects = [];
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length;) {
+      const fill = STAT_ICON_FILLS[row[x]];
+      let end = x + 1;
+      while (end < row.length && row[end] === row[x]) end += 1;
+      if (fill) rects.push(`<rect x="${x}" y="${y}" width="${end - x}" height="1" fill="${fill}"/>`);
+      x = end;
+    }
+  });
+  return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${rects.join("")}</svg>`;
+}
+
+function renderStatIcons() {
+  $$('[data-stat-icon]').forEach(element => {
+    const rows = STAT_ICONS[element.dataset.statIcon];
+    if (rows) element.innerHTML = statIconSvg(rows);
+  });
+}
 
 function renderGameStats(inspection) {
   const derived = inspection?.confirmed_derived_stats || {};
@@ -2584,6 +2749,7 @@ async function initEditors() {
   $("[data-attribute-max]").addEventListener("click", () => { $("#attribute-dialog-input").value = $("#attribute-dialog-input").max; updateAttributeDialogRemaining(); });
   $$('[data-close-attribute]').forEach(button => button.addEventListener("click", () => $("#attribute-dialog").close("cancel")));
   $("#attribute-form").addEventListener("submit", () => applyAttributeDialog());
+  renderStatIcons();
   state.buildSlots = readBuildSlots();
   renderBuildSlots();
   $$('[data-build-slot]').forEach(button => {
