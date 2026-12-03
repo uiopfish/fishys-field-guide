@@ -9,7 +9,9 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
     if (message.type() === "error") consoleErrors.push(message.text());
   });
   page.on("request", request => {
-    if (new URL(request.url()).pathname.startsWith("/api/")) apiRequests.push(request.url());
+    // Only this site's own API counts; the character preview is rendered by the FO2 art server.
+    const url = new URL(request.url());
+    if (url.origin === "http://127.0.0.1:4173" && url.pathname.startsWith("/api/")) apiRequests.push(request.url());
   });
 
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });

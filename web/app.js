@@ -75,6 +75,8 @@ const state = {
   activeSkills: { buffs: Array(5).fill(null), pet: null },
   buildSlots: { active: 1, slots: {} },
   attributeDialog: null,
+  character: { facing: "front", requestedUrl: null, shownUrl: null },
+  itemTypes: new Map(),
   buildInspection: null,
   buildInspectionBuild: null,
   compare: { a: null, b: { source: "current" }, pinned: null, cache: new Map() },
@@ -1696,7 +1698,9 @@ function slotButton(config, selected, category) {
 
 function renderSlotBoard(equipment = []) {
   const byKey = new Map(equipment.map(entry => [slotKey(entry.slot, Number(entry.slot_index || 0)), entry]));
-  $("#loadout-equipment").innerHTML = EQUIPMENT_SLOTS.map(config => slotButton(config, byKey.get(slotKey(config[0], config[1])), "equipment")).join("");
+  $("#loadout-equipment").innerHTML = EQUIPMENT_SLOTS.map(config => slotButton(config, byKey.get(slotKey(config[0], config[1])), "equipment")).join("") + characterViewMarkup();
+  $$('[data-rotate-character]').forEach(button => button.addEventListener("click", () => rotateCharacter(Number(button.dataset.rotateCharacter))));
+  updateCharacterView(equipment);
   $("#loadout-implants").innerHTML = IMPLANT_SLOTS.map(config => slotButton(config, byKey.get(slotKey(config[0], config[1])), "implants")).join("");
   $("#loadout-outfit").innerHTML = OUTFIT_SLOTS.map(config => slotButton(config, state.outfit[slotKey(config[0], config[1])], "outfit")).join("");
   $("#equipment-count").textContent = `${equipment.filter(entry => !entry.slot.startsWith("implant-")).length}/16`;
@@ -1719,6 +1723,7 @@ async function loadEquippedName(slug) {
     const item = await api(`/api/items/${encodeURIComponent(slug)}`);
     state.itemNames.set(slug, item.name);
     if (item.image_url) state.itemImages.set(slug, item.image_url);
+    if (item.item_type) state.itemTypes.set(slug, item.item_type);
     state.itemDetails.set(slug, item);
     renderSlotBoard(buildFromGuided(false).equipment);
   } catch { /* Validation will surface missing item slugs. */ }
@@ -2188,6 +2193,111 @@ function renderStatIcons() {
     const rows = STAT_ICONS[element.dataset.statIcon];
     if (rows) element.innerHTML = statIconSvg(rows);
   });
+}
+
+// Character preview drawn by the FO2 art server, layered the same way as the FO2 Database build planner.
+// The sprite sheet is 3 frames × 4 facings (back, right, front, left); the middle frame is the standing pose.
+const CHARACTER_RENDER_URL = "https://art.fantasyonline2.com/api/character/ss";
+const CHARACTER_BASE_LAYERS = { body: "body-0", eyes: "eyes-standard-blue", hair: "hair-close-black" };
+const CHARACTER_LAYER_SLOTS = ["legs", "chest", "face", "head", "shoulders", "back", "main-hand", "off-hand"];
+const CHARACTER_FACINGS = ["front", "left", "back", "right"];
+const CHARACTER_FACING_ROWS = { back: 0, right: 1, front: 2, left: 3 };
+// Outfit pieces that leave the hair visible, and those that hide weapons while mounted (FO2 Database appearance flags).
+const OUTFIT_SHOWS_HAIR = new Set([
+  "alpha-halo", "armor-legion-helmet", "cosmetic-santa-hat-2023", "cosmetic-santa-hat-2024", "nude-head",
+  "outfit-army-beret", "outfit-bat-crown", "outfit-blobfish", "outfit-brain-jar", "outfit-butterfly-hairclip-green",
+  "outfit-butterfly-hairclip-pink", "outfit-butterfly-hairclip-purple", "outfit-butterfly-hairclip-yellow",
+  "outfit-butterfly-headpiece", "outfit-cactus-blossom", "outfit-candy-corn-head", "outfit-carrot-top",
+  "outfit-cat-ears", "outfit-cat-hat-base", "outfit-cat-hat-black", "outfit-cat-hat-ice", "outfit-cat-hat-skele",
+  "outfit-cat-hat-suave", "outfit-chef-hat", "outfit-common-hat", "outfit-common-hat-feather",
+  "outfit-common-hat-tiger", "outfit-crab-eyes-blue", "outfit-crab-eyes-brown", "outfit-crab-eyes-red",
+  "outfit-cyber-warrior-head", "outfit-dark-halo", "outfit-demon-warrior-head", "outfit-devil-horns",
+  "outfit-dutchmans-cap", "outfit-egg-chick", "outfit-egg-nest", "outfit-elfa-hat", "outfit-elfo-hat",
+  "outfit-floppy-bunny-ears", "outfit-fox-hat", "outfit-frog-cap", "outfit-gnome-cap-blue", "outfit-gnome-cap-red",
+  "outfit-grad-cap", "outfit-gym-bro-head", "outfit-head-elf-hat", "outfit-ice-crown", "outfit-ice-cube",
+  "outfit-infinity-halo", "outfit-jack-hat", "outfit-lei-headband", "outfit-leprechaun-hat", "outfit-lifeguard-head",
+  "outfit-lumber-lord-helmet", "outfit-molten-crown", "outfit-new-years-2025-hat", "outfit-new-years-2026-hat",
+  "outfit-owl-head", "outfit-pot-head", "outfit-princess-crown", "outfit-propeller-hat", "outfit-ps-coral-crown",
+  "outfit-ps-first-mate-cap", "outfit-ps-naval-officer-hat", "outfit-ps-pirate-headband", "outfit-rams-horns",
+  "outfit-reindeer-starter-kit", "outfit-sand-castle-head", "outfit-sandwitch-hat", "outfit-santa-hat-black",
+  "outfit-skunk-hat", "outfit-snowglobe", "outfit-sombrero", "outfit-spudling-sprout", "outfit-squirrel-head",
+  "outfit-straw-hat", "outfit-tiki-mask", "outfit-viking-helmet", "outfit-witch-hat", "outfit-wizard-cap"
+]);
+const OUTFIT_SUPPRESSES_MOUNT = new Set(["mount-nude"]);
+const SPRITE_RENAMES = { "item-bonko-ticket-basic-icon": "item-bonko-ticket-basic", "item-bonko-ticket-jackpot-icon": "item-bonko-ticket-jackpot", "item-bonko-ticket-icon": "item-bonko-ticket" };
+
+function itemSprite(slug, entry = null) {
+  const url = entry?.image_url || state.itemImages.get(slug) || "";
+  const match = /\/items\/([a-z0-9-]+)-icon\.png$/.exec(url);
+  if (!match) return null;
+  const sprite = SPRITE_RENAMES[match[1]] || match[1].replace(/^outfit-octohydro-/, "outfit-octohydra-");
+  return /^[a-z0-9-]+$/.test(sprite) ? sprite : null;
+}
+
+// Returns the render URL, or null while any worn item's sprite is still unknown.
+function characterRenderUrl(equipment) {
+  const equipped = new Map(equipment.filter(entry => !Number(entry.slot_index || 0)).map(entry => [entry.slot, entry.item_slug]));
+  let pending = false;
+  const layerFor = slot => {
+    const outfit = state.outfit[slotKey(`outfit-${slot}`, 0)];
+    const outfitSlug = outfit?.slug || outfit?.item_slug;
+    const slug = outfitSlug || equipped.get(slot);
+    if (!slug) return null;
+    const sprite = itemSprite(slug, outfitSlug ? outfit : null);
+    if (!sprite) { pending = true; return null; }
+    return { sprite, outfit: Boolean(outfitSlug), itemType: state.itemTypes.get(slug) };
+  };
+  const head = layerFor("head");
+  const mount = layerFor("mount");
+  const mounted = Boolean(mount && !OUTFIT_SUPPRESSES_MOUNT.has(mount.sprite));
+  const layers = [CHARACTER_BASE_LAYERS.body, CHARACTER_BASE_LAYERS.eyes];
+  if (!head || (head.outfit && OUTFIT_SHOWS_HAIR.has(head.sprite))) layers.push(CHARACTER_BASE_LAYERS.hair);
+  for (const slot of CHARACTER_LAYER_SLOTS) {
+    if (mounted && (slot === "main-hand" || slot === "off-hand")) continue;
+    const layer = slot === "head" ? head : layerFor(slot);
+    if (!layer) continue;
+    if (slot === "back") layers.push(`${layer.sprite}!2`);
+    else if (slot === "off-hand") layers.push(`${layer.sprite}!1`);
+    else if (slot === "main-hand") layers.push(`${layer.sprite}!${!layer.outfit && layer.itemType === "Bow" ? 1 : 0}`);
+    else layers.push(layer.sprite);
+  }
+  if (pending) return null;
+  const figure = mounted ? `${mount.sprite}-u_${layers.join("_")}_${mount.sprite}-a` : layers.join("_");
+  return `${CHARACTER_RENDER_URL}?${new URLSearchParams({ f: figure })}`;
+}
+
+function characterViewMarkup() {
+  return `<div class="character-view" role="img" aria-label="Character preview">
+    <div class="character-sprite"></div>
+    <div class="character-rotate"><button type="button" data-rotate-character="-1" aria-label="Rotate character left" title="Rotate left">⟲</button><button type="button" data-rotate-character="1" aria-label="Rotate character right" title="Rotate right">⟳</button></div>
+  </div>`;
+}
+
+function paintCharacterView() {
+  const sprite = $("#loadout-equipment .character-sprite");
+  if (!sprite) return;
+  const { shownUrl, facing } = state.character;
+  sprite.style.backgroundImage = shownUrl ? `url("${shownUrl}")` : "none";
+  sprite.style.backgroundPosition = `50% ${CHARACTER_FACING_ROWS[facing] * 100 / 3}%`;
+  sprite.closest(".character-view").classList.toggle("empty", !shownUrl);
+}
+
+// Preload before swapping so the figure never flashes; a failed render leaves the spot empty.
+function updateCharacterView(equipment) {
+  paintCharacterView();
+  const url = characterRenderUrl(equipment);
+  if (!url || url === state.character.requestedUrl) return;
+  state.character.requestedUrl = url;
+  const image = new Image();
+  image.onload = () => { if (state.character.requestedUrl === url) { state.character.shownUrl = url; paintCharacterView(); } };
+  image.onerror = () => { if (state.character.requestedUrl === url) { state.character.shownUrl = null; paintCharacterView(); } };
+  image.src = url;
+}
+
+function rotateCharacter(step) {
+  const index = CHARACTER_FACINGS.indexOf(state.character.facing);
+  state.character.facing = CHARACTER_FACINGS[(index + step + CHARACTER_FACINGS.length) % CHARACTER_FACINGS.length];
+  paintCharacterView();
 }
 
 function renderGameStats(inspection) {
@@ -2669,7 +2779,7 @@ function selectPickerItem(item) {
   if (!context) return;
   const key = slotKey(context.slot, context.index);
   if (context.category === "outfit") {
-    if (item) { state.outfit[key] = item; state.itemNames.set(item.slug, item.name); if (item.image_url) state.itemImages.set(item.slug, item.image_url); } else delete state.outfit[key];
+    if (item) { state.outfit[key] = item; state.itemNames.set(item.slug, item.name); if (item.image_url) state.itemImages.set(item.slug, item.image_url); if (item.item_type) state.itemTypes.set(item.slug, item.item_type); } else delete state.outfit[key];
     store("outfit", JSON.stringify(state.outfit));
     renderSlotBoard(buildFromGuided().equipment);
   } else {
@@ -2679,6 +2789,7 @@ function selectPickerItem(item) {
       build.equipment.push({ slot: context.slot, slot_index: context.index, item_slug: item.slug });
       state.itemNames.set(item.slug, item.name);
       if (item.image_url) state.itemImages.set(item.slug, item.image_url);
+      if (item.item_type) state.itemTypes.set(item.slug, item.item_type);
     }
     $("#build-json").value = pretty(build);
     applyBuildToGuided(build);

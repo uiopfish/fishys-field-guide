@@ -1003,3 +1003,13 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
   .attribute-stepper { grid-template-columns: repeat(2, auto) minmax(60px, 1fr) repeat(2, auto); }
   .attribute-stepper [data-attribute-max] { grid-column: 1 / -1; }
 }
+
+/* Character preview: one 34×50 frame of the art server's 3×4 sprite sheet, scaled with crisp pixels. */
+.character-view { grid-column: 3; grid-row: 1 / 5; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.character-sprite { width: min(102px, 100%); aspect-ratio: 34 / 50; background-repeat: no-repeat; background-size: 300% 400%; image-rendering: pixelated; }
+.character-rotate { display: flex; gap: 14px; }
+.character-rotate button { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 2px solid var(--line-strong); border-radius: 50%; background: rgba(var(--crust-rgb), .55); color: var(--subtext-1); font: 700 17px/1 var(--font-ui); cursor: pointer; }
+.character-rotate button:hover, .character-rotate button:focus-visible { border-color: var(--gold-pale); color: var(--text); }
+.character-view.empty .character-rotate { visibility: hidden; }
+:root[data-yokou-mode="true"] .character-sprite { width: min(85px, 100%); }
+:root[data-yokou-mode="true"] .character-rotate button { width: 26px; height: 26px; font-size: 15px; }
