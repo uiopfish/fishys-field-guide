@@ -404,7 +404,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .button.mini { min-height: 33px; padding: 6px 10px; font-size: 11px; }
 .loadout-editor .collection-heading { flex-wrap: wrap; }
 .build-slots { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
-.build-slots-label { margin-right: 4px; color: var(--faint); font-size: 9px; font-weight: 750; text-transform: uppercase; letter-spacing: .08em; }
 .build-slots button { width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: rgba(var(--crust-rgb), .24); color: var(--muted); cursor: pointer; font: 750 12px var(--font-ui); }
 .build-slots button:hover { border-color: var(--blue); color: var(--text); }
 .build-slots button.saved { color: var(--subtext-1); }
@@ -779,7 +778,7 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
   :root[data-yokou-mode="true"] #build-form > .control-group,
   :root[data-yokou-mode="true"] #build-form > .loadout-editor,
   :root[data-yokou-mode="true"] #build-form > .collection-editor { grid-column: 1 / -1; }
-  :root[data-yokou-mode="true"] #build-form > .guided-grid.two-columns { grid-column: 1; }
+  :root[data-yokou-mode="true"] #build-form > .guided-grid.two-columns { grid-column: 1 / -1; }
   :root[data-yokou-mode="true"] #build-form > .point-budget { grid-column: 2; align-self: end; margin-top: 0; }
   :root[data-yokou-mode="true"] #build-form > .advanced-editor { grid-column: 1; margin: 8px 0 0; }
   :root[data-yokou-mode="true"] #build-form > .live-validation { grid-column: 2; align-self: start; min-width: 0; margin: 8px 0 0; }
@@ -803,17 +802,10 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
   :root[data-yokou-mode="true"] .collection-editor, :root[data-yokou-mode="true"] .loadout-editor { margin-top: 8px; padding-top: 7px; }
   :root[data-yokou-mode="true"] .collection-heading { margin-bottom: 5px; }
   :root[data-yokou-mode="true"] .collection-heading h3 { font-size: 16px; }
-  :root[data-yokou-mode="true"] .character-loadout { padding: 6px; }
-  :root[data-yokou-mode="true"] .character-loadout .loadout-tabs { margin-bottom: 5px; }
-  :root[data-yokou-mode="true"] .loadout-tabs button { min-height: 31px; padding: 3px; }
-  :root[data-yokou-mode="true"] #panel-build .equipment-board { min-width: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, 62px); gap: 4px; }
-  :root[data-yokou-mode="true"] #panel-build .implants-board { max-width: none; grid-template-columns: repeat(6, minmax(0, 1fr)); padding-block: 0; }
-  :root[data-yokou-mode="true"] #panel-build .equipment-board > .equipment-slot,
-  :root[data-yokou-mode="true"] #panel-build .implants-board > .equipment-slot { grid-column: auto; grid-row: auto; }
-  :root[data-yokou-mode="true"] .character-loadout .equipment-slot { min-height: 62px; padding: 3px; gap: 2px; overflow: hidden; }
-  :root[data-yokou-mode="true"] .character-loadout .slot-icon { width: 28px; height: 28px; font-size: 14px; }
-  :root[data-yokou-mode="true"] .character-loadout .slot-label { font-size: 9px; line-height: 1.1; }
-  :root[data-yokou-mode="true"] .character-loadout .slot-item { font-size: 8px; line-height: 1.1; }
+  :root[data-yokou-mode="true"] .game-window { --slot: 42px; --figure: 112px; padding: 6px 8px 8px; }
+  :root[data-yokou-mode="true"] .game-window .loadout-tabs { margin-bottom: 6px; }
+  :root[data-yokou-mode="true"] .game-stats { margin-top: 8px; }
+  :root[data-yokou-mode="true"] .game-panel { padding: 5px 8px; }
   :root[data-yokou-mode="true"] .active-set-card { gap: 8px; padding: 7px 9px; }
   :root[data-yokou-mode="true"] .active-set-identity > strong { font-size: 16px; }
   :root[data-yokou-mode="true"] .active-set-tier > small { margin-bottom: 4px; }
@@ -933,4 +925,81 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Character window laid out like the in-game panel: build tabs, icon slots around the character, stats underneath. */
+.game-window { --slot: 52px; --figure: 132px; max-width: 470px; margin-inline: auto; padding: 8px 10px 10px; border: 2px solid var(--line-strong); border-radius: 6px; background: linear-gradient(rgba(var(--crust-rgb), .55), rgba(var(--crust-rgb), .3)); box-shadow: inset 0 0 0 1px rgba(var(--crust-rgb), .7); }
+.game-window-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.game-window-title { margin: 0; color: var(--text); font: 750 13px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; }
+.game-window-title #game-window-progression { color: var(--gold-pale); }
+.game-window .build-slots { gap: 3px; }
+.game-window .build-slots button { width: 24px; height: 24px; border-radius: 3px; font-size: 11px; }
+.game-window .loadout-tabs { display: flex; gap: 4px; margin-bottom: 10px; border-bottom: 2px solid var(--line-strong); }
+.game-window .loadout-tabs button { flex: 1 1 0; min-height: 0; padding: 5px 8px 4px; border: 1px solid var(--line); border-bottom: 0; border-radius: 4px 4px 0 0; background: rgba(var(--crust-rgb), .4); color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.game-window .loadout-tabs button span { display: inline; margin-left: 3px; font-size: 9px; letter-spacing: 0; }
+.game-window .loadout-tabs button[aria-selected="true"] { border-color: var(--line-strong); background: rgba(var(--blue-rgb), .2); color: var(--text); }
+
+.game-window .slot-board { gap: 6px; justify-content: center; }
+.game-window .equipment-slot { position: relative; width: var(--slot); height: var(--slot); min-height: 0; padding: 0; gap: 0; border: 2px solid var(--line-strong); border-radius: 4px; background: rgba(var(--crust-rgb), .65); box-shadow: inset 0 0 0 1px rgba(var(--crust-rgb), .9); }
+.game-window .equipment-slot.equipped { border-color: rgba(var(--blue-rgb), .55); }
+.game-window .equipment-slot:hover, .game-window .equipment-slot:focus-visible { border-color: var(--gold-pale); }
+.game-window .slot-icon { width: calc(var(--slot) - 10px); height: calc(var(--slot) - 10px); border: 0; background: none; color: var(--faint); font-size: 14px; }
+.game-window .equipment-slot:not(.equipped) .slot-icon { display: none; }
+.game-window .slot-label { padding: 2px; color: var(--faint); font-size: 8px; font-weight: 700; line-height: 1.05; text-transform: uppercase; letter-spacing: .03em; }
+.game-window .equipment-slot.equipped .slot-label, .game-window .slot-item { display: none; }
+
+.game-window .equipment-board { min-width: 0; grid-template-columns: var(--slot) var(--slot) minmax(72px, var(--figure)) var(--slot) var(--slot); grid-template-rows: repeat(3, var(--slot)) calc(var(--slot) + 12px); }
+.game-window .equipment-board .slot-ring.slot-index-0, .game-window .equipment-board .slot-trinket.slot-index-0, .game-window .equipment-board .slot-relic, .game-window .equipment-board .slot-guild { grid-column: 4; }
+.game-window .equipment-board .slot-ring.slot-index-1, .game-window .equipment-board .slot-trinket.slot-index-1, .game-window .equipment-board .slot-mount, .game-window .equipment-board .slot-faction { grid-column: 5; }
+.game-window .equipment-board .slot-main-hand, .game-window .equipment-board .slot-off-hand, .game-window .equipment-board .slot-guild, .game-window .equipment-board .slot-faction { align-self: end; }
+.character-figure { grid-column: 3; grid-row: 1 / 5; display: grid; place-items: center; }
+.character-figure svg { width: 70%; max-height: 100%; fill: rgba(var(--lavender-rgb), .16); stroke: rgba(var(--lavender-rgb), .32); stroke-width: 1.5; }
+.game-window .implants-board { max-width: none; grid-template-columns: repeat(3, var(--slot)); grid-template-rows: repeat(3, var(--slot)); padding-block: calc(var(--slot) / 2 + 6px); }
+.game-window .outfit-board { grid-template-columns: repeat(5, var(--slot)); grid-auto-rows: var(--slot); padding-block: var(--slot); }
+
+.game-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
+.game-panel { margin: 0; padding: 7px 10px; border: 2px solid var(--line-strong); border-radius: 4px; background: rgba(var(--crust-rgb), .55); }
+.game-stat, .game-attribute { display: flex; align-items: center; gap: 7px; min-height: 25px; font-size: 12px; }
+.game-stat dt, .game-stat-name { display: flex; align-items: center; gap: 7px; color: var(--subtext-1); font-weight: 650; }
+.game-stat dd { margin: 0 0 0 auto; color: var(--text); font-variant-numeric: tabular-nums; font-weight: 650; text-align: right; white-space: nowrap; }
+.game-stat-icon { width: 9px; height: 9px; flex: 0 0 auto; border-radius: 2px; background: var(--overlay-1); transform: rotate(45deg); }
+.stat-armor .game-stat-icon { background: var(--sapphire); }
+.stat-damage .game-stat-icon { background: var(--text); }
+.stat-attack-power .game-stat-icon { background: var(--peach); }
+.stat-attack-speed .game-stat-icon { background: var(--yellow); }
+.stat-critical .game-stat-icon { background: var(--red); }
+.stat-dodge .game-stat-icon { background: var(--teal); }
+.attr-stamina { --attr: var(--green); }
+.attr-strength { --attr: var(--red); }
+.attr-agility { --attr: var(--blue); }
+.attr-intellect { --attr: var(--mauve); }
+.game-attribute .game-stat-icon { background: var(--attr); }
+.game-attribute strong { margin-left: auto; color: var(--attr); font-variant-numeric: tabular-nums; font-weight: 750; }
+.game-plus { width: 22px; height: 22px; flex: 0 0 auto; display: grid; place-items: center; padding: 0; border: 2px solid var(--line-strong); border-radius: 3px; background: rgba(var(--blue-rgb), .16); color: var(--text); font: 800 14px/1 var(--font-ui); cursor: pointer; }
+.game-plus:hover, .game-plus:focus-visible { border-color: var(--gold-pale); background: rgba(var(--blue-rgb), .3); }
+.game-points { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.game-points output { min-width: 96px; padding: 3px 10px; border: 2px solid var(--line-strong); border-radius: 4px; background: rgba(var(--crust-rgb), .7); color: var(--green); font: 750 15px var(--font-ui); font-variant-numeric: tabular-nums; text-align: center; }
+.game-points.overspent output { border-color: rgba(var(--red-rgb), .6); color: var(--red); }
+.game-reset { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 2px solid rgba(var(--red-rgb), .7); border-radius: 4px; background: rgba(var(--red-rgb), .22); color: var(--red); cursor: pointer; }
+.game-reset:hover, .game-reset:focus-visible { background: rgba(var(--red-rgb), .38); color: var(--text); }
+.game-reset svg { width: 16px; height: 16px; }
+
+#attribute-dialog { width: min(420px, calc(100% - 30px)); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--text); background: var(--base); }
+#attribute-dialog::backdrop { background: rgba(var(--shadow-rgb), .7); backdrop-filter: blur(5px); }
+.attribute-budget { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 16px; }
+.attribute-budget > div { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: rgba(var(--crust-rgb), .26); }
+.attribute-budget dt { color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.attribute-budget dd { margin: 2px 0 0; font: 500 19px var(--font-display); }
+#attribute-form label { display: block; margin-bottom: 6px; color: var(--subtext-1); font-size: 12px; font-weight: 700; }
+#attribute-form label small { color: var(--faint); font-weight: 500; }
+.attribute-stepper { display: grid; grid-template-columns: auto auto minmax(70px, 1fr) auto auto auto; gap: 5px; }
+.attribute-stepper input { min-width: 0; text-align: center; font-size: 16px; font-weight: 700; }
+.attribute-actions { display: flex; flex-direction: row-reverse; gap: 8px; margin-top: 18px; }
+
+@media (max-width: 520px) {
+  .game-window { --slot: 44px; padding-inline: 6px; }
+  .game-window .equipment-board { grid-template-columns: var(--slot) var(--slot) minmax(48px, 1fr) var(--slot) var(--slot); gap: 5px; }
+  .game-stats { grid-template-columns: 1fr; }
+  .attribute-stepper { grid-template-columns: repeat(2, auto) minmax(60px, 1fr) repeat(2, auto); }
+  .attribute-stepper [data-attribute-max] { grid-column: 1 / -1; }
 }

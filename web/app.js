@@ -74,6 +74,7 @@ const state = {
   loadingSkills: new Set(),
   activeSkills: { buffs: Array(5).fill(null), pet: null },
   buildSlots: { active: 1, slots: {} },
+  attributeDialog: null,
   buildInspection: null,
   buildInspectionBuild: null,
   compare: { a: null, b: { source: "current" }, pinned: null, cache: new Map() },
@@ -1573,6 +1574,7 @@ async function inspectBuildLive() {
     status.textContent = errors.length ? `${errors.length} validation ${errors.length === 1 ? "error" : "errors"}` : unresolved.length ? `Valid · ${unresolved.length} unresolved` : "Build valid · Live";
     status.parentElement.classList.toggle("invalid", errors.length > 0);
     renderActiveSetSummary(inspection.active_set_tiers || []);
+    renderGameStats(inspection);
     renderBuildView();
   } catch (error) {
     status.textContent = "Validation unavailable";
@@ -1646,6 +1648,8 @@ function updatePointBudget(build, finalAttributes = null) {
   $("#points-spent").textContent = spent.toLocaleString();
   $("#points-unassigned").textContent = unassigned.toLocaleString();
   $("#point-budget").classList.toggle("overspent", unassigned < 0);
+  $("#game-window-level").textContent = `Level ${level.toLocaleString()}`;
+  $("#game-window-progression").textContent = humanize(build.progression || "spawn");
   for (const attribute of ALLOCATED_ATTRIBUTES) {
     $(`#build-${attribute}`).max = Math.max(0, budget - (spent - values[attribute]));
     const fallback = 20 + values[attribute];
@@ -1692,7 +1696,7 @@ function slotButton(config, selected, category) {
 
 function renderSlotBoard(equipment = []) {
   const byKey = new Map(equipment.map(entry => [slotKey(entry.slot, Number(entry.slot_index || 0)), entry]));
-  $("#loadout-equipment").innerHTML = EQUIPMENT_SLOTS.map(config => slotButton(config, byKey.get(slotKey(config[0], config[1])), "equipment")).join("");
+  $("#loadout-equipment").innerHTML = EQUIPMENT_SLOTS.map(config => slotButton(config, byKey.get(slotKey(config[0], config[1])), "equipment")).join("") + CHARACTER_FIGURE;
   $("#loadout-implants").innerHTML = IMPLANT_SLOTS.map(config => slotButton(config, byKey.get(slotKey(config[0], config[1])), "implants")).join("");
   $("#loadout-outfit").innerHTML = OUTFIT_SLOTS.map(config => slotButton(config, state.outfit[slotKey(config[0], config[1])], "outfit")).join("");
   $("#equipment-count").textContent = `${equipment.filter(entry => !entry.slot.startsWith("implant-")).length}/16`;
@@ -2017,6 +2021,77 @@ function renderGrindingLeaderboard(container, data) {
     $("#grind-leaderboard-metric").value = button.dataset.rankMetric;
     $("#grind-form").requestSubmit();
   }));
+}
+
+const CHARACTER_FIGURE = `<div class="character-figure" aria-hidden="true"><svg viewBox="0 0 64 96"><circle cx="32" cy="17" r="12"/><path d="M14 40c0-7 6-12 13-12h10c7 0 13 5 13 12v20h-7v32H34V66h-4v26h-9V60h-7z"/></svg></div>`;
+
+function renderGameStats(inspection) {
+  const derived = inspection?.confirmed_derived_stats || {};
+  const number = value => value == null ? "—" : formatValue(value);
+  const percent = value => value == null ? "—" : `${formatValue(value)} %`;
+  const values = {
+    armor: number(derived.armor),
+    damage: derived.panel_damage_min == null ? "—" : `(${formatValue(derived.panel_damage_min)}–${formatValue(derived.panel_damage_max)})`,
+    "attack-power": number(derived.attack_power),
+    "attack-speed": derived.attack_interval_seconds == null ? "—" : Number(derived.attack_interval_seconds).toFixed(2),
+    critical: percent(derived.displayed_crit_percent),
+    dodge: percent(derived.displayed_dodge_percent)
+  };
+  for (const [key, value] of Object.entries(values)) $(`#game-stat-${key}`).textContent = value;
+}
+
+function attributeLimits(attribute) {
+  const build = buildFromGuided();
+  const allocated = build.allocated || {};
+  const spent = ALLOCATED_ATTRIBUTES.reduce((sum, name) => sum + (Number(allocated[name]) || 0), 0);
+  const budget = allocationBudget(build.level, build.progression || "spawn");
+  return { budget, others: spent - (Number(allocated[attribute]) || 0), current: Number(allocated[attribute]) || 0 };
+}
+
+function attributeDialogValue() {
+  const { attribute } = state.attributeDialog || {};
+  if (!attribute) return 0;
+  const { budget, others } = attributeLimits(attribute);
+  const value = Math.trunc(Number($("#attribute-dialog-input").value) || 0);
+  return Math.min(Math.max(0, value), Math.max(0, budget - others));
+}
+
+function updateAttributeDialogRemaining() {
+  const { attribute } = state.attributeDialog || {};
+  if (!attribute) return;
+  const { budget, others } = attributeLimits(attribute);
+  $("#attribute-dialog-remaining").textContent = (budget - others - attributeDialogValue()).toLocaleString();
+}
+
+function openAttributeDialog(attribute) {
+  const { budget, others, current } = attributeLimits(attribute);
+  const max = Math.max(0, budget - others);
+  state.attributeDialog = { attribute };
+  const input = $("#attribute-dialog-input");
+  $("#attribute-dialog-title").textContent = humanize(attribute);
+  $("#attribute-dialog-name").textContent = humanize(attribute);
+  $("#attribute-dialog-max").textContent = `(0–${max.toLocaleString()})`;
+  input.max = max;
+  input.value = current;
+  updateAttributeDialogRemaining();
+  $("#attribute-dialog").showModal();
+  input.select();
+}
+
+function applyAttributeDialog() {
+  const { attribute } = state.attributeDialog || {};
+  if (!attribute) return;
+  $(`#build-${attribute}`).value = attributeDialogValue();
+  syncBuildFromGuided(attribute);
+}
+
+function resetAttributes() {
+  const build = buildFromGuided();
+  if (!ALLOCATED_ATTRIBUTES.some(attribute => Number(build.allocated?.[attribute]) > 0)) return;
+  if (!window.confirm("Reset all stat points for this build?")) return;
+  for (const attribute of ALLOCATED_ATTRIBUTES) $(`#build-${attribute}`).value = 0;
+  syncBuildFromGuided();
+  toast("Stat points reset");
 }
 
 const BUILD_SLOT_COUNT = 5;
@@ -2498,6 +2573,17 @@ async function initEditors() {
   }
   $("#build-progression").addEventListener("input", () => { syncBuildFromGuided(); applyBuildToGuided(buildFromGuided()); });
   $$('[data-loadout-tab]').forEach(button => button.addEventListener("click", () => setLoadoutTab(button.dataset.loadoutTab)));
+  $$('[data-attribute-edit]').forEach(button => button.addEventListener("click", () => openAttributeDialog(button.dataset.attributeEdit)));
+  $("#reset-attributes").addEventListener("click", resetAttributes);
+  $("#attribute-dialog-input").addEventListener("input", updateAttributeDialogRemaining);
+  $$('[data-attribute-step]').forEach(button => button.addEventListener("click", () => {
+    const input = $("#attribute-dialog-input");
+    input.value = Math.max(0, Math.min(Number(input.max), (Math.trunc(Number(input.value)) || 0) + Number(button.dataset.attributeStep)));
+    updateAttributeDialogRemaining();
+  }));
+  $("[data-attribute-max]").addEventListener("click", () => { $("#attribute-dialog-input").value = $("#attribute-dialog-input").max; updateAttributeDialogRemaining(); });
+  $$('[data-close-attribute]').forEach(button => button.addEventListener("click", () => $("#attribute-dialog").close("cancel")));
+  $("#attribute-form").addEventListener("submit", () => applyAttributeDialog());
   state.buildSlots = readBuildSlots();
   renderBuildSlots();
   $$('[data-build-slot]').forEach(button => {

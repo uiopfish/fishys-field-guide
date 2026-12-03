@@ -56,7 +56,8 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
       rows: styles.gridTemplateRows.split(" ").length
     };
   });
-  expect(compactEquipmentGrid).toEqual({ columns: 4, rows: 4 });
+  // Two slot columns either side of the character figure, three armor rows plus the weapon row.
+  expect(compactEquipmentGrid).toEqual({ columns: 5, rows: 4 });
   const buffGroupBox = await page.locator(".active-effect-group").first().boundingBox();
   const petGroupBox = await page.locator(".active-effect-group").nth(1).boundingBox();
   expect(Math.abs(buffGroupBox.y - petGroupBox.y)).toBeLessThan(2);
@@ -98,28 +99,43 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
   await expect(page.locator('[data-pick-skill="manhole-manifest-1st-edition-2848"]')).toBeVisible({ timeout: 30000 });
   await page.locator("[data-close-skill-picker]").click();
 
+  // Stat points are set through the in-game style "+" dialog and cleared with the red reset button.
+  const setAttributePoints = async (attribute, value) => {
+    await page.locator(`[data-attribute-edit="${attribute}"]`).click();
+    await expect(page.locator("#attribute-dialog")).toBeVisible();
+    await page.locator("#attribute-dialog-input").fill(String(value));
+    await page.locator('#attribute-dialog [value="apply"]').click();
+    await expect(page.locator("#attribute-dialog")).toBeHidden();
+  };
+  page.once("dialog", dialog => dialog.accept());
   await page.locator("#build-progression").selectOption("spawn");
   await page.locator("#build-level").fill("1");
+  await page.locator("#reset-attributes").click();
   for (const attribute of ["stamina", "strength", "agility", "intellect"]) {
-    await page.locator(`#build-${attribute}`).fill("0");
+    await expect(page.locator(`#build-${attribute}`)).toHaveValue("0");
   }
-  await page.locator("#build-stamina").fill("3");
+  await expect(page.locator("#points-unassigned")).toHaveText("2");
+
+  await setAttributePoints("stamina", 3);
   await expect(page.locator("#build-stamina")).toHaveValue("2");
   await expect(page.locator("#points-unassigned")).toHaveText("0");
   await expect(page.locator("#build-total-stamina")).toHaveText("22");
 
-  await page.locator("#build-stamina").fill("-1");
+  await setAttributePoints("stamina", -1);
   await expect(page.locator("#build-stamina")).toHaveValue("0");
   await expect(page.locator("#build-total-stamina")).toHaveText("20");
 
-  await page.locator("#build-stamina").fill("2");
-  await page.locator("#build-strength").fill("1");
+  await setAttributePoints("stamina", 2);
+  await page.locator('[data-attribute-edit="strength"]').click();
+  await expect(page.locator("#attribute-dialog-input")).toHaveAttribute("max", "0");
+  await page.locator("[data-attribute-step='1']").click();
+  await expect(page.locator("#attribute-dialog-input")).toHaveValue("0");
+  await page.locator("#attribute-dialog [data-close-attribute]").last().click();
   await expect(page.locator("#build-strength")).toHaveValue("0");
-  await expect(page.locator("#build-strength")).toHaveAttribute("max", "0");
 
   await page.locator("#build-level").fill("10");
-  await page.locator("#build-stamina").fill("15");
-  await page.locator("#build-strength").fill("5");
+  await setAttributePoints("stamina", 15);
+  await setAttributePoints("strength", 5);
   await page.locator("#build-level").fill("1");
   await expect(page.locator("#build-stamina")).toHaveValue("2");
   await expect(page.locator("#build-strength")).toHaveValue("0");

@@ -118,28 +118,39 @@
             <div class="field"><label for="build-level">Level</label><input id="build-level" type="number" min="1" step="1"></div>
             <div class="field"><label for="build-progression">Progression</label><select id="build-progression"><option value="spawn">Spawn</option><option value="rebirth">Rebirth</option><option value="ascension">Ascension</option></select></div>
           </div>
-          <div class="point-budget" id="point-budget" aria-live="polite">
-            <div><span>Available</span><strong id="points-budget">2</strong></div>
-            <div><span>Assigned</span><strong id="points-spent">0</strong></div>
-            <div class="unassigned"><span>Unassigned</span><strong id="points-unassigned">2</strong></div>
-          </div>
-          <fieldset class="control-group"><legend>Attributes</legend><div class="guided-grid four-columns">
-            <div class="attribute-control"><div><span>Stamina</span><strong id="build-total-stamina">20</strong></div><label for="build-stamina">Allocated points</label><input id="build-stamina" type="number" min="0" step="1"></div>
-            <div class="attribute-control"><div><span>Strength</span><strong id="build-total-strength">20</strong></div><label for="build-strength">Allocated points</label><input id="build-strength" type="number" min="0" step="1"></div>
-            <div class="attribute-control"><div><span>Agility</span><strong id="build-total-agility">20</strong></div><label for="build-agility">Allocated points</label><input id="build-agility" type="number" min="0" step="1"></div>
-            <div class="attribute-control"><div><span>Intellect</span><strong id="build-total-intellect">20</strong></div><label for="build-intellect">Allocated points</label><input id="build-intellect" type="number" min="0" step="1"></div>
-          </div></fieldset>
           <section class="loadout-editor" aria-labelledby="equipment-heading">
-            <div class="collection-heading"><div><h3 id="equipment-heading">Character window</h3><p>Choose a slot to search compatible items</p></div><div class="build-slots" role="radiogroup" aria-label="Saved build"><span class="build-slots-label" aria-hidden="true">Build</span><button type="button" role="radio" aria-checked="true" data-build-slot="1" aria-label="Build 1">1</button><button type="button" role="radio" aria-checked="false" data-build-slot="2" aria-label="Build 2">2</button><button type="button" role="radio" aria-checked="false" data-build-slot="3" aria-label="Build 3">3</button><button type="button" role="radio" aria-checked="false" data-build-slot="4" aria-label="Build 4">4</button><button type="button" role="radio" aria-checked="false" data-build-slot="5" aria-label="Build 5">5</button></div></div>
-            <div class="character-loadout">
+            <div class="character-loadout game-window">
+              <header class="game-window-bar">
+                <h3 id="equipment-heading" class="game-window-title"><span class="sr-only">Character window · </span><span id="game-window-level">Level 1</span> <span id="game-window-progression">Spawn</span></h3>
+                <div class="build-slots" role="radiogroup" aria-label="Saved build"><button type="button" role="radio" aria-checked="true" data-build-slot="1" aria-label="Build 1">1</button><button type="button" role="radio" aria-checked="false" data-build-slot="2" aria-label="Build 2">2</button><button type="button" role="radio" aria-checked="false" data-build-slot="3" aria-label="Build 3">3</button><button type="button" role="radio" aria-checked="false" data-build-slot="4" aria-label="Build 4">4</button><button type="button" role="radio" aria-checked="false" data-build-slot="5" aria-label="Build 5">5</button></div>
+              </header>
               <div class="loadout-tabs" role="tablist" aria-label="Loadout category">
-                <button type="button" role="tab" aria-selected="true" data-loadout-tab="equipment">Equipment <span id="equipment-count">0/16</span></button>
-                <button type="button" role="tab" aria-selected="false" data-loadout-tab="implants" id="implants-tab" hidden>Implants <span id="implant-count">0/6</span></button>
+                <button type="button" role="tab" aria-selected="true" data-loadout-tab="equipment">Equip <span id="equipment-count">0/16</span></button>
+                <button type="button" role="tab" aria-selected="false" data-loadout-tab="implants" id="implants-tab" hidden>Implant <span id="implant-count">0/6</span></button>
                 <button type="button" role="tab" aria-selected="false" data-loadout-tab="outfit">Outfit <span id="outfit-count">0/10</span></button>
               </div>
               <div id="loadout-equipment" class="slot-board equipment-board" data-loadout-panel="equipment"></div>
-              <div id="loadout-outfit" class="slot-board outfit-board" data-loadout-panel="outfit" hidden></div>
               <div id="loadout-implants" class="slot-board implants-board" data-loadout-panel="implants" hidden></div>
+              <div id="loadout-outfit" class="slot-board outfit-board" data-loadout-panel="outfit" hidden></div>
+              <div class="game-stats">
+                <dl class="game-panel game-combat-stats" aria-label="Combat stats">
+                  <div class="game-stat stat-armor"><dt><span class="game-stat-icon" aria-hidden="true"></span>Armor:</dt><dd id="game-stat-armor">—</dd></div>
+                  <div class="game-stat stat-damage"><dt><span class="game-stat-icon" aria-hidden="true"></span>Damage:</dt><dd id="game-stat-damage">—</dd></div>
+                  <div class="game-stat stat-attack-power"><dt><span class="game-stat-icon" aria-hidden="true"></span>ATK Power:</dt><dd id="game-stat-attack-power">—</dd></div>
+                  <div class="game-stat stat-attack-speed"><dt><span class="game-stat-icon" aria-hidden="true"></span>ATK Speed:</dt><dd id="game-stat-attack-speed">—</dd></div>
+                  <div class="game-stat stat-critical"><dt><span class="game-stat-icon" aria-hidden="true"></span>Critical:</dt><dd id="game-stat-critical">—</dd></div>
+                  <div class="game-stat stat-dodge"><dt><span class="game-stat-icon" aria-hidden="true"></span>Dodge:</dt><dd id="game-stat-dodge">—</dd></div>
+                </dl>
+                <div class="game-attributes" role="group" aria-label="Attributes">
+                  <div class="game-panel">
+                <div class="game-attribute attr-stamina"><span class="game-stat-icon" aria-hidden="true"></span><span class="game-stat-name">Stamina:</span><strong id="build-total-stamina">20</strong><button type="button" class="game-plus" data-attribute-edit="stamina" aria-label="Set Stamina points">+</button><input id="build-stamina" type="number" min="0" step="1" hidden></div>
+                <div class="game-attribute attr-strength"><span class="game-stat-icon" aria-hidden="true"></span><span class="game-stat-name">Strength:</span><strong id="build-total-strength">20</strong><button type="button" class="game-plus" data-attribute-edit="strength" aria-label="Set Strength points">+</button><input id="build-strength" type="number" min="0" step="1" hidden></div>
+                <div class="game-attribute attr-agility"><span class="game-stat-icon" aria-hidden="true"></span><span class="game-stat-name">Agility:</span><strong id="build-total-agility">20</strong><button type="button" class="game-plus" data-attribute-edit="agility" aria-label="Set Agility points">+</button><input id="build-agility" type="number" min="0" step="1" hidden></div>
+                <div class="game-attribute attr-intellect"><span class="game-stat-icon" aria-hidden="true"></span><span class="game-stat-name">Intellect:</span><strong id="build-total-intellect">20</strong><button type="button" class="game-plus" data-attribute-edit="intellect" aria-label="Set Intellect points">+</button><input id="build-intellect" type="number" min="0" step="1" hidden></div>
+                  </div>
+                  <div class="game-points" id="point-budget"><output id="points-unassigned" aria-label="Unassigned stat points">0</output><button type="button" class="game-reset" id="reset-attributes" aria-label="Reset all stat points" title="Reset all stat points"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 2 6.5 6 10V7.6h3.5a2.4 2.4 0 0 1 0 4.8H7V14h2.5a4 4 0 0 0 0-8H6z" fill="currentColor"/></svg></button></div>
+                </div>
+              </div>
             </div>
           </section>
           <section class="collection-editor active-set-editor" aria-label="Active set">
@@ -235,6 +246,25 @@
       <div class="picker-search"><label for="skill-picker-search" id="skill-picker-search-label">Search buff skills</label><input id="skill-picker-search" type="search" placeholder="Search buff skills by name or rank…" autocomplete="off"><span id="skill-picker-count" aria-live="polite"></span></div>
       <div id="skill-picker-results" class="picker-results" aria-live="polite"></div>
     </div>
+  </dialog>
+
+  <dialog id="attribute-dialog" aria-labelledby="attribute-dialog-title">
+    <form method="dialog" class="dialog-shell attribute-shell" id="attribute-form" novalidate>
+      <header class="dialog-header"><div><p class="eyebrow">Stat points</p><h2 id="attribute-dialog-title">Stamina</h2></div><button class="close-button" type="button" data-close-attribute aria-label="Close stat points">×</button></header>
+      <div class="dialog-content">
+        <dl class="attribute-budget"><div><dt>Available</dt><dd id="points-budget">2</dd></div><div><dt>Assigned</dt><dd id="points-spent">0</dd></div><div><dt>Left after</dt><dd id="attribute-dialog-remaining">2</dd></div></dl>
+        <label for="attribute-dialog-input">Points in <span id="attribute-dialog-name">Stamina</span> <small id="attribute-dialog-max"></small></label>
+        <div class="attribute-stepper">
+          <button type="button" class="button mini secondary" data-attribute-step="-10">−10</button>
+          <button type="button" class="button mini secondary" data-attribute-step="-1">−1</button>
+          <input id="attribute-dialog-input" type="number" min="0" step="1" inputmode="numeric">
+          <button type="button" class="button mini secondary" data-attribute-step="1">+1</button>
+          <button type="button" class="button mini secondary" data-attribute-step="10">+10</button>
+          <button type="button" class="button mini secondary" data-attribute-max>Max</button>
+        </div>
+        <div class="attribute-actions"><button class="button" type="submit" value="apply">Apply</button><button class="button secondary" type="button" data-close-attribute>Cancel</button></div>
+      </div>
+    </form>
   </dialog>
 
   <dialog id="compare-dialog" aria-labelledby="compare-dialog-title">
