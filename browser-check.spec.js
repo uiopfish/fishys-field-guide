@@ -101,12 +101,17 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
   await expect(page.locator('[data-pick-skill="manhole-manifest-1st-edition-2848"]')).toBeVisible({ timeout: 30000 });
   await page.locator("[data-close-skill-picker]").click();
 
-  // Stat points are set through the in-game style "+" dialog and cleared with the red reset button.
-  const setAttributePoints = async (attribute, value) => {
+  // Stat points are added through the in-game style "Add <stat>" dialog and cleared with the red reset button.
+  // The dialog edits the new total (current total » new total); Apply names the change and is off at zero.
+  const setAttributePoints = async (attribute, allocatedTarget) => {
     await page.locator(`[data-attribute-edit="${attribute}"]`).click();
     await expect(page.locator("#attribute-dialog")).toBeVisible();
-    await page.locator("#attribute-dialog-input").fill(String(value));
-    await page.locator('#attribute-dialog [value="apply"]').click();
+    const allocated = Number(await page.locator(`#build-${attribute}`).inputValue());
+    const total = Number((await page.locator("#attribute-dialog-current").textContent()).replace(/,/g, ""));
+    await page.locator("#attribute-dialog-input").fill(String(total + allocatedTarget - allocated));
+    const apply = page.locator("#attribute-dialog-apply");
+    if (await apply.isEnabled()) await apply.click();
+    else await page.locator("#attribute-dialog [data-close-attribute]").last().click();
     await expect(page.locator("#attribute-dialog")).toBeHidden();
   };
   page.on("dialog", dialog => { throw new Error(`Unexpected native dialog: ${dialog.message()}`); });
@@ -126,21 +131,45 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
     await expect(page.locator(`#build-${attribute}`)).toHaveValue("0");
   }
   await expect(page.locator("#points-unassigned")).toHaveText("2");
+  await expect(page.locator("#build-total-stamina")).toHaveText("20");
 
-  await setAttributePoints("stamina", 3);
+  // Game-style controls: available points, current » new total, +N / Max, and "Apply (+N)".
+  await page.locator('[data-attribute-edit="stamina"]').click();
+  await expect(page.locator("#attribute-dialog-title")).toHaveText("Add Stamina");
+  await expect(page.locator("#attribute-dialog-available")).toHaveText("2");
+  await expect(page.locator("#attribute-dialog-current")).toHaveText("20");
+  await expect(page.locator("#attribute-dialog-input")).toHaveValue("20");
+  await expect(page.locator("#attribute-dialog-apply")).toBeDisabled();
+  await page.locator("#attribute-dialog .attribute-quick [data-attribute-step='1']").click();
+  await expect(page.locator("#attribute-dialog-input")).toHaveValue("21");
+  await expect(page.locator("#attribute-dialog-apply")).toHaveText("Apply (+1)");
+  await page.locator("#attribute-dialog [data-attribute-max]").click();
+  await expect(page.locator("#attribute-dialog-input")).toHaveValue("22");
+  await expect(page.locator("#attribute-dialog-apply")).toHaveText("Apply (+2)");
+  await expect(page.locator("#attribute-dialog .attribute-quick [data-attribute-step='10']")).toBeDisabled();
+  await page.locator("#attribute-dialog-apply").click();
+  await expect(page.locator("#attribute-dialog")).toBeHidden();
   await expect(page.locator("#build-stamina")).toHaveValue("2");
   await expect(page.locator("#points-unassigned")).toHaveText("0");
   await expect(page.locator("#build-total-stamina")).toHaveText("22");
 
-  await setAttributePoints("stamina", -1);
+  // Lowering is allowed down to zero allocated points, and Apply then shows the negative change.
+  await page.locator('[data-attribute-edit="stamina"]').click();
+  await expect(page.locator("#attribute-dialog-current")).toHaveText("22");
+  await page.locator("#attribute-dialog-input").fill("5");
+  await expect(page.locator("#attribute-dialog-apply")).toHaveText("Apply (−2)");
+  await page.locator("#attribute-dialog-apply").click();
   await expect(page.locator("#build-stamina")).toHaveValue("0");
   await expect(page.locator("#build-total-stamina")).toHaveText("20");
 
+  // With no points left, another stat cannot be raised.
   await setAttributePoints("stamina", 2);
   await page.locator('[data-attribute-edit="strength"]').click();
-  await expect(page.locator("#attribute-dialog-input")).toHaveAttribute("max", "0");
-  await page.locator("[data-attribute-step='1']").click();
-  await expect(page.locator("#attribute-dialog-input")).toHaveValue("0");
+  await expect(page.locator("#attribute-dialog-available")).toHaveText("0");
+  await expect(page.locator("#attribute-dialog .attribute-change [data-attribute-step='1']")).toBeDisabled();
+  await expect(page.locator("#attribute-dialog [data-attribute-max]")).toBeDisabled();
+  await page.locator("#attribute-dialog-input").fill("99");
+  await expect(page.locator("#attribute-dialog-apply")).toBeDisabled();
   await page.locator("#attribute-dialog [data-close-attribute]").last().click();
   await expect(page.locator("#build-strength")).toHaveValue("0");
 
@@ -150,7 +179,7 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
   await page.locator("#build-level").fill("1");
   await expect(page.locator("#build-stamina")).toHaveValue("2");
   await expect(page.locator("#build-strength")).toHaveValue("0");
-  await expect(page.locator("#points-spent")).toHaveText("2");
+  await expect(page.locator("#points-unassigned")).toHaveText("0");
 
   await page.locator("#build-form .advanced-editor summary").click();
   await page.locator("#copy-build-code").click();

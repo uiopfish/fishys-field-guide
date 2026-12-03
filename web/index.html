@@ -250,19 +250,26 @@
 
   <dialog id="attribute-dialog" aria-labelledby="attribute-dialog-title">
     <form method="dialog" class="dialog-shell attribute-shell" id="attribute-form" novalidate>
-      <header class="dialog-header"><div><p class="eyebrow">Stat points</p><h2 id="attribute-dialog-title">Stamina</h2></div><button class="close-button" type="button" data-close-attribute aria-label="Close stat points">×</button></header>
+      <header class="dialog-header"><div><p class="eyebrow">Stat points</p><h2 id="attribute-dialog-title">Add Stamina</h2></div><button class="close-button" type="button" data-close-attribute aria-label="Close stat points">×</button></header>
       <div class="dialog-content">
-        <dl class="attribute-budget"><div><dt>Available</dt><dd id="points-budget">2</dd></div><div><dt>Assigned</dt><dd id="points-spent">0</dd></div><div><dt>Left after</dt><dd id="attribute-dialog-remaining">2</dd></div></dl>
-        <label for="attribute-dialog-input">Points in <span id="attribute-dialog-name">Stamina</span> <small id="attribute-dialog-max"></small></label>
-        <div class="attribute-stepper">
-          <button type="button" class="button mini secondary" data-attribute-step="-10">−10</button>
-          <button type="button" class="button mini secondary" data-attribute-step="-1">−1</button>
-          <input id="attribute-dialog-input" type="number" min="0" step="1" inputmode="numeric">
+        <p class="attribute-available">Available points: <strong id="attribute-dialog-available">0</strong></p>
+        <div class="attribute-change">
+          <button type="button" class="button mini secondary" data-attribute-step="-1" aria-label="One point less">−</button>
+          <div class="attribute-totals">
+            <span id="attribute-dialog-current" title="Current total">20</span>
+            <span class="attribute-arrow" aria-hidden="true">»</span>
+            <label class="sr-only" for="attribute-dialog-input">New <span id="attribute-dialog-name">Stamina</span> total</label>
+            <input id="attribute-dialog-input" type="number" step="1" inputmode="numeric">
+          </div>
+          <button type="button" class="button mini secondary" data-attribute-step="1" aria-label="One point more">+</button>
+        </div>
+        <div class="attribute-quick">
           <button type="button" class="button mini secondary" data-attribute-step="1">+1</button>
+          <button type="button" class="button mini secondary" data-attribute-step="5">+5</button>
           <button type="button" class="button mini secondary" data-attribute-step="10">+10</button>
           <button type="button" class="button mini secondary" data-attribute-max>Max</button>
         </div>
-        <div class="attribute-actions"><button class="button primary" type="submit" value="apply">Apply</button><button class="button secondary" type="button" data-close-attribute>Cancel</button></div>
+        <div class="attribute-actions"><button class="button primary" type="submit" value="apply" id="attribute-dialog-apply">Apply</button><button class="button secondary" type="button" data-close-attribute>Cancel</button></div>
       </div>
     </form>
   </dialog>

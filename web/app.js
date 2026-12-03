@@ -1649,8 +1649,6 @@ function updatePointBudget(build, finalAttributes = null) {
   const spent = ALLOCATED_ATTRIBUTES.reduce((sum, attribute) => sum + values[attribute], 0);
   const budget = allocationBudget(level, build.progression || "spawn");
   const unassigned = budget - spent;
-  $("#points-budget").textContent = budget.toLocaleString();
-  $("#points-spent").textContent = spent.toLocaleString();
   $("#points-unassigned").textContent = unassigned.toLocaleString();
   $("#point-budget").classList.toggle("overspent", unassigned < 0);
   $("#game-window-level").textContent = `Level ${level.toLocaleString()}`;
@@ -2318,49 +2316,57 @@ function renderGameStats(inspection) {
   for (const [key, value] of Object.entries(values)) $(`#game-stat-${key}`).textContent = value;
 }
 
-function attributeLimits(attribute) {
-  const build = buildFromGuided();
-  const allocated = build.allocated || {};
-  const spent = ALLOCATED_ATTRIBUTES.reduce((sum, name) => sum + (Number(allocated[name]) || 0), 0);
-  const budget = allocationBudget(build.level, build.progression || "spawn");
-  return { budget, others: spent - (Number(allocated[attribute]) || 0), current: Number(allocated[attribute]) || 0 };
-}
-
-function attributeDialogValue() {
-  const { attribute } = state.attributeDialog || {};
-  if (!attribute) return 0;
-  const { budget, others } = attributeLimits(attribute);
-  const value = Math.trunc(Number($("#attribute-dialog-input").value) || 0);
-  return Math.min(Math.max(0, value), Math.max(0, budget - others));
-}
-
-function updateAttributeDialogRemaining() {
-  const { attribute } = state.attributeDialog || {};
-  if (!attribute) return;
-  const { budget, others } = attributeLimits(attribute);
-  $("#attribute-dialog-remaining").textContent = (budget - others - attributeDialogValue()).toLocaleString();
-}
-
+// The "Add <stat>" dialog works like the in-game one: it changes the stat by a number of points
+// (delta), shown as current total » new total, and Apply names the change. Lowering is allowed down
+// to zero allocated points; raising is capped by the unassigned points.
 function openAttributeDialog(attribute) {
-  const { budget, others, current } = attributeLimits(attribute);
-  const max = Math.max(0, budget - others);
-  state.attributeDialog = { attribute };
+  const build = buildFromGuided();
+  const allocated = Number(build.allocated?.[attribute]) || 0;
+  const spent = ALLOCATED_ATTRIBUTES.reduce((sum, name) => sum + (Number(build.allocated?.[name]) || 0), 0);
+  const unassigned = Math.max(0, allocationBudget(build.level, build.progression || "spawn") - spent);
+  // The last inspection can lag a just-applied change, so shift its total by the allocation made since.
+  const inspectedTotal = Number(state.buildInspection?.final_attributes?.[attribute]);
+  const inspectedAllocated = Number(state.buildInspectionBuild?.allocated?.[attribute]) || 0;
+  const total = Number.isFinite(inspectedTotal) ? inspectedTotal - inspectedAllocated + allocated : 20 + allocated;
+  state.attributeDialog = { attribute, allocated, unassigned, total, delta: 0 };
   const input = $("#attribute-dialog-input");
-  $("#attribute-dialog-title").textContent = humanize(attribute);
+  input.min = total - allocated;
+  input.max = total + unassigned;
+  $("#attribute-dialog-title").textContent = `Add ${humanize(attribute)}`;
   $("#attribute-dialog-name").textContent = humanize(attribute);
-  $("#attribute-dialog-max").textContent = `(0–${max.toLocaleString()})`;
-  input.max = max;
-  input.value = current;
-  updateAttributeDialogRemaining();
+  $("#attribute-dialog-available").textContent = unassigned.toLocaleString();
+  $("#attribute-dialog-current").textContent = total.toLocaleString();
+  renderAttributeDialog();
   $("#attribute-dialog").showModal();
   input.select();
 }
 
+function setAttributeDialogDelta(delta) {
+  const dialog = state.attributeDialog;
+  if (!dialog) return;
+  dialog.delta = Math.min(dialog.unassigned, Math.max(-dialog.allocated, Math.trunc(Number(delta)) || 0));
+  renderAttributeDialog();
+}
+
+function renderAttributeDialog({ keepInput = false } = {}) {
+  const { total, delta } = state.attributeDialog;
+  if (!keepInput) $("#attribute-dialog-input").value = total + delta;
+  const apply = $("#attribute-dialog-apply");
+  apply.disabled = delta === 0;
+  apply.textContent = delta === 0 ? "Apply" : `Apply (${delta > 0 ? "+" : "−"}${Math.abs(delta).toLocaleString()})`;
+  apply.classList.toggle("lowering", delta < 0);
+  $$('#attribute-dialog [data-attribute-step]').forEach(button => {
+    const step = Number(button.dataset.attributeStep);
+    button.disabled = step > 0 ? delta >= state.attributeDialog.unassigned : delta <= -state.attributeDialog.allocated;
+  });
+  $("#attribute-dialog [data-attribute-max]").disabled = delta >= state.attributeDialog.unassigned;
+}
+
 function applyAttributeDialog() {
-  const { attribute } = state.attributeDialog || {};
-  if (!attribute) return;
-  $(`#build-${attribute}`).value = attributeDialogValue();
-  syncBuildFromGuided(attribute);
+  const dialog = state.attributeDialog;
+  if (!dialog || dialog.delta === 0) return;
+  $(`#build-${dialog.attribute}`).value = dialog.allocated + dialog.delta;
+  syncBuildFromGuided(dialog.attribute);
 }
 
 function openResetDialog() {
@@ -2862,13 +2868,16 @@ async function initEditors() {
   $("#reset-attributes").addEventListener("click", openResetDialog);
   $$('[data-close-reset]').forEach(button => button.addEventListener("click", () => $("#reset-dialog").close("cancel")));
   $("#reset-form").addEventListener("submit", resetAttributes);
-  $("#attribute-dialog-input").addEventListener("input", updateAttributeDialogRemaining);
-  $$('[data-attribute-step]').forEach(button => button.addEventListener("click", () => {
-    const input = $("#attribute-dialog-input");
-    input.value = Math.max(0, Math.min(Number(input.max), (Math.trunc(Number(input.value)) || 0) + Number(button.dataset.attributeStep)));
-    updateAttributeDialogRemaining();
-  }));
-  $("[data-attribute-max]").addEventListener("click", () => { $("#attribute-dialog-input").value = $("#attribute-dialog-input").max; updateAttributeDialogRemaining(); });
+  // Typing a new total updates the change live; the box is normalised to the clamped total on blur.
+  $("#attribute-dialog-input").addEventListener("input", event => {
+    const dialog = state.attributeDialog;
+    if (!dialog || event.target.value === "") return;
+    dialog.delta = Math.min(dialog.unassigned, Math.max(-dialog.allocated, Math.trunc(Number(event.target.value) - dialog.total) || 0));
+    renderAttributeDialog({ keepInput: true });
+  });
+  $("#attribute-dialog-input").addEventListener("change", () => renderAttributeDialog());
+  $$('[data-attribute-step]').forEach(button => button.addEventListener("click", () => setAttributeDialogDelta(state.attributeDialog.delta + Number(button.dataset.attributeStep))));
+  $("[data-attribute-max]").addEventListener("click", () => setAttributeDialogDelta(state.attributeDialog.unassigned));
   $$('[data-close-attribute]').forEach(button => button.addEventListener("click", () => $("#attribute-dialog").close("cancel")));
   $("#attribute-form").addEventListener("submit", () => applyAttributeDialog());
   renderStatIcons();

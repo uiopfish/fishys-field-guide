@@ -986,14 +986,19 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 
 #attribute-dialog, #reset-dialog { width: min(420px, calc(100% - 30px)); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--text); background: var(--base); }
 #attribute-dialog::backdrop, #reset-dialog::backdrop { background: rgba(var(--shadow-rgb), .7); backdrop-filter: blur(5px); }
-.attribute-budget { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 16px; }
-.attribute-budget > div { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: rgba(var(--crust-rgb), .26); }
-.attribute-budget dt { color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
-.attribute-budget dd { margin: 2px 0 0; font: 500 19px var(--font-display); }
-#attribute-form label { display: block; margin-bottom: 6px; color: var(--subtext-1); font-size: 12px; font-weight: 700; }
-#attribute-form label small { color: var(--faint); font-weight: 500; }
-.attribute-stepper { display: grid; grid-template-columns: auto auto minmax(70px, 1fr) auto auto auto; gap: 5px; }
-.attribute-stepper input { min-width: 0; text-align: center; font-size: 16px; font-weight: 700; }
+.attribute-available { margin: 0 0 16px; color: var(--subtext-1); font-size: 14px; }
+.attribute-available strong { color: var(--green); font-variant-numeric: tabular-nums; }
+.attribute-change { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 10px; }
+.attribute-change > .button { min-height: 38px; padding: 0; font-size: 18px; }
+.attribute-totals { display: flex; align-items: center; justify-content: center; gap: 10px; font: 750 22px var(--font-ui); font-variant-numeric: tabular-nums; }
+#attribute-dialog-current { color: var(--subtext-1); }
+.attribute-arrow { color: var(--faint); }
+.attribute-totals input { width: 7ch; min-width: 0; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: 5px; background: rgba(var(--crust-rgb), .5); color: var(--text); font: inherit; text-align: center; -moz-appearance: textfield; }
+.attribute-totals input::-webkit-inner-spin-button, .attribute-totals input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.attribute-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+.attribute-quick .button:disabled, .attribute-change .button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+#attribute-dialog-apply:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+#attribute-dialog-apply.lowering { background: rgba(var(--red-rgb), .22); border-color: rgba(var(--red-rgb), .7); color: var(--text); box-shadow: none; }
 .confirm-message { margin: 0; color: var(--subtext-1); font-size: 13px; line-height: 1.5; }
 .confirm-message strong { color: var(--text); }
 .button.danger { color: var(--text); background: rgba(var(--red-rgb), .22); border-color: rgba(var(--red-rgb), .7); }
@@ -1004,8 +1009,6 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
   .game-window { --slot: 44px; padding-inline: 6px; }
   .game-window .equipment-board { grid-template-columns: var(--slot) var(--slot) minmax(48px, 1fr) var(--slot) var(--slot); gap: 5px; }
   .game-stats { grid-template-columns: 1fr; }
-  .attribute-stepper { grid-template-columns: repeat(2, auto) minmax(60px, 1fr) repeat(2, auto); }
-  .attribute-stepper [data-attribute-max] { grid-column: 1 / -1; }
 }
 
 /* Character preview: one 34×50 frame of the art server's 3×4 sprite sheet, scaled with crisp pixels. */
