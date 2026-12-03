@@ -22,15 +22,19 @@ use crate::character::{
 use crate::db::load_skills;
 use crate::db::{Item, ItemSet, Skill};
 
+use crate::fishing::{self, FishingData, FishingLoadout, GearSlot};
 use crate::grinding::{
     GrindingAssumptions, GrindingComparison, GrindingRankingMetric, PriceModel, compare_grinding,
     estimate_grinding, grinding_leaderboard_for_faction,
 };
 use crate::mobs::Mob;
 
+pub const FISHING_DATA_PATH: &str = "data/fishing.json";
+pub const FISHING_MAP_DIR: &str = "web/fishing-maps";
+
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
-pub const WEB_BUILD_ID: &str = "2026-10-06-database-build-v4-v31";
+pub const WEB_BUILD_ID: &str = "2026-12-03-fishing-v1";
 const DEFAULT_PAGE_SIZE: usize = 30;
 const MAX_PAGE_SIZE: usize = 100;
 const MAX_BUILD_ITEM_IDS: usize = 64;
@@ -47,7 +51,10 @@ pub struct WebData {
     skills: Vec<Skill>,
     mobs: Vec<Mob>,
     item_types: Vec<String>,
+    fishing: Option<FishingData>,
 }
+
+pub const WEB_BUNDLE_SCHEMA_VERSION: u32 = 3;
 
 #[derive(Debug, serde::Deserialize, serde::Serialize)]
 pub struct WebBundle {
@@ -57,6 +64,7 @@ pub struct WebBundle {
     pub item_sets: Vec<ItemSet>,
     pub skills: Vec<Skill>,
     pub mobs: Vec<Mob>,
+    pub fishing: FishingData,
 }
 
 impl WebData {
@@ -78,11 +86,19 @@ impl WebData {
             skills,
             mobs,
             item_types,
+            fishing: None,
         }
     }
 
+    /// Attach the community fishing dataset after checking it against the items.
+    pub fn with_fishing(mut self, fishing: FishingData) -> std::result::Result<Self, String> {
+        fishing::validate(&fishing, &self.items)?;
+        self.fishing = Some(fishing);
+        Ok(self)
+    }
+
     pub fn from_bundle(bundle: WebBundle) -> std::result::Result<Self, String> {
-        if bundle.schema_version != 2 {
+        if bundle.schema_version != WEB_BUNDLE_SCHEMA_VERSION {
             return Err(format!(
                 "unsupported web bundle schema version: {}",
                 bundle.schema_version
@@ -94,12 +110,8 @@ impl WebData {
                 bundle.web_build_id
             ));
         }
-        Ok(Self::new(
-            bundle.items,
-            bundle.item_sets,
-            bundle.skills,
-            bundle.mobs,
-        ))
+        Self::new(bundle.items, bundle.item_sets, bundle.skills, bundle.mobs)
+            .with_fishing(bundle.fishing)
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -108,7 +120,10 @@ impl WebData {
         let item_sets = load_json("data/item-sets.json")?;
         let skills = load_skills()?;
         let mobs = load_json("data/mobs.json")?;
-        Ok(Self::new(items, item_sets, skills, mobs))
+        let fishing = load_json(FISHING_DATA_PATH)?;
+        Self::new(items, item_sets, skills, mobs)
+            .with_fishing(fishing)
+            .map_err(|error| anyhow::anyhow!("{FISHING_DATA_PATH}: {error}"))
     }
 }
 
@@ -318,6 +333,8 @@ fn route(data: &WebData, method: &str, target: &str, body: &[u8]) -> Response {
             "/api/mobs" => list_mobs(data, query),
             "/api/skills" => list_skills(data, query),
             "/api/item-sets" => list_item_sets(data, query),
+            "/api/fishing" => fishing_overview(data),
+            _ if path.starts_with("/fishing-maps/") => fishing_map(&path[14..]),
             _ if path.starts_with("/api/items/") => item_detail(data, &path[11..]),
             _ if path.starts_with("/api/mobs/") => mob_detail(data, &path[10..]),
             _ if path.starts_with("/api/skills/") => skill_detail(data, &path[12..]),
@@ -331,6 +348,7 @@ fn route(data: &WebData, method: &str, target: &str, body: &[u8]) -> Response {
             "/api/build/resolve-ids" => resolve_build_ids_api(data, body),
             "/api/grind/compare" => grind_compare_api(data, body),
             "/api/grind/leaderboard" => grind_leaderboard_api(data, body),
+            "/api/fishing/evaluate" => fishing_evaluate_api(data, body),
 
             _ if path.starts_with("/api/grind/") => grind_api(data, &path[11..], body),
             _ => Response::json_error(404, "route not found"),
@@ -364,7 +382,7 @@ fn summary(data: &WebData) -> Response {
             "item_types": data.item_types,
             "factions": factions,
             "web_build_id": WEB_BUILD_ID,
-            "capabilities": ["builds", "grinding", "comparisons"]
+            "capabilities": ["builds", "grinding", "comparisons", "fishing"]
         }),
     )
 }
@@ -676,6 +694,129 @@ fn list_item_sets(data: &WebData, query: &str) -> Response {
         }))
         .collect();
     page_response(records, filtered.len(), offset, limit)
+}
+
+fn fishing_item_summary(item: &Item) -> Value {
+    json!({
+        "slug": item.slug,
+        "name": item.name,
+        "description": item.description,
+        "image_url": item.image_url,
+        "shop_price": item.shop_price,
+        "market_price": item.market_price,
+        "fishing": item.fishing,
+    })
+}
+
+fn fishing_overview(data: &WebData) -> Response {
+    let Some(fishing) = &data.fishing else {
+        return Response::json_error(404, "fishing data is not loaded");
+    };
+    let items: BTreeMap<&str, &Item> = data
+        .items
+        .iter()
+        .map(|item| (item.slug.as_str(), item))
+        .collect();
+    let fish: Vec<Value> = fishing
+        .fish
+        .iter()
+        .map(|fish| {
+            let mut value = serde_json::to_value(fish).unwrap();
+            let item = items[fish.item_slug.as_str()];
+            value["image_url"] = json!(item.image_url);
+            value["description"] = json!(item.description);
+            value["shop_price"] = json!(item.shop_price);
+            value["market_price"] = json!(item.market_price);
+            value
+        })
+        .collect();
+    let mut gear: BTreeMap<&str, Vec<Value>> = GearSlot::ALL
+        .iter()
+        .map(|slot| (slot_key(*slot), Vec::new()))
+        .collect();
+    let mut sorted: Vec<(&Item, GearSlot)> = data
+        .items
+        .iter()
+        .filter_map(|item| fishing::gear_slot(item).map(|slot| (item, slot)))
+        .collect();
+    sorted.sort_by_key(|(item, _)| {
+        let stats = item.fishing.as_ref();
+        (
+            stats.and_then(|f| f.level).unwrap_or(0),
+            stats.and_then(|f| f.power).unwrap_or(0),
+            item.name.clone(),
+        )
+    });
+    for (item, slot) in sorted {
+        gear.get_mut(slot_key(slot))
+            .expect("every slot has a list")
+            .push(fishing_item_summary(item));
+    }
+    Response::json(
+        200,
+        json!({
+            "source": fishing.source,
+            "regions": fishing.regions,
+            "fish": fish,
+            "areas": fishing.areas,
+            "gear": gear,
+            "assumptions": fishing::ASSUMPTIONS,
+        }),
+    )
+}
+
+fn slot_key(slot: GearSlot) -> &'static str {
+    match slot {
+        GearSlot::Rod => "rod",
+        GearSlot::Line => "line",
+        GearSlot::Hook => "hook",
+        GearSlot::Tackle => "tackle",
+        GearSlot::Bait => "bait",
+    }
+}
+
+fn fishing_evaluate_api(data: &WebData, body: &[u8]) -> Response {
+    let Some(fishing) = &data.fishing else {
+        return Response::json_error(404, "fishing data is not loaded");
+    };
+    let loadout: FishingLoadout = match serde_json::from_slice(body) {
+        Ok(loadout) => loadout,
+        Err(error) => {
+            return Response::json_error(400, &format!("invalid fishing loadout: {error}"));
+        }
+    };
+    match fishing::evaluate(fishing, &data.items, &loadout) {
+        Ok(result) => Response::json(200, json!(result)),
+        Err(error) => Response::json_error(422, &error),
+    }
+}
+
+/// Serve an imported fishing map from disk for the native server. Static Pages
+/// builds copy the same files next to the page instead.
+#[cfg(not(target_arch = "wasm32"))]
+fn fishing_map(name: &str) -> Response {
+    let valid = name.strip_suffix(".png").is_some_and(|stem| {
+        !stem.is_empty()
+            && stem
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    });
+    if !valid {
+        return Response::json_error(404, "fishing map not found");
+    }
+    match std::fs::read(format!("{FISHING_MAP_DIR}/{name}")) {
+        Ok(body) => Response {
+            status: 200,
+            content_type: "image/png",
+            body,
+        },
+        Err(_) => Response::json_error(404, "fishing map not found"),
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn fishing_map(_name: &str) -> Response {
+    Response::json_error(404, "fishing maps are served as static files")
 }
 
 fn item_detail(data: &WebData, slug: &str) -> Response {
@@ -1013,12 +1154,14 @@ mod tests {
                 sellable_to_shops: true,
                 rebirth: false,
                 ascension: false,
+                fishing: None,
                 unparsed_tooltip_lines: Vec::new(),
             }],
             item_sets: Vec::new(),
             skills: Vec::new(),
             mobs: Vec::new(),
             item_types: vec!["One-Hand Sword".into()],
+            fishing: None,
         }
     }
 

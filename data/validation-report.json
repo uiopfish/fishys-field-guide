@@ -90,6 +90,9 @@
     "item.description": {
       "present": 3606
     },
+    "item.fishing": {
+      "unknown_field": 129
+    },
     "item.image_url": {
       "present": 3606
     },
@@ -133,8 +136,7 @@
       "present": 3606
     },
     "item.unparsed_tooltip_lines": {
-      "empty_array": 3477,
-      "present": 129
+      "empty_array": 3606
     },
     "link.aria_label": {
       "null_unknown_or_not_applicable": 4409,
@@ -442,1475 +444,1537 @@
   "issues": [
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/61/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +80",
-        "Line Strength: +9",
-        "Fishing Level 26"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/61/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 26,
+        "line_strength": 9,
+        "power": 80
+      }
     },
-    {
-      "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/62/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +35",
-        "Line Strength: +8",
-        "Fishing Level 26"
-      ]
+    {
+      "severity": "warning",
+      "code": "unknown_field",
+      "path": "items.json/62/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 26,
+        "line_strength": 8,
+        "power": 35
+      }
     },
     {
-      "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/175/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +9",
-        "Line Strength: +1",
-        "Fishing Level 2"
-      ]
+      "severity": "warning",
+      "code": "unknown_field",
+      "path": "items.json/175/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Ocean",
+        "level": 2,
+        "line_strength": 1,
+        "power": 9
+      }
     },
     {
-      "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/181/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +6",
-        "Line Strength: +2",
-        "Fishing Level 3"
-      ]
+      "severity": "warning",
+      "code": "unknown_field",
+      "path": "items.json/181/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Freshwater",
+        "level": 3,
+        "line_strength": 2,
+        "power": 6
+      }
     },
     {
-      "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/182/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +3"
-      ]
+      "severity": "warning",
+      "code": "unknown_field",
+      "path": "items.json/182/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Freshwater",
+        "power": 3
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/196/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +12",
-        "Line Strength: +4",
-        "Fishing Level 20"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/196/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Deep Sea",
+        "level": 20,
+        "line_strength": 4,
+        "power": 12
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/202/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Line Strength: +10"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/202/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "line_strength": 10
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/222/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +66",
-        "Line Strength: +12",
-        "Fishing Level 20"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/222/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 20,
+        "line_strength": 12,
+        "power": 66
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/305/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +72",
-        "Line Strength: +17",
-        "Fishing Region:",
-        "Lava",
-        "Fishing Level 11"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/305/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 11,
+        "line_strength": 17,
+        "power": 72,
+        "regions": [
+          "Lava"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/343/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +26",
-        "Line Strength: +10",
-        "Fishing Level 16"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/343/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 16,
+        "line_strength": 10,
+        "power": 26
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/361/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +31",
-        "Line Strength: +4",
-        "Fishing Level 5"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/361/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 5,
+        "line_strength": 4,
+        "power": 31
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/452/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +17",
-        "Line Strength: +5",
-        "Fishing Level 12"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/452/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Lava",
+        "level": 12,
+        "line_strength": 5,
+        "power": 17
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/454/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +46",
-        "Line Strength: +11",
-        "Fishing Region:",
-        "Lava",
-        "Fishing Level 5"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/454/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 5,
+        "line_strength": 11,
+        "power": 46,
+        "regions": [
+          "Lava"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/518/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +12",
-        "Line Strength: +3",
-        "Fishing Level 5"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/518/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 5,
+        "line_strength": 3,
+        "power": 12
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/545/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +8",
-        "Line Strength: +2",
-        "Fishing Level 5"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/545/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Lava",
+        "level": 5,
+        "line_strength": 2,
+        "power": 8
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/552/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +18",
-        "Line Strength: +8",
-        "Fishing Level 9"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/552/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 9,
+        "line_strength": 8,
+        "power": 18
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/559/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +14",
-        "Line Strength: +5",
-        "Fishing Level 30"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/559/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Infested",
+        "level": 30,
+        "line_strength": 5,
+        "power": 14
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/570/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +15",
-        "Line Strength: +7",
-        "Fishing Level 16"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/570/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Frozen",
+        "level": 16,
+        "line_strength": 7,
+        "power": 15
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/591/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +15",
-        "Line Strength: +4",
-        "Fishing Level 7"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/591/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Ocean",
+        "level": 7,
+        "line_strength": 4,
+        "power": 15
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/592/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +52",
-        "Line Strength: +12",
-        "Fishing Region:",
-        "Lava",
-        "Fishing Level 7"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/592/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 7,
+        "line_strength": 12,
+        "power": 52,
+        "regions": [
+          "Lava"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/602/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +13",
-        "Line Strength: +2",
-        "Fishing Level 5"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/602/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Ocean",
+        "level": 5,
+        "line_strength": 2,
+        "power": 13
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/608/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +82",
-        "Line Strength: +13",
-        "Fishing Level 28"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/608/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 28,
+        "line_strength": 13,
+        "power": 82
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/609/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +62",
-        "Line Strength: +20",
-        "Fishing Region:",
-        "Lava",
-        "Fishing Level 9"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/609/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 9,
+        "line_strength": 20,
+        "power": 62,
+        "regions": [
+          "Lava"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/660/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +4",
-        "Line Strength: +1"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/660/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "line_strength": 1,
+        "power": 4
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/666/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +63",
-        "Line Strength: +5",
-        "Fishing Level 22"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/666/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 22,
+        "line_strength": 5,
+        "power": 63
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/668/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +25",
-        "Line Strength: +12",
-        "Fishing Level 24"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/668/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 24,
+        "line_strength": 12,
+        "power": 25
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/671/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +96",
-        "Line Strength: +17",
-        "Fishing Region:",
-        "Deep Sea",
-        "Fishing Level 22"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/671/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 22,
+        "line_strength": 17,
+        "power": 96,
+        "regions": [
+          "Deep Sea"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/734/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +84",
-        "Line Strength: +18",
-        "Fishing Region:",
-        "Deep Sea",
-        "Fishing Level 20"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/734/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 20,
+        "line_strength": 18,
+        "power": 84,
+        "regions": [
+          "Deep Sea"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/746/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +23",
-        "Line Strength: +6",
-        "Fishing Level 6"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/746/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 6,
+        "line_strength": 6,
+        "power": 23
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/766/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +49",
-        "Line Strength: +9",
-        "Fishing Level 12"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/766/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 12,
+        "line_strength": 9,
+        "power": 49
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/771/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +71",
-        "Line Strength: +8",
-        "Fishing Level 30"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/771/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 30,
+        "line_strength": 8,
+        "power": 71
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/807/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +10",
-        "Line Strength: +3",
-        "Fishing Level 12"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/807/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Frozen",
+        "level": 12,
+        "line_strength": 3,
+        "power": 10
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/836/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +60",
-        "Line Strength: +10",
-        "Fishing Level 16"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/836/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 16,
+        "line_strength": 10,
+        "power": 60
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/919/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +42",
-        "Line Strength: +8",
-        "Fishing Level 9"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/919/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 9,
+        "line_strength": 8,
+        "power": 42
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/929/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +25",
-        "Line Strength: +5",
-        "Fishing Level 22"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/929/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 22,
+        "line_strength": 5,
+        "power": 25
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/944/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +96",
-        "Line Strength: +10",
-        "Fishing Level 39"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/944/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 39,
+        "line_strength": 10,
+        "power": 96
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/945/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +65",
-        "Line Strength: +8",
-        "Fishing Level 18"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/945/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 18,
+        "line_strength": 8,
+        "power": 65
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/964/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +12",
-        "Line Strength: +2",
-        "Fishing Level 6"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/964/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Freshwater",
+        "level": 6,
+        "line_strength": 2,
+        "power": 12
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/981/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +14",
-        "Line Strength: +6",
-        "Fishing Region:",
-        "Freshwater",
-        "Harvest",
-        "Fishing Level 2"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/981/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 2,
+        "line_strength": 6,
+        "power": 14,
+        "regions": [
+          "Freshwater",
+          "Harvest"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1052/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Line Strength: +55",
-        "Fishing Level 6"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1052/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 6,
+        "line_strength": 55
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1103/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +40",
-        "Line Strength: +9",
-        "Fishing Level 39"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1103/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 39,
+        "line_strength": 9,
+        "power": 40
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1104/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +16",
-        "Line Strength: +4",
-        "Fishing Level 12"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1104/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 12,
+        "line_strength": 4,
+        "power": 16
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1105/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +11",
-        "Line Strength: +5",
-        "Fishing Level 2"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1105/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 2,
+        "line_strength": 5,
+        "power": 11
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1113/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +25",
-        "Line Strength: +16",
-        "Fishing Region:",
-        "Freshwater",
-        "Harvest",
-        "Fishing Level 5"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1113/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 5,
+        "line_strength": 16,
+        "power": 25,
+        "regions": [
+          "Freshwater",
+          "Harvest"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1151/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +26",
-        "Line Strength: +6",
-        "Fishing Level 11"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1151/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 11,
+        "line_strength": 6,
+        "power": 26
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1213/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +12",
-        "Line Strength: +6",
-        "Fishing Level 9"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1213/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Lava",
+        "level": 9,
+        "line_strength": 6,
+        "power": 12
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1227/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +84",
-        "Line Strength: +28",
-        "Fishing Region:",
-        "Frozen",
-        "Fishing Level 16"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1227/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 16,
+        "line_strength": 28,
+        "power": 84,
+        "regions": [
+          "Frozen"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1229/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +15",
-        "Line Strength: +3",
-        "Fishing Level 14"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1229/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Frozen",
+        "level": 14,
+        "line_strength": 3,
+        "power": 15
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1230/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +31",
-        "Line Strength: +7",
-        "Fishing Level 18"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1230/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 18,
+        "line_strength": 7,
+        "power": 31
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1251/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +72",
-        "Line Strength: +14",
-        "Fishing Region:",
-        "Frozen",
-        "Fishing Level 14"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1251/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 14,
+        "line_strength": 14,
+        "power": 72,
+        "regions": [
+          "Frozen"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1290/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +86",
-        "Line Strength: +13",
-        "Fishing Level 36"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1290/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 36,
+        "line_strength": 13,
+        "power": 86
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1331/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Line Strength: +70",
-        "Fishing Level 12"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1331/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 12,
+        "line_strength": 70
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1355/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +63",
-        "Line Strength: +12",
-        "Fishing Level 24"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1355/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 24,
+        "line_strength": 12,
+        "power": 63
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1374/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +16",
-        "Line Strength: +3",
-        "Fishing Level 7"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1374/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 7,
+        "line_strength": 3,
+        "power": 16
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1382/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +23",
-        "Line Strength: +7",
-        "Fishing Level 3"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1382/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 3,
+        "line_strength": 7,
+        "power": 23
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1409/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +128",
-        "Line Strength: +41",
-        "Fishing Region:",
-        "Infested",
-        "Fishing Level 36"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1409/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 36,
+        "line_strength": 41,
+        "power": 128,
+        "regions": [
+          "Infested"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1418/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +11",
-        "Line Strength: +1",
-        "Fishing Level 4"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1418/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Freshwater",
+        "level": 4,
+        "line_strength": 1,
+        "power": 11
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1435/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +7",
-        "Fishing Level 2"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1435/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Freshwater",
+        "level": 2,
+        "power": 7
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1528/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +99",
-        "Line Strength: +20",
-        "Fishing Region:",
-        "Frozen",
-        "Fishing Level 18"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1528/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 18,
+        "line_strength": 20,
+        "power": 99,
+        "regions": [
+          "Frozen"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1531/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +19",
-        "Line Strength: +6",
-        "Fishing Level 20"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1531/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Frozen",
+        "level": 20,
+        "line_strength": 6,
+        "power": 19
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1545/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +99",
-        "Line Strength: +28",
-        "Fishing Region:",
-        "Frozen",
-        "Fishing Level 20"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1545/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 20,
+        "line_strength": 28,
+        "power": 99,
+        "regions": [
+          "Frozen"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1612/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +56",
-        "Line Strength: +4",
-        "Fishing Level 14"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1612/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 14,
+        "line_strength": 4,
+        "power": 56
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1634/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +9",
-        "Line Strength: +2",
-        "Fishing Level 1"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1634/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 1,
+        "line_strength": 2,
+        "power": 9
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1636/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +33",
-        "Line Strength: +8",
-        "Fishing Level 7"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1636/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 7,
+        "line_strength": 8,
+        "power": 33
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1638/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +17",
-        "Line Strength: +9",
-        "Fishing Level 24"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1638/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Deep Sea",
+        "level": 24,
+        "line_strength": 9,
+        "power": 17
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1700/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +16",
-        "Line Strength: +3",
-        "Fishing Level 11"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1700/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Lava",
+        "level": 11,
+        "line_strength": 3,
+        "power": 16
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1776/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +28",
-        "Line Strength: +6",
-        "Fishing Level 33"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1776/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 33,
+        "line_strength": 6,
+        "power": 28
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1852/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +12",
-        "Line Strength: +2",
-        "Fishing Level 7"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1852/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Lava",
+        "level": 7,
+        "line_strength": 2,
+        "power": 12
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1865/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +15",
-        "Line Strength: +4",
-        "Fishing Level 4"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1865/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 4,
+        "line_strength": 4,
+        "power": 15
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1887/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +4"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1887/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Harvest",
+        "power": 4
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1906/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +46",
-        "Line Strength: +21",
-        "Fishing Region:",
-        "Ocean",
-        "Fishing Level 7"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1906/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 7,
+        "line_strength": 21,
+        "power": 46,
+        "regions": [
+          "Ocean"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1918/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +22",
-        "Line Strength: +3",
-        "Fishing Level 2"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1918/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 2,
+        "line_strength": 3,
+        "power": 22
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1970/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +38",
-        "Line Strength: +4",
-        "Fishing Level 7"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1970/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 7,
+        "line_strength": 4,
+        "power": 38
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1975/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +72",
-        "Line Strength: +25",
-        "Fishing Region:",
-        "Lava",
-        "Fishing Level 12"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1975/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 12,
+        "line_strength": 25,
+        "power": 72,
+        "regions": [
+          "Lava"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1990/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +24",
-        "Line Strength: +9",
-        "Fishing Level 42"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1990/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Infested",
+        "level": 42,
+        "line_strength": 9,
+        "power": 24
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1991/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +150",
-        "Line Strength: +36",
-        "Fishing Region:",
-        "Infested",
-        "Fishing Level 42"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1991/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 42,
+        "line_strength": 36,
+        "power": 150,
+        "regions": [
+          "Infested"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/1994/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +10",
-        "Line Strength: +90",
-        "Fishing Level 30"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/1994/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 30,
+        "line_strength": 90,
+        "power": 10
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2089/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +25",
-        "Line Strength: +12",
-        "Fishing Region:",
-        "Freshwater",
-        "Harvest",
-        "Fishing Level 4"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2089/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 4,
+        "line_strength": 12,
+        "power": 25,
+        "regions": [
+          "Freshwater",
+          "Harvest"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2113/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +48",
-        "Line Strength: +6",
-        "Fishing Level 11"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2113/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 11,
+        "line_strength": 6,
+        "power": 48
+      }
     },
-    {
+    {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2175/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +13",
-        "Line Strength: +3",
-        "Fishing Level 2"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2175/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 2,
+        "line_strength": 3,
+        "power": 13
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2209/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +26",
-        "Line Strength: +5",
-        "Fishing Level 5"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2209/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 5,
+        "line_strength": 5,
+        "power": 26
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2355/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +149",
-        "Line Strength: +26",
-        "Fishing Region:",
-        "Infested",
-        "Fishing Level 39"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2355/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 39,
+        "line_strength": 26,
+        "power": 149,
+        "regions": [
+          "Infested"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2360/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +22",
-        "Line Strength: +4",
-        "Fishing Level 4"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2360/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 4,
+        "line_strength": 4,
+        "power": 22
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2426/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +99",
-        "Line Strength: +12",
-        "Fishing Level 42"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2426/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 42,
+        "line_strength": 12,
+        "power": 99
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2439/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +116",
-        "Line Strength: +20",
-        "Fishing Region:",
-        "Infested",
-        "Fishing Level 33"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2439/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 33,
+        "line_strength": 20,
+        "power": 116,
+        "regions": [
+          "Infested"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2504/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +36",
-        "Line Strength: +21",
-        "Fishing Region:",
-        "Ocean",
-        "Fishing Level 3"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2504/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 3,
+        "line_strength": 21,
+        "power": 36,
+        "regions": [
+          "Ocean"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2551/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +25",
-        "Line Strength: +18",
-        "Fishing Region:",
-        "Freshwater",
-        "Harvest",
-        "Fishing Level 6"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2551/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 6,
+        "line_strength": 18,
+        "power": 25,
+        "regions": [
+          "Freshwater",
+          "Harvest"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2554/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Line Strength: +25",
-        "Fishing Level 2"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2554/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 2,
+        "line_strength": 25
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2577/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +34",
-        "Line Strength: +13",
-        "Fishing Level 36"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2577/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 36,
+        "line_strength": 13,
+        "power": 34
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2578/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +23",
-        "Line Strength: +7",
-        "Fishing Level 39"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2578/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Infested",
+        "level": 39,
+        "line_strength": 7,
+        "power": 23
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2589/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +22",
-        "Line Strength: +6",
-        "Fishing Level 30"
-      ]
-    },
+      "code": "unknown_field",
+      "path": "items.json/2589/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 30,
+        "line_strength": 6,
+        "power": 22
+      }
+    },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2612/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +58",
-        "Line Strength: +7",
-        "Fishing Level 20"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2612/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 20,
+        "line_strength": 7,
+        "power": 58
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2620/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +109",
-        "Line Strength: +36",
-        "Fishing Region:",
-        "Deep Sea",
-        "Fishing Level 24"
-      ]
-    },
+      "code": "unknown_field",
+      "path": "items.json/2620/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 24,
+        "line_strength": 36,
+        "power": 109,
+        "regions": [
+          "Deep Sea"
+        ]
+      }
+    },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2632/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +6",
-        "Line Strength: +1",
-        "Fishing Level 1"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2632/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Ocean",
+        "level": 1,
+        "line_strength": 1,
+        "power": 6
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2648/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +19",
-        "Line Strength: +5",
-        "Fishing Level 20"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2648/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 20,
+        "line_strength": 5,
+        "power": 19
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2697/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +9",
-        "Line Strength: +4",
-        "Fishing Level 3"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2697/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Ocean",
+        "level": 3,
+        "line_strength": 4,
+        "power": 9
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2705/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +36",
-        "Line Strength: +9",
-        "Fishing Region:",
-        "Ocean",
-        "Fishing Level 2"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2705/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 2,
+        "line_strength": 9,
+        "power": 36,
+        "regions": [
+          "Ocean"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2708/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +17",
-        "Line Strength: +3",
-        "Fishing Level 22"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2708/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Deep Sea",
+        "level": 22,
+        "line_strength": 3,
+        "power": 17
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2725/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +104",
-        "Line Strength: +21",
-        "Fishing Region:",
-        "Infested",
-        "Fishing Level 30"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2725/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 30,
+        "line_strength": 21,
+        "power": 104,
+        "regions": [
+          "Infested"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2786/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +26",
-        "Line Strength: +9",
-        "Fishing Level 7"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2786/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 7,
+        "line_strength": 9,
+        "power": 26
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2799/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +27",
-        "Line Strength: +8",
-        "Fishing Region:",
-        "Ocean",
-        "Fishing Level 1"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2799/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 1,
+        "line_strength": 8,
+        "power": 27,
+        "regions": [
+          "Ocean"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2843/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +29",
-        "Line Strength: +9",
-        "Fishing Level 12"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2843/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 12,
+        "line_strength": 9,
+        "power": 29
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2870/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +85",
-        "Line Strength: +6",
-        "Fishing Level 33"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2870/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 33,
+        "line_strength": 6,
+        "power": 85
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2879/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +44",
-        "Line Strength: +5",
-        "Fishing Level 12"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2879/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 12,
+        "line_strength": 5,
+        "power": 44
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2884/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +18",
-        "Line Strength: +4",
-        "Fishing Level 18"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2884/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Frozen",
+        "level": 18,
+        "line_strength": 4,
+        "power": 18
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2893/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +6",
-        "Line Strength: +1"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2893/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "line_strength": 1,
+        "power": 6
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2901/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +20",
-        "Line Strength: +4",
-        "Fishing Level 14"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2901/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 14,
+        "line_strength": 4,
+        "power": 20
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2920/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +33",
-        "Line Strength: +10",
-        "Fishing Level 20"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2920/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 20,
+        "line_strength": 10,
+        "power": 33
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2963/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +31",
-        "Line Strength: +5",
-        "Fishing Level 5"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2963/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 5,
+        "line_strength": 5,
+        "power": 31
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2978/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +20",
-        "Line Strength: +11",
-        "Fishing Level 36"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2978/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Infested",
+        "level": 36,
+        "line_strength": 11,
+        "power": 20
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/2980/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +17",
-        "Line Strength: +3",
-        "Fishing Level 1"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/2980/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 1,
+        "line_strength": 3,
+        "power": 17
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3062/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +9",
-        "Line Strength: +5",
-        "Fishing Level 3"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3062/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 3,
+        "line_strength": 5,
+        "power": 9
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3116/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +16",
-        "Line Strength: +7",
-        "Fishing Level 3"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3116/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 3,
+        "line_strength": 7,
+        "power": 16
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3123/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +124",
-        "Line Strength: +32",
-        "Fishing Region:",
-        "Deep Sea",
-        "Fishing Level 28"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3123/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 28,
+        "line_strength": 32,
+        "power": 124,
+        "regions": [
+          "Deep Sea"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3254/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Line Strength: +40",
-        "Fishing Level 3"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3254/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 3,
+        "line_strength": 40
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3270/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +50",
-        "Line Strength: +15",
-        "Fishing Region:",
-        "Ocean",
-        "Fishing Level 5"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3270/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 5,
+        "line_strength": 15,
+        "power": 50,
+        "regions": [
+          "Ocean"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3288/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +20",
-        "Line Strength: +4",
-        "Fishing Level 33"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3288/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Infested",
+        "level": 33,
+        "line_strength": 4,
+        "power": 20
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3289/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +42",
-        "Line Strength: +12",
-        "Fishing Level 42"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3289/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 42,
+        "line_strength": 12,
+        "power": 42
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3303/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +21",
-        "Line Strength: +8",
-        "Fishing Level 28"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3303/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Deep Sea",
+        "level": 28,
+        "line_strength": 8,
+        "power": 21
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3310/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +17",
-        "Line Strength: +6",
-        "Fishing Level 6"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3310/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 6,
+        "line_strength": 6,
+        "power": 17
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3313/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Line Strength: +90",
-        "Fishing Level 20"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3313/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 20,
+        "line_strength": 90
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3324/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +21",
-        "Line Strength: +6",
-        "Fishing Level 26"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3324/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "bait_region": "Deep Sea",
+        "level": 26,
+        "line_strength": 6,
+        "power": 21
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3325/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +65",
-        "Line Strength: +15",
-        "Fishing Region:",
-        "Frozen",
-        "Fishing Level 12"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3325/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 12,
+        "line_strength": 15,
+        "power": 65,
+        "regions": [
+          "Frozen"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3450/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +114",
-        "Line Strength: +23",
-        "Fishing Region:",
-        "Deep Sea",
-        "Fishing Level 26"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3450/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 26,
+        "line_strength": 23,
+        "power": 114,
+        "regions": [
+          "Deep Sea"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3502/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +8",
-        "Line Strength: +2",
-        "Fishing Level 2"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3502/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 2,
+        "line_strength": 2,
+        "power": 8
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3526/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +13",
-        "Line Strength: +16",
-        "Fishing Region:",
-        "Freshwater",
-        "Harvest",
-        "Fishing Level 3"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3526/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 3,
+        "line_strength": 16,
+        "power": 13,
+        "regions": [
+          "Freshwater",
+          "Harvest"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3563/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +8",
-        "Line Strength: +4",
-        "Fishing Region:",
-        "Freshwater",
-        "Harvest"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3563/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "line_strength": 4,
+        "power": 8,
+        "regions": [
+          "Freshwater",
+          "Harvest"
+        ]
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3573/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +36",
-        "Line Strength: +12",
-        "Fishing Level 28"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3573/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 28,
+        "line_strength": 12,
+        "power": 36
+      }
     },
     {
       "severity": "warning",
-      "code": "unparsed_tooltip",
-      "path": "items.json/3574/unparsed_tooltip_lines",
-      "message": "Tooltip lines remain unparsed",
-      "evidence": [
-        "Fishing Power: +12",
-        "Line Strength: +2",
-        "Fishing Level 3"
-      ]
+      "code": "unknown_field",
+      "path": "items.json/3574/fishing",
+      "message": "Field is outside the inspected model; retained as evidence, not semantically validated",
+      "evidence": {
+        "level": 3,
+        "line_strength": 2,
+        "power": 12
+      }
     },
     {
       "severity": "warning",

@@ -25,8 +25,41 @@ pub struct Item {
     pub rebirth: bool,
     #[serde(default)]
     pub ascension: bool,
+    /// Typed fishing tooltip lines (Fishing Power, Line Strength, Fishing Level,
+    /// Fishing Region) and the description's bait-region tag. Fishing is a separate
+    /// activity and never enters combat build calculations.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fishing: Option<FishingStats>,
     pub unparsed_tooltip_lines: Vec<String>,
 }
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+pub struct FishingStats {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub power: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line_strength: Option<i32>,
+    /// Required fishing skill level.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<u32>,
+    /// Regions a rod can fish in, in tooltip order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub regions: Vec<String>,
+    /// Region from a bait description tag such as `[FRESHWATER BAIT]`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bait_region: Option<String>,
+}
+
+/// Fishing regions as printed in rod tooltips.
+pub const FISHING_REGIONS: [&str; 7] = [
+    "Freshwater",
+    "Ocean",
+    "Lava",
+    "Frozen",
+    "Deep Sea",
+    "Infested",
+    "Harvest",
+];
 
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, serde::Deserialize, serde::Serialize,

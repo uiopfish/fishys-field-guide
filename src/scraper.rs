@@ -166,6 +166,7 @@ fn parse_item_html(slug: &str, html: &str) -> Result<Item> {
     let implant_slot = description
         .as_deref()
         .and_then(crate::db::ImplantSlot::from_description);
+    let fishing = extract_fishing_lines(&mut unparsed_tooltip_lines, description.as_deref(), None);
 
     Ok(Item {
         name,
@@ -185,6 +186,7 @@ fn parse_item_html(slug: &str, html: &str) -> Result<Item> {
         sellable_to_shops,
         rebirth,
         ascension,
+        fishing,
         unparsed_tooltip_lines,
     })
 }
@@ -527,7 +529,80 @@ pub fn normalize_item_from_unparsed_lines(item: &mut Item) -> usize {
             line,
         )
     });
+    item.fishing = extract_fishing_lines(
+        &mut item.unparsed_tooltip_lines,
+        item.description.as_deref(),
+        item.fishing.take(),
+    );
     before - item.unparsed_tooltip_lines.len()
+}
+
+/// Consume fishing tooltip lines and read the bait-region description tag.
+///
+/// `Fishing Region:` is followed by one region name per line; consumption stops at
+/// the first line that is not a known region. Invalid values stay unparsed.
+/// Recognized lines replace values in `existing`, so repeated normalization keeps
+/// previously typed values. Returns `None` when the item has no fishing data.
+fn extract_fishing_lines(
+    lines: &mut Vec<String>,
+    description: Option<&str>,
+    existing: Option<crate::db::FishingStats>,
+) -> Option<crate::db::FishingStats> {
+    use crate::db::FISHING_REGIONS;
+
+    let mut found = existing.is_some();
+    let mut fishing = existing.unwrap_or_default();
+    let mut kept = Vec::with_capacity(lines.len());
+    let mut in_regions = false;
+    for line in lines.drain(..) {
+        if in_regions {
+            if let Some(region) = FISHING_REGIONS.iter().find(|region| **region == line) {
+                fishing.regions.push((*region).to_owned());
+                continue;
+            }
+            in_regions = false;
+        }
+        let consumed = if let Some(value) = line.strip_prefix("Fishing Power: ") {
+            parse_signed(value).map(|value| fishing.power = Some(value))
+        } else if let Some(value) = line.strip_prefix("Line Strength: ") {
+            parse_signed(value).map(|value| fishing.line_strength = Some(value))
+        } else if let Some(value) = line.strip_prefix("Fishing Level ") {
+            parse_u32(value).map(|value| fishing.level = Some(value))
+        } else if line == "Fishing Region:" {
+            in_regions = true;
+            fishing.regions.clear();
+            Some(())
+        } else {
+            None
+        };
+        if consumed.is_some() {
+            found = true;
+        } else {
+            kept.push(line);
+        }
+    }
+    *lines = kept;
+
+    if let Some(tag) = description
+        .and_then(|text| text.trim_start().strip_prefix('['))
+        .and_then(|text| text.split_once(" BAIT]"))
+        .map(|(tag, _)| tag)
+    {
+        fishing.bait_region = FISHING_REGIONS
+            .iter()
+            .find(|region| region.eq_ignore_ascii_case(tag))
+            .map(|region| (*region).to_owned());
+        found |= fishing.bait_region.is_some();
+    }
+    found.then_some(fishing)
+}
+
+fn parse_signed(text: &str) -> Option<i32> {
+    let text = text.trim();
+    if !text.starts_with('+') && !text.starts_with('-') {
+        return None;
+    }
+    parse_i32(text)
 }
 
 fn apply_item_typed_line(
@@ -914,7 +989,15 @@ mod tests {
         assert!(!item.ascension);
         assert_eq!(item.stats.damage, None);
         assert_eq!(item.requirements.guild_level, None);
-        assert_eq!(normalize_item_from_unparsed_lines(&mut item), 8);
+        assert_eq!(normalize_item_from_unparsed_lines(&mut item), 11);
+        assert_eq!(
+            item.fishing,
+            Some(crate::db::FishingStats {
+                power: Some(10),
+                regions: vec!["Freshwater".into()],
+                ..Default::default()
+            })
+        );
         assert_eq!(item.stats.damage, Some(100));
         assert_eq!(item.stats.cast_time_reduction, Some(-15));
         assert_eq!(item.stats.max_health, Some(1400));
@@ -932,9 +1015,6 @@ mod tests {
         assert_eq!(
             item.unparsed_tooltip_lines,
             [
-                "Fishing Power: +10",
-                "Fishing Region:",
-                "Freshwater",
                 "+bad Damage",
                 "+2147483648 Damage",
                 "Guild Level -1",
@@ -947,6 +1027,48 @@ mod tests {
         assert_eq!(serde_json::to_value(&item).unwrap(), normalized);
         let restored: Item = serde_json::from_value(normalized.clone()).unwrap();
         assert_eq!(serde_json::to_value(restored).unwrap(), normalized);
+    }
+
+    #[test]
+    fn fishing_lines_are_typed_with_multi_region_rods_and_bait_tags() {
+        let mut lines: Vec<String> = [
+            "Fishing Power: +25",
+            "Line Strength: +12",
+            "Fishing Region:",
+            "Freshwater",
+            "Harvest",
+            "Fishing Level 4",
+            "Fishing Power: lots",
+        ]
+        .map(String::from)
+        .to_vec();
+        let rod = extract_fishing_lines(&mut lines, Some("A sturdy pole."), None).unwrap();
+        assert_eq!(rod.power, Some(25));
+        assert_eq!(rod.line_strength, Some(12));
+        assert_eq!(rod.level, Some(4));
+        assert_eq!(rod.regions, ["Freshwater", "Harvest"]);
+        assert_eq!(rod.bait_region, None);
+        assert_eq!(lines, ["Fishing Power: lots"]);
+
+        let mut lines = vec!["Fishing Power: +3".to_owned()];
+        let bait = extract_fishing_lines(
+            &mut lines,
+            Some("[DEEP SEA BAIT] Snack for the abyss."),
+            None,
+        )
+        .unwrap();
+        assert_eq!(bait.bait_region.as_deref(), Some("Deep Sea"));
+        // A second pass with no lines left keeps the typed power.
+        let again = extract_fishing_lines(
+            &mut lines,
+            Some("[DEEP SEA BAIT] Snack for the abyss."),
+            Some(bait.clone()),
+        );
+        assert_eq!(again, Some(bait));
+        assert_eq!(
+            extract_fishing_lines(&mut Vec::new(), Some("Plain."), None),
+            None
+        );
     }
 
     #[test]

@@ -1,0 +1,2455 @@
+{
+  "schema_version": 1,
+  "source": {
+    "title": "Community fishing spreadsheet",
+    "url": "https://docs.google.com/spreadsheets/d/1uzrGhNeOy2khCoT2j-Y0-hiya7ESe_MhE3UDr0RE9iY",
+    "retrieved": "2026-12-03",
+    "notes": "Spots, catch tables, minimum Fishing Power, bait preferences, donation values, and fishing XP come from a player-maintained sheet, not the public database."
+  },
+  "regions": [
+    "Freshwater",
+    "Ocean",
+    "Lava",
+    "Frozen",
+    "Deep Sea",
+    "Infested",
+    "Harvest"
+  ],
+  "fish": [
+    {
+      "item_slug": "noob-fish-21481",
+      "name": "Noob Fish",
+      "region": "Freshwater",
+      "min_power": 1,
+      "bait_slugs": [
+        "bait-worm-3166",
+        "grub-3172",
+        "bait-ball-21526",
+        "grasshopper-21527",
+        "dragonfly-21528"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 10
+    },
+    {
+      "item_slug": "minnow-21637",
+      "name": "Minnow",
+      "region": "Freshwater",
+      "min_power": 11,
+      "bait_slugs": [
+        "bait-worm-3166",
+        "grub-3172",
+        "bait-ball-21526",
+        "grasshopper-21527",
+        "dragonfly-21528"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 10
+    },
+    {
+      "item_slug": "carp-21638",
+      "name": "Carp",
+      "region": "Freshwater",
+      "min_power": 14,
+      "bait_slugs": [
+        "bait-worm-3166",
+        "grub-3172",
+        "bait-ball-21526",
+        "grasshopper-21527",
+        "dragonfly-21528"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 10
+    },
+    {
+      "item_slug": "perch-21639",
+      "name": "Perch",
+      "region": "Freshwater",
+      "min_power": 17,
+      "bait_slugs": [
+        "bait-worm-3166",
+        "grub-3172",
+        "bait-ball-21526",
+        "grasshopper-21527",
+        "dragonfly-21528"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 10
+    },
+    {
+      "item_slug": "tadpole-21636",
+      "name": "Tadpole",
+      "region": "Freshwater",
+      "min_power": 20,
+      "bait_slugs": [
+        "bait-worm-3166",
+        "grub-3172",
+        "bait-ball-21526",
+        "grasshopper-21527",
+        "dragonfly-21528"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 10
+    },
+    {
+      "item_slug": "toy-trout-21478",
+      "name": "Toy Trout",
+      "region": "Freshwater",
+      "min_power": 23,
+      "bait_slugs": [
+        "bait-worm-3166",
+        "grub-3172",
+        "bait-ball-21526",
+        "grasshopper-21527",
+        "dragonfly-21528"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 10
+    },
+    {
+      "item_slug": "largemouth-bass-21640",
+      "name": "Largemouth Bass",
+      "region": "Freshwater",
+      "min_power": 24,
+      "bait_slugs": [
+        "bait-worm-3166",
+        "grub-3172"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "river-ray-21641",
+      "name": "River Ray",
+      "region": "Freshwater",
+      "min_power": 27,
+      "bait_slugs": [
+        "bait-ball-21526",
+        "grasshopper-21527"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "walleye-21642",
+      "name": "Walleye",
+      "region": "Freshwater",
+      "min_power": 30,
+      "bait_slugs": [
+        "bait-ball-21526",
+        "grasshopper-21527"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "pike-21643",
+      "name": "Pike",
+      "region": "Freshwater",
+      "min_power": 33,
+      "bait_slugs": [
+        "bait-ball-21526",
+        "grasshopper-21527"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "sturgeon-21644",
+      "name": "Sturgeon",
+      "region": "Freshwater",
+      "min_power": 36,
+      "bait_slugs": [
+        "grasshopper-21527",
+        "dragonfly-21528"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "axolotl-21645",
+      "name": "Axolotl",
+      "region": "Freshwater",
+      "min_power": 39,
+      "bait_slugs": [
+        "bait-worm-3166",
+        "dragonfly-21528"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 50
+    },
+    {
+      "item_slug": "crawfish-21646",
+      "name": "Crawfish",
+      "region": "Freshwater",
+      "min_power": 40,
+      "bait_slugs": [
+        "grub-3172",
+        "bait-ball-21526"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 50
+    },
+    {
+      "item_slug": "piranha-21647",
+      "name": "Piranha",
+      "region": "Freshwater",
+      "min_power": 43,
+      "bait_slugs": [
+        "grasshopper-21527",
+        "dragonfly-21528"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 50
+    },
+    {
+      "item_slug": "crystal-koi-21648",
+      "name": "Crystal Koi",
+      "region": "Freshwater",
+      "min_power": 46,
+      "bait_slugs": [
+        "grasshopper-21527",
+        "dragonfly-21528"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 50
+    },
+    {
+      "item_slug": "king-salmon-21649",
+      "name": "King Salmon",
+      "region": "Freshwater",
+      "min_power": 53,
+      "bait_slugs": [
+        "bait-worm-3166",
+        "bait-ball-21526",
+        "dragonfly-21528"
+      ],
+      "donation_value": 10,
+      "fishing_xp": 100
+    },
+    {
+      "item_slug": "catfish-21480",
+      "name": "Catfish",
+      "region": "Freshwater",
+      "min_power": 64,
+      "bait_slugs": [
+        "grub-3172",
+        "grasshopper-21527",
+        "dragonfly-21528"
+      ],
+      "donation_value": 10,
+      "fishing_xp": 100
+    },
+    {
+      "item_slug": "gamers-goldfish-21650",
+      "name": "Gamer's Goldfish",
+      "region": "Freshwater",
+      "min_power": 70,
+      "bait_slugs": [
+        "dragonfly-21528"
+      ],
+      "donation_value": 20,
+      "fishing_xp": 200
+    },
+    {
+      "item_slug": "tilapia-21479",
+      "name": "Tilapia",
+      "region": "Ocean",
+      "min_power": 31,
+      "bait_slugs": [
+        "sand-flea-21611",
+        "baby-shrimp-21612",
+        "sea-lettuce-21613",
+        "clam-patty-21614",
+        "chum-bucket-21615"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 10
+    },
+    {
+      "item_slug": "eel-21651",
+      "name": "Eel",
+      "region": "Ocean",
+      "min_power": 34,
+      "bait_slugs": [
+        "sand-flea-21611",
+        "baby-shrimp-21612",
+        "sea-lettuce-21613",
+        "clam-patty-21614",
+        "chum-bucket-21615"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 10
+    },
+    {
+      "item_slug": "scallop-21652",
+      "name": "Scallop",
+      "region": "Ocean",
+      "min_power": 37,
+      "bait_slugs": [
+        "sand-flea-21611",
+        "baby-shrimp-21612",
+        "sea-lettuce-21613",
+        "clam-patty-21614",
+        "chum-bucket-21615"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 10
+    },
+    {
+      "item_slug": "shadow-shrimp-21653",
+      "name": "Shadow Shrimp",
+      "region": "Ocean",
+      "min_power": 40,
+      "bait_slugs": [
+        "sand-flea-21611",
+        "baby-shrimp-21612",
+        "sea-lettuce-21613",
+        "clam-patty-21614",
+        "chum-bucket-21615"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 10
+    },
+    {
+      "item_slug": "sea-cucumber-21654",
+      "name": "Sea Cucumber",
+      "region": "Ocean",
+      "min_power": 43,
+      "bait_slugs": [
+        "sand-flea-21611",
+        "baby-shrimp-21612",
+        "sea-lettuce-21613",
+        "clam-patty-21614",
+        "chum-bucket-21615"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 10
+    },
+    {
+      "item_slug": "pufferfish-21655",
+      "name": "Pufferfish",
+      "region": "Ocean",
+      "min_power": 46,
+      "bait_slugs": [
+        "sand-flea-21611",
+        "baby-shrimp-21612",
+        "sea-lettuce-21613",
+        "clam-patty-21614",
+        "chum-bucket-21615"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 10
+    },
+    {
+      "item_slug": "angelfish-21656",
+      "name": "Angelfish",
+      "region": "Ocean",
+      "min_power": 47,
+      "bait_slugs": [
+        "sand-flea-21611",
+        "baby-shrimp-21612"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "manta-ray-21657",
+      "name": "Manta Ray",
+      "region": "Ocean",
+      "min_power": 50,
+      "bait_slugs": [
+        "sea-lettuce-21613",
+        "clam-patty-21614"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "flounder-21658",
+      "name": "Flounder",
+      "region": "Ocean",
+      "min_power": 53,
+      "bait_slugs": [
+        "sea-lettuce-21613",
+        "clam-patty-21614"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "blue-tang-21659",
+      "name": "Blue Tang",
+      "region": "Ocean",
+      "min_power": 56,
+      "bait_slugs": [
+        "clam-patty-21614"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "red-snapper-21660",
+      "name": "Red Snapper",
+      "region": "Ocean",
+      "min_power": 59,
+      "bait_slugs": [
+        "baby-shrimp-21612",
+        "clam-patty-21614"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "flying-fish-21661",
+      "name": "Flying Fish",
+      "region": "Ocean",
+      "min_power": 62,
+      "bait_slugs": [
+        "sand-flea-21611",
+        "chum-bucket-21615"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 50
+    },
+    {
+      "item_slug": "shark-21662",
+      "name": "Shark",
+      "region": "Ocean",
+      "min_power": 63,
+      "bait_slugs": [
+        "clam-patty-21614",
+        "chum-bucket-21615"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 50
+    },
+    {
+      "item_slug": "mahi-mahi-21663",
+      "name": "Mahi Mahi",
+      "region": "Ocean",
+      "min_power": 66,
+      "bait_slugs": [
+        "baby-shrimp-21612",
+        "sea-lettuce-21613"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 50
+    },
+    {
+      "item_slug": "whale-shark-21664",
+      "name": "Whale Shark",
+      "region": "Ocean",
+      "min_power": 69,
+      "bait_slugs": [
+        "baby-shrimp-21612",
+        "clam-patty-21614"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 50
+    },
+    {
+      "item_slug": "salty-sardine-21665",
+      "name": "Salty Sardine",
+      "region": "Ocean",
+      "min_power": 76,
+      "bait_slugs": [
+        "sand-flea-21611",
+        "sea-lettuce-21613",
+        "chum-bucket-21615"
+      ],
+      "donation_value": 10,
+      "fishing_xp": 100
+    },
+    {
+      "item_slug": "tiamat-tuna-21666",
+      "name": "Tiamat Tuna",
+      "region": "Ocean",
+      "min_power": 103,
+      "bait_slugs": [
+        "baby-shrimp-21612",
+        "clam-patty-21614",
+        "chum-bucket-21615"
+      ],
+      "donation_value": 10,
+      "fishing_xp": 100
+    },
+    {
+      "item_slug": "bonkofish-21667",
+      "name": "Bonkofish",
+      "region": "Ocean",
+      "min_power": 113,
+      "bait_slugs": [
+        "chum-bucket-21615"
+      ],
+      "donation_value": 20,
+      "fishing_xp": 200
+    },
+    {
+      "item_slug": "volcano-snail-21668",
+      "name": "Volcano Snail",
+      "region": "Lava",
+      "min_power": 54,
+      "bait_slugs": [
+        "charcoal-bit-21616",
+        "magma-glob-21617",
+        "fried-minnow-21618",
+        "lavacrawler-21619",
+        "burnt-coral-21620"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 12
+    },
+    {
+      "item_slug": "sizzle-stallion-21669",
+      "name": "Sizzle stallion",
+      "region": "Lava",
+      "min_power": 57,
+      "bait_slugs": [
+        "charcoal-bit-21616",
+        "magma-glob-21617",
+        "fried-minnow-21618",
+        "lavacrawler-21619",
+        "burnt-coral-21620"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 12
+    },
+    {
+      "item_slug": "blazetail-herring-21670",
+      "name": "Blazetail Herring",
+      "region": "Lava",
+      "min_power": 60,
+      "bait_slugs": [
+        "charcoal-bit-21616",
+        "magma-glob-21617",
+        "fried-minnow-21618",
+        "lavacrawler-21619",
+        "burnt-coral-21620"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 12
+    },
+    {
+      "item_slug": "burnt-bass-21671",
+      "name": "Burnt Bass",
+      "region": "Lava",
+      "min_power": 63,
+      "bait_slugs": [
+        "charcoal-bit-21616",
+        "magma-glob-21617",
+        "fried-minnow-21618",
+        "lavacrawler-21619",
+        "burnt-coral-21620"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 12
+    },
+    {
+      "item_slug": "striped-scorcher-21672",
+      "name": "Striped Scorcher",
+      "region": "Lava",
+      "min_power": 66,
+      "bait_slugs": [
+        "charcoal-bit-21616",
+        "magma-glob-21617",
+        "fried-minnow-21618",
+        "lavacrawler-21619",
+        "burnt-coral-21620"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 12
+    },
+    {
+      "item_slug": "lava-lobster-21673",
+      "name": "Lava Lobster",
+      "region": "Lava",
+      "min_power": 69,
+      "bait_slugs": [
+        "charcoal-bit-21616",
+        "magma-glob-21617",
+        "fried-minnow-21618",
+        "lavacrawler-21619",
+        "burnt-coral-21620"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 12
+    },
+    {
+      "item_slug": "cinder-squid-21674",
+      "name": "Cinder Squid",
+      "region": "Lava",
+      "min_power": 70,
+      "bait_slugs": [
+        "charcoal-bit-21616",
+        "magma-glob-21617"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 22
+    },
+    {
+      "item_slug": "skele-shad-21675",
+      "name": "Skele Shad",
+      "region": "Lava",
+      "min_power": 73,
+      "bait_slugs": [
+        "fried-minnow-21618",
+        "lavacrawler-21619"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 22
+    },
+    {
+      "item_slug": "charred-char-21676",
+      "name": "Charred Char",
+      "region": "Lava",
+      "min_power": 76,
+      "bait_slugs": [
+        "fried-minnow-21618",
+        "lavacrawler-21619"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 22
+    },
+    {
+      "item_slug": "obsidian-star-21677",
+      "name": "Obsidian Star",
+      "region": "Lava",
+      "min_power": 79,
+      "bait_slugs": [
+        "lavacrawler-21619"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 22
+    },
+    {
+      "item_slug": "flamegill-21678",
+      "name": "Flamegill",
+      "region": "Lava",
+      "min_power": 82,
+      "bait_slugs": [
+        "lavacrawler-21619",
+        "burnt-coral-21620"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 22
+    },
+    {
+      "item_slug": "emberdart-21679",
+      "name": "Emberdart",
+      "region": "Lava",
+      "min_power": 85,
+      "bait_slugs": [
+        "charcoal-bit-21616",
+        "burnt-coral-21620"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 54
+    },
+    {
+      "item_slug": "magma-gar-21680",
+      "name": "Magma Gar",
+      "region": "Lava",
+      "min_power": 86,
+      "bait_slugs": [
+        "magma-glob-21617",
+        "fried-minnow-21618"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 54
+    },
+    {
+      "item_slug": "soot-lurker-21681",
+      "name": "Soot Lurker",
+      "region": "Lava",
+      "min_power": 89,
+      "bait_slugs": [
+        "lavacrawler-21619",
+        "burnt-coral-21620"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 54
+    },
+    {
+      "item_slug": "gilded-crab-21682",
+      "name": "Gilded Crab",
+      "region": "Lava",
+      "min_power": 92,
+      "bait_slugs": [
+        "lavacrawler-21619",
+        "burnt-coral-21620"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 54
+    },
+    {
+      "item_slug": "pyronha-21683",
+      "name": "Pyronha",
+      "region": "Lava",
+      "min_power": 99,
+      "bait_slugs": [
+        "charcoal-bit-21616",
+        "fried-minnow-21618",
+        "burnt-coral-21620"
+      ],
+      "donation_value": 10,
+      "fishing_xp": 115
+    },
+    {
+      "item_slug": "molten-manta-21684",
+      "name": "Molten Manta",
+      "region": "Lava",
+      "min_power": 140,
+      "bait_slugs": [
+        "magma-glob-21617",
+        "lavacrawler-21619",
+        "burnt-coral-21620"
+      ],
+      "donation_value": 10,
+      "fishing_xp": 115
+    },
+    {
+      "item_slug": "blavafish-21685",
+      "name": "Blavafish",
+      "region": "Lava",
+      "min_power": 154,
+      "bait_slugs": [
+        "burnt-coral-21620"
+      ],
+      "donation_value": 20,
+      "fishing_xp": 220
+    },
+    {
+      "item_slug": "arctic-anchovy-21686",
+      "name": "Arctic Anchovy",
+      "region": "Frozen",
+      "min_power": 77,
+      "bait_slugs": [
+        "crunchy-snowball-21621",
+        "frostbitten-toe-21622",
+        "chilly-fly-21623",
+        "small-ice-cube-21624",
+        "ice-cream-cone-21625"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 16
+    },
+    {
+      "item_slug": "cold-crappie-21687",
+      "name": "Cold Crappie",
+      "region": "Frozen",
+      "min_power": 80,
+      "bait_slugs": [
+        "crunchy-snowball-21621",
+        "frostbitten-toe-21622",
+        "chilly-fly-21623",
+        "small-ice-cube-21624",
+        "ice-cream-cone-21625"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 16
+    },
+    {
+      "item_slug": "silverline-chub-21688",
+      "name": "Silverline Chub",
+      "region": "Frozen",
+      "min_power": 83,
+      "bait_slugs": [
+        "crunchy-snowball-21621",
+        "frostbitten-toe-21622",
+        "chilly-fly-21623",
+        "small-ice-cube-21624",
+        "ice-cream-cone-21625"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 16
+    },
+    {
+      "item_slug": "chill-krill-21689",
+      "name": "Chill Krill",
+      "region": "Frozen",
+      "min_power": 86,
+      "bait_slugs": [
+        "crunchy-snowball-21621",
+        "frostbitten-toe-21622",
+        "chilly-fly-21623",
+        "small-ice-cube-21624",
+        "ice-cream-cone-21625"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 16
+    },
+    {
+      "item_slug": "icy-sea-slug-21690",
+      "name": "Icy Sea Slug",
+      "region": "Frozen",
+      "min_power": 89,
+      "bait_slugs": [
+        "crunchy-snowball-21621",
+        "frostbitten-toe-21622",
+        "chilly-fly-21623",
+        "small-ice-cube-21624",
+        "ice-cream-cone-21625"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 16
+    },
+    {
+      "item_slug": "shiverfin-21691",
+      "name": "Shiverfin",
+      "region": "Frozen",
+      "min_power": 92,
+      "bait_slugs": [
+        "crunchy-snowball-21621",
+        "frostbitten-toe-21622",
+        "chilly-fly-21623",
+        "small-ice-cube-21624",
+        "ice-cream-cone-21625"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 16
+    },
+    {
+      "item_slug": "frozen-frog-21692",
+      "name": "Frozen Frog",
+      "region": "Frozen",
+      "min_power": 92,
+      "bait_slugs": [
+        "crunchy-snowball-21621",
+        "frostbitten-toe-21622"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 26
+    },
+    {
+      "item_slug": "tundra-tuna-21693",
+      "name": "Tundra Tuna",
+      "region": "Frozen",
+      "min_power": 96,
+      "bait_slugs": [
+        "chilly-fly-21623",
+        "small-ice-cube-21624"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 26
+    },
+    {
+      "item_slug": "glacial-grouper-21694",
+      "name": "Glacial Grouper",
+      "region": "Frozen",
+      "min_power": 99,
+      "bait_slugs": [
+        "chilly-fly-21623",
+        "small-ice-cube-21624"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 26
+    },
+    {
+      "item_slug": "brrrfish-21695",
+      "name": "Brrrfish",
+      "region": "Frozen",
+      "min_power": 102,
+      "bait_slugs": [
+        "small-ice-cube-21624"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 26
+    },
+    {
+      "item_slug": "frosted-ray-21696",
+      "name": "Frosted Ray",
+      "region": "Frozen",
+      "min_power": 105,
+      "bait_slugs": [
+        "small-ice-cube-21624",
+        "ice-cream-cone-21625"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 26
+    },
+    {
+      "item_slug": "polar-puffer-21697",
+      "name": "Polar Puffer",
+      "region": "Frozen",
+      "min_power": 108,
+      "bait_slugs": [
+        "crunchy-snowball-21621",
+        "ice-cream-cone-21625"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 58
+    },
+    {
+      "item_slug": "snowspade-21698",
+      "name": "Snowspade",
+      "region": "Frozen",
+      "min_power": 109,
+      "bait_slugs": [
+        "frostbitten-toe-21622",
+        "chilly-fly-21623"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 58
+    },
+    {
+      "item_slug": "wintermane-21699",
+      "name": "Wintermane",
+      "region": "Frozen",
+      "min_power": 112,
+      "bait_slugs": [
+        "small-ice-cube-21624",
+        "ice-cream-cone-21625"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 58
+    },
+    {
+      "item_slug": "slush-swimmer-21700",
+      "name": "Slush Swimmer",
+      "region": "Frozen",
+      "min_power": 115,
+      "bait_slugs": [
+        "small-ice-cube-21624",
+        "ice-cream-cone-21625"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 58
+    },
+    {
+      "item_slug": "blubber-belcher-21701",
+      "name": "Blubber Belcher",
+      "region": "Frozen",
+      "min_power": 122,
+      "bait_slugs": [
+        "crunchy-snowball-21621",
+        "chilly-fly-21623",
+        "ice-cream-cone-21625"
+      ],
+      "donation_value": 10,
+      "fishing_xp": 125
+    },
+    {
+      "item_slug": "cubic-crab-21702",
+      "name": "Cubic Crab",
+      "region": "Frozen",
+      "min_power": 179,
+      "bait_slugs": [
+        "frostbitten-toe-21622",
+        "small-ice-cube-21624",
+        "ice-cream-cone-21625"
+      ],
+      "donation_value": 10,
+      "fishing_xp": 125
+    },
+    {
+      "item_slug": "icebreaker-21703",
+      "name": "Icebreaker",
+      "region": "Frozen",
+      "min_power": 197,
+      "bait_slugs": [
+        "ice-cream-cone-21625"
+      ],
+      "donation_value": 20,
+      "fishing_xp": 240
+    },
+    {
+      "item_slug": "baby-sea-spider-21714",
+      "name": "Baby Sea Spider",
+      "region": "Deep Sea",
+      "min_power": 100,
+      "bait_slugs": [
+        "barnacle-21626",
+        "seaweed-ball-21627",
+        "jumbo-larva-21628",
+        "tuna-chunk-21629",
+        "tray-of-starfish-21630"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "octopus-21715",
+      "name": "Octopus",
+      "region": "Deep Sea",
+      "min_power": 103,
+      "bait_slugs": [
+        "barnacle-21626",
+        "seaweed-ball-21627",
+        "jumbo-larva-21628",
+        "tuna-chunk-21629",
+        "tray-of-starfish-21630"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "glimmergill-21716",
+      "name": "Glimmergill",
+      "region": "Deep Sea",
+      "min_power": 106,
+      "bait_slugs": [
+        "barnacle-21626",
+        "seaweed-ball-21627",
+        "jumbo-larva-21628",
+        "tuna-chunk-21629",
+        "tray-of-starfish-21630"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "sea-urchin-21717",
+      "name": "Sea Urchin",
+      "region": "Deep Sea",
+      "min_power": 109,
+      "bait_slugs": [
+        "barnacle-21626",
+        "seaweed-ball-21627",
+        "jumbo-larva-21628",
+        "tuna-chunk-21629",
+        "tray-of-starfish-21630"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "orange-beakmouth-21718",
+      "name": "Orange Beakmouth",
+      "region": "Deep Sea",
+      "min_power": 112,
+      "bait_slugs": [
+        "barnacle-21626",
+        "seaweed-ball-21627",
+        "jumbo-larva-21628",
+        "tuna-chunk-21629",
+        "tray-of-starfish-21630"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "starfish-21719",
+      "name": "Starfish",
+      "region": "Deep Sea",
+      "min_power": 115,
+      "bait_slugs": [
+        "barnacle-21626",
+        "seaweed-ball-21627",
+        "jumbo-larva-21628",
+        "tuna-chunk-21629",
+        "tray-of-starfish-21630"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 20
+    },
+    {
+      "item_slug": "jellyfish-21720",
+      "name": "Jellyfish",
+      "region": "Deep Sea",
+      "min_power": 116,
+      "bait_slugs": [
+        "barnacle-21626",
+        "seaweed-ball-21627"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 30
+    },
+    {
+      "item_slug": "halibut-21721",
+      "name": "Halibut",
+      "region": "Deep Sea",
+      "min_power": 119,
+      "bait_slugs": [
+        "jumbo-larva-21628",
+        "tuna-chunk-21629"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 30
+    },
+    {
+      "item_slug": "lockjaw-eel-21722",
+      "name": "Lockjaw Eel",
+      "region": "Deep Sea",
+      "min_power": 122,
+      "bait_slugs": [
+        "jumbo-larva-21628",
+        "tuna-chunk-21629"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 30
+    },
+    {
+      "item_slug": "coral-cod-21723",
+      "name": "Coral Cod",
+      "region": "Deep Sea",
+      "min_power": 125,
+      "bait_slugs": [
+        "tuna-chunk-21629"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 30
+    },
+    {
+      "item_slug": "salt-squid-21724",
+      "name": "Salt Squid",
+      "region": "Deep Sea",
+      "min_power": 128,
+      "bait_slugs": [
+        "tuna-chunk-21629",
+        "tray-of-starfish-21630"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 30
+    },
+    {
+      "item_slug": "coelacanth-21725",
+      "name": "Coelacanth",
+      "region": "Deep Sea",
+      "min_power": 131,
+      "bait_slugs": [
+        "barnacle-21626",
+        "tray-of-starfish-21630"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 64
+    },
+    {
+      "item_slug": "marlin-21726",
+      "name": "Marlin",
+      "region": "Deep Sea",
+      "min_power": 132,
+      "bait_slugs": [
+        "seaweed-ball-21627",
+        "jumbo-larva-21628"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 64
+    },
+    {
+      "item_slug": "cuddlefish-21727",
+      "name": "Cuddlefish",
+      "region": "Deep Sea",
+      "min_power": 135,
+      "bait_slugs": [
+        "tuna-chunk-21629",
+        "tray-of-starfish-21630"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 64
+    },
+    {
+      "item_slug": "electric-eel-21728",
+      "name": "Electric Eel",
+      "region": "Deep Sea",
+      "min_power": 138,
+      "bait_slugs": [
+        "tuna-chunk-21629",
+        "tray-of-starfish-21630"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 64
+    },
+    {
+      "item_slug": "lantern-fish-21729",
+      "name": "Lantern Fish",
+      "region": "Deep Sea",
+      "min_power": 145,
+      "bait_slugs": [
+        "barnacle-21626",
+        "jumbo-larva-21628",
+        "tray-of-starfish-21630"
+      ],
+      "donation_value": 10,
+      "fishing_xp": 140
+    },
+    {
+      "item_slug": "echo-shark-21730",
+      "name": "Echo Shark",
+      "region": "Deep Sea",
+      "min_power": 219,
+      "bait_slugs": [
+        "seaweed-ball-21627",
+        "tuna-chunk-21629",
+        "tray-of-starfish-21630"
+      ],
+      "donation_value": 10,
+      "fishing_xp": 140
+    },
+    {
+      "item_slug": "sea-angel-21731",
+      "name": "Sea Angel",
+      "region": "Deep Sea",
+      "min_power": 240,
+      "bait_slugs": [
+        "tray-of-starfish-21630"
+      ],
+      "donation_value": 20,
+      "fishing_xp": 240
+    },
+    {
+      "item_slug": "ratfish-21732",
+      "name": "Ratfish",
+      "region": "Infested",
+      "min_power": 123,
+      "bait_slugs": [
+        "cheese-cube-21631",
+        "toxic-slug-21632",
+        "spoiled-sushi-21633",
+        "rotten-sandwich-21634",
+        "murk-worm-21635"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 25
+    },
+    {
+      "item_slug": "whickerfish-21733",
+      "name": "Whickerfish",
+      "region": "Infested",
+      "min_power": 126,
+      "bait_slugs": [
+        "cheese-cube-21631",
+        "toxic-slug-21632",
+        "spoiled-sushi-21633",
+        "rotten-sandwich-21634",
+        "murk-worm-21635"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 25
+    },
+    {
+      "item_slug": "zombie-zebra-21734",
+      "name": "Zombie Zebra",
+      "region": "Infested",
+      "min_power": 129,
+      "bait_slugs": [
+        "cheese-cube-21631",
+        "toxic-slug-21632",
+        "spoiled-sushi-21633",
+        "rotten-sandwich-21634",
+        "murk-worm-21635"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 25
+    },
+    {
+      "item_slug": "rotbelly-21735",
+      "name": "Rotbelly",
+      "region": "Infested",
+      "min_power": 132,
+      "bait_slugs": [
+        "cheese-cube-21631",
+        "toxic-slug-21632",
+        "spoiled-sushi-21633",
+        "rotten-sandwich-21634",
+        "murk-worm-21635"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 25
+    },
+    {
+      "item_slug": "moray-eel-21736",
+      "name": "Moray Eel",
+      "region": "Infested",
+      "min_power": 135,
+      "bait_slugs": [
+        "cheese-cube-21631",
+        "toxic-slug-21632",
+        "spoiled-sushi-21633",
+        "rotten-sandwich-21634",
+        "murk-worm-21635"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 25
+    },
+    {
+      "item_slug": "stench-sturgeon-21737",
+      "name": "Stench Sturgeon",
+      "region": "Infested",
+      "min_power": 138,
+      "bait_slugs": [
+        "cheese-cube-21631",
+        "toxic-slug-21632",
+        "spoiled-sushi-21633",
+        "rotten-sandwich-21634",
+        "murk-worm-21635"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 25
+    },
+    {
+      "item_slug": "sludgestripe-21738",
+      "name": "Sludgestripe",
+      "region": "Infested",
+      "min_power": 139,
+      "bait_slugs": [
+        "cheese-cube-21631",
+        "toxic-slug-21632"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 35
+    },
+    {
+      "item_slug": "goop-snail-21739",
+      "name": "Goop Snail",
+      "region": "Infested",
+      "min_power": 142,
+      "bait_slugs": [
+        "spoiled-sushi-21633",
+        "rotten-sandwich-21634"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 35
+    },
+    {
+      "item_slug": "gamma-ray-21740",
+      "name": "Gamma Ray",
+      "region": "Infested",
+      "min_power": 145,
+      "bait_slugs": [
+        "spoiled-sushi-21633",
+        "rotten-sandwich-21634"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 35
+    },
+    {
+      "item_slug": "sewer-snake-21741",
+      "name": "Sewer Snake",
+      "region": "Infested",
+      "min_power": 148,
+      "bait_slugs": [
+        "rotten-sandwich-21634"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 35
+    },
+    {
+      "item_slug": "glow-guppy-21742",
+      "name": "Glow Guppy",
+      "region": "Infested",
+      "min_power": 151,
+      "bait_slugs": [
+        "rotten-sandwich-21634",
+        "murk-worm-21635"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 35
+    },
+    {
+      "item_slug": "foul-flounder-21743",
+      "name": "Foul Flounder",
+      "region": "Infested",
+      "min_power": 154,
+      "bait_slugs": [
+        "cheese-cube-21631",
+        "murk-worm-21635"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 68
+    },
+    {
+      "item_slug": "mutant-turtle-21744",
+      "name": "Mutant Turtle",
+      "region": "Infested",
+      "min_power": 155,
+      "bait_slugs": [
+        "toxic-slug-21632",
+        "spoiled-sushi-21633"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 68
+    },
+    {
+      "item_slug": "infested-koi-21745",
+      "name": "Infested Koi",
+      "region": "Infested",
+      "min_power": 158,
+      "bait_slugs": [
+        "rotten-sandwich-21634",
+        "murk-worm-21635"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 68
+    },
+    {
+      "item_slug": "plaguehorse-21746",
+      "name": "Plaguehorse",
+      "region": "Infested",
+      "min_power": 161,
+      "bait_slugs": [
+        "rotten-sandwich-21634",
+        "murk-worm-21635"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 68
+    },
+    {
+      "item_slug": "putrid-grouper-21747",
+      "name": "Putrid Grouper",
+      "region": "Infested",
+      "min_power": 168,
+      "bait_slugs": [
+        "cheese-cube-21631",
+        "spoiled-sushi-21633",
+        "murk-worm-21635"
+      ],
+      "donation_value": 10,
+      "fishing_xp": 160
+    },
+    {
+      "item_slug": "gator-gar-21748",
+      "name": "Gator Gar",
+      "region": "Infested",
+      "min_power": 260,
+      "bait_slugs": [
+        "toxic-slug-21632",
+        "rotten-sandwich-21634",
+        "murk-worm-21635"
+      ],
+      "donation_value": 10,
+      "fishing_xp": 160
+    },
+    {
+      "item_slug": "radioactive-beta-21749",
+      "name": "Radioactive Beta",
+      "region": "Infested",
+      "min_power": 285,
+      "bait_slugs": [
+        "murk-worm-21635"
+      ],
+      "donation_value": 20,
+      "fishing_xp": 300
+    },
+    {
+      "item_slug": "spiced-smelt-22004",
+      "name": "Spiced Smelt",
+      "region": "Harvest",
+      "min_power": 8,
+      "bait_slugs": [
+        "mashed-potato-bowl-22003"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 12
+    },
+    {
+      "item_slug": "corn-cob-carp-22006",
+      "name": "Corn Cob Carp",
+      "region": "Harvest",
+      "min_power": 14,
+      "bait_slugs": [
+        "mashed-potato-bowl-22003"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 12
+    },
+    {
+      "item_slug": "turkey-leg-trout-22005",
+      "name": "Turkey Leg Trout",
+      "region": "Harvest",
+      "min_power": 17,
+      "bait_slugs": [
+        "mashed-potato-bowl-22003"
+      ],
+      "donation_value": 1,
+      "fishing_xp": 12
+    },
+    {
+      "item_slug": "pumpkinseed-perch-22007",
+      "name": "Pumpkinseed Perch",
+      "region": "Harvest",
+      "min_power": 24,
+      "bait_slugs": [
+        "mashed-potato-bowl-22003"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 22
+    },
+    {
+      "item_slug": "pumpkinbelly-ray-22008",
+      "name": "Pumpkinbelly Ray",
+      "region": "Harvest",
+      "min_power": 27,
+      "bait_slugs": [
+        "mashed-potato-bowl-22003"
+      ],
+      "donation_value": 2,
+      "fishing_xp": 22
+    },
+    {
+      "item_slug": "maplefin-22009",
+      "name": "Maplefin",
+      "region": "Harvest",
+      "min_power": 40,
+      "bait_slugs": [
+        "mashed-potato-bowl-22003"
+      ],
+      "donation_value": 5,
+      "fishing_xp": 54
+    },
+    {
+      "item_slug": "gobblebeak-22010",
+      "name": "Gobblebeak",
+      "region": "Harvest",
+      "min_power": 53,
+      "bait_slugs": [
+        "mashed-potato-bowl-22003"
+      ],
+      "donation_value": 10,
+      "fishing_xp": 115
+    }
+  ],
+  "areas": [
+    {
+      "id": "driftwood-freshwater",
+      "zone_code": "DW",
+      "zone_name": "Driftwood",
+      "zone_slug": "driftwood-38",
+      "region": "Freshwater",
+      "map_image": "fishing-maps/driftwood-freshwater.png",
+      "spots": [
+        {
+          "number": 1,
+          "fish_slugs": [
+            "noob-fish-21481"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 2,
+          "fish_slugs": [
+            "axolotl-21645",
+            "gamers-goldfish-21650",
+            "king-salmon-21649",
+            "largemouth-bass-21640",
+            "noob-fish-21481",
+            "river-ray-21641",
+            "tadpole-21636"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 3,
+          "fish_slugs": [
+            "carp-21638",
+            "catfish-21480",
+            "crawfish-21646",
+            "minnow-21637",
+            "pike-21643",
+            "piranha-21647",
+            "walleye-21642"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 4,
+          "fish_slugs": [
+            "gamers-goldfish-21650",
+            "king-salmon-21649",
+            "largemouth-bass-21640",
+            "perch-21639",
+            "piranha-21647",
+            "sturgeon-21644",
+            "toy-trout-21478"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 5,
+          "fish_slugs": [
+            "axolotl-21645",
+            "carp-21638",
+            "king-salmon-21649",
+            "minnow-21637",
+            "pike-21643",
+            "sturgeon-21644"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 6,
+          "fish_slugs": [
+            "axolotl-21645",
+            "catfish-21480",
+            "crystal-koi-21648",
+            "noob-fish-21481",
+            "river-ray-21641",
+            "tadpole-21636",
+            "walleye-21642"
+          ],
+          "recorded": true
+        }
+      ]
+    },
+    {
+      "id": "driftwood-ocean",
+      "zone_code": "DW",
+      "zone_name": "Driftwood",
+      "zone_slug": "driftwood-38",
+      "region": "Ocean",
+      "map_image": "fishing-maps/driftwood-ocean.png",
+      "spots": [
+        {
+          "number": 1,
+          "fish_slugs": [
+            "eel-21651",
+            "flounder-21658",
+            "manta-ray-21657",
+            "tilapia-21479"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 2,
+          "fish_slugs": [
+            "mahi-mahi-21663",
+            "pufferfish-21655",
+            "sea-cucumber-21654"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 3,
+          "fish_slugs": [
+            "salty-sardine-21665",
+            "scallop-21652",
+            "shadow-shrimp-21653"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 4,
+          "fish_slugs": [
+            "flounder-21658",
+            "mahi-mahi-21663",
+            "scallop-21652",
+            "shadow-shrimp-21653"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 5,
+          "fish_slugs": [
+            "eel-21651",
+            "manta-ray-21657",
+            "salty-sardine-21665",
+            "tilapia-21479",
+            "angelfish-21656",
+            "flying-fish-21661"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 6,
+          "fish_slugs": [
+            "flounder-21658",
+            "mahi-mahi-21663",
+            "scallop-21652",
+            "shadow-shrimp-21653",
+            "blue-tang-21659",
+            "shark-21662",
+            "tiamat-tuna-21666"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 7,
+          "fish_slugs": [
+            "mahi-mahi-21663",
+            "pufferfish-21655",
+            "sea-cucumber-21654",
+            "red-snapper-21660",
+            "angelfish-21656"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 8,
+          "fish_slugs": [
+            "salty-sardine-21665",
+            "scallop-21652",
+            "shadow-shrimp-21653",
+            "red-snapper-21660",
+            "blue-tang-21659"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 9,
+          "fish_slugs": [
+            "eel-21651",
+            "manta-ray-21657",
+            "salty-sardine-21665",
+            "tilapia-21479",
+            "angelfish-21656",
+            "flying-fish-21661",
+            "bonkofish-21667"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 10,
+          "fish_slugs": [
+            "eel-21651",
+            "flounder-21658",
+            "manta-ray-21657",
+            "tilapia-21479",
+            "flying-fish-21661",
+            "whale-shark-21664",
+            "tiamat-tuna-21666"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 11,
+          "fish_slugs": [
+            "salty-sardine-21665",
+            "scallop-21652",
+            "shadow-shrimp-21653"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 12,
+          "fish_slugs": [
+            "eel-21651",
+            "flounder-21658",
+            "manta-ray-21657",
+            "tilapia-21479"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 13,
+          "fish_slugs": [
+            "mahi-mahi-21663",
+            "pufferfish-21655",
+            "salty-sardine-21665",
+            "sea-cucumber-21654"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 14,
+          "fish_slugs": [
+            "flounder-21658",
+            "mahi-mahi-21663",
+            "scallop-21652",
+            "shadow-shrimp-21653"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 15,
+          "fish_slugs": [
+            "eel-21651",
+            "salty-sardine-21665",
+            "tilapia-21479",
+            "flying-fish-21661"
+          ],
+          "recorded": true
+        }
+      ]
+    },
+    {
+      "id": "crab-coast-freshwater",
+      "zone_code": "CC",
+      "zone_name": "Crab Coast",
+      "zone_slug": "crab-coast-2",
+      "region": "Freshwater",
+      "map_image": "fishing-maps/crab-coast-freshwater.png",
+      "spots": [
+        {
+          "number": 1,
+          "fish_slugs": [
+            "axolotl-21645",
+            "catfish-21480",
+            "crystal-koi-21648",
+            "noob-fish-21481",
+            "river-ray-21641",
+            "tadpole-21636",
+            "walleye-21642"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 2,
+          "fish_slugs": [
+            "gamers-goldfish-21650",
+            "king-salmon-21649",
+            "largemouth-bass-21640",
+            "perch-21639",
+            "piranha-21647",
+            "sturgeon-21644",
+            "toy-trout-21478"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 3,
+          "fish_slugs": [
+            "axolotl-21645",
+            "carp-21638",
+            "gamers-goldfish-21650",
+            "king-salmon-21649",
+            "minnow-21637",
+            "pike-21643",
+            "sturgeon-21644"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 4,
+          "fish_slugs": [
+            "carp-21638",
+            "catfish-21480",
+            "crawfish-21646",
+            "minnow-21637",
+            "pike-21643",
+            "piranha-21647",
+            "walleye-21642"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 5,
+          "fish_slugs": [
+            "axolotl-21645",
+            "carp-21638",
+            "gamers-goldfish-21650",
+            "king-salmon-21649",
+            "minnow-21637",
+            "pike-21643",
+            "sturgeon-21644"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 6,
+          "fish_slugs": [
+            "axolotl-21645",
+            "catfish-21480",
+            "crystal-koi-21648",
+            "noob-fish-21481",
+            "river-ray-21641",
+            "tadpole-21636",
+            "walleye-21642"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 7,
+          "fish_slugs": [
+            "king-salmon-21649",
+            "largemouth-bass-21640",
+            "perch-21639",
+            "piranha-21647",
+            "sturgeon-21644",
+            "toy-trout-21478"
+          ],
+          "recorded": true
+        }
+      ]
+    },
+    {
+      "id": "crab-coast-ocean",
+      "zone_code": "CC",
+      "zone_name": "Crab Coast",
+      "zone_slug": "crab-coast-2",
+      "region": "Ocean",
+      "map_image": "fishing-maps/crab-coast-ocean.png",
+      "spots": [
+        {
+          "number": 1,
+          "fish_slugs": [],
+          "recorded": false
+        },
+        {
+          "number": 2,
+          "fish_slugs": [],
+          "recorded": false
+        },
+        {
+          "number": 3,
+          "fish_slugs": [],
+          "recorded": false
+        },
+        {
+          "number": 4,
+          "fish_slugs": [],
+          "recorded": false
+        },
+        {
+          "number": 5,
+          "fish_slugs": [],
+          "recorded": false
+        }
+      ]
+    },
+    {
+      "id": "mirabella-cove-freshwater",
+      "zone_code": "MC",
+      "zone_name": "Mirabella Cove",
+      "zone_slug": "mirabella-cove-5",
+      "region": "Freshwater",
+      "map_image": "fishing-maps/mirabella-cove-freshwater.png",
+      "spots": [
+        {
+          "number": 1,
+          "fish_slugs": [
+            "axolotl-21645",
+            "carp-21638",
+            "gamers-goldfish-21650",
+            "king-salmon-21649",
+            "minnow-21637",
+            "pike-21643",
+            "sturgeon-21644"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 2,
+          "fish_slugs": [
+            "axolotl-21645",
+            "king-salmon-21649",
+            "largemouth-bass-21640",
+            "noob-fish-21481",
+            "river-ray-21641",
+            "tadpole-21636"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 3,
+          "fish_slugs": [
+            "axolotl-21645",
+            "king-salmon-21649",
+            "largemouth-bass-21640",
+            "noob-fish-21481",
+            "river-ray-21641",
+            "tadpole-21636"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 4,
+          "fish_slugs": [
+            "carp-21638",
+            "catfish-21480",
+            "crawfish-21646",
+            "minnow-21637",
+            "pike-21643",
+            "piranha-21647",
+            "walleye-21642"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 5,
+          "fish_slugs": [
+            "axolotl-21645",
+            "gamers-goldfish-21650",
+            "king-salmon-21649",
+            "largemouth-bass-21640",
+            "noob-fish-21481",
+            "river-ray-21641",
+            "tadpole-21636"
+          ],
+          "recorded": true
+        }
+      ]
+    },
+    {
+      "id": "mirabella-cove-ocean",
+      "zone_code": "MC",
+      "zone_name": "Mirabella Cove",
+      "zone_slug": "mirabella-cove-5",
+      "region": "Ocean",
+      "map_image": "fishing-maps/mirabella-cove-ocean.png",
+      "spots": [
+        {
+          "number": 1,
+          "fish_slugs": [],
+          "recorded": false
+        },
+        {
+          "number": 2,
+          "fish_slugs": [],
+          "recorded": false
+        },
+        {
+          "number": 3,
+          "fish_slugs": [],
+          "recorded": false
+        },
+        {
+          "number": 4,
+          "fish_slugs": [],
+          "recorded": false
+        },
+        {
+          "number": 5,
+          "fish_slugs": [],
+          "recorded": false
+        }
+      ]
+    },
+    {
+      "id": "cave-of-despair-lava",
+      "zone_code": "CoD",
+      "zone_name": "Cave of Despair",
+      "zone_slug": "cave-of-despair-6",
+      "region": "Lava",
+      "map_image": "fishing-maps/cave-of-despair-lava.png",
+      "spots": [
+        {
+          "number": 1,
+          "fish_slugs": [
+            "charred-char-21676",
+            "emberdart-21679",
+            "gilded-crab-21682",
+            "molten-manta-21684",
+            "sizzle-stallion-21669",
+            "skele-shad-21675",
+            "volcano-snail-21668"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 2,
+          "fish_slugs": [
+            "cinder-squid-21674",
+            "emberdart-21679",
+            "pyronha-21683",
+            "sizzle-stallion-21669",
+            "skele-shad-21675",
+            "volcano-snail-21668"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 3,
+          "fish_slugs": [
+            "blavafish-21685",
+            "cinder-squid-21674",
+            "emberdart-21679",
+            "pyronha-21683",
+            "sizzle-stallion-21669",
+            "skele-shad-21675",
+            "volcano-snail-21668"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 4,
+          "fish_slugs": [
+            "blazetail-herring-21670",
+            "burnt-bass-21671",
+            "charred-char-21676",
+            "magma-gar-21680",
+            "molten-manta-21684",
+            "obsidian-star-21677",
+            "soot-lurker-21681"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 5,
+          "fish_slugs": [
+            "blazetail-herring-21670",
+            "burnt-bass-21671",
+            "emberdart-21679",
+            "pyronha-21683"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 6,
+          "fish_slugs": [
+            "cinder-squid-21674",
+            "flamegill-21678",
+            "lava-lobster-21673",
+            "pyronha-21683",
+            "soot-lurker-21681",
+            "striped-scorcher-21672",
+            "volcano-snail-21668"
+          ],
+          "recorded": true
+        }
+      ]
+    },
+    {
+      "id": "frozen-north-frozen",
+      "zone_code": "FN",
+      "zone_name": "Frozen North",
+      "zone_slug": "frozen-north-14",
+      "region": "Frozen",
+      "map_image": "fishing-maps/frozen-north-frozen.png",
+      "spots": [
+        {
+          "number": 1,
+          "fish_slugs": [
+            "arctic-anchovy-21686",
+            "blubber-belcher-21701",
+            "cold-crappie-21687",
+            "frozen-frog-21692",
+            "icebreaker-21703",
+            "polar-puffer-21697",
+            "tundra-tuna-21693"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 2,
+          "fish_slugs": [
+            "arctic-anchovy-21686",
+            "cold-crappie-21687",
+            "cubic-crab-21702",
+            "glacial-grouper-21694",
+            "polar-puffer-21697",
+            "slush-swimmer-21700",
+            "tundra-tuna-21693"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 3,
+          "fish_slugs": [
+            "arctic-anchovy-21686",
+            "cold-crappie-21687",
+            "glacial-grouper-21694",
+            "polar-puffer-21697",
+            "tundra-tuna-21693"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 4,
+          "fish_slugs": [
+            "chill-krill-21689",
+            "glacial-grouper-21694",
+            "silverline-chub-21688",
+            "snowspade-21698"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 5,
+          "fish_slugs": [
+            "blubber-belcher-21701",
+            "chill-krill-21689",
+            "polar-puffer-21697",
+            "silverline-chub-21688"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 6,
+          "fish_slugs": [
+            "blubber-belcher-21701",
+            "chill-krill-21689",
+            "polar-puffer-21697",
+            "silverline-chub-21688"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 7,
+          "fish_slugs": [
+            "blubber-belcher-21701",
+            "frosted-ray-21696",
+            "frozen-frog-21692",
+            "icebreaker-21703",
+            "icy-sea-slug-21690",
+            "shiverfin-21691",
+            "wintermane-21699"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 8,
+          "fish_slugs": [
+            "brrrfish-21695",
+            "chill-krill-21689",
+            "cubic-crab-21702",
+            "glacial-grouper-21694",
+            "silverline-chub-21688",
+            "snowspade-21698",
+            "wintermane-21699"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 9,
+          "fish_slugs": [
+            "arctic-anchovy-21686",
+            "blubber-belcher-21701",
+            "cold-crappie-21687",
+            "frozen-frog-21692",
+            "polar-puffer-21697",
+            "tundra-tuna-21693"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 10,
+          "fish_slugs": [
+            "blubber-belcher-21701",
+            "frosted-ray-21696",
+            "frozen-frog-21692",
+            "icy-sea-slug-21690",
+            "shiverfin-21691"
+          ],
+          "recorded": true
+        }
+      ]
+    },
+    {
+      "id": "crablantis-deep-sea",
+      "zone_code": "CL",
+      "zone_name": "Crablantis",
+      "zone_slug": "crablantis-15",
+      "region": "Deep Sea",
+      "map_image": "fishing-maps/crablantis-deep-sea.png",
+      "spots": [
+        {
+          "number": 1,
+          "fish_slugs": [
+            "baby-sea-spider-21714",
+            "coelacanth-21725",
+            "halibut-21721",
+            "jellyfish-21720",
+            "lantern-fish-21729",
+            "octopus-21715"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 2,
+          "fish_slugs": [
+            "cuddlefish-21727",
+            "jellyfish-21720",
+            "orange-beakmouth-21718",
+            "salt-squid-21724",
+            "starfish-21719"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 3,
+          "fish_slugs": [
+            "coelacanth-21725",
+            "coral-cod-21723",
+            "glimmergill-21716",
+            "lantern-fish-21729",
+            "salt-squid-21724",
+            "sea-urchin-21717"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 4,
+          "fish_slugs": [
+            "cuddlefish-21727",
+            "jellyfish-21720",
+            "lantern-fish-21729",
+            "orange-beakmouth-21718",
+            "salt-squid-21724",
+            "sea-angel-21731",
+            "starfish-21719"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 5,
+          "fish_slugs": [
+            "baby-sea-spider-21714",
+            "coelacanth-21725",
+            "echo-shark-21730",
+            "electric-eel-21728",
+            "halibut-21721",
+            "jellyfish-21720",
+            "lockjaw-eel-21722",
+            "octopus-21715"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 6,
+          "fish_slugs": [
+            "coral-cod-21723",
+            "cuddlefish-21727",
+            "echo-shark-21730",
+            "glimmergill-21716",
+            "lockjaw-eel-21722",
+            "marlin-21726",
+            "sea-urchin-21717"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 7,
+          "fish_slugs": [
+            "coral-cod-21723",
+            "cuddlefish-21727",
+            "echo-shark-21730",
+            "glimmergill-21716",
+            "lantern-fish-21729",
+            "lockjaw-eel-21722",
+            "marlin-21726",
+            "sea-urchin-21717"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 8,
+          "fish_slugs": [
+            "baby-sea-spider-21714",
+            "coelacanth-21725",
+            "halibut-21721",
+            "jellyfish-21720",
+            "lantern-fish-21729",
+            "octopus-21715",
+            "sea-angel-21731"
+          ],
+          "recorded": true
+        }
+      ]
+    },
+    {
+      "id": "infested-undercity-infested",
+      "zone_code": "IU",
+      "zone_name": "Infested Undercity",
+      "zone_slug": "infested-undercity-33",
+      "region": "Infested",
+      "map_image": "fishing-maps/infested-undercity-infested.png",
+      "spots": [
+        {
+          "number": 1,
+          "fish_slugs": [
+            "zombie-zebra-21734",
+            "rotbelly-21735",
+            "sewer-snake-21741",
+            "glow-guppy-21742",
+            "putrid-grouper-21747"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 2,
+          "fish_slugs": [
+            "moray-eel-21736",
+            "stench-sturgeon-21737",
+            "sludgestripe-21738",
+            "glow-guppy-21742",
+            "infested-koi-21745",
+            "putrid-grouper-21747"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 3,
+          "fish_slugs": [
+            "ratfish-21732",
+            "whickerfish-21733",
+            "sludgestripe-21738",
+            "goop-snail-21739",
+            "foul-flounder-21743",
+            "putrid-grouper-21747"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 4,
+          "fish_slugs": [
+            "ratfish-21732",
+            "whickerfish-21733",
+            "sludgestripe-21738",
+            "goop-snail-21739",
+            "foul-flounder-21743",
+            "putrid-grouper-21747"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 5,
+          "fish_slugs": [
+            "zombie-zebra-21734",
+            "rotbelly-21735",
+            "gamma-ray-21740",
+            "sewer-snake-21741",
+            "mutant-turtle-21744",
+            "infested-koi-21745",
+            "gator-gar-21748"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 6,
+          "fish_slugs": [
+            "ratfish-21732",
+            "whickerfish-21733",
+            "sludgestripe-21738",
+            "goop-snail-21739",
+            "foul-flounder-21743",
+            "putrid-grouper-21747",
+            "radioactive-beta-21749"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 7,
+          "fish_slugs": [
+            "zombie-zebra-21734",
+            "rotbelly-21735",
+            "gamma-ray-21740",
+            "sewer-snake-21741",
+            "mutant-turtle-21744",
+            "infested-koi-21745",
+            "gator-gar-21748"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 8,
+          "fish_slugs": [
+            "ratfish-21732",
+            "whickerfish-21733",
+            "goop-snail-21739",
+            "gamma-ray-21740",
+            "foul-flounder-21743",
+            "plaguehorse-21746",
+            "gator-gar-21748"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 9,
+          "fish_slugs": [
+            "zombie-zebra-21734",
+            "rotbelly-21735",
+            "gamma-ray-21740",
+            "sewer-snake-21741",
+            "glow-guppy-21742",
+            "foul-flounder-21743",
+            "putrid-grouper-21747"
+          ],
+          "recorded": true
+        },
+        {
+          "number": 10,
+          "fish_slugs": [
+            "ratfish-21732",
+            "whickerfish-21733",
+            "goop-snail-21739",
+            "gamma-ray-21740",
+            "foul-flounder-21743",
+            "plaguehorse-21746",
+            "gator-gar-21748"
+          ],
+          "recorded": true
+        }
+      ]
+    }
+  ]
+}

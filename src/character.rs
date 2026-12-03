@@ -1418,6 +1418,7 @@ mod tests {
             sellable_to_shops: false,
             rebirth: false,
             ascension: false,
+            fishing: None,
             unparsed_tooltip_lines: Vec::new(),
         }
     }
