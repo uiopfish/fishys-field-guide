@@ -205,6 +205,8 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
   await expect(page.locator('#grind-result [data-rank-metric="expected_coins_per_hour"]')).toBeVisible();
   await expect(page.locator("#grind-result .result-header")).toContainText("61 daily-dungeon mobs excluded");
   await expect(page.locator("#grind-skill-list")).not.toContainText("Waiting for Build Lab");
+  await expect(page.locator("#grind-form [data-build-slot]")).toHaveCount(5);
+  await expect(page.locator("#grind-loadout-summary")).toContainText("Build 1 · Level 1");
   await expect(page.locator("#grind-auto-recovery")).toBeChecked();
   await expect(page.locator("#grind-leaderboard-hide-unsurvivable")).toBeChecked();
   await expect(page.locator("#grind-leaderboard-spawn-cap")).toBeChecked();
@@ -249,14 +251,14 @@ test("shared build URL goes into a free slot once and keeps the saved build", as
   await page.goto(`http://127.0.0.1:4173/?build=${encodeURIComponent(shared)}#build`, { waitUntil: "networkidle" });
   await expect(page.locator("#build-level")).toHaveValue("10");
   await expect(page.locator("#build-code-status")).toHaveText("Loaded shared build into build 2; your build 1 was kept.");
-  await expect(page.locator('[data-build-slot="2"]')).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator('#panel-build [data-build-slot="2"]')).toHaveAttribute("aria-checked", "true");
   expect(new URL(page.url()).searchParams.has("build")).toBe(false);
 
   await page.fill("#build-level", "11");
   await page.locator("#build-level").dispatchEvent("input");
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.locator("#build-level")).toHaveValue("11");
-  await page.locator('[data-build-slot="1"]').click();
+  await page.locator('#panel-build [data-build-slot="1"]').click();
   await expect(page.locator("#build-level")).toHaveValue("42");
 });
 

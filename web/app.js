@@ -583,6 +583,7 @@ function saveGrindingPreferences() {
     hideUnsurvivable: $("#grind-leaderboard-hide-unsurvivable")?.checked ?? true,
     autoRecovery: $("#grind-auto-recovery")?.checked ?? true,
     attackSkills: [...state.grindSkillNames],
+    attackSkillsBySlot: { ...(previous.attackSkillsBySlot || {}), [state.buildSlots.active]: [...state.grindSkillNames] },
     version: GRINDING_PREFERENCES_VERSION
   };
   store("grinding-preferences", JSON.stringify(preferences));
@@ -614,7 +615,9 @@ function restoreGrindingPreferences() {
   if (typeof preferences.spawnCap === "boolean") $("#grind-leaderboard-spawn-cap").checked = preferences.spawnCap;
   if (typeof preferences.hideUnsurvivable === "boolean") $("#grind-leaderboard-hide-unsurvivable").checked = preferences.hideUnsurvivable;
   if (typeof preferences.autoRecovery === "boolean") $("#grind-auto-recovery").checked = preferences.autoRecovery;
-  if (Array.isArray(preferences.attackSkills)) state.grindSkillNames = preferences.attackSkills.filter(name => typeof name === "string");
+  const slotSkills = preferences.attackSkillsBySlot?.[state.buildSlots.active];
+  const savedSkills = Array.isArray(slotSkills) ? slotSkills : preferences.attackSkills;
+  if (Array.isArray(savedSkills)) state.grindSkillNames = savedSkills.filter(name => typeof name === "string");
   if (["leaderboard", "single", "compare"].includes(preferences.mode)) state.grindMode = preferences.mode;
 }
 
@@ -1901,12 +1904,28 @@ function applyBuildStatsToScenarios() {
     ? "Incoming damage skipped."
     : "Incoming damage derived from mob damage, level, and Armor.";
   renderGrindSkillPicker();
+  renderGrindLoadoutSummary();
   const buildErrors = (inspection.issues || []).filter(issue => issue.kind === "error");
   const errorList = buildErrors.length
     ? `<div class="compare-errors" role="alert"><strong>Build Lab has ${buildErrors.length} validation ${buildErrors.length === 1 ? "error" : "errors"}, so no combat stats can be used until ${buildErrors.length === 1 ? "it is" : "they are"} fixed:</strong><ul class="note-list">${buildErrors.map(issue => `<li>${issue.source_slug ? `<strong>${escapeHtml(humanize(issue.source_slug))}:</strong> ` : ""}${escapeHtml(issue.message)}</li>`).join("")}</ul></div>`
     : "";
   $("#scenario-build-sync").innerHTML = `${errorList}<strong>Using current Build Lab:</strong> ${escapeHtml(inherited.join(", ") || "no combat values can be safely derived")}. <strong>Enter:</strong> ${escapeHtml(required.join(", ") || "no additional combat values")}. ${escapeHtml(incomingPolicy)}`;
   syncGrindFromGuided();
+}
+
+function renderGrindLoadoutSummary() {
+  const summary = $("#grind-loadout-summary");
+  const inspection = state.buildInspection;
+  if (!summary || !inspection) return;
+  const weapon = (inspection.equipment || []).find(item => item.slot === "main-hand");
+  const errors = (inspection.issues || []).filter(issue => issue.kind === "error").length;
+  summary.textContent = [
+    `Build ${state.buildSlots.active}`,
+    `Level ${inspection.level} ${humanize(inspection.progression)}`,
+    weapon ? weapon.name : "No weapon",
+    `${formatValue(inspection.confirmed_derived_stats?.maximum_health)} Health`,
+    errors ? `${errors} validation ${errors === 1 ? "error" : "errors"}` : null
+  ].filter(Boolean).join(" · ");
 }
 
 function castableGrindSkills() {
@@ -2561,6 +2580,10 @@ function switchBuildSlot(slot) {
   applyBuildToGuided(next);
   syncBuildFromGuided();
   renderBuildSlots();
+  const slotSkills = readGrindingPreferences().attackSkillsBySlot?.[slot];
+  state.grindSkillNames = Array.isArray(slotSkills) ? slotSkills.filter(name => typeof name === "string") : [];
+  renderGrindSkillPicker();
+  syncGrindFromGuided();
   toast(saved ? `Switched to build ${slot}` : `Started empty build ${slot}`);
 }
 
@@ -3045,7 +3068,7 @@ async function initEditors() {
       event.preventDefault();
       const target = ((state.buildSlots.active - 1 + step + BUILD_SLOT_COUNT) % BUILD_SLOT_COUNT) + 1;
       switchBuildSlot(target);
-      $(`[data-build-slot="${target}"]`)?.focus();
+      button.closest(".build-slots")?.querySelector(`[data-build-slot="${target}"]`)?.focus();
     });
   });
   ["#enc-order", "#enc-assume-survival", "#enc-hit", "#enc-speed", "#enc-crit", "#enc-dodge", "#enc-health", "#enc-mob-hit", "#enc-energy", "#enc-energy-rate"].forEach(selector => $(selector).addEventListener("input", syncGrindFromGuided));
