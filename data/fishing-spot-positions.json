@@ -1,0 +1,370 @@
+{
+  "notes": "Spot centres in public-database zone-map pixels. Located by aligning each community-sheet screenshot onto the database map (feature matching with a scale+offset fit; water-mask matching for Frozen North) and snapping to the sheet's numbered markers. Re-run scripts/locate-fishing-spots.py when the sheet adds spots or the database redraws a map.",
+  "maps": {
+    "cave-of-despair": {
+      "image_url": "https://db.fantasyonline2.com/game/maps/content/cave-of-despair-19c79d0b65b3dead.webp",
+      "width": 4096,
+      "height": 3072
+    },
+    "crab-coast": {
+      "image_url": "https://db.fantasyonline2.com/game/maps/content/crab-coast-0a25fbfe485d1845.webp",
+      "width": 4096,
+      "height": 3072
+    },
+    "crablantis": {
+      "image_url": "https://db.fantasyonline2.com/game/maps/content/crablantis-230cf1d615b1f775.webp",
+      "width": 4096,
+      "height": 3072
+    },
+    "driftwood": {
+      "image_url": "https://db.fantasyonline2.com/game/maps/content/driftwood-77073240770c4ecf.webp",
+      "width": 4096,
+      "height": 3072
+    },
+    "frozen-north": {
+      "image_url": "https://db.fantasyonline2.com/game/maps/content/frozen-north-f83882fa8e733c96.webp",
+      "width": 4096,
+      "height": 3072
+    },
+    "infested-undercity": {
+      "image_url": "https://db.fantasyonline2.com/game/maps/content/infested-undercity-6f2da2212b9f0e24.webp",
+      "width": 4096,
+      "height": 3072
+    },
+    "mirabella-cove": {
+      "image_url": "https://db.fantasyonline2.com/game/maps/content/mirabella-cove-8b79811d40077fb3.webp",
+      "width": 4096,
+      "height": 3072
+    }
+  },
+  "areas": {
+    "driftwood-freshwater": {
+      "1": {
+        "x": 2196,
+        "y": 1712
+      },
+      "2": {
+        "x": 2218,
+        "y": 956
+      },
+      "3": {
+        "x": 2486,
+        "y": 764
+      },
+      "4": {
+        "x": 2843,
+        "y": 825
+      },
+      "5": {
+        "x": 3007,
+        "y": 994
+      },
+      "6": {
+        "x": 3253,
+        "y": 846
+      }
+    },
+    "driftwood-ocean": {
+      "1": {
+        "x": 624,
+        "y": 337
+      },
+      "2": {
+        "x": 1161,
+        "y": 365
+      },
+      "3": {
+        "x": 1369,
+        "y": 266
+      },
+      "4": {
+        "x": 1588,
+        "y": 271
+      },
+      "5": {
+        "x": 531,
+        "y": 1444
+      },
+      "6": {
+        "x": 777,
+        "y": 1652
+      },
+      "7": {
+        "x": 509,
+        "y": 1805
+      },
+      "8": {
+        "x": 1172,
+        "y": 1920
+      },
+      "9": {
+        "x": 1528,
+        "y": 1926
+      },
+      "10": {
+        "x": 1008,
+        "y": 2227
+      },
+      "11": {
+        "x": 2262,
+        "y": 2249
+      },
+      "12": {
+        "x": 2525,
+        "y": 2556
+      },
+      "13": {
+        "x": 2755,
+        "y": 2627
+      },
+      "14": {
+        "x": 3100,
+        "y": 2550
+      },
+      "15": {
+        "x": 3374,
+        "y": 2402
+      }
+    },
+    "crab-coast-freshwater": {
+      "1": {
+        "x": 3341,
+        "y": 216
+      },
+      "2": {
+        "x": 3001,
+        "y": 648
+      },
+      "3": {
+        "x": 3030,
+        "y": 757
+      },
+      "4": {
+        "x": 3047,
+        "y": 982
+      },
+      "5": {
+        "x": 3157,
+        "y": 1839
+      },
+      "6": {
+        "x": 3272,
+        "y": 1706
+      },
+      "7": {
+        "x": 3778,
+        "y": 1430
+      }
+    },
+    "crab-coast-ocean": {
+      "1": {
+        "x": 229,
+        "y": 2293
+      },
+      "2": {
+        "x": 332,
+        "y": 2656
+      },
+      "3": {
+        "x": 1017,
+        "y": 2782
+      },
+      "4": {
+        "x": 1535,
+        "y": 2840
+      },
+      "5": {
+        "x": 2904,
+        "y": 2811
+      }
+    },
+    "mirabella-cove-freshwater": {
+      "1": {
+        "x": 240,
+        "y": 1604
+      },
+      "2": {
+        "x": 136,
+        "y": 1868
+      },
+      "3": {
+        "x": 619,
+        "y": 2518
+      },
+      "4": {
+        "x": 2109,
+        "y": 2041
+      },
+      "5": {
+        "x": 3778,
+        "y": 2616
+      }
+    },
+    "mirabella-cove-ocean": {
+      "1": {
+        "x": 1597,
+        "y": 2789
+      },
+      "2": {
+        "x": 2104,
+        "y": 2811
+      },
+      "3": {
+        "x": 2449,
+        "y": 2915
+      },
+      "4": {
+        "x": 2679,
+        "y": 545
+      },
+      "5": {
+        "x": 1954,
+        "y": 505
+      }
+    },
+    "cave-of-despair-lava": {
+      "1": {
+        "x": 878,
+        "y": 1565
+      },
+      "2": {
+        "x": 1398,
+        "y": 1626
+      },
+      "3": {
+        "x": 2114,
+        "y": 1568
+      },
+      "4": {
+        "x": 2147,
+        "y": 1698
+      },
+      "5": {
+        "x": 950,
+        "y": 1900
+      },
+      "6": {
+        "x": 1245,
+        "y": 1985
+      }
+    },
+    "frozen-north-frozen": {
+      "1": {
+        "x": 1326,
+        "y": 1162
+      },
+      "2": {
+        "x": 1790,
+        "y": 1085
+      },
+      "3": {
+        "x": 2381,
+        "y": 1122
+      },
+      "4": {
+        "x": 2458,
+        "y": 1229
+      },
+      "5": {
+        "x": 3372,
+        "y": 964
+      },
+      "6": {
+        "x": 2213,
+        "y": 1283
+      },
+      "7": {
+        "x": 2243,
+        "y": 1515
+      },
+      "8": {
+        "x": 1766,
+        "y": 1407
+      },
+      "9": {
+        "x": 2673,
+        "y": 1669
+      },
+      "10": {
+        "x": 2771,
+        "y": 1948
+      }
+    },
+    "crablantis-deep-sea": {
+      "1": {
+        "x": 608,
+        "y": 1988
+      },
+      "2": {
+        "x": 1149,
+        "y": 2380
+      },
+      "3": {
+        "x": 1097,
+        "y": 2570
+      },
+      "4": {
+        "x": 1712,
+        "y": 2046
+      },
+      "5": {
+        "x": 1816,
+        "y": 1822
+      },
+      "6": {
+        "x": 2529,
+        "y": 2771
+      },
+      "7": {
+        "x": 2851,
+        "y": 2782
+      },
+      "8": {
+        "x": 3415,
+        "y": 2759
+      }
+    },
+    "infested-undercity-infested": {
+      "1": {
+        "x": 1313,
+        "y": 920
+      },
+      "2": {
+        "x": 1350,
+        "y": 1588
+      },
+      "3": {
+        "x": 787,
+        "y": 1995
+      },
+      "4": {
+        "x": 1424,
+        "y": 2793
+      },
+      "5": {
+        "x": 2431,
+        "y": 2480
+      },
+      "6": {
+        "x": 3114,
+        "y": 2448
+      },
+      "7": {
+        "x": 3223,
+        "y": 1472
+      },
+      "8": {
+        "x": 2378,
+        "y": 1342
+      },
+      "9": {
+        "x": 2492,
+        "y": 753
+      },
+      "10": {
+        "x": 3416,
+        "y": 825
+      }
+    }
+  }
+}

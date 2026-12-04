@@ -6,8 +6,7 @@ use crate::db::{Item, ItemSet, Skill, load_skills};
 use crate::fishing::FishingData;
 use crate::mobs::Mob;
 use crate::web::{
-    FISHING_DATA_PATH, FISHING_MAP_DIR, WEB_BUILD_ID, WEB_BUNDLE_SCHEMA_VERSION, WebBundle,
-    WebData, dispatch_json,
+    FISHING_DATA_PATH, WEB_BUILD_ID, WEB_BUNDLE_SCHEMA_VERSION, WebBundle, WebData, dispatch_json,
 };
 
 const DIST_DIR: &str = "dist";
@@ -62,18 +61,6 @@ pub fn assemble_pages() -> Result<()> {
     )?;
     fs::write(format!("{DIST_DIR}/app.js"), fs::read("web/app.js")?)?;
     fs::write(format!("{DIST_DIR}/.nojekyll"), [])?;
-    fs::create_dir_all(format!("{DIST_DIR}/fishing-maps"))?;
-    for area in &bundle.fishing.areas {
-        let name = area
-            .map_image
-            .strip_prefix("fishing-maps/")
-            .context("fishing map path outside fishing-maps/")?;
-        fs::copy(
-            format!("{FISHING_MAP_DIR}/{name}"),
-            format!("{DIST_DIR}/{}", area.map_image),
-        )
-        .with_context(|| format!("Could not copy fishing map {name}"))?;
-    }
     let favicon = fs::read("web/favicon.png")?;
     fs::write(format!("{DIST_DIR}/favicon.png"), &favicon)?;
     fs::write(format!("{DIST_DIR}/favicon.ico"), &favicon)?;

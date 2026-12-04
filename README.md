@@ -272,7 +272,7 @@ The item parser uses the tooltip container and item-type line, the semantic desc
 
 ## Fishing
 
-The public database archives fishing items but not fishing spots, catch tables, or bait preferences. Those come from a player-maintained [community fishing spreadsheet](https://docs.google.com/spreadsheets/d/1uzrGhNeOy2khCoT2j-Y0-hiya7ESe_MhE3UDr0RE9iY), imported into `data/fishing.json` and `web/fishing-maps/` by a stdlib-only script:
+The public database archives fishing items but not fishing spots, catch tables, or bait preferences. Those come from a player-maintained [community fishing spreadsheet](https://docs.google.com/spreadsheets/d/1uzrGhNeOy2khCoT2j-Y0-hiya7ESe_MhE3UDr0RE9iY), imported into `data/fishing.json` by a stdlib-only script:
 
 ```sh
 curl -sSL -o /tmp/fishing.xlsx 'https://docs.google.com/spreadsheets/d/1uzrGhNeOy2khCoT2j-Y0-hiya7ESe_MhE3UDr0RE9iY/export?format=xlsx'
@@ -281,7 +281,9 @@ python3 -I scripts/import-fishing-sheet.py /tmp/fishing.xlsx --write  # update d
 cargo run --release -- build-web-bundle
 ```
 
-Every fish and bait must resolve to an archived `Fishing Gear` item (known sheet typos live in the script's `NAME_ALIASES`), and the server/bundle re-validate regions and bait tags on load. Spot columns with no ticked fish are stored as `recorded: false` and shown as not recorded, never as empty spots. Sheet zone codes map to database zones as DW → Driftwood, CC → Crab Coast, MC → Mirabella Cove, CoD → Cave of Despair, FN → Frozen North, CL → Crablantis, IU → Infested Undercity.
+Every fish and bait must resolve to an archived `Fishing Gear` item (known sheet typos live in the script's `NAME_ALIASES`), and the server/bundle re-validate regions and bait tags on load. Spot columns with no ticked fish are stored as `recorded: false` and shown as not recorded, never as empty spots. Sheet zone codes map to database zones as DW → Driftwood, CC → Crab Coast, MC → Mirabella Cove, CoD → Cave of Despair, FN → Frozen North, CL → Crablantis, IU → Infested Undercity; each sheet screenshot aligns with that zone's database map, which confirms the mapping.
+
+The Fishing tab draws the public database's zone maps (hot-linked from `db.fantasyonline2.com/game/maps/content/`) with numbered SVG markers. Spot positions live in `data/fishing-spot-positions.json` as database-map pixels and are merged by the importer. They were produced by `scripts/locate-fishing-spots.py`, which aligns each sheet screenshot onto the database map (feature matching with a scale + offset fit, or open-water mask matching for crowded screenshots), snaps each hint in `data/fishing-spot-hints.json` to the sheet's drawn marker, and converts it. That script is developer tooling and needs `numpy` and `opencv-python-headless`; see its docstring for the extract → locate → import steps. If the database renames a map image (the URL carries a content hash), update its URL in the positions file.
 
 `src/fishing.rs` evaluates a loadout (`POST /api/fishing/evaluate`): total Fishing Power is the sum of rod, line, hook, tackle, and bait, and a fish is catchable when the rod covers its region, the bait is one it takes, and the total meets the sheet's minimum power. Line Strength is displayed but unused, and catch odds and bite timing are unknown, so no catches/hour or gold/hour is estimated.
 

@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-03-fishing-v1";
+const EXPECTED_WEB_BUILD_ID = "2026-12-03-fishing-v2";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 let staticRuntimePromise = null;
 
@@ -3252,6 +3252,56 @@ function bestBaitsForArea(area) {
     .sort((a, b) => b.catches.length - a.catches.length || Math.max(...b.catches.map(f => f.donation_value)) - Math.max(...a.catches.map(f => f.donation_value)));
 }
 
+// Crop the database zone map to the area's spots unless the whole zone is requested.
+function fishingMapViewBox(area) {
+  const { width, height } = area.map;
+  const points = area.spots.map(spot => spot.position).filter(Boolean);
+  if (state.fishing.wholeMap || !points.length) return [0, 0, width, height];
+  const pad = Math.max(260, width * 0.06);
+  let x0 = Math.min(...points.map(p => p.x)) - pad;
+  let x1 = Math.max(...points.map(p => p.x)) + pad;
+  let y0 = Math.min(...points.map(p => p.y)) - pad;
+  let y1 = Math.max(...points.map(p => p.y)) + pad;
+  const aspect = width / height;
+  let w = Math.max(x1 - x0, 1200, (y1 - y0) * aspect);
+  let h = w / aspect;
+  if (w > width) { w = width; h = height; }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  x0 = Math.min(Math.max(cx - w / 2, 0), width - w);
+  y0 = Math.min(Math.max(cy - h / 2, 0), height - h);
+  return [Math.round(x0), Math.round(y0), Math.round(w), Math.round(h)];
+}
+
+function fishingMapMarkup(area, spotResults) {
+  const [x, y, w, h] = fishingMapViewBox(area);
+  const r = Math.round(w / 48);
+  const located = area.spots.filter(spot => spot.position);
+  const markers = located.map(spot => {
+    const counts = spotResults.get(spot.number);
+    const kind = !spot.recorded ? "unrecorded" : counts?.catchable ? "catchable" : "none";
+    const label = `Spot ${spot.number}: ${spot.recorded ? `${counts?.catchable ?? 0} of ${spot.fish_slugs.length} fish catchable` : "not recorded"}`;
+    const { x: px, y: py } = spot.position;
+    return `<g class="spot-marker ${kind}" role="button" tabindex="0" data-fishing-spot="${spot.number}" aria-label="${escapeHtml(label)}"><title>${escapeHtml(label)}</title><circle cx="${px}" cy="${py}" r="${r}"/><text x="${px}" y="${py}" font-size="${Math.round(r * 1.15)}">${spot.number}</text></g>`;
+  }).join("");
+  const missing = area.spots.length - located.length;
+  return `<figure class="fishing-map">
+    <div class="fishing-map-frame"><svg viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="${escapeHtml(areaLabel(area))} map with ${located.length} numbered fishing spots" preserveAspectRatio="xMidYMid meet">
+      <image href="${escapeHtml(area.map.image_url)}" x="0" y="0" width="${area.map.width}" height="${area.map.height}" preserveAspectRatio="none"/>${markers}</svg>
+      <button type="button" class="fishing-map-toggle" data-fishing-map-toggle aria-pressed="${state.fishing.wholeMap}">${state.fishing.wholeMap ? "Zoom to spots" : "Whole zone"}</button></div>
+    <figcaption><span class="legend-dot catchable"></span>catchable here <span class="legend-dot none"></span>nothing catchable yet <span class="legend-dot unrecorded"></span>not recorded · Map: <a href="https://db.fantasyonline2.com/zones/${escapeHtml(area.zone_slug)}" target="_blank" rel="noopener noreferrer">Fantasy Online 2 Database</a>, spot positions from the community sheet${missing ? ` · ${missing} spot${missing === 1 ? "" : "s"} not placed on the map yet` : ""}</figcaption>
+  </figure>`;
+}
+
+function focusFishingSpot(number) {
+  const card = document.getElementById(`fishing-spot-${number}`);
+  if (!card) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+
 function renderFishingArea() {
   const { data, evaluation } = state.fishing;
   const area = data.areas.find(entry => entry.id === state.fishing.area);
@@ -3266,13 +3316,13 @@ function renderFishingArea() {
   const baits = bestBaitsForArea(area);
   const spotResults = new Map((result?.spots || []).map(spot => [spot.number, spot]));
   container.innerHTML = `
-    <figure class="fishing-map"><img src="${escapeHtml(area.map_image)}" alt="${escapeHtml(areaLabel(area))} map with numbered fishing spots" loading="lazy"><figcaption>${escapeHtml(areaLabel(area))} · zone map from the community sheet</figcaption></figure>
+    ${fishingMapMarkup(area, spotResults)}
     ${notices.map(text => `<div class="notice warning" role="status">${escapeHtml(text)}</div>`).join("")}
     ${unrecorded.length === area.spots.length ? `<div class="notice" role="status">The source sheet has not recorded which fish bite at these spots yet.</div>` : unrecorded.length ? `<div class="notice" role="status">Spots ${unrecorded.join(", ")} are not recorded in the source sheet yet.</div>` : ""}
     ${baits.length ? `<div class="fishing-bait-hint"><strong>Best bait here with your other gear</strong><ol>${baits.slice(0, 3).map(({ bait, power, catches }) => `<li><span class="fish-chip bait${bait.slug === state.fishing.loadout.bait ? " selected" : ""}" tabindex="0" data-tooltip-kind="item" data-tooltip-slug="${escapeHtml(bait.slug)}">${bait.image_url ? `<img src="${escapeHtml(bait.image_url)}" alt="" loading="lazy" width="22" height="22">` : ""}<span>${escapeHtml(bait.name)}</span></span> ${catches.length} fish · ${formatValue(power)} FP</li>`).join("")}</ol></div>` : ""}
     <div class="fishing-spots">${area.spots.map(spot => {
       const counts = spotResults.get(spot.number);
-      return `<article class="fishing-spot${spot.recorded ? "" : " unrecorded"}"><header><span class="spot-number">${spot.number}</span><strong>Spot ${spot.number}</strong><span>${spot.recorded ? `${counts?.catchable ?? 0}/${spot.fish_slugs.length} catchable` : "Not recorded"}</span></header>
+      return `<article class="fishing-spot${spot.recorded ? "" : " unrecorded"}" id="fishing-spot-${spot.number}"><header><span class="spot-number">${spot.number}</span><strong>Spot ${spot.number}</strong><span>${spot.recorded ? `${counts?.catchable ?? 0}/${spot.fish_slugs.length} catchable` : "Not recorded"}</span></header>
         <div class="fish-chips">${[...spot.fish_slugs].sort((a, b) => state.fishing.fish.get(a).min_power - state.fishing.fish.get(b).min_power).map(slug => fishChip(slug)).join("")}</div></article>`;
     }).join("")}</div>`;
 }
@@ -3320,7 +3370,7 @@ function initFishing() {
   const preferences = readFishingPreferences();
   state.fishing = {
     data: null, loading: false, evaluation: null, status: null, requestId: 0,
-    loadout: preferences.loadout, area: preferences.area,
+    loadout: preferences.loadout, area: preferences.area, wholeMap: false,
     filter: { search: "", region: "", catchableOnly: false }
   };
   const evaluateSoon = debounce(evaluateFishing, 150);
@@ -3359,6 +3409,22 @@ function initFishing() {
     const target = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
     selectFishingArea(buttons[target].dataset.fishingArea);
     $(`#fishing-areas [data-fishing-area="${CSS.escape(buttons[target].dataset.fishingArea)}"]`)?.focus();
+  });
+  $("#fishing-area-detail").addEventListener("click", event => {
+    if (event.target.closest("[data-fishing-map-toggle]")) {
+      state.fishing.wholeMap = !state.fishing.wholeMap;
+      renderFishingArea();
+      $("[data-fishing-map-toggle]")?.focus();
+      return;
+    }
+    const marker = event.target.closest("[data-fishing-spot]");
+    if (marker) focusFishingSpot(marker.dataset.fishingSpot);
+  });
+  $("#fishing-area-detail").addEventListener("keydown", event => {
+    const marker = event.target.closest?.("[data-fishing-spot]");
+    if (!marker || !["Enter", " "].includes(event.key)) return;
+    event.preventDefault();
+    focusFishingSpot(marker.dataset.fishingSpot);
   });
   $("#fishing-fish-table").addEventListener("click", event => {
     const button = event.target.closest("[data-fishing-area]");

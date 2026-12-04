@@ -12,6 +12,12 @@ Usage (from the repository root):
       'https://docs.google.com/spreadsheets/d/1uzrGhNeOy2khCoT2j-Y0-hiya7ESe_MhE3UDr0RE9iY/export?format=xlsx'
     python3 -I scripts/import-fishing-sheet.py /tmp/fishing.xlsx            # dry run
     python3 -I scripts/import-fishing-sheet.py /tmp/fishing.xlsx --write    # write
+    python3 -I scripts/import-fishing-sheet.py /tmp/fishing.xlsx --extract-maps /tmp/sheet-maps
+
+Zone maps come from the public database. Spot positions on those maps are kept
+in data/fishing-spot-positions.json (see scripts/locate-fishing-spots.py, which
+uses the sheet screenshots saved by --extract-maps) and merged in here; a spot
+without a position is imported without a map marker.
 
 Only the Python standard library is used. The workbook is treated as untrusted
 data: it is read as XML, never executed, and every fish/bait name must resolve
@@ -179,8 +185,15 @@ def main(argv: list[str]) -> int:
         return 2
     workbook_path = Path(argv[1])
     write = "--write" in argv[2:]
+    extract_dir = None
+    if "--extract-maps" in argv[2:]:
+        index = argv.index("--extract-maps")
+        if index + 1 >= len(argv):
+            raise SystemExit("--extract-maps needs a directory")
+        extract_dir = Path(argv[index + 1])
     root = Path.cwd()
     items = json.loads((root / "data/items.json").read_text())
+    positions = json.loads((root / "data/fishing-spot-positions.json").read_text())
     fishing_items = {
         item["name"].casefold(): item for item in items if item["item_type"] == "Fishing Gear"
     }
@@ -261,8 +274,16 @@ def main(argv: list[str]) -> int:
                     spots[header[col]].append(item["slug"])
         area_id = f"{slugify(zone_name)}-{slugify(table_region)}"
         map_images = [media for (row, col, media) in maps if title_row <= row < end_row and col <= 4]
-        if len(map_images) != 1:
-            raise SystemExit(f"expected one map for {title}, found {len(map_images)}")
+        zone_map = positions["maps"].get(zone_slug.rsplit("-", 1)[0])
+        if zone_map is None:
+            raise SystemExit(f"no database map for {zone_name} in data/fishing-spot-positions.json")
+        spot_positions = positions["areas"].get(area_id, {})
+        spot_records = []
+        for number, slugs in spots.items():
+            position = spot_positions.get(str(int(number)))
+            if position is None:
+                print(f"warning: {area_id} spot {int(number)} has no map position")
+            spot_records.append({"number": int(number), "fish_slugs": slugs, "position": position})
         areas.append(
             {
                 "id": area_id,
@@ -270,12 +291,9 @@ def main(argv: list[str]) -> int:
                 "zone_name": zone_name,
                 "zone_slug": zone_slug,
                 "region": table_region,
-                "map_image": f"fishing-maps/{area_id}.png",
-                "spots": [
-                    {"number": int(number), "fish_slugs": slugs}
-                    for number, slugs in spots.items()
-                ],
-                "_media": map_images[0],
+                "map": zone_map,
+                "spots": spot_records,
+                "_media": map_images[0] if len(map_images) == 1 else None,
             }
         )
 
@@ -303,20 +321,24 @@ def main(argv: list[str]) -> int:
     spot_total = sum(len(area["spots"]) for area in areas)
     print(f"{len(fish)} fish, {len(areas)} areas, {spot_total} spots")
     for area in areas:
-        print(f"  {area['id']}: {len(area['spots'])} spots ({area['_media']})")
+        print(f"  {area['id']}: {len(area['spots'])} spots")
+    if extract_dir is not None:
+        extract_dir.mkdir(parents=True, exist_ok=True)
+        for area in areas:
+            if area["_media"] is None:
+                print(f"warning: no sheet screenshot for {area['id']}")
+                continue
+            data = book.zip.read(area["_media"])
+            if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise SystemExit(f"sheet screenshot for {area['id']} is not a PNG")
+            (extract_dir / f"{area['id']}.png").write_bytes(data)
+        print(f"Saved sheet screenshots to {extract_dir}")
     if not write:
-        print("Dry run; pass --write to update data/fishing.json and web/fishing-maps/.")
+        print("Dry run; pass --write to update data/fishing.json.")
         return 0
 
     (root / "data/fishing.json").write_text(json.dumps(dataset, indent=2, ensure_ascii=False) + "\n")
-    map_dir = root / "web/fishing-maps"
-    map_dir.mkdir(parents=True, exist_ok=True)
-    for area in areas:
-        data = book.zip.read(area["_media"])
-        if not data.startswith(b"\x89PNG\r\n\x1a\n"):
-            raise SystemExit(f"map for {area['id']} is not a PNG")
-        (map_dir / f"{area['id']}.png").write_bytes(data)
-    print("Wrote data/fishing.json and web/fishing-maps/")
+    print("Wrote data/fishing.json")
     return 0
 
 

@@ -1506,13 +1506,21 @@
       "zone_name": "Driftwood",
       "zone_slug": "driftwood-38",
       "region": "Freshwater",
-      "map_image": "fishing-maps/driftwood-freshwater.png",
+      "map": {
+        "image_url": "https://db.fantasyonline2.com/game/maps/content/driftwood-77073240770c4ecf.webp",
+        "width": 4096,
+        "height": 3072
+      },
       "spots": [
         {
           "number": 1,
           "fish_slugs": [
             "noob-fish-21481"
           ],
+          "position": {
+            "x": 2196,
+            "y": 1712
+          },
           "recorded": true
         },
         {
@@ -1526,6 +1534,10 @@
             "river-ray-21641",
             "tadpole-21636"
           ],
+          "position": {
+            "x": 2218,
+            "y": 956
+          },
           "recorded": true
         },
         {
@@ -1539,6 +1551,10 @@
             "piranha-21647",
             "walleye-21642"
           ],
+          "position": {
+            "x": 2486,
+            "y": 764
+          },
           "recorded": true
         },
         {
@@ -1552,6 +1568,10 @@
             "sturgeon-21644",
             "toy-trout-21478"
           ],
+          "position": {
+            "x": 2843,
+            "y": 825
+          },
           "recorded": true
         },
         {
@@ -1564,6 +1584,10 @@
             "pike-21643",
             "sturgeon-21644"
           ],
+          "position": {
+            "x": 3007,
+            "y": 994
+          },
           "recorded": true
         },
         {
@@ -1577,6 +1601,10 @@
             "tadpole-21636",
             "walleye-21642"
           ],
+          "position": {
+            "x": 3253,
+            "y": 846
+          },
           "recorded": true
         }
       ]
@@ -1587,7 +1615,11 @@
       "zone_name": "Driftwood",
       "zone_slug": "driftwood-38",
       "region": "Ocean",
-      "map_image": "fishing-maps/driftwood-ocean.png",
+      "map": {
+        "image_url": "https://db.fantasyonline2.com/game/maps/content/driftwood-77073240770c4ecf.webp",
+        "width": 4096,
+        "height": 3072
+      },
       "spots": [
         {
           "number": 1,
@@ -1597,6 +1629,10 @@
             "manta-ray-21657",
             "tilapia-21479"
           ],
+          "position": {
+            "x": 624,
+            "y": 337
+          },
           "recorded": true
         },
         {
@@ -1606,6 +1642,10 @@
             "pufferfish-21655",
             "sea-cucumber-21654"
           ],
+          "position": {
+            "x": 1161,
+            "y": 365
+          },
           "recorded": true
         },
         {
@@ -1615,6 +1655,10 @@
             "scallop-21652",
             "shadow-shrimp-21653"
           ],
+          "position": {
+            "x": 1369,
+            "y": 266
+          },
           "recorded": true
         },
         {
@@ -1625,6 +1669,10 @@
             "scallop-21652",
             "shadow-shrimp-21653"
           ],
+          "position": {
+            "x": 1588,
+            "y": 271
+          },
           "recorded": true
         },
         {
@@ -1637,6 +1685,10 @@
             "angelfish-21656",
             "flying-fish-21661"
           ],
+          "position": {
+            "x": 531,
+            "y": 1444
+          },
           "recorded": true
         },
         {
@@ -1650,6 +1702,10 @@
             "shark-21662",
             "tiamat-tuna-21666"
           ],
+          "position": {
+            "x": 777,
+            "y": 1652
+          },
           "recorded": true
         },
         {
@@ -1661,6 +1717,10 @@
             "red-snapper-21660",
             "angelfish-21656"
           ],
+          "position": {
+            "x": 509,
+            "y": 1805
+          },
           "recorded": true
         },
         {
@@ -1672,6 +1732,10 @@
             "red-snapper-21660",
             "blue-tang-21659"
           ],
+          "position": {
+            "x": 1172,
+            "y": 1920
+          },
           "recorded": true
         },
         {
@@ -1685,6 +1749,10 @@
             "flying-fish-21661",
             "bonkofish-21667"
           ],
+          "position": {
+            "x": 1528,
+            "y": 1926
+          },
           "recorded": true
         },
         {
@@ -1698,6 +1766,10 @@
             "whale-shark-21664",
             "tiamat-tuna-21666"
           ],
+          "position": {
+            "x": 1008,
+            "y": 2227
+          },
           "recorded": true
         },
         {
@@ -1707,6 +1779,10 @@
             "scallop-21652",
             "shadow-shrimp-21653"
           ],
+          "position": {
+            "x": 2262,
+            "y": 2249
+          },
           "recorded": true
         },
         {
@@ -1717,6 +1793,10 @@
             "manta-ray-21657",
             "tilapia-21479"
           ],
+          "position": {
+            "x": 2525,
+            "y": 2556
+          },
           "recorded": true
         },
         {
@@ -1727,6 +1807,10 @@
             "salty-sardine-21665",
             "sea-cucumber-21654"
           ],
+          "position": {
+            "x": 2755,
+            "y": 2627
+          },
           "recorded": true
         },
         {
@@ -1737,6 +1821,10 @@
             "scallop-21652",
             "shadow-shrimp-21653"
           ],
+          "position": {
+            "x": 3100,
+            "y": 2550
+          },
           "recorded": true
         },
         {
@@ -1747,6 +1835,10 @@
             "tilapia-21479",
             "flying-fish-21661"
           ],
+          "position": {
+            "x": 3374,
+            "y": 2402
+          },
           "recorded": true
         }
       ]
@@ -1757,7 +1849,11 @@
       "zone_name": "Crab Coast",
       "zone_slug": "crab-coast-2",
       "region": "Freshwater",
-      "map_image": "fishing-maps/crab-coast-freshwater.png",
+      "map": {
+        "image_url": "https://db.fantasyonline2.com/game/maps/content/crab-coast-0a25fbfe485d1845.webp",
+        "width": 4096,
+        "height": 3072
+      },
       "spots": [
         {
           "number": 1,
@@ -1770,6 +1866,10 @@
             "tadpole-21636",
             "walleye-21642"
           ],
+          "position": {
+            "x": 3341,
+            "y": 216
+          },
           "recorded": true
         },
         {
@@ -1783,6 +1883,10 @@
             "sturgeon-21644",
             "toy-trout-21478"
           ],
+          "position": {
+            "x": 3001,
+            "y": 648
+          },
           "recorded": true
         },
         {
@@ -1796,6 +1900,10 @@
             "pike-21643",
             "sturgeon-21644"
           ],
+          "position": {
+            "x": 3030,
+            "y": 757
+          },
           "recorded": true
         },
         {
@@ -1809,6 +1917,10 @@
             "piranha-21647",
             "walleye-21642"
           ],
+          "position": {
+            "x": 3047,
+            "y": 982
+          },
           "recorded": true
         },
         {
@@ -1822,6 +1934,10 @@
             "pike-21643",
             "sturgeon-21644"
           ],
+          "position": {
+            "x": 3157,
+            "y": 1839
+          },
           "recorded": true
         },
         {
@@ -1835,6 +1951,10 @@
             "tadpole-21636",
             "walleye-21642"
           ],
+          "position": {
+            "x": 3272,
+            "y": 1706
+          },
           "recorded": true
         },
         {
@@ -1847,6 +1967,10 @@
             "sturgeon-21644",
             "toy-trout-21478"
           ],
+          "position": {
+            "x": 3778,
+            "y": 1430
+          },
           "recorded": true
         }
       ]
@@ -1857,31 +1981,55 @@
       "zone_name": "Crab Coast",
       "zone_slug": "crab-coast-2",
       "region": "Ocean",
-      "map_image": "fishing-maps/crab-coast-ocean.png",
+      "map": {
+        "image_url": "https://db.fantasyonline2.com/game/maps/content/crab-coast-0a25fbfe485d1845.webp",
+        "width": 4096,
+        "height": 3072
+      },
       "spots": [
         {
           "number": 1,
           "fish_slugs": [],
+          "position": {
+            "x": 229,
+            "y": 2293
+          },
           "recorded": false
         },
         {
           "number": 2,
           "fish_slugs": [],
+          "position": {
+            "x": 332,
+            "y": 2656
+          },
           "recorded": false
         },
         {
           "number": 3,
           "fish_slugs": [],
+          "position": {
+            "x": 1017,
+            "y": 2782
+          },
           "recorded": false
         },
         {
           "number": 4,
           "fish_slugs": [],
+          "position": {
+            "x": 1535,
+            "y": 2840
+          },
           "recorded": false
         },
         {
           "number": 5,
           "fish_slugs": [],
+          "position": {
+            "x": 2904,
+            "y": 2811
+          },
           "recorded": false
         }
       ]
@@ -1892,7 +2040,11 @@
       "zone_name": "Mirabella Cove",
       "zone_slug": "mirabella-cove-5",
       "region": "Freshwater",
-      "map_image": "fishing-maps/mirabella-cove-freshwater.png",
+      "map": {
+        "image_url": "https://db.fantasyonline2.com/game/maps/content/mirabella-cove-8b79811d40077fb3.webp",
+        "width": 4096,
+        "height": 3072
+      },
       "spots": [
         {
           "number": 1,
@@ -1905,6 +2057,10 @@
             "pike-21643",
             "sturgeon-21644"
           ],
+          "position": {
+            "x": 240,
+            "y": 1604
+          },
           "recorded": true
         },
         {
@@ -1917,6 +2073,10 @@
             "river-ray-21641",
             "tadpole-21636"
           ],
+          "position": {
+            "x": 136,
+            "y": 1868
+          },
           "recorded": true
         },
         {
@@ -1929,6 +2089,10 @@
             "river-ray-21641",
             "tadpole-21636"
           ],
+          "position": {
+            "x": 619,
+            "y": 2518
+          },
           "recorded": true
         },
         {
@@ -1942,6 +2106,10 @@
             "piranha-21647",
             "walleye-21642"
           ],
+          "position": {
+            "x": 2109,
+            "y": 2041
+          },
           "recorded": true
         },
         {
@@ -1955,6 +2123,10 @@
             "river-ray-21641",
             "tadpole-21636"
           ],
+          "position": {
+            "x": 3778,
+            "y": 2616
+          },
           "recorded": true
         }
       ]
@@ -1965,31 +2137,55 @@
       "zone_name": "Mirabella Cove",
       "zone_slug": "mirabella-cove-5",
       "region": "Ocean",
-      "map_image": "fishing-maps/mirabella-cove-ocean.png",
+      "map": {
+        "image_url": "https://db.fantasyonline2.com/game/maps/content/mirabella-cove-8b79811d40077fb3.webp",
+        "width": 4096,
+        "height": 3072
+      },
       "spots": [
         {
           "number": 1,
           "fish_slugs": [],
+          "position": {
+            "x": 1597,
+            "y": 2789
+          },
           "recorded": false
         },
         {
           "number": 2,
           "fish_slugs": [],
+          "position": {
+            "x": 2104,
+            "y": 2811
+          },
           "recorded": false
         },
         {
           "number": 3,
           "fish_slugs": [],
+          "position": {
+            "x": 2449,
+            "y": 2915
+          },
           "recorded": false
         },
         {
           "number": 4,
           "fish_slugs": [],
+          "position": {
+            "x": 2679,
+            "y": 545
+          },
           "recorded": false
         },
         {
           "number": 5,
           "fish_slugs": [],
+          "position": {
+            "x": 1954,
+            "y": 505
+          },
           "recorded": false
         }
       ]
@@ -2000,7 +2196,11 @@
       "zone_name": "Cave of Despair",
       "zone_slug": "cave-of-despair-6",
       "region": "Lava",
-      "map_image": "fishing-maps/cave-of-despair-lava.png",
+      "map": {
+        "image_url": "https://db.fantasyonline2.com/game/maps/content/cave-of-despair-19c79d0b65b3dead.webp",
+        "width": 4096,
+        "height": 3072
+      },
       "spots": [
         {
           "number": 1,
@@ -2013,6 +2213,10 @@
             "skele-shad-21675",
             "volcano-snail-21668"
           ],
+          "position": {
+            "x": 878,
+            "y": 1565
+          },
           "recorded": true
         },
         {
@@ -2025,6 +2229,10 @@
             "skele-shad-21675",
             "volcano-snail-21668"
           ],
+          "position": {
+            "x": 1398,
+            "y": 1626
+          },
           "recorded": true
         },
         {
@@ -2038,6 +2246,10 @@
             "skele-shad-21675",
             "volcano-snail-21668"
           ],
+          "position": {
+            "x": 2114,
+            "y": 1568
+          },
           "recorded": true
         },
         {
@@ -2051,6 +2263,10 @@
             "obsidian-star-21677",
             "soot-lurker-21681"
           ],
+          "position": {
+            "x": 2147,
+            "y": 1698
+          },
           "recorded": true
         },
         {
@@ -2061,6 +2277,10 @@
             "emberdart-21679",
             "pyronha-21683"
           ],
+          "position": {
+            "x": 950,
+            "y": 1900
+          },
           "recorded": true
         },
         {
@@ -2074,6 +2294,10 @@
             "striped-scorcher-21672",
             "volcano-snail-21668"
           ],
+          "position": {
+            "x": 1245,
+            "y": 1985
+          },
           "recorded": true
         }
       ]
@@ -2084,7 +2308,11 @@
       "zone_name": "Frozen North",
       "zone_slug": "frozen-north-14",
       "region": "Frozen",
-      "map_image": "fishing-maps/frozen-north-frozen.png",
+      "map": {
+        "image_url": "https://db.fantasyonline2.com/game/maps/content/frozen-north-f83882fa8e733c96.webp",
+        "width": 4096,
+        "height": 3072
+      },
       "spots": [
         {
           "number": 1,
@@ -2097,6 +2325,10 @@
             "polar-puffer-21697",
             "tundra-tuna-21693"
           ],
+          "position": {
+            "x": 1326,
+            "y": 1162
+          },
           "recorded": true
         },
         {
@@ -2110,6 +2342,10 @@
             "slush-swimmer-21700",
             "tundra-tuna-21693"
           ],
+          "position": {
+            "x": 1790,
+            "y": 1085
+          },
           "recorded": true
         },
         {
@@ -2121,6 +2357,10 @@
             "polar-puffer-21697",
             "tundra-tuna-21693"
           ],
+          "position": {
+            "x": 2381,
+            "y": 1122
+          },
           "recorded": true
         },
         {
@@ -2131,6 +2371,10 @@
             "silverline-chub-21688",
             "snowspade-21698"
           ],
+          "position": {
+            "x": 2458,
+            "y": 1229
+          },
           "recorded": true
         },
         {
@@ -2141,6 +2385,10 @@
             "polar-puffer-21697",
             "silverline-chub-21688"
           ],
+          "position": {
+            "x": 3372,
+            "y": 964
+          },
           "recorded": true
         },
         {
@@ -2151,6 +2399,10 @@
             "polar-puffer-21697",
             "silverline-chub-21688"
           ],
+          "position": {
+            "x": 2213,
+            "y": 1283
+          },
           "recorded": true
         },
         {
@@ -2164,6 +2416,10 @@
             "shiverfin-21691",
             "wintermane-21699"
           ],
+          "position": {
+            "x": 2243,
+            "y": 1515
+          },
           "recorded": true
         },
         {
@@ -2177,6 +2433,10 @@
             "snowspade-21698",
             "wintermane-21699"
           ],
+          "position": {
+            "x": 1766,
+            "y": 1407
+          },
           "recorded": true
         },
         {
@@ -2189,6 +2449,10 @@
             "polar-puffer-21697",
             "tundra-tuna-21693"
           ],
+          "position": {
+            "x": 2673,
+            "y": 1669
+          },
           "recorded": true
         },
         {
@@ -2200,6 +2464,10 @@
             "icy-sea-slug-21690",
             "shiverfin-21691"
           ],
+          "position": {
+            "x": 2771,
+            "y": 1948
+          },
           "recorded": true
         }
       ]
@@ -2210,7 +2478,11 @@
       "zone_name": "Crablantis",
       "zone_slug": "crablantis-15",
       "region": "Deep Sea",
-      "map_image": "fishing-maps/crablantis-deep-sea.png",
+      "map": {
+        "image_url": "https://db.fantasyonline2.com/game/maps/content/crablantis-230cf1d615b1f775.webp",
+        "width": 4096,
+        "height": 3072
+      },
       "spots": [
         {
           "number": 1,
@@ -2222,6 +2494,10 @@
             "lantern-fish-21729",
             "octopus-21715"
           ],
+          "position": {
+            "x": 608,
+            "y": 1988
+          },
           "recorded": true
         },
         {
@@ -2233,6 +2509,10 @@
             "salt-squid-21724",
             "starfish-21719"
           ],
+          "position": {
+            "x": 1149,
+            "y": 2380
+          },
           "recorded": true
         },
         {
@@ -2245,6 +2525,10 @@
             "salt-squid-21724",
             "sea-urchin-21717"
           ],
+          "position": {
+            "x": 1097,
+            "y": 2570
+          },
           "recorded": true
         },
         {
@@ -2258,6 +2542,10 @@
             "sea-angel-21731",
             "starfish-21719"
           ],
+          "position": {
+            "x": 1712,
+            "y": 2046
+          },
           "recorded": true
         },
         {
@@ -2272,6 +2560,10 @@
             "lockjaw-eel-21722",
             "octopus-21715"
           ],
+          "position": {
+            "x": 1816,
+            "y": 1822
+          },
           "recorded": true
         },
         {
@@ -2285,6 +2577,10 @@
             "marlin-21726",
             "sea-urchin-21717"
           ],
+          "position": {
+            "x": 2529,
+            "y": 2771
+          },
           "recorded": true
         },
         {
@@ -2299,6 +2595,10 @@
             "marlin-21726",
             "sea-urchin-21717"
           ],
+          "position": {
+            "x": 2851,
+            "y": 2782
+          },
           "recorded": true
         },
         {
@@ -2312,6 +2612,10 @@
             "octopus-21715",
             "sea-angel-21731"
           ],
+          "position": {
+            "x": 3415,
+            "y": 2759
+          },
           "recorded": true
         }
       ]
@@ -2322,7 +2626,11 @@
       "zone_name": "Infested Undercity",
       "zone_slug": "infested-undercity-33",
       "region": "Infested",
-      "map_image": "fishing-maps/infested-undercity-infested.png",
+      "map": {
+        "image_url": "https://db.fantasyonline2.com/game/maps/content/infested-undercity-6f2da2212b9f0e24.webp",
+        "width": 4096,
+        "height": 3072
+      },
       "spots": [
         {
           "number": 1,
@@ -2333,6 +2641,10 @@
             "glow-guppy-21742",
             "putrid-grouper-21747"
           ],
+          "position": {
+            "x": 1313,
+            "y": 920
+          },
           "recorded": true
         },
         {
@@ -2345,6 +2657,10 @@
             "infested-koi-21745",
             "putrid-grouper-21747"
           ],
+          "position": {
+            "x": 1350,
+            "y": 1588
+          },
           "recorded": true
         },
         {
@@ -2357,6 +2673,10 @@
             "foul-flounder-21743",
             "putrid-grouper-21747"
           ],
+          "position": {
+            "x": 787,
+            "y": 1995
+          },
           "recorded": true
         },
         {
@@ -2369,6 +2689,10 @@
             "foul-flounder-21743",
             "putrid-grouper-21747"
           ],
+          "position": {
+            "x": 1424,
+            "y": 2793
+          },
           "recorded": true
         },
         {
@@ -2382,6 +2706,10 @@
             "infested-koi-21745",
             "gator-gar-21748"
           ],
+          "position": {
+            "x": 2431,
+            "y": 2480
+          },
           "recorded": true
         },
         {
@@ -2395,6 +2723,10 @@
             "putrid-grouper-21747",
             "radioactive-beta-21749"
           ],
+          "position": {
+            "x": 3114,
+            "y": 2448
+          },
           "recorded": true
         },
         {
@@ -2408,6 +2740,10 @@
             "infested-koi-21745",
             "gator-gar-21748"
           ],
+          "position": {
+            "x": 3223,
+            "y": 1472
+          },
           "recorded": true
         },
         {
@@ -2421,6 +2757,10 @@
             "plaguehorse-21746",
             "gator-gar-21748"
           ],
+          "position": {
+            "x": 2378,
+            "y": 1342
+          },
           "recorded": true
         },
         {
@@ -2434,6 +2774,10 @@
             "foul-flounder-21743",
             "putrid-grouper-21747"
           ],
+          "position": {
+            "x": 2492,
+            "y": 753
+          },
           "recorded": true
         },
         {
@@ -2447,6 +2791,10 @@
             "plaguehorse-21746",
             "gator-gar-21748"
           ],
+          "position": {
+            "x": 3416,
+            "y": 825
+          },
           "recorded": true
         }
       ]

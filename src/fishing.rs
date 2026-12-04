@@ -51,16 +51,35 @@ pub struct FishingArea {
     pub zone_name: String,
     pub zone_slug: String,
     pub region: String,
-    pub map_image: String,
+    pub map: FishingMap,
     pub spots: Vec<FishingSpot>,
 }
+
+/// A public-database zone map; spot positions are pixels on this image.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct FishingMap {
+    pub image_url: String,
+    pub width: u32,
+    pub height: u32,
+}
+
+pub const ZONE_MAP_URL_PREFIX: &str = "https://db.fantasyonline2.com/game/maps/content/";
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct FishingSpot {
     pub number: u32,
     pub fish_slugs: Vec<String>,
+    /// Spot centre on the zone map, or `None` when it has not been located.
+    #[serde(default)]
+    pub position: Option<SpotPosition>,
     /// False when the source has not recorded this spot's catch table yet.
     pub recorded: bool,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
+pub struct SpotPosition {
+    pub x: u32,
+    pub y: u32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
@@ -177,13 +196,24 @@ pub fn validate(data: &FishingData, items: &[Item]) -> Result<(), String> {
         if !area_ids.insert(area.id.as_str()) {
             return Err(format!("duplicate fishing area {}", area.id));
         }
-        if !area.map_image.starts_with("fishing-maps/") || !area.map_image.ends_with(".png") {
+        if !area.map.image_url.starts_with(ZONE_MAP_URL_PREFIX)
+            || area.map.width == 0
+            || area.map.height == 0
+        {
             return Err(format!(
-                "fishing area {} has an unexpected map path",
+                "fishing area {} has an unexpected zone map",
                 area.id
             ));
         }
         for spot in &area.spots {
+            if let Some(position) = spot.position
+                && (position.x >= area.map.width || position.y >= area.map.height)
+            {
+                return Err(format!(
+                    "{} spot {} is outside its zone map",
+                    area.id, spot.number
+                ));
+            }
             if spot.recorded == spot.fish_slugs.is_empty() {
                 return Err(format!(
                     "{} spot {} recorded flag disagrees with its catch list",
@@ -489,6 +519,14 @@ mod tests {
         .unwrap()
     }
 
+    fn map() -> FishingMap {
+        FishingMap {
+            image_url: format!("{ZONE_MAP_URL_PREFIX}lake-0123.webp"),
+            width: 100,
+            height: 80,
+        }
+    }
+
     fn fixture() -> (FishingData, Vec<Item>) {
         let stats = |power, regions: &[&str], bait: Option<&str>| FishingStats {
             power: Some(power),
@@ -544,16 +582,18 @@ mod tests {
                     zone_name: "Lake".into(),
                     zone_slug: "lake-1".into(),
                     region: "Freshwater".into(),
-                    map_image: "fishing-maps/lake.png".into(),
+                    map: map(),
                     spots: vec![
                         FishingSpot {
                             number: 1,
                             fish_slugs: vec!["minnow".into(), "pike".into()],
+                            position: Some(SpotPosition { x: 10, y: 20 }),
                             recorded: true,
                         },
                         FishingSpot {
                             number: 2,
                             fish_slugs: vec![],
+                            position: None,
                             recorded: false,
                         },
                     ],
@@ -564,10 +604,11 @@ mod tests {
                     zone_name: "Sea".into(),
                     zone_slug: "sea-1".into(),
                     region: "Ocean".into(),
-                    map_image: "fishing-maps/sea.png".into(),
+                    map: map(),
                     spots: vec![FishingSpot {
                         number: 1,
                         fish_slugs: vec!["eel".into()],
+                        position: None,
                         recorded: true,
                     }],
                 },
@@ -598,6 +639,20 @@ mod tests {
     fn fixture_validates_and_bad_references_are_rejected() {
         let (mut data, items) = fixture();
         validate(&data, &items).unwrap();
+        data.areas[0].spots[0].position = Some(SpotPosition { x: 100, y: 1 });
+        assert!(
+            validate(&data, &items)
+                .unwrap_err()
+                .contains("outside its zone map")
+        );
+        let (mut data, items) = fixture();
+        data.areas[0].map.image_url = "https://example.com/map.webp".into();
+        assert!(
+            validate(&data, &items)
+                .unwrap_err()
+                .contains("unexpected zone map")
+        );
+        let (mut data, items) = fixture();
         data.areas[1].spots[0].fish_slugs.push("minnow".into());
         assert!(
             validate(&data, &items)

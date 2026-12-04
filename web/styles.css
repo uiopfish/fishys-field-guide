@@ -1039,8 +1039,25 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .fishing-area:hover, .fishing-area:focus-visible { border-color: var(--line-strong); opacity: 1; }
 .fishing-area[aria-selected="true"] { border-color: var(--gold-pale); background: var(--surface-raised); opacity: 1; }
 .fishing-map { margin: 0 0 12px; }
-.fishing-map img { display: block; width: 100%; height: auto; max-height: 520px; object-fit: contain; border-radius: 7px; border: 1px solid var(--line); background: var(--crust); image-rendering: auto; }
-.fishing-map figcaption { margin-top: 6px; color: var(--faint); font-size: 10px; }
+.fishing-map-frame { position: relative; border-radius: 7px; border: 1px solid var(--line); background: var(--crust); overflow: hidden; }
+.fishing-map svg { display: block; width: 100%; height: auto; max-height: 560px; }
+.fishing-map figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 6px; color: var(--faint); font-size: 10px; }
+.fishing-map figcaption a { color: var(--gold-pale); }
+.fishing-map-toggle { position: absolute; top: 8px; right: 8px; padding: 5px 10px; border: 1px solid var(--line-strong); border-radius: 99px; background: rgba(var(--crust-rgb), .82); color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer; }
+.fishing-map-toggle:hover, .fishing-map-toggle:focus-visible { border-color: var(--gold-pale); }
+.spot-marker { cursor: pointer; }
+.spot-marker circle { fill: #f4f4f4; stroke: #11111b; stroke-width: 0.18em; paint-order: stroke; }
+.spot-marker text { fill: #11111b; font-family: var(--font-ui, sans-serif); font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.spot-marker.catchable circle { fill: #a6e3a1; }
+.spot-marker.unrecorded circle { fill: #9399b2; stroke-dasharray: 0.4em 0.25em; }
+.spot-marker:hover circle, .spot-marker:focus-visible circle { stroke: #f9e2af; }
+.spot-marker:focus { outline: none; }
+.legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1px solid #11111b; margin-left: 4px; background: #f4f4f4; }
+.legend-dot.catchable { background: #a6e3a1; }
+.legend-dot.unrecorded { background: #9399b2; }
+.fishing-spot.flash { animation: spot-flash 1.2s ease-out; }
+@keyframes spot-flash { from { border-color: var(--gold-pale); box-shadow: 0 0 0 3px rgba(var(--lavender-rgb), .45); } to { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .fishing-spot.flash { animation: none; border-color: var(--gold-pale); } }
 .fishing-bait-hint { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 7px; background: rgba(var(--green-rgb), .05); font-size: 12px; color: var(--muted); }
 .fishing-bait-hint strong { color: var(--subtext-1); }
 .fishing-bait-hint ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }

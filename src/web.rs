@@ -30,11 +30,10 @@ use crate::grinding::{
 use crate::mobs::Mob;
 
 pub const FISHING_DATA_PATH: &str = "data/fishing.json";
-pub const FISHING_MAP_DIR: &str = "web/fishing-maps";
 
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
-pub const WEB_BUILD_ID: &str = "2026-12-03-fishing-v1";
+pub const WEB_BUILD_ID: &str = "2026-12-03-fishing-v2";
 const DEFAULT_PAGE_SIZE: usize = 30;
 const MAX_PAGE_SIZE: usize = 100;
 const MAX_BUILD_ITEM_IDS: usize = 64;
@@ -334,7 +333,6 @@ fn route(data: &WebData, method: &str, target: &str, body: &[u8]) -> Response {
             "/api/skills" => list_skills(data, query),
             "/api/item-sets" => list_item_sets(data, query),
             "/api/fishing" => fishing_overview(data),
-            _ if path.starts_with("/fishing-maps/") => fishing_map(&path[14..]),
             _ if path.starts_with("/api/items/") => item_detail(data, &path[11..]),
             _ if path.starts_with("/api/mobs/") => mob_detail(data, &path[10..]),
             _ if path.starts_with("/api/skills/") => skill_detail(data, &path[12..]),
@@ -789,34 +787,6 @@ fn fishing_evaluate_api(data: &WebData, body: &[u8]) -> Response {
         Ok(result) => Response::json(200, json!(result)),
         Err(error) => Response::json_error(422, &error),
     }
-}
-
-/// Serve an imported fishing map from disk for the native server. Static Pages
-/// builds copy the same files next to the page instead.
-#[cfg(not(target_arch = "wasm32"))]
-fn fishing_map(name: &str) -> Response {
-    let valid = name.strip_suffix(".png").is_some_and(|stem| {
-        !stem.is_empty()
-            && stem
-                .bytes()
-                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-    });
-    if !valid {
-        return Response::json_error(404, "fishing map not found");
-    }
-    match std::fs::read(format!("{FISHING_MAP_DIR}/{name}")) {
-        Ok(body) => Response {
-            status: 200,
-            content_type: "image/png",
-            body,
-        },
-        Err(_) => Response::json_error(404, "fishing map not found"),
-    }
-}
-
-#[cfg(target_arch = "wasm32")]
-fn fishing_map(_name: &str) -> Response {
-    Response::json_error(404, "fishing maps are served as static files")
 }
 
 fn item_detail(data: &WebData, slug: &str) -> Response {
