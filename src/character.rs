@@ -364,7 +364,9 @@ pub struct BuildInspection {
     /// Requirement attributes plus the attribute modifiers of active morphs
     /// and the active pet. Locally cast attack skills validate against this
     /// total because morph and pet stats count toward self-cast requirements.
-    /// A pet's own summon requirement excludes that pet's stats.
+    /// Active buffs, morphs, and pets skip their own attribute requirements:
+    /// they can be cast from another loadout of the same character and remain
+    /// active after switching back. Their level requirements still apply.
     pub self_cast_attributes: AttributeTotals,
     /// Requirement attributes plus the active highest set-tier attributes.
     pub final_attributes: AttributeTotals,
@@ -542,13 +544,7 @@ pub fn inspect_build(
             + morph_stats.intellect
             + pet_attributes.intellect,
     };
-    let selected_skills = inspect_skills(
-        build,
-        skills,
-        self_cast_attributes,
-        pet_attributes,
-        &mut issues,
-    );
+    let selected_skills = inspect_skills(build, skills, self_cast_attributes, &mut issues);
     let active_effect_stats = aggregate_active_effect_stats(build, skills);
     let active_energy_regen = aggregate_active_energy_regen(build, skills);
     let final_attributes = AttributeTotals {
@@ -1100,7 +1096,6 @@ fn inspect_skills(
     build: &CharacterBuild,
     skills: &[Skill],
     attributes: AttributeTotals,
-    pet_attributes: AttributeTotals,
     issues: &mut Vec<BuildIssue>,
 ) -> Vec<SkillSelectionInspection> {
     let skill_by_slug: BTreeMap<_, _> = skills
@@ -1141,10 +1136,12 @@ fn inspect_skills(
 
     let mut learned = BTreeSet::new();
     let mut selected = Vec::new();
+    // Active buffs, morphs, and pets can be cast from another loadout of the
+    // same character and stay active after switching back, so only their
+    // level requirement is checked here.
     let externally_supplied: BTreeSet<&str> = build
         .active_skill_effects
         .iter()
-        .filter(|active| matches!(active.role, ActiveSkillRole::Buff | ActiveSkillRole::Morph))
         .filter_map(|active| {
             let skill = skill_by_slug.get(active.skill_slug.as_str()).copied()?;
             skill_supports_role(skill, active.role).then_some(active.skill_slug.as_str())
@@ -1168,25 +1165,10 @@ fn inspect_skills(
             });
             continue;
         };
-        // A pet's own stats cannot help summon that pet.
-        let is_active_pet = build
-            .active_skill_effects
-            .iter()
-            .any(|active| active.role == ActiveSkillRole::Pet && active.skill_slug == *slug);
-        let skill_attributes = if is_active_pet {
-            AttributeTotals {
-                stamina: attributes.stamina - pet_attributes.stamina,
-                strength: attributes.strength - pet_attributes.strength,
-                agility: attributes.agility - pet_attributes.agility,
-                intellect: attributes.intellect - pet_attributes.intellect,
-            }
-        } else {
-            attributes
-        };
         validate_skill_requirements(
             build,
             skill,
-            skill_attributes,
+            attributes,
             externally_supplied.contains(slug.as_str()),
             issues,
         );
@@ -2091,7 +2073,7 @@ mod tests {
     }
 
     #[test]
-    fn pets_and_attack_skills_require_attributes_while_external_morphs_do_not() {
+    fn attack_skills_require_attributes_while_external_pets_and_morphs_do_not() {
         fn required_skill(slug: &str, component: SkillEffectComponent) -> Skill {
             Skill {
                 name: slug.into(),
@@ -2146,7 +2128,7 @@ mod tests {
             .filter(|issue| issue.message.contains("requires Intellect 100"))
             .map(|issue| issue.source_slug.as_deref())
             .collect();
-        assert_eq!(requirement_errors, vec![Some("pet"), Some("attack")]);
+        assert_eq!(requirement_errors, vec![Some("attack")]);
     }
 
     #[test]
@@ -2247,20 +2229,17 @@ mod tests {
         assert!(inspection.is_valid(), "{:?}", inspection.issues);
         assert_eq!(inspection.self_cast_attributes.intellect, 100);
 
-        // ...but not toward that pet's own summon requirement.
+        // An active pet's own summon requirement is not enforced: it can be
+        // summoned from another loadout that meets it, then kept after switching back.
         selected.skills = vec!["int-pet-required".into()];
         selected.active_skill_effects = vec![active("int-pet-required", ActiveSkillRole::Pet)];
         let inspection = inspect_build(&selected, &[], &[], &skills);
-        let errors: Vec<_> = inspection
-            .issues
-            .iter()
-            .filter(|issue| issue.kind == BuildIssueKind::Error)
-            .map(|issue| issue.message.as_str())
-            .collect();
-        assert_eq!(
-            errors,
-            vec!["requires Intellect 100, self-cast total (equipment + active morphs/pet) is 20"]
-        );
+        assert!(inspection.is_valid(), "{:?}", inspection.issues);
+
+        // The same skill selected but not active as a pet is still self-cast here.
+        selected.active_skill_effects = Vec::new();
+        let inspection = inspect_build(&selected, &[], &[], &skills);
+        assert!(!inspection.is_valid());
     }
 
     #[test]
