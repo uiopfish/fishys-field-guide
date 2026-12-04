@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import os
 import posixpath
 import re
 import sys
@@ -179,6 +180,14 @@ def slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+def warn(message: str) -> None:
+    """Print a warning, as a workflow annotation when running in GitHub Actions."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::warning title=Fishing sheet::{message}")
+    else:
+        print(f"warning: {message}")
+
+
 def main(argv: list[str]) -> int:
     if len(argv) < 2 or argv[1] in ("-h", "--help"):
         print(__doc__)
@@ -282,7 +291,10 @@ def main(argv: list[str]) -> int:
         for number, slugs in spots.items():
             position = spot_positions.get(str(int(number)))
             if position is None:
-                print(f"warning: {area_id} spot {int(number)} has no map position")
+                warn(
+                    f"{area_id} spot {int(number)} has no map position; add a hint to "
+                    "data/fishing-spot-hints.json and run scripts/locate-fishing-spots.py"
+                )
             spot_records.append({"number": int(number), "fish_slugs": slugs, "position": position})
         areas.append(
             {
@@ -303,7 +315,7 @@ def main(argv: list[str]) -> int:
         for spot in area["spots"]:
             spot["recorded"] = bool(spot["fish_slugs"])
             if not spot["recorded"]:
-                print(f"warning: {area['id']} spot {spot['number']} has no recorded fish")
+                print(f"note: {area['id']} spot {spot['number']} has no recorded fish yet")
 
     dataset = {
         "schema_version": 1,
@@ -326,7 +338,7 @@ def main(argv: list[str]) -> int:
         extract_dir.mkdir(parents=True, exist_ok=True)
         for area in areas:
             if area["_media"] is None:
-                print(f"warning: no sheet screenshot for {area['id']}")
+                warn(f"no sheet screenshot for {area['id']}")
                 continue
             data = book.zip.read(area["_media"])
             if not data.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -337,7 +349,17 @@ def main(argv: list[str]) -> int:
         print("Dry run; pass --write to update data/fishing.json.")
         return 0
 
-    (root / "data/fishing.json").write_text(json.dumps(dataset, indent=2, ensure_ascii=False) + "\n")
+    # Keep the previous retrieval date when nothing else changed, so a scheduled
+    # import of an unchanged sheet leaves the file byte-for-byte identical.
+    output = root / "data/fishing.json"
+    if output.exists():
+        previous = json.loads(output.read_text())
+        candidate = json.loads(json.dumps(dataset))
+        candidate["source"]["retrieved"] = previous.get("source", {}).get("retrieved")
+        if candidate == previous:
+            print("Fishing data unchanged; data/fishing.json left as is.")
+            return 0
+    output.write_text(json.dumps(dataset, indent=2, ensure_ascii=False) + "\n")
     print("Wrote data/fishing.json")
     return 0
 
