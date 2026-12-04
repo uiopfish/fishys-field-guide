@@ -18,6 +18,7 @@ The calculator can inspect and share character builds, derive confirmed combat s
 - [Mob snapshots](#mob-snapshots)
 - [Bulk collection](#bulk-collection)
 - [Coverage and limitations](#coverage-and-limitations)
+- [Fishing](#fishing)
 - [Dataset validation](#dataset-validation)
 - [SQLite query database](#sqlite-query-database)
 - [Validation](#validation)
@@ -28,6 +29,7 @@ The calculator can inspect and share character builds, derive confirmed combat s
 - Live build validation and inspectable derived-stat breakdowns
 - Expected-event combat-cycle estimates used by Grinding
 - Grinding leaderboards and route comparisons for gold, pure coin drops, and faction XP per hour
+- Fishing tab: rod/line/hook/tackle/bait loadouts, total Fishing Power, zone maps with numbered spots, per-spot catch lists, best-bait hints, and a searchable fish index (community-sourced spot data)
 - Searchable item, mob, skill, and item-set explorer
 - Portable build import/export, compact numeric-ID build codes/share URLs, Fantasy Online 2 Database v4 interoperability, legacy-code compatibility, and browser-local workspace persistence
 - Serverless WebAssembly deployment with no hosted API or database
@@ -91,7 +93,7 @@ cargo run -- serve
 
 ## Static GitHub Pages deployment
 
-The same API contracts and Rust calculations can run entirely in the browser through WebAssembly. `build-web-bundle` combines the already-normalized authoritative snapshots into `web/data/app-data.v1.json` without destructively compacting mob records. The generated file currently uses bundle schema version 2 and is about 4.52 MiB for all 3,612 items, 21 sets, 371 skills, and 470 mobs. `scripts/build-pages.sh` compiles the browser-safe Rust library, generates the JavaScript WebAssembly bindings, and then runs `assemble-pages` to build `dist/`. Because GitHub Pages lets browsers cache files for ten minutes under fixed names, `assemble-pages` adds a content hash (`?v=…`) to every asset URL (stylesheet, script, WebAssembly bindings and binary, and data bundle), so a visitor can never pair a new page with a stale cached file; it therefore expects `dist/pkg/` to exist. Pages never includes or downloads `data/mobs.raw.jsonl.gz`; the resulting site makes no requests to its own `/api` and needs no server, billing account, database, or paid service. Item icons and the character preview load from the Fantasy Online 2 art server.
+The same API contracts and Rust calculations can run entirely in the browser through WebAssembly. `build-web-bundle` combines the already-normalized authoritative snapshots into `web/data/app-data.v1.json` without destructively compacting mob records. The generated file currently uses bundle schema version 2 and is about 4.56 MiB for all 3,612 items, 21 sets, 371 skills, and 470 mobs. `scripts/build-pages.sh` compiles the browser-safe Rust library, generates the JavaScript WebAssembly bindings, and then runs `assemble-pages` to build `dist/`. Because GitHub Pages lets browsers cache files for ten minutes under fixed names, `assemble-pages` adds a content hash (`?v=…`) to every asset URL (stylesheet, script, WebAssembly bindings and binary, and data bundle), so a visitor can never pair a new page with a stale cached file; it therefore expects `dist/pkg/` to exist. Pages never includes or downloads `data/mobs.raw.jsonl.gz`; the resulting site makes no requests to its own `/api` and needs no server, billing account, database, or paid service. Item icons and the character preview load from the Fantasy Online 2 art server.
 
 After a successful scrape, refresh and validate the deployment data with:
 
@@ -264,9 +266,28 @@ Successful fetching does not imply every game mechanic is typed or verified. Ite
 
 The current 3,612-item snapshot includes the published item description and artwork URL for every item. Typed item data includes designated implant slots, flat damage bonuses (separate from weapon damage ranges), cast-time reduction, health/energy regeneration and maxima, Ascension, and guild requirements. Skill components cover direct amounts/ranges, periodic resource changes, timed stat modifiers, threat multipliers, teleport, and pet/morph markers. Range endpoints retain the source values without assuming an inclusive maximum. Modifier values retain DB units; normalization does not establish scaling, stacking, or target semantics.
 
-The current normalized snapshots retain fishing-related item lines and one energy-transfer skill description as untyped data. Fishing is a separate activity with its own equipment: its 244 `Fishing Gear` items are archived for the explorer and drop data, but the Build Lab exposes no fishing slot and they never enter build calculations. Cosmetic rod/pole outfits remain ordinary Main hand outfits. Unknown effect fragments become explicit `Unknown` components rather than being silently discarded. Review `data/normalization-report.json` before using these records in damage calculations.
+The current normalized snapshots retain one energy-transfer skill description as untyped data. Fishing is a separate activity with its own equipment: its 244 `Fishing Gear` items (115 fish, 31 baits, 31 rods, 7 lines, 30 hooks, 30 tackle) carry a typed `fishing` object (Fishing Power, Line Strength, Fishing Level, rod regions, and the `[REGION BAIT]` description tag). They never enter combat build calculations; the separate Fishing tab uses them instead (see [Fishing](#fishing)). Cosmetic rod/pole outfits remain ordinary Main hand outfits. Unknown effect fragments become explicit `Unknown` components rather than being silently discarded. Review `data/normalization-report.json` before using these records in damage calculations.
 
 The item parser uses the tooltip container and item-type line, the semantic description class prefix, and Open Graph artwork metadata. A clean unknown-line report is not proof that the site exposes all game mechanics. Skill/debuff effect semantics and game-wide damage rules still need calculator implementation.
+
+## Fishing
+
+The public database archives fishing items but not fishing spots, catch tables, or bait preferences. Those come from a player-maintained [community fishing spreadsheet](https://docs.google.com/spreadsheets/d/1uzrGhNeOy2khCoT2j-Y0-hiya7ESe_MhE3UDr0RE9iY), imported into `data/fishing.json` by a stdlib-only script:
+
+```sh
+curl -sSL -o /tmp/fishing.xlsx 'https://docs.google.com/spreadsheets/d/1uzrGhNeOy2khCoT2j-Y0-hiya7ESe_MhE3UDr0RE9iY/export?format=xlsx'
+python3 -I scripts/import-fishing-sheet.py /tmp/fishing.xlsx          # dry run
+python3 -I scripts/import-fishing-sheet.py /tmp/fishing.xlsx --write  # update data and maps
+cargo run --release -- build-web-bundle
+```
+
+The `Import community fishing sheet` workflow (`.github/workflows/fishing-sheet.yml`) runs this import daily at 09:23 UTC and can be started by hand from the Actions tab. An unchanged sheet changes nothing; a changed sheet that passes validation is committed to `main` with a rebuilt bundle and triggers the Pages deploy; a sheet edit that fails validation fails the run (GitHub emails the failure) and the site keeps the last good data. Spots without a map position appear as run annotations.
+
+Every fish and bait must resolve to an archived `Fishing Gear` item (known sheet typos live in the script's `NAME_ALIASES`), and the server/bundle re-validate regions and bait tags on load. Spot columns with no ticked fish are stored as `recorded: false` and shown as not recorded, never as empty spots. Sheet zone codes map to database zones as DW → Driftwood, CC → Crab Coast, MC → Mirabella Cove, CoD → Cave of Despair, FN → Frozen North, CL → Crablantis, IU → Infested Undercity; each sheet screenshot aligns with that zone's database map, which confirms the mapping.
+
+The Fishing tab draws the public database's zone maps (hot-linked from `db.fantasyonline2.com/game/maps/content/`) with numbered SVG markers. Spot positions live in `data/fishing-spot-positions.json` as database-map pixels and are merged by the importer. They were produced by `scripts/locate-fishing-spots.py`, which aligns each sheet screenshot onto the database map (feature matching with a scale + offset fit, or open-water mask matching for crowded screenshots), snaps each hint in `data/fishing-spot-hints.json` to the sheet's drawn marker, and converts it. That script is developer tooling and needs `numpy` and `opencv-python-headless`; see its docstring for the extract → locate → import steps. If the database renames a map image (the URL carries a content hash), update its URL in the positions file.
+
+`src/fishing.rs` evaluates a loadout (`POST /api/fishing/evaluate`): total Fishing Power is the sum of rod, line, hook, tackle, and bait, and a fish is catchable when the rod covers its region, the bait is one it takes, and the total meets the sheet's minimum power. Line Strength is displayed but unused, and catch odds and bite timing are unknown, so no catches/hour or gold/hour is estimated.
 
 ## Dataset validation
 

@@ -4,8 +4,11 @@ use anyhow::{Context, Result, ensure};
 use sha2::{Digest, Sha256};
 
 use crate::db::{Item, ItemSet, Skill, load_skills};
+use crate::fishing::FishingData;
 use crate::mobs::Mob;
-use crate::web::{WEB_BUILD_ID, WebBundle, WebData, dispatch_json};
+use crate::web::{
+    FISHING_DATA_PATH, WEB_BUILD_ID, WEB_BUNDLE_SCHEMA_VERSION, WebBundle, WebData, dispatch_json,
+};
 
 const DIST_DIR: &str = "dist";
 const SOURCE_BUNDLE_PATH: &str = "web/data/app-data.v1.json";
@@ -16,14 +19,16 @@ pub fn build_web_bundle() -> Result<()> {
     let item_sets: Vec<ItemSet> = load_json("data/item-sets.json")?;
     let skills: Vec<Skill> = load_skills()?;
     let mobs: Vec<Mob> = load_json("data/mobs.json")?;
+    let fishing: FishingData = load_json(FISHING_DATA_PATH)?;
 
     let bundle = WebBundle {
-        schema_version: 2,
+        schema_version: WEB_BUNDLE_SCHEMA_VERSION,
         web_build_id: WEB_BUILD_ID.to_owned(),
         items,
         item_sets,
         skills,
         mobs,
+        fishing,
     };
     verify_bundle(&bundle)?;
 
@@ -177,6 +182,12 @@ fn verify_bundle(bundle: &WebBundle) -> Result<()> {
     ensure!(
         summary["mobs"] == bundle.mobs.len(),
         "bundle mob count mismatch"
+    );
+    let fishing = dispatch_json(&data, "GET", "/api/fishing", &[]).map_err(anyhow::Error::msg)?;
+    let fishing: serde_json::Value = serde_json::from_str(&fishing)?;
+    ensure!(
+        fishing["fish"].as_array().map(Vec::len) == Some(bundle.fishing.fish.len()),
+        "bundle fishing count mismatch"
     );
     Ok(())
 }

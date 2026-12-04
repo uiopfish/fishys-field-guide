@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-10-06-database-build-v4-v31";
+const EXPECTED_WEB_BUILD_ID = "2026-12-03-fishing-v2";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -657,6 +657,7 @@ function setTab(name, { focus = false, updateHash = true } = {}) {
   if (focus) tab.focus();
   if (updateHash) history.replaceState(null, "", `#${name}`);
   if (name === "explorer" && !state.explorer.records.length) loadEntities(true);
+  if (name === "fishing") loadFishing();
 }
 
 function initTabs() {
@@ -2508,7 +2509,18 @@ function itemTooltipMarkup(item, compare = null) {
     if (item.stats?.[key] != null) combatLines.push(line(`${signedValue(item.stats[key])} ${label}`, chip(`stat-${key}`)));
     else if (equipped?.stats?.[key] != null) combatLines.push(line(`0 ${label}`, chip(`stat-${key}`), true));
   }
+  const fishing = item.fishing || {};
+  if (fishing.power != null) combatLines.push(line(`Fishing Power: ${signedValue(fishing.power)}`));
+  if (fishing.line_strength != null) combatLines.push(line(`Line Strength: ${signedValue(fishing.line_strength)}`));
+  if (fishing.regions?.length) combatLines.push(line(`Fishing Region: ${fishing.regions.join(", ")}`));
+  const catchInfo = state.fishing?.fish?.get(item.slug);
+  if (catchInfo) {
+    combatLines.push(line(`${catchInfo.region} fish · needs ${formatValue(catchInfo.min_power)} Fishing Power`));
+    combatLines.push(line(`Bait: ${catchInfo.bait_slugs.map(slug => state.fishing.gear.get(slug)?.name || slug).join(", ")}`));
+    combatLines.push(line(`Donation value ${formatValue(catchInfo.donation_value)} · ${formatValue(catchInfo.fishing_xp)} fishing XP`));
+  }
   const requirements = [];
+  if (fishing.level != null) requirements.push(line(`Fishing Level ${formatValue(fishing.level)}`));
   if (item.ascension) requirements.push(line("Ascension"));
   else if (item.rebirth) requirements.push(line("Rebirth"));
   if (item.requirements?.level != null) requirements.push(line(`Level ${formatValue(item.requirements.level)}`, chip("required-level")));
@@ -3067,8 +3079,378 @@ function initDialog() {
   $("#skill-picker-search").addEventListener("input", debounce(loadPickerSkills, 250));
 }
 
+// ---------------------------------------------------------------------------
+// Fishing
+// ---------------------------------------------------------------------------
+
+const FISHING_SLOTS = [
+  ["rod", "Rod"],
+  ["line", "Line"],
+  ["hook", "Hook"],
+  ["tackle", "Tackle"],
+  ["bait", "Bait"]
+];
+const FISH_STATUS = {
+  catchable: { label: "Catchable", short: "✓" },
+  needs_power: { label: "Needs more Fishing Power", short: "power" },
+  bait_not_taken: { label: "Does not take this bait", short: "bait" },
+  bait_region: { label: "Bait is for other water", short: "water" },
+  rod_region: { label: "Rod cannot fish this water", short: "rod" }
+};
+
+function readFishingPreferences() {
+  let stored = {};
+  try { stored = JSON.parse(readStored("fishing", {})) || {}; } catch { stored = {}; }
+  return {
+    loadout: stored && typeof stored.loadout === "object" && stored.loadout ? stored.loadout : {},
+    area: typeof stored?.area === "string" ? stored.area : ""
+  };
+}
+
+function saveFishingPreferences() {
+  store("fishing", JSON.stringify({ loadout: state.fishing.loadout, area: state.fishing.area }));
+}
+
+function fishingGearLabel(item) {
+  const f = item.fishing || {};
+  const parts = [];
+  if (f.power != null) parts.push(`${signedValue(f.power)} FP`);
+  if (f.line_strength != null) parts.push(`${signedValue(f.line_strength)} LS`);
+  parts.push(f.level != null ? `Lv ${f.level}` : "Lv —");
+  return `${item.name} · ${parts.join(" · ")}`;
+}
+
+function fishingGearOptions(slot, items) {
+  const option = item => `<option value="${escapeHtml(item.slug)}">${escapeHtml(fishingGearLabel(item))}</option>`;
+  const groupKey = slot === "rod" ? item => (item.fishing?.regions || []).join(" + ")
+    : slot === "bait" ? item => item.fishing?.bait_region || "Other"
+    : null;
+  if (!groupKey) return items.map(option).join("");
+  const groups = new Map();
+  for (const item of items) {
+    const key = groupKey(item);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  }
+  const order = state.fishing.data.regions;
+  const rank = key => { const index = order.indexOf(key.split(" + ")[0]); return index < 0 ? order.length : index; };
+  return [...groups.entries()].sort((a, b) => rank(a[0]) - rank(b[0]))
+    .map(([key, list]) => `<optgroup label="${escapeHtml(key)}">${list.map(option).join("")}</optgroup>`).join("");
+}
+
+function renderFishingForm() {
+  const { data, loadout } = state.fishing;
+  $("#fishing-gear-fields").innerHTML = FISHING_SLOTS.map(([slot, label]) => `
+    <div class="field"><label for="fishing-${slot}">${label}</label>
+      <select id="fishing-${slot}" data-fishing-slot="${slot}"><option value="">No ${label.toLowerCase()}</option>${fishingGearOptions(slot, data.gear[slot] || [])}</select></div>`).join("");
+  for (const [slot] of FISHING_SLOTS) {
+    const select = $(`#fishing-${slot}`);
+    select.value = loadout[slot] || "";
+    if (select.value !== (loadout[slot] || "")) delete loadout[slot];
+  }
+  $("#fishing-level").value = loadout.fishing_level ?? "";
+  $("#fishing-region").innerHTML = `<option value="">All waters</option>${data.regions.map(region => `<option>${escapeHtml(region)}</option>`).join("")}`;
+  const source = data.source;
+  $("#fishing-source").innerHTML = `Spots, catch tables, minimum Fishing Power, bait preferences, donation values, and fishing XP come from the <a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title)}</a> maintained by players (imported ${escapeHtml(source.retrieved)}). Gear stats and shop prices come from the public database.`;
+  $("#fishing-assumptions").innerHTML = data.assumptions.map(text => `<li>${escapeHtml(text)}</li>`).join("");
+}
+
+async function loadFishing() {
+  if (state.fishing.data || state.fishing.loading) return;
+  state.fishing.loading = true;
+  const error = $("#fishing-error");
+  try {
+    const data = await api("/api/fishing");
+    state.fishing.data = data;
+    state.fishing.fish = new Map(data.fish.map(fish => [fish.item_slug, fish]));
+    state.fishing.gear = new Map(Object.values(data.gear).flat().map(item => [item.slug, item]));
+    state.fishing.where = new Map();
+    for (const area of data.areas) {
+      for (const spot of area.spots) {
+        for (const slug of spot.fish_slugs) {
+          if (!state.fishing.where.has(slug)) state.fishing.where.set(slug, []);
+          state.fishing.where.get(slug).push({ area, spot: spot.number });
+        }
+      }
+    }
+    if (!data.areas.some(area => area.id === state.fishing.area)) state.fishing.area = data.areas[0]?.id || "";
+    renderFishingForm();
+    error.hidden = true;
+    await evaluateFishing();
+  } catch (failure) {
+    error.textContent = `Could not load fishing data: ${failure.message || failure}`;
+    error.hidden = false;
+    $("#fishing-area-detail").innerHTML = "";
+  } finally {
+    state.fishing.loading = false;
+  }
+}
+
+async function evaluateFishing() {
+  const requestId = ++state.fishing.requestId;
+  const body = {};
+  for (const [slot] of FISHING_SLOTS) if (state.fishing.loadout[slot]) body[slot] = state.fishing.loadout[slot];
+  if (state.fishing.loadout.fishing_level) body.fishing_level = state.fishing.loadout.fishing_level;
+  try {
+    const result = await api("/api/fishing/evaluate", { method: "POST", body: JSON.stringify(body) });
+    if (requestId !== state.fishing.requestId) return;
+    state.fishing.evaluation = result;
+    state.fishing.status = new Map(result.fish.map(fish => [fish.slug, fish]));
+    $("#fishing-error").hidden = true;
+    renderFishingResults();
+  } catch (failure) {
+    if (requestId !== state.fishing.requestId) return;
+    $("#fishing-error").textContent = failure.message || String(failure);
+    $("#fishing-error").hidden = false;
+  }
+}
+
+function renderFishingResults() {
+  const { evaluation } = state.fishing;
+  const level = evaluation.required_level;
+  $("#fishing-totals").innerHTML = `
+    <div class="derived-stat"><span>Fishing Power</span><strong>${formatValue(evaluation.total_power)}</strong></div>
+    <div class="derived-stat"><span>Line Strength</span><strong>${formatValue(evaluation.total_line_strength)}</strong></div>
+    <div class="derived-stat"><span>Gear needs level</span><strong>${level == null ? "—" : formatValue(level)}</strong></div>`;
+  $("#fishing-warnings").innerHTML = evaluation.warnings.length
+    ? `<div class="notice warning" role="status"><ul class="note-list">${evaluation.warnings.map(text => `<li>${escapeHtml(text)}</li>`).join("")}</ul></div>`
+    : "";
+  renderFishingAreas();
+  renderFishingArea();
+  renderFishTable();
+}
+
+function areaLabel(area) {
+  return `${area.zone_name} · ${area.region}`;
+}
+
+function renderFishingAreas() {
+  const { data, evaluation, area: selected } = state.fishing;
+  const results = new Map(evaluation.areas.map(area => [area.id, area]));
+  $("#fishing-areas").innerHTML = data.areas.map(area => {
+    const result = results.get(area.id);
+    const unusable = result?.rod_fits === false;
+    const unrecorded = area.spots.every(spot => !spot.recorded);
+    const count = unrecorded ? "not recorded" : unusable ? "rod can’t fish" : `${result?.catchable ?? 0} catchable`;
+    return `<button type="button" role="tab" class="fishing-area${unusable || unrecorded ? " muted" : ""}" aria-selected="${area.id === selected}" data-fishing-area="${escapeHtml(area.id)}"><strong>${escapeHtml(area.zone_name)}</strong><span>${escapeHtml(area.region)} · ${escapeHtml(count)}</span></button>`;
+  }).join("");
+}
+
+function fishChip(slug) {
+  const fish = state.fishing.fish.get(slug);
+  const status = state.fishing.status?.get(slug);
+  const kind = status?.status || "catchable";
+  const reason = kind === "needs_power" ? `+${formatValue(status.power_shortfall)} FP` : kind === "catchable" ? "" : FISH_STATUS[kind].short;
+  const image = fish.image_url ? `<img src="${escapeHtml(fish.image_url)}" alt="" loading="lazy" width="22" height="22">` : "";
+  const title = `${fish.name}: ${FISH_STATUS[kind].label}${kind === "needs_power" ? ` (${fish.min_power} needed)` : ""}`;
+  return `<span class="fish-chip status-${kind}" tabindex="0" data-tooltip-kind="item" data-tooltip-slug="${escapeHtml(slug)}" aria-label="${escapeHtml(title)}">${image}<span>${escapeHtml(fish.name)}</span>${reason ? `<small>${escapeHtml(reason)}</small>` : ""}</span>`;
+}
+
+function bestBaitsForArea(area) {
+  const { evaluation, data, loadout } = state.fishing;
+  const result = evaluation.areas.find(entry => entry.id === area.id);
+  if (result?.rod_fits === false) return [];
+  const currentBait = loadout.bait ? state.fishing.gear.get(loadout.bait) : null;
+  const powerWithoutBait = evaluation.total_power - (currentBait?.fishing?.power || 0);
+  const areaFish = [...new Set(area.spots.flatMap(spot => spot.fish_slugs))].map(slug => state.fishing.fish.get(slug));
+  return (data.gear.bait || [])
+    .filter(bait => bait.fishing?.bait_region === area.region)
+    .map(bait => {
+      const power = powerWithoutBait + (bait.fishing?.power || 0);
+      const catches = areaFish.filter(fish => fish.bait_slugs.includes(bait.slug) && fish.min_power <= power);
+      return { bait, power, catches };
+    })
+    .filter(entry => entry.catches.length)
+    .sort((a, b) => b.catches.length - a.catches.length || Math.max(...b.catches.map(f => f.donation_value)) - Math.max(...a.catches.map(f => f.donation_value)));
+}
+
+// Crop the database zone map to the area's spots unless the whole zone is requested.
+function fishingMapViewBox(area) {
+  const { width, height } = area.map;
+  const points = area.spots.map(spot => spot.position).filter(Boolean);
+  if (state.fishing.wholeMap || !points.length) return [0, 0, width, height];
+  const pad = Math.max(260, width * 0.06);
+  let x0 = Math.min(...points.map(p => p.x)) - pad;
+  let x1 = Math.max(...points.map(p => p.x)) + pad;
+  let y0 = Math.min(...points.map(p => p.y)) - pad;
+  let y1 = Math.max(...points.map(p => p.y)) + pad;
+  const aspect = width / height;
+  let w = Math.max(x1 - x0, 1200, (y1 - y0) * aspect);
+  let h = w / aspect;
+  if (w > width) { w = width; h = height; }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  x0 = Math.min(Math.max(cx - w / 2, 0), width - w);
+  y0 = Math.min(Math.max(cy - h / 2, 0), height - h);
+  return [Math.round(x0), Math.round(y0), Math.round(w), Math.round(h)];
+}
+
+function fishingMapMarkup(area, spotResults) {
+  const [x, y, w, h] = fishingMapViewBox(area);
+  const r = Math.round(w / 48);
+  const located = area.spots.filter(spot => spot.position);
+  const markers = located.map(spot => {
+    const counts = spotResults.get(spot.number);
+    const kind = !spot.recorded ? "unrecorded" : counts?.catchable ? "catchable" : "none";
+    const label = `Spot ${spot.number}: ${spot.recorded ? `${counts?.catchable ?? 0} of ${spot.fish_slugs.length} fish catchable` : "not recorded"}`;
+    const { x: px, y: py } = spot.position;
+    return `<g class="spot-marker ${kind}" role="button" tabindex="0" data-fishing-spot="${spot.number}" aria-label="${escapeHtml(label)}"><title>${escapeHtml(label)}</title><circle cx="${px}" cy="${py}" r="${r}"/><text x="${px}" y="${py}" font-size="${Math.round(r * 1.15)}">${spot.number}</text></g>`;
+  }).join("");
+  const missing = area.spots.length - located.length;
+  return `<figure class="fishing-map">
+    <div class="fishing-map-frame"><svg viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="${escapeHtml(areaLabel(area))} map with ${located.length} numbered fishing spots" preserveAspectRatio="xMidYMid meet">
+      <image href="${escapeHtml(area.map.image_url)}" x="0" y="0" width="${area.map.width}" height="${area.map.height}" preserveAspectRatio="none"/>${markers}</svg>
+      <button type="button" class="fishing-map-toggle" data-fishing-map-toggle aria-pressed="${state.fishing.wholeMap}">${state.fishing.wholeMap ? "Zoom to spots" : "Whole zone"}</button></div>
+    <figcaption><span class="legend-dot catchable"></span>catchable here <span class="legend-dot none"></span>nothing catchable yet <span class="legend-dot unrecorded"></span>not recorded · Map: <a href="https://db.fantasyonline2.com/zones/${escapeHtml(area.zone_slug)}" target="_blank" rel="noopener noreferrer">Fantasy Online 2 Database</a>, spot positions from the community sheet${missing ? ` · ${missing} spot${missing === 1 ? "" : "s"} not placed on the map yet` : ""}</figcaption>
+  </figure>`;
+}
+
+function focusFishingSpot(number) {
+  const card = document.getElementById(`fishing-spot-${number}`);
+  if (!card) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+
+function renderFishingArea() {
+  const { data, evaluation } = state.fishing;
+  const area = data.areas.find(entry => entry.id === state.fishing.area);
+  const container = $("#fishing-area-detail");
+  if (!area) { container.innerHTML = ""; return; }
+  const result = evaluation.areas.find(entry => entry.id === area.id);
+  const notices = [];
+  if (result?.rod_fits === false) notices.push(`Your rod cannot fish ${area.region} water. Pick a rod with the ${area.region} region.`);
+  if (result?.bait_fits === false) notices.push(`Your bait is for ${evaluation.bait_region} water, not ${area.region}.`);
+  if (!state.fishing.loadout.rod) notices.push("No rod selected: region and bait checks are skipped, and Fishing Power only counts the gear you picked.");
+  const unrecorded = area.spots.filter(spot => !spot.recorded).map(spot => spot.number);
+  const baits = bestBaitsForArea(area);
+  const spotResults = new Map((result?.spots || []).map(spot => [spot.number, spot]));
+  container.innerHTML = `
+    ${fishingMapMarkup(area, spotResults)}
+    ${notices.map(text => `<div class="notice warning" role="status">${escapeHtml(text)}</div>`).join("")}
+    ${unrecorded.length === area.spots.length ? `<div class="notice" role="status">The source sheet has not recorded which fish bite at these spots yet.</div>` : unrecorded.length ? `<div class="notice" role="status">Spots ${unrecorded.join(", ")} are not recorded in the source sheet yet.</div>` : ""}
+    ${baits.length ? `<div class="fishing-bait-hint"><strong>Best bait here with your other gear</strong><ol>${baits.slice(0, 3).map(({ bait, power, catches }) => `<li><span class="fish-chip bait${bait.slug === state.fishing.loadout.bait ? " selected" : ""}" tabindex="0" data-tooltip-kind="item" data-tooltip-slug="${escapeHtml(bait.slug)}">${bait.image_url ? `<img src="${escapeHtml(bait.image_url)}" alt="" loading="lazy" width="22" height="22">` : ""}<span>${escapeHtml(bait.name)}</span></span> ${catches.length} fish · ${formatValue(power)} FP</li>`).join("")}</ol></div>` : ""}
+    <div class="fishing-spots">${area.spots.map(spot => {
+      const counts = spotResults.get(spot.number);
+      return `<article class="fishing-spot${spot.recorded ? "" : " unrecorded"}" id="fishing-spot-${spot.number}"><header><span class="spot-number">${spot.number}</span><strong>Spot ${spot.number}</strong><span>${spot.recorded ? `${counts?.catchable ?? 0}/${spot.fish_slugs.length} catchable` : "Not recorded"}</span></header>
+        <div class="fish-chips">${[...spot.fish_slugs].sort((a, b) => state.fishing.fish.get(a).min_power - state.fishing.fish.get(b).min_power).map(slug => fishChip(slug)).join("")}</div></article>`;
+    }).join("")}</div>`;
+}
+
+function renderFishTable() {
+  const { data, filter } = state.fishing;
+  const search = filter.search.trim().toLowerCase();
+  const rows = data.fish.filter(fish => {
+    if (filter.region && fish.region !== filter.region) return false;
+    if (filter.catchableOnly && state.fishing.status?.get(fish.item_slug)?.status !== "catchable") return false;
+    if (!search) return true;
+    if (fish.name.toLowerCase().includes(search)) return true;
+    return fish.bait_slugs.some(slug => state.fishing.gear.get(slug)?.name.toLowerCase().includes(search));
+  });
+  $("#fishing-fish-count").textContent = `${rows.length} of ${data.fish.length} fish`;
+  if (!rows.length) {
+    $("#fishing-fish-table").innerHTML = '<p class="empty-state">No fish match these filters.</p>';
+    return;
+  }
+  $("#fishing-fish-table").innerHTML = `<div class="table-wrap"><table class="stat-table fishing-table"><thead><tr><th>Fish</th><th>Water</th><th>Min FP</th><th>Bait</th><th>Donation</th><th>XP</th><th>Shop</th><th>Where</th></tr></thead><tbody>${rows.map(fish => {
+    const where = state.fishing.where.get(fish.item_slug) || [];
+    const byArea = new Map();
+    for (const { area, spot } of where) {
+      if (!byArea.has(area.id)) byArea.set(area.id, { area, spots: [] });
+      byArea.get(area.id).spots.push(spot);
+    }
+    const whereText = fish.region === "Harvest" ? '<span class="muted-text">Harvest event</span>'
+      : byArea.size ? [...byArea.values()].map(({ area, spots }) => `<button type="button" class="table-link" data-fishing-area="${escapeHtml(area.id)}">${escapeHtml(area.zone_name)} #${spots.join(", #")}</button>`).join("<br>")
+      : '<span class="muted-text">Not recorded</span>';
+    const baits = fish.bait_slugs.map(slug => state.fishing.gear.get(slug)?.name || slug);
+    return `<tr><th>${fishChip(fish.item_slug)}</th><td>${escapeHtml(fish.region)}</td><td>${formatValue(fish.min_power)}</td><td class="wrap">${escapeHtml(baits.join(", "))}</td><td>${formatValue(fish.donation_value)}</td><td>${formatValue(fish.fishing_xp)}</td><td>${fish.shop_price == null ? "—" : formatValue(fish.shop_price)}</td><td class="wrap">${whereText}</td></tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+
+function selectFishingArea(id, { scroll = false } = {}) {
+  if (!state.fishing.data?.areas.some(area => area.id === id)) return;
+  state.fishing.area = id;
+  saveFishingPreferences();
+  renderFishingAreas();
+  renderFishingArea();
+  if (scroll) $("#fishing-area-heading").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+
+function initFishing() {
+  const preferences = readFishingPreferences();
+  state.fishing = {
+    data: null, loading: false, evaluation: null, status: null, requestId: 0,
+    loadout: preferences.loadout, area: preferences.area, wholeMap: false,
+    filter: { search: "", region: "", catchableOnly: false }
+  };
+  const evaluateSoon = debounce(evaluateFishing, 150);
+  $("#fishing-form").addEventListener("submit", event => event.preventDefault());
+  $("#fishing-form").addEventListener("change", event => {
+    const slot = event.target.dataset?.fishingSlot;
+    if (slot) {
+      if (event.target.value) state.fishing.loadout[slot] = event.target.value;
+      else delete state.fishing.loadout[slot];
+    } else if (event.target.id !== "fishing-level") return;
+    saveFishingPreferences();
+    evaluateSoon();
+  });
+  $("#fishing-level").addEventListener("input", event => {
+    const level = Number.parseInt(event.target.value, 10);
+    if (Number.isFinite(level) && level > 0) state.fishing.loadout.fishing_level = level;
+    else delete state.fishing.loadout.fishing_level;
+    saveFishingPreferences();
+    evaluateSoon();
+  });
+  $("#fishing-reset").addEventListener("click", () => {
+    state.fishing.loadout = {};
+    saveFishingPreferences();
+    if (state.fishing.data) { renderFishingForm(); evaluateFishing(); }
+  });
+  $("#fishing-areas").addEventListener("click", event => {
+    const button = event.target.closest("[data-fishing-area]");
+    if (button) selectFishingArea(button.dataset.fishingArea);
+  });
+  $("#fishing-areas").addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const buttons = $$("#fishing-areas [data-fishing-area]");
+    const index = buttons.indexOf(document.activeElement);
+    if (index < 0) return;
+    event.preventDefault();
+    const target = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+    selectFishingArea(buttons[target].dataset.fishingArea);
+    $(`#fishing-areas [data-fishing-area="${CSS.escape(buttons[target].dataset.fishingArea)}"]`)?.focus();
+  });
+  $("#fishing-area-detail").addEventListener("click", event => {
+    if (event.target.closest("[data-fishing-map-toggle]")) {
+      state.fishing.wholeMap = !state.fishing.wholeMap;
+      renderFishingArea();
+      $("[data-fishing-map-toggle]")?.focus();
+      return;
+    }
+    const marker = event.target.closest("[data-fishing-spot]");
+    if (marker) focusFishingSpot(marker.dataset.fishingSpot);
+  });
+  $("#fishing-area-detail").addEventListener("keydown", event => {
+    const marker = event.target.closest?.("[data-fishing-spot]");
+    if (!marker || !["Enter", " "].includes(event.key)) return;
+    event.preventDefault();
+    focusFishingSpot(marker.dataset.fishingSpot);
+  });
+  $("#fishing-fish-table").addEventListener("click", event => {
+    const button = event.target.closest("[data-fishing-area]");
+    if (button) selectFishingArea(button.dataset.fishingArea, { scroll: true });
+  });
+  const refilter = debounce(() => { if (state.fishing.data) renderFishTable(); }, 120);
+  $("#fishing-search").addEventListener("input", event => { state.fishing.filter.search = event.target.value; refilter(); });
+  $("#fishing-region").addEventListener("change", event => { state.fishing.filter.region = event.target.value; renderFishTable(); });
+  $("#fishing-catchable-only").addEventListener("change", event => { state.fishing.filter.catchableOnly = event.target.checked; renderFishTable(); });
+}
+
 async function init() {
   initThemeSwitcher();
+  initFishing();
   initYokouMode();
   initTabs();
   initExplorer();

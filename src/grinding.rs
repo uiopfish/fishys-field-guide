@@ -889,6 +889,7 @@ mod tests {
             sellable_to_shops: true,
             rebirth: false,
             ascension: false,
+            fishing: None,
             unparsed_tooltip_lines: Vec::new(),
         };
         (mob, vec![item])

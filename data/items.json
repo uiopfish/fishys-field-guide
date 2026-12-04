@@ -2601,11 +2601,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +80",
-      "Line Strength: +9",
-      "Fishing Level 26"
-    ]
+    "fishing": {
+      "power": 80,
+      "line_strength": 9,
+      "level": 26
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Anchor Spinner",
@@ -2647,11 +2648,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +35",
-      "Line Strength: +8",
-      "Fishing Level 26"
-    ]
+    "fishing": {
+      "power": 35,
+      "line_strength": 8,
+      "level": 26
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Ancient Bastion Body",
@@ -7397,11 +7399,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +9",
-      "Line Strength: +1",
-      "Fishing Level 2"
-    ]
+    "fishing": {
+      "power": 9,
+      "line_strength": 1,
+      "level": 2,
+      "bait_region": "Ocean"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Badger King's Staff",
@@ -7653,11 +7657,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +6",
-      "Line Strength: +2",
-      "Fishing Level 3"
-    ]
+    "fishing": {
+      "power": 6,
+      "line_strength": 2,
+      "level": 3,
+      "bait_region": "Freshwater"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Bait Worm",
@@ -7699,9 +7705,11 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +3"
-    ]
+    "fishing": {
+      "power": 3,
+      "bait_region": "Freshwater"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Baked Potato",
@@ -8289,11 +8297,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +12",
-      "Line Strength: +4",
-      "Fishing Level 20"
-    ]
+    "fishing": {
+      "power": 12,
+      "line_strength": 4,
+      "level": 20,
+      "bait_region": "Deep Sea"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Barrel Head",
@@ -8545,9 +8555,10 @@
     "sellable_to_shops": true,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Line Strength: +10"
-    ]
+    "fishing": {
+      "line_strength": 10
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Basic Leg Armor",
@@ -9387,11 +9398,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +66",
-      "Line Strength: +12",
-      "Fishing Level 20"
-    ]
+    "fishing": {
+      "power": 66,
+      "line_strength": 12,
+      "level": 20
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Battle Mace of the Fallen",
@@ -12877,13 +12889,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +72",
-      "Line Strength: +17",
-      "Fishing Region:",
-      "Lava",
-      "Fishing Level 11"
-    ]
+    "fishing": {
+      "power": 72,
+      "line_strength": 17,
+      "level": 11,
+      "regions": [
+        "Lava"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Blazefin Rod Outfit",
@@ -14479,11 +14493,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +26",
-      "Line Strength: +10",
-      "Fishing Level 16"
-    ]
+    "fishing": {
+      "power": 26,
+      "line_strength": 10,
+      "level": 16
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Blunderbuss",
@@ -15239,11 +15254,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +31",
-      "Line Strength: +4",
-      "Fishing Level 5"
-    ]
+    "fishing": {
+      "power": 31,
+      "line_strength": 4,
+      "level": 5
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Bone Pile",
@@ -19065,11 +19081,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +17",
-      "Line Strength: +5",
-      "Fishing Level 12"
-    ]
+    "fishing": {
+      "power": 17,
+      "line_strength": 5,
+      "level": 12,
+      "bait_region": "Lava"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Burnt Potato",
@@ -19153,13 +19171,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +46",
-      "Line Strength: +11",
-      "Fishing Region:",
-      "Lava",
-      "Fishing Level 5"
-    ]
+    "fishing": {
+      "power": 46,
+      "line_strength": 11,
+      "level": 5,
+      "regions": [
+        "Lava"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Burnt Rod Outfit",
@@ -21847,11 +21867,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +12",
-      "Line Strength: +3",
-      "Fishing Level 5"
-    ]
+    "fishing": {
+      "power": 12,
+      "line_strength": 3,
+      "level": 5
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Cave of Despair Teleport 1st Edition",
@@ -22985,11 +23006,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +8",
-      "Line Strength: +2",
-      "Fishing Level 5"
-    ]
+    "fishing": {
+      "power": 8,
+      "line_strength": 2,
+      "level": 5,
+      "bait_region": "Lava"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Charcoal Nutcracker Body",
@@ -23283,11 +23306,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +18",
-      "Line Strength: +8",
-      "Fishing Level 9"
-    ]
+    "fishing": {
+      "power": 18,
+      "line_strength": 8,
+      "level": 9
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Charredbread Body",
@@ -23581,11 +23605,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +14",
-      "Line Strength: +5",
-      "Fishing Level 30"
-    ]
+    "fishing": {
+      "power": 14,
+      "line_strength": 5,
+      "level": 30,
+      "bait_region": "Infested"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Chef's Hat",
@@ -24047,11 +24073,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +15",
-      "Line Strength: +7",
-      "Fishing Level 16"
-    ]
+    "fishing": {
+      "power": 15,
+      "line_strength": 7,
+      "level": 16,
+      "bait_region": "Frozen"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Choco Cookie Snowboard",
@@ -24933,11 +24961,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +15",
-      "Line Strength: +4",
-      "Fishing Level 7"
-    ]
+    "fishing": {
+      "power": 15,
+      "line_strength": 4,
+      "level": 7,
+      "bait_region": "Ocean"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Cinder Pole",
@@ -24979,13 +25009,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +52",
-      "Line Strength: +12",
-      "Fishing Region:",
-      "Lava",
-      "Fishing Level 7"
-    ]
+    "fishing": {
+      "power": 52,
+      "line_strength": 12,
+      "level": 7,
+      "regions": [
+        "Lava"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Cinder Pole Outfit",
@@ -25405,11 +25437,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +13",
-      "Line Strength: +2",
-      "Fishing Level 5"
-    ]
+    "fishing": {
+      "power": 13,
+      "line_strength": 2,
+      "level": 5,
+      "bait_region": "Ocean"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Clam Potion",
@@ -25661,11 +25695,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +82",
-      "Line Strength: +13",
-      "Fishing Level 28"
-    ]
+    "fishing": {
+      "power": 82,
+      "line_strength": 13,
+      "level": 28
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Clawcaster",
@@ -25707,13 +25742,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +62",
-      "Line Strength: +20",
-      "Fishing Region:",
-      "Lava",
-      "Fishing Level 9"
-    ]
+    "fishing": {
+      "power": 62,
+      "line_strength": 20,
+      "level": 9,
+      "regions": [
+        "Lava"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Clawcaster Outfit",
@@ -27855,10 +27892,11 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +4",
-      "Line Strength: +1"
-    ]
+    "fishing": {
+      "power": 4,
+      "line_strength": 1
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Coral Chunk",
@@ -28110,11 +28148,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +63",
-      "Line Strength: +5",
-      "Fishing Level 22"
-    ]
+    "fishing": {
+      "power": 63,
+      "line_strength": 5,
+      "level": 22
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Coral Hyper Cube",
@@ -28198,11 +28237,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +25",
-      "Line Strength: +12",
-      "Fishing Level 24"
-    ]
+    "fishing": {
+      "power": 25,
+      "line_strength": 12,
+      "level": 24
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Coral Piece",
@@ -28328,13 +28368,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +96",
-      "Line Strength: +17",
-      "Fishing Region:",
-      "Deep Sea",
-      "Fishing Level 22"
-    ]
+    "fishing": {
+      "power": 96,
+      "line_strength": 17,
+      "level": 22,
+      "regions": [
+        "Deep Sea"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Coral Rod Outfit",
@@ -30980,13 +31022,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +84",
-      "Line Strength: +18",
-      "Fishing Region:",
-      "Deep Sea",
-      "Fishing Level 20"
-    ]
+    "fishing": {
+      "power": 84,
+      "line_strength": 18,
+      "level": 20,
+      "regions": [
+        "Deep Sea"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Crablantian Rod Outfit",
@@ -31490,11 +31534,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +23",
-      "Line Strength: +6",
-      "Fishing Level 6"
-    ]
+    "fishing": {
+      "power": 23,
+      "line_strength": 6,
+      "level": 6
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Crat Steak",
@@ -32334,11 +32379,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +49",
-      "Line Strength: +9",
-      "Fishing Level 12"
-    ]
+    "fishing": {
+      "power": 49,
+      "line_strength": 9,
+      "level": 12
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Crimson Wyvern Scale",
@@ -32548,11 +32594,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +71",
-      "Line Strength: +8",
-      "Fishing Level 30"
-    ]
+    "fishing": {
+      "power": 71,
+      "line_strength": 8,
+      "level": 30
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Crossbow Bolt",
@@ -34064,11 +34111,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +10",
-      "Line Strength: +3",
-      "Fishing Level 12"
-    ]
+    "fishing": {
+      "power": 10,
+      "line_strength": 3,
+      "level": 12,
+      "bait_region": "Frozen"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Crusaders Claw",
@@ -35286,11 +35335,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +60",
-      "Line Strength: +10",
-      "Fishing Level 16"
-    ]
+    "fishing": {
+      "power": 60,
+      "line_strength": 10,
+      "level": 16
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Cubic Crab",
@@ -39028,11 +39078,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +42",
-      "Line Strength: +8",
-      "Fishing Level 9"
-    ]
+    "fishing": {
+      "power": 42,
+      "line_strength": 8,
+      "level": 9
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Destiny Pendant",
@@ -39452,11 +39503,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +25",
-      "Line Strength: +5",
-      "Fishing Level 22"
-    ]
+    "fishing": {
+      "power": 25,
+      "line_strength": 5,
+      "level": 22
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Divine Claymore",
@@ -40086,11 +40138,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +96",
-      "Line Strength: +10",
-      "Fishing Level 39"
-    ]
+    "fishing": {
+      "power": 96,
+      "line_strength": 10,
+      "level": 39
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Double Harpoon Hook",
@@ -40132,11 +40185,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +65",
-      "Line Strength: +8",
-      "Fishing Level 18"
-    ]
+    "fishing": {
+      "power": 65,
+      "line_strength": 8,
+      "level": 18
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Double XP Barrel",
@@ -40934,11 +40988,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +12",
-      "Line Strength: +2",
-      "Fishing Level 6"
-    ]
+    "fishing": {
+      "power": 12,
+      "line_strength": 2,
+      "level": 6,
+      "bait_region": "Freshwater"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Dragon's Left Leg Implant",
@@ -41652,14 +41708,16 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +14",
-      "Line Strength: +6",
-      "Fishing Region:",
-      "Freshwater",
-      "Harvest",
-      "Fishing Level 2"
-    ]
+    "fishing": {
+      "power": 14,
+      "line_strength": 6,
+      "level": 2,
+      "regions": [
+        "Freshwater",
+        "Harvest"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Driftwood Pole Outfit",
@@ -44641,10 +44699,11 @@
     "sellable_to_shops": true,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Line Strength: +55",
-      "Fishing Level 6"
-    ]
+    "fishing": {
+      "line_strength": 55,
+      "level": 6
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Emerald",
@@ -46786,11 +46845,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +40",
-      "Line Strength: +9",
-      "Fishing Level 39"
-    ]
+    "fishing": {
+      "power": 40,
+      "line_strength": 9,
+      "level": 39
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "False Tundra Grub",
@@ -46832,11 +46892,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +16",
-      "Line Strength: +4",
-      "Fishing Level 12"
-    ]
+    "fishing": {
+      "power": 16,
+      "line_strength": 4,
+      "level": 12
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "False Worm",
@@ -46878,11 +46939,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +11",
-      "Line Strength: +5",
-      "Fishing Level 2"
-    ]
+    "fishing": {
+      "power": 11,
+      "line_strength": 5,
+      "level": 2
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Fan Blade",
@@ -47218,14 +47280,16 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +25",
-      "Line Strength: +16",
-      "Fishing Region:",
-      "Freshwater",
-      "Harvest",
-      "Fishing Level 5"
-    ]
+    "fishing": {
+      "power": 25,
+      "line_strength": 16,
+      "level": 5,
+      "regions": [
+        "Freshwater",
+        "Harvest"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Feathercaster Outfit",
@@ -48821,11 +48885,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +26",
-      "Line Strength: +6",
-      "Fishing Level 11"
-    ]
+    "fishing": {
+      "power": 26,
+      "line_strength": 6,
+      "level": 11
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Flamegill",
@@ -51429,11 +51494,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +12",
-      "Line Strength: +6",
-      "Fishing Level 9"
-    ]
+    "fishing": {
+      "power": 12,
+      "line_strength": 6,
+      "level": 9,
+      "bait_region": "Lava"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Friesian Horse",
@@ -52021,13 +52088,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +84",
-      "Line Strength: +28",
-      "Fishing Region:",
-      "Frozen",
-      "Fishing Level 16"
-    ]
+    "fishing": {
+      "power": 84,
+      "line_strength": 28,
+      "level": 16,
+      "regions": [
+        "Frozen"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Frostbitten Rod Outfit",
@@ -52111,11 +52180,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +15",
-      "Line Strength: +3",
-      "Fishing Level 14"
-    ]
+    "fishing": {
+      "power": 15,
+      "line_strength": 3,
+      "level": 14,
+      "bait_region": "Frozen"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Frosted Crankbait",
@@ -52157,11 +52228,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +31",
-      "Line Strength: +7",
-      "Fishing Level 18"
-    ]
+    "fishing": {
+      "power": 31,
+      "line_strength": 7,
+      "level": 18
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Frosted Ray",
@@ -53043,13 +53115,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +72",
-      "Line Strength: +14",
-      "Fishing Region:",
-      "Frozen",
-      "Fishing Level 14"
-    ]
+    "fishing": {
+      "power": 72,
+      "line_strength": 14,
+      "level": 14,
+      "regions": [
+        "Frozen"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Frozen Pole Outfit",
@@ -54687,11 +54761,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +86",
-      "Line Strength: +13",
-      "Fishing Level 36"
-    ]
+    "fishing": {
+      "power": 86,
+      "line_strength": 13,
+      "level": 36
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "G.E.D.",
@@ -56413,10 +56488,11 @@
     "sellable_to_shops": true,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Line Strength: +70",
-      "Fishing Level 12"
-    ]
+    "fishing": {
+      "line_strength": 70,
+      "level": 12
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Glacial Fleet Tackle Box",
@@ -57424,11 +57500,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +63",
-      "Line Strength: +12",
-      "Fishing Level 24"
-    ]
+    "fishing": {
+      "power": 63,
+      "line_strength": 12,
+      "level": 24
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Gold Body Mold",
@@ -58226,11 +58303,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +16",
-      "Line Strength: +3",
-      "Fishing Level 7"
-    ]
+    "fishing": {
+      "power": 16,
+      "line_strength": 3,
+      "level": 7
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Gold Ring",
@@ -58566,11 +58644,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +23",
-      "Line Strength: +7",
-      "Fishing Level 3"
-    ]
+    "fishing": {
+      "power": 23,
+      "line_strength": 7,
+      "level": 3
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Golden Acorn",
@@ -59704,13 +59783,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +128",
-      "Line Strength: +41",
-      "Fishing Region:",
-      "Infested",
-      "Fishing Level 36"
-    ]
+    "fishing": {
+      "power": 128,
+      "line_strength": 41,
+      "level": 36,
+      "regions": [
+        "Infested"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Goop Pole Outfit",
@@ -60088,11 +60169,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +11",
-      "Line Strength: +1",
-      "Fishing Level 4"
-    ]
+    "fishing": {
+      "power": 11,
+      "line_strength": 1,
+      "level": 4,
+      "bait_region": "Freshwater"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Grave Robber Shovel",
@@ -60806,10 +60889,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +7",
-      "Fishing Level 2"
-    ]
+    "fishing": {
+      "power": 7,
+      "level": 2,
+      "bait_region": "Freshwater"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Guard Clawson's Note",
@@ -64715,13 +64800,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +99",
-      "Line Strength: +20",
-      "Fishing Region:",
-      "Frozen",
-      "Fishing Level 18"
-    ]
+    "fishing": {
+      "power": 99,
+      "line_strength": 20,
+      "level": 18,
+      "regions": [
+        "Frozen"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Ice Block Pole Outfit",
@@ -64847,11 +64934,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +19",
-      "Line Strength: +6",
-      "Fishing Level 20"
-    ]
+    "fishing": {
+      "power": 19,
+      "line_strength": 6,
+      "level": 20,
+      "bait_region": "Frozen"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Ice Crown",
@@ -65439,13 +65528,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +99",
-      "Line Strength: +28",
-      "Fishing Region:",
-      "Frozen",
-      "Fishing Level 20"
-    ]
+    "fishing": {
+      "power": 99,
+      "line_strength": 28,
+      "level": 20,
+      "regions": [
+        "Frozen"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Icebreaker Rod Outfit",
@@ -68259,11 +68350,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +56",
-      "Line Strength: +4",
-      "Fishing Level 14"
-    ]
+    "fishing": {
+      "power": 56,
+      "line_strength": 4,
+      "level": 14
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Jagged Sword",
@@ -69187,11 +69279,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +9",
-      "Line Strength: +2",
-      "Fishing Level 1"
-    ]
+    "fishing": {
+      "power": 9,
+      "line_strength": 2,
+      "level": 1
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Jumbo Crab Claw",
@@ -69275,11 +69368,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +33",
-      "Line Strength: +8",
-      "Fishing Level 7"
-    ]
+    "fishing": {
+      "power": 33,
+      "line_strength": 8,
+      "level": 7
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Jumbo Jellyfish Jelly Jar",
@@ -69363,11 +69457,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +17",
-      "Line Strength: +9",
-      "Fishing Level 24"
-    ]
+    "fishing": {
+      "power": 17,
+      "line_strength": 9,
+      "level": 24,
+      "bait_region": "Deep Sea"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Keeper's Blessing 1st Edition",
@@ -71971,11 +72067,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +16",
-      "Line Strength: +3",
-      "Fishing Level 11"
-    ]
+    "fishing": {
+      "power": 16,
+      "line_strength": 3,
+      "level": 11,
+      "bait_region": "Lava"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Lava's Blessing 1st Edition",
@@ -75167,11 +75265,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +28",
-      "Line Strength: +6",
-      "Fishing Level 33"
-    ]
+    "fishing": {
+      "power": 28,
+      "line_strength": 6,
+      "level": 33
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Lobster Meat",
@@ -78363,11 +78462,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +12",
-      "Line Strength: +2",
-      "Fishing Level 7"
-    ]
+    "fishing": {
+      "power": 12,
+      "line_strength": 2,
+      "level": 7,
+      "bait_region": "Lava"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Magma Heart Implant",
@@ -78913,11 +79014,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +15",
-      "Line Strength: +4",
-      "Fishing Level 4"
-    ]
+    "fishing": {
+      "power": 15,
+      "line_strength": 4,
+      "level": 4
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Maplefin",
@@ -79841,9 +79943,11 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +4"
-    ]
+    "fishing": {
+      "power": 4,
+      "bait_region": "Harvest"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "McBadGuy Redux's Right Leg Implant",
@@ -80641,13 +80745,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +46",
-      "Line Strength: +21",
-      "Fishing Region:",
-      "Ocean",
-      "Fishing Level 7"
-    ]
+    "fishing": {
+      "power": 46,
+      "line_strength": 21,
+      "level": 7,
+      "regions": [
+        "Ocean"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Megalodon Pole Outfit",
@@ -81151,11 +81257,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +22",
-      "Line Strength: +3",
-      "Fishing Level 2"
-    ]
+    "fishing": {
+      "power": 22,
+      "line_strength": 3,
+      "level": 2
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Midnight Huntress",
@@ -83339,11 +83446,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +38",
-      "Line Strength: +4",
-      "Fishing Level 7"
-    ]
+    "fishing": {
+      "power": 38,
+      "line_strength": 4,
+      "level": 7
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Molten Imp Ear",
@@ -83553,13 +83661,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +72",
-      "Line Strength: +25",
-      "Fishing Region:",
-      "Lava",
-      "Fishing Level 12"
-    ]
+    "fishing": {
+      "power": 72,
+      "line_strength": 25,
+      "level": 12,
+      "regions": [
+        "Lava"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Molten Marrow Rod Outfit",
@@ -84189,11 +84299,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +24",
-      "Line Strength: +9",
-      "Fishing Level 42"
-    ]
+    "fishing": {
+      "power": 24,
+      "line_strength": 9,
+      "level": 42,
+      "bait_region": "Infested"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Murkwalker Rod",
@@ -84235,13 +84347,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +150",
-      "Line Strength: +36",
-      "Fishing Region:",
-      "Infested",
-      "Fishing Level 42"
-    ]
+    "fishing": {
+      "power": 150,
+      "line_strength": 36,
+      "level": 42,
+      "regions": [
+        "Infested"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Murkwalker Rod Outfit",
@@ -84367,11 +84481,12 @@
     "sellable_to_shops": true,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +10",
-      "Line Strength: +90",
-      "Fishing Level 30"
-    ]
+    "fishing": {
+      "power": 10,
+      "line_strength": 90,
+      "level": 30
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Murkwalkers Tackle Box",
@@ -88361,14 +88476,16 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +25",
-      "Line Strength: +12",
-      "Fishing Region:",
-      "Freshwater",
-      "Harvest",
-      "Fishing Level 4"
-    ]
+    "fishing": {
+      "power": 25,
+      "line_strength": 12,
+      "level": 4,
+      "regions": [
+        "Freshwater",
+        "Harvest"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Oakkeepers Pole Outfit",
@@ -89376,11 +89493,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +48",
-      "Line Strength: +6",
-      "Fishing Level 11"
-    ]
+    "fishing": {
+      "power": 48,
+      "line_strength": 6,
+      "level": 11
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Obsidian Legs",
@@ -91984,11 +92102,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +13",
-      "Line Strength: +3",
-      "Fishing Level 2"
-    ]
+    "fishing": {
+      "power": 13,
+      "line_strength": 3,
+      "level": 2
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Paladin Body",
@@ -93416,11 +93535,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +26",
-      "Line Strength: +5",
-      "Fishing Level 5"
-    ]
+    "fishing": {
+      "power": 26,
+      "line_strength": 5,
+      "level": 5
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Pearl Necklace",
@@ -99552,13 +99672,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +149",
-      "Line Strength: +26",
-      "Fishing Region:",
-      "Infested",
-      "Fishing Level 39"
-    ]
+    "fishing": {
+      "power": 149,
+      "line_strength": 26,
+      "level": 39,
+      "regions": [
+        "Infested"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Plague Rod Outfit",
@@ -99768,11 +99890,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +22",
-      "Line Strength: +4",
-      "Fishing Level 4"
-    ]
+    "fishing": {
+      "power": 22,
+      "line_strength": 4,
+      "level": 4
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Pointy Helmet",
@@ -102544,11 +102667,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +99",
-      "Line Strength: +12",
-      "Fishing Level 42"
-    ]
+    "fishing": {
+      "power": 99,
+      "line_strength": 12,
+      "level": 42
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Radioactive Beta",
@@ -103094,13 +103218,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +116",
-      "Line Strength: +20",
-      "Fishing Region:",
-      "Infested",
-      "Fishing Level 33"
-    ]
+    "fishing": {
+      "power": 116,
+      "line_strength": 20,
+      "level": 33,
+      "regions": [
+        "Infested"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Rat Rod Outfit",
@@ -105830,13 +105956,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +36",
-      "Line Strength: +21",
-      "Fishing Region:",
-      "Ocean",
-      "Fishing Level 3"
-    ]
+    "fishing": {
+      "power": 36,
+      "line_strength": 21,
+      "level": 3,
+      "regions": [
+        "Ocean"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Reefglider Rod Outfit",
@@ -107810,14 +107938,16 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +25",
-      "Line Strength: +18",
-      "Fishing Region:",
-      "Freshwater",
-      "Harvest",
-      "Fishing Level 6"
-    ]
+    "fishing": {
+      "power": 25,
+      "line_strength": 18,
+      "level": 6,
+      "regions": [
+        "Freshwater",
+        "Harvest"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Riverbound Rod Outfit",
@@ -107943,10 +108073,11 @@
     "sellable_to_shops": true,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Line Strength: +25",
-      "Fishing Level 2"
-    ]
+    "fishing": {
+      "line_strength": 25,
+      "level": 2
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Roasted Turkey Body",
@@ -108912,11 +109043,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +34",
-      "Line Strength: +13",
-      "Fishing Level 36"
-    ]
+    "fishing": {
+      "power": 34,
+      "line_strength": 13,
+      "level": 36
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Rotten Sandwich",
@@ -108958,11 +109090,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +23",
-      "Line Strength: +7",
-      "Fishing Level 39"
-    ]
+    "fishing": {
+      "power": 23,
+      "line_strength": 7,
+      "level": 39,
+      "bait_region": "Infested"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Rotten Sponge",
@@ -109424,11 +109558,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +22",
-      "Line Strength: +6",
-      "Fishing Level 30"
-    ]
+    "fishing": {
+      "power": 22,
+      "line_strength": 6,
+      "level": 30
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Ruby",
@@ -110394,11 +110529,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +58",
-      "Line Strength: +7",
-      "Fishing Level 20"
-    ]
+    "fishing": {
+      "power": 58,
+      "line_strength": 7,
+      "level": 20
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Salt Hyper Cube",
@@ -110734,13 +110870,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +109",
-      "Line Strength: +36",
-      "Fishing Region:",
-      "Deep Sea",
-      "Fishing Level 24"
-    ]
+    "fishing": {
+      "power": 109,
+      "line_strength": 36,
+      "level": 24,
+      "regions": [
+        "Deep Sea"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Salty Squid Pole Outfit",
@@ -111244,11 +111382,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +6",
-      "Line Strength: +1",
-      "Fishing Level 1"
-    ]
+    "fishing": {
+      "power": 6,
+      "line_strength": 1,
+      "level": 1,
+      "bait_region": "Ocean"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Sandflake",
@@ -111920,11 +112060,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +19",
-      "Line Strength: +5",
-      "Fishing Level 20"
-    ]
+    "fishing": {
+      "power": 19,
+      "line_strength": 5,
+      "level": 20
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Sashimi",
@@ -113982,11 +114123,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +9",
-      "Line Strength: +4",
-      "Fishing Level 3"
-    ]
+    "fishing": {
+      "power": 9,
+      "line_strength": 4,
+      "level": 3,
+      "bait_region": "Ocean"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Sea Salt Shaker",
@@ -114322,13 +114465,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +36",
-      "Line Strength: +9",
-      "Fishing Region:",
-      "Ocean",
-      "Fishing Level 2"
-    ]
+    "fishing": {
+      "power": 36,
+      "line_strength": 9,
+      "level": 2,
+      "regions": [
+        "Ocean"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Seafarer's Pole Outfit",
@@ -114454,11 +114599,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +17",
-      "Line Strength: +3",
-      "Fishing Level 22"
-    ]
+    "fishing": {
+      "power": 17,
+      "line_strength": 3,
+      "level": 22,
+      "bait_region": "Deep Sea"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Seaweed in a Bottle",
@@ -115172,13 +115319,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +104",
-      "Line Strength: +21",
-      "Fishing Region:",
-      "Infested",
-      "Fishing Level 30"
-    ]
+    "fishing": {
+      "power": 104,
+      "line_strength": 21,
+      "level": 30,
+      "regions": [
+        "Infested"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Sewer Rod Outfit",
@@ -117740,11 +117889,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +26",
-      "Line Strength: +9",
-      "Fishing Level 7"
-    ]
+    "fishing": {
+      "power": 26,
+      "line_strength": 9,
+      "level": 7
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Shellborne Legion's Master Plan",
@@ -118290,13 +118440,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +27",
-      "Line Strength: +8",
-      "Fishing Region:",
-      "Ocean",
-      "Fishing Level 1"
-    ]
+    "fishing": {
+      "power": 27,
+      "line_strength": 8,
+      "level": 1,
+      "regions": [
+        "Ocean"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Shoreline Rod Outfit",
@@ -120144,11 +120296,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +29",
-      "Line Strength: +9",
-      "Fishing Level 12"
-    ]
+    "fishing": {
+      "power": 29,
+      "line_strength": 9,
+      "level": 12
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Skele Shad",
@@ -121282,11 +121435,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +85",
-      "Line Strength: +6",
-      "Fishing Level 33"
-    ]
+    "fishing": {
+      "power": 85,
+      "line_strength": 6,
+      "level": 33
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Slimy Stick",
@@ -121664,11 +121818,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +44",
-      "Line Strength: +5",
-      "Fishing Level 12"
-    ]
+    "fishing": {
+      "power": 44,
+      "line_strength": 5,
+      "level": 12
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Small Closed Barrel",
@@ -121878,11 +122033,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +18",
-      "Line Strength: +4",
-      "Fishing Level 18"
-    ]
+    "fishing": {
+      "power": 18,
+      "line_strength": 4,
+      "level": 18,
+      "bait_region": "Frozen"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Small Molten Forge Goo",
@@ -122260,10 +122417,11 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +6",
-      "Line Strength: +1"
-    ]
+    "fishing": {
+      "power": 6,
+      "line_strength": 1
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Small Wooden Bench",
@@ -122599,11 +122757,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +20",
-      "Line Strength: +4",
-      "Fishing Level 14"
-    ]
+    "fishing": {
+      "power": 20,
+      "line_strength": 4,
+      "level": 14
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Snowball 1st Edition",
@@ -123401,11 +123560,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +33",
-      "Line Strength: +10",
-      "Fishing Level 20"
-    ]
+    "fishing": {
+      "power": 33,
+      "line_strength": 10,
+      "level": 20
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Snowman Body",
@@ -125211,11 +125371,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +31",
-      "Line Strength: +5",
-      "Fishing Level 5"
-    ]
+    "fishing": {
+      "power": 31,
+      "line_strength": 5,
+      "level": 5
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Spectral Crab Claw",
@@ -125845,11 +126006,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +20",
-      "Line Strength: +11",
-      "Fishing Level 36"
-    ]
+    "fishing": {
+      "power": 20,
+      "line_strength": 11,
+      "level": 36,
+      "bait_region": "Infested"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Spool of Silk",
@@ -125933,11 +126096,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +17",
-      "Line Strength: +3",
-      "Fishing Level 1"
-    ]
+    "fishing": {
+      "power": 17,
+      "line_strength": 3,
+      "level": 1
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Spring Battle Pass",
@@ -129381,11 +129545,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +9",
-      "Line Strength: +5",
-      "Fishing Level 3"
-    ]
+    "fishing": {
+      "power": 9,
+      "line_strength": 5,
+      "level": 3
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Steel Staff",
@@ -131653,11 +131818,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +16",
-      "Line Strength: +7",
-      "Fishing Level 3"
-    ]
+    "fishing": {
+      "power": 16,
+      "line_strength": 7,
+      "level": 3
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Swimming Trunks (Blue)",
@@ -131951,13 +132117,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +124",
-      "Line Strength: +32",
-      "Fishing Region:",
-      "Deep Sea",
-      "Fishing Level 28"
-    ]
+    "fishing": {
+      "power": 124,
+      "line_strength": 32,
+      "level": 28,
+      "regions": [
+        "Deep Sea"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Swordfish Rod Outfit",
@@ -137459,10 +137627,11 @@
     "sellable_to_shops": true,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Line Strength: +40",
-      "Fishing Level 3"
-    ]
+    "fishing": {
+      "line_strength": 40,
+      "level": 3
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Tide Chasers Fisherman's Hat",
@@ -138134,13 +138303,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +50",
-      "Line Strength: +15",
-      "Fishing Region:",
-      "Ocean",
-      "Fishing Level 5"
-    ]
+    "fishing": {
+      "power": 50,
+      "line_strength": 15,
+      "level": 5,
+      "regions": [
+        "Ocean"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Titanfin Rod Outfit",
@@ -138896,11 +139067,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +20",
-      "Line Strength: +4",
-      "Fishing Level 33"
-    ]
+    "fishing": {
+      "power": 20,
+      "line_strength": 4,
+      "level": 33,
+      "bait_region": "Infested"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Toxic Torpedo",
@@ -138942,11 +139115,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +42",
-      "Line Strength: +12",
-      "Fishing Level 42"
-    ]
+    "fishing": {
+      "power": 42,
+      "line_strength": 12,
+      "level": 42
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Toxin Mask",
@@ -139534,11 +139708,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +21",
-      "Line Strength: +8",
-      "Fishing Level 28"
-    ]
+    "fishing": {
+      "power": 21,
+      "line_strength": 8,
+      "level": 28,
+      "bait_region": "Deep Sea"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Treasure Chest",
@@ -139832,11 +140008,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +17",
-      "Line Strength: +6",
-      "Fishing Level 6"
-    ]
+    "fishing": {
+      "power": 17,
+      "line_strength": 6,
+      "level": 6
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Tree Stump",
@@ -139962,10 +140139,11 @@
     "sellable_to_shops": true,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Line Strength: +90",
-      "Fishing Level 20"
-    ]
+    "fishing": {
+      "line_strength": 90,
+      "level": 20
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Trench Trawlers Tackle Box",
@@ -140427,11 +140605,13 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +21",
-      "Line Strength: +6",
-      "Fishing Level 26"
-    ]
+    "fishing": {
+      "power": 21,
+      "line_strength": 6,
+      "level": 26,
+      "bait_region": "Deep Sea"
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Tundra Lumber Rod",
@@ -140473,13 +140653,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +65",
-      "Line Strength: +15",
-      "Fishing Region:",
-      "Frozen",
-      "Fishing Level 12"
-    ]
+    "fishing": {
+      "power": 65,
+      "line_strength": 15,
+      "level": 12,
+      "regions": [
+        "Frozen"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Tundra Lumber Rod Outfit",
@@ -145729,13 +145911,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +114",
-      "Line Strength: +23",
-      "Fishing Region:",
-      "Deep Sea",
-      "Fishing Level 26"
-    ]
+    "fishing": {
+      "power": 114,
+      "line_strength": 23,
+      "level": 26,
+      "regions": [
+        "Deep Sea"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Urchin Pole Outfit",
@@ -147919,11 +148103,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +8",
-      "Line Strength: +2",
-      "Fishing Level 2"
-    ]
+    "fishing": {
+      "power": 8,
+      "line_strength": 2,
+      "level": 2
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Werebear Totem",
@@ -148931,14 +149116,16 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +13",
-      "Line Strength: +16",
-      "Fishing Region:",
-      "Freshwater",
-      "Harvest",
-      "Fishing Level 3"
-    ]
+    "fishing": {
+      "power": 13,
+      "line_strength": 16,
+      "level": 3,
+      "regions": [
+        "Freshwater",
+        "Harvest"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Wind Crystal",
@@ -150492,13 +150679,15 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +8",
-      "Line Strength: +4",
-      "Fishing Region:",
-      "Freshwater",
-      "Harvest"
-    ]
+    "fishing": {
+      "power": 8,
+      "line_strength": 4,
+      "regions": [
+        "Freshwater",
+        "Harvest"
+      ]
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Wooden Rod Outfit",
@@ -150918,11 +151107,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +36",
-      "Line Strength: +12",
-      "Fishing Level 28"
-    ]
+    "fishing": {
+      "power": 36,
+      "line_strength": 12,
+      "level": 28
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Yellow Fly",
@@ -150964,11 +151154,12 @@
     "sellable_to_shops": false,
     "rebirth": false,
     "ascension": false,
-    "unparsed_tooltip_lines": [
-      "Fishing Power: +12",
-      "Line Strength: +2",
-      "Fishing Level 3"
-    ]
+    "fishing": {
+      "power": 12,
+      "line_strength": 2,
+      "level": 3
+    },
+    "unparsed_tooltip_lines": []
   },
   {
     "name": "Yellow Muscle Car",

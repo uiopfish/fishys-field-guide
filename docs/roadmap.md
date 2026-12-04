@@ -26,7 +26,7 @@ Validate relationships and data quality before adding formulas:
 
 Deliverable: a repeatable `validate-data` command and `data/validation-report.json`. Validation reports issues but never removes or rewrites source records.
 
-Current status: validation (2026-12-03 rescan) covers 3,612 items, 348 canonical scraped skills, 23 source-backed supplemental teaching-item records (371 merged skills), 21 sets, and 470 mobs. All resolvable item-drop, set-piece, skill-debuff, and zone relationships pass with zero confirmed errors. Supplemental records use teaching-item slugs rather than invented canonical IDs and are merged with duplicate-slug rejection; a test also rejects supplemental records whose name and rank duplicate a canonical skill. Remaining warnings document source limitations and intentionally untyped data; they are not silently treated as valid mechanics. `scripts/rebuild-supplemental-skills.py` audits every teaching item against canonical skills, retires supplemental records that the canonical scrape now covers, and rebuilds missing ones from the item description; after the rescan only Hidden Reef Teleport, Infested Undercity Teleport, and Sewage Supremacy needed supplemental records. New fishing-gear tooltip lines (Fishing Power, Line Strength, Fishing Level) remain untyped warnings.
+Current status: validation (2026-12-03 rescan) covers 3,612 items, 348 canonical scraped skills, 23 source-backed supplemental teaching-item records (371 merged skills), 21 sets, and 470 mobs. All resolvable item-drop, set-piece, skill-debuff, and zone relationships pass with zero confirmed errors. Supplemental records use teaching-item slugs rather than invented canonical IDs and are merged with duplicate-slug rejection; a test also rejects supplemental records whose name and rank duplicate a canonical skill. Remaining warnings document source limitations and intentionally untyped data; they are not silently treated as valid mechanics. `scripts/rebuild-supplemental-skills.py` audits every teaching item against canonical skills, retires supplemental records that the canonical scrape now covers, and rebuilds missing ones from the item description; after the rescan only Hidden Reef Teleport, Infested Undercity Teleport, and Sewage Supremacy needed supplemental records. Fishing-gear tooltip lines are typed, and community fishing spots in `data/fishing.json` are validated against the item catalog.
 
 ## 2. Add SQLite as the application query layer — initial schema complete
 
@@ -133,7 +133,7 @@ Current status: `src/web.rs` implements a dependency-free local HTTP server with
 
 Next priorities:
 
-1. Type the new fishing-gear tooltip lines and give housing decorations (no tooltip type line, currently stored with `item_type` "NOT SELLABLE TO SHOPS") an explicit untyped representation.
+1. Give housing decorations (no tooltip type line, currently stored with `item_type` "NOT SELLABLE TO SHOPS") an explicit untyped representation.
 2. Add exact timestamped periodic Health/Energy ticks and active-skill rotations to encounters; keep the current long-run Energy-rate recommendation model as the transparent approximation.
 3. Decide and implement two-handed/off-hand compatibility once the game rule is confirmed.
 4. Add saved named builds/scenarios and improve route-comparison visualization.

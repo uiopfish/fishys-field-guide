@@ -56,6 +56,7 @@
       <button class="nav-tab" id="tab-build" role="tab" aria-selected="false" aria-controls="panel-build" tabindex="-1" data-tab="build"><span class="tab-icon" aria-hidden="true">⚒</span>Build Lab</button>
 
       <button class="nav-tab" id="tab-grinding" role="tab" aria-selected="false" aria-controls="panel-grinding" tabindex="-1" data-tab="grinding"><span class="tab-icon" aria-hidden="true">✦</span>Grinding</button>
+      <button class="nav-tab" id="tab-fishing" role="tab" aria-selected="false" aria-controls="panel-fishing" tabindex="-1" data-tab="fishing"><span class="tab-icon" aria-hidden="true">≋</span>Fishing</button>
     </div>
   </nav>
 
@@ -224,6 +225,37 @@
           <div class="form-actions"><span class="json-validity" id="grind-validity" aria-live="polite"></span><button class="button primary" type="submit"><span id="grind-submit-label">Rank top 50</span> <span aria-hidden="true">→</span></button></div>
         </form>
         <div class="result-column"><div id="grind-result" class="result-placeholder"><span aria-hidden="true">✦</span><h2>Ready to rank mobs</h2><p>Use the current Build Lab character to rank targets by gold, pure coin drops, or faction XP per hour.</p></div></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-fishing" role="tabpanel" aria-labelledby="tab-fishing" data-panel="fishing" hidden>
+      <header class="page-heading"><div><p class="eyebrow">Angler’s log</p><h1>Fishing</h1><p>Choose your tackle to see which fish you can land at every mapped spot, and which bait each one takes.</p></div><span class="shared-badge">Community data</span></header>
+      <div class="lab-layout fishing-layout">
+        <form class="card editor-card" id="fishing-form" novalidate>
+          <div class="card-heading"><div><h2>Tackle box</h2><p>Rod, line, hook, tackle, and bait</p></div><button class="text-button" type="button" id="fishing-reset">Clear</button></div>
+          <div class="field"><label for="fishing-level">Fishing level</label><input id="fishing-level" type="number" min="1" step="1" placeholder="Optional"><small>Only used to flag gear you cannot equip yet.</small></div>
+          <div class="fishing-gear-fields" id="fishing-gear-fields"></div>
+          <div id="fishing-totals" class="fishing-totals" aria-live="polite"></div>
+          <div id="fishing-warnings"></div>
+          <details class="fishing-notes"><summary>Data source and assumptions</summary><p id="fishing-source"></p><ul id="fishing-assumptions" class="note-list"></ul></details>
+        </form>
+        <div class="result-column">
+          <div id="fishing-error" class="notice error" role="alert" hidden></div>
+          <section class="card fishing-card" aria-labelledby="fishing-area-heading">
+            <div class="card-heading"><div><h2 id="fishing-area-heading">Fishing spots</h2><p>Spot numbers match the map. Hover a fish for its tooltip.</p></div></div>
+            <div class="fishing-areas" id="fishing-areas" role="tablist" aria-label="Fishing areas"></div>
+            <div id="fishing-area-detail" aria-live="polite"><div class="result-loading"><div><div class="spinner"></div>Loading fishing data…</div></div></div>
+          </section>
+          <section class="card fishing-card" aria-labelledby="fishing-fish-heading">
+            <div class="card-heading"><div><h2 id="fishing-fish-heading">Fish index</h2><p>Every fish, where it bites, and what it takes</p></div><span class="record-count" id="fishing-fish-count"></span></div>
+            <div class="fishing-filters">
+              <div class="field search-field"><label for="fishing-search">Search fish or bait</label><div class="input-with-icon"><span aria-hidden="true">⌕</span><input id="fishing-search" type="search" placeholder="Fish or bait name…" autocomplete="off"></div></div>
+              <div class="field"><label for="fishing-region">Water</label><select id="fishing-region"><option value="">All waters</option></select></div>
+              <label class="fishing-check" for="fishing-catchable-only"><input id="fishing-catchable-only" type="checkbox"> Catchable with my tackle</label>
+            </div>
+            <div id="fishing-fish-table"></div>
+          </section>
+        </div>
       </div>
     </section>
   </main>

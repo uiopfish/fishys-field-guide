@@ -45,7 +45,7 @@ cargo run -- validate-data
 cargo run -- build-web-bundle
 ```
 
-`build-web-bundle` writes `web/data/app-data.v1.json`. Despite the retained filename, the generated file uses bundle schema version 2. Commit it with the corresponding normalized data and frontend changes. Its current combined size is about 4.52 MiB.
+`build-web-bundle` writes `web/data/app-data.v1.json`. Despite the retained filename, the generated file uses bundle schema version 2. Commit it with the corresponding normalized data and frontend changes. Its current combined size is about 4.56 MiB.
 
 The bundle generator:
 
