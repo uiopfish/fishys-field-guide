@@ -225,7 +225,30 @@ test("legacy v1 shared build URL loads without local setup", async ({ page }) =>
   await expect(page.locator("#tab-build")).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#build-level")).toHaveValue("10");
   await expect(page.locator("#build-strength")).toHaveValue("20");
-  await expect(page.locator("#build-code-status")).toHaveText("Loaded build from shared URL.");
+  await expect(page.locator("#build-code-status")).toHaveText("Loaded shared build into build 1.");
+});
+
+test("shared build URL goes into a free slot once and keeps the saved build", async ({ page }) => {
+  const shared = Buffer.from(JSON.stringify({ v: 1, build: {
+    level: 10, progression: "spawn", allocated: { stamina: 0, strength: 20, agility: 0, intellect: 0 },
+    equipment: [], skills: [], active_skill_effects: [], faction_notoriety: null, guild_level: null
+  } }), "utf8").toString("base64");
+  await page.goto("http://127.0.0.1:4173/#build", { waitUntil: "networkidle" });
+  await page.fill("#build-level", "42");
+  await page.locator("#build-level").dispatchEvent("input");
+
+  await page.goto(`http://127.0.0.1:4173/?build=${encodeURIComponent(shared)}#build`, { waitUntil: "networkidle" });
+  await expect(page.locator("#build-level")).toHaveValue("10");
+  await expect(page.locator("#build-code-status")).toHaveText("Loaded shared build into build 2; your build 1 was kept.");
+  await expect(page.locator('[data-build-slot="2"]')).toHaveAttribute("aria-checked", "true");
+  expect(new URL(page.url()).searchParams.has("build")).toBe(false);
+
+  await page.fill("#build-level", "11");
+  await page.locator("#build-level").dispatchEvent("input");
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.locator("#build-level")).toHaveValue("11");
+  await page.locator('[data-build-slot="1"]').click();
+  await expect(page.locator("#build-level")).toHaveValue("42");
 });
 
 test("compact v2 shared URL resolves item and skill IDs", async ({ page }) => {
@@ -238,7 +261,7 @@ test("compact v2 shared URL resolves item and skill IDs", async ({ page }) => {
   await expect(page.locator("#build-level")).toHaveValue("103");
   await expect(page.locator('[data-slot="face"]')).toHaveAttribute("data-tooltip-slug", "moon-talisman-387");
   await expect(page.locator('[data-effect-role="buff"][data-effect-index="0"]')).toHaveAttribute("data-tooltip-slug", "manhole-manifest-1st-edition-2848");
-  await expect(page.locator("#build-code-status")).toHaveText("Loaded build from shared URL.");
+  await expect(page.locator("#build-code-status")).toHaveText("Loaded shared build into build 1.");
 });
 
 test("database v4 links import and export compatible build state", async ({ page }) => {

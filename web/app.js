@@ -2410,6 +2410,30 @@ function renderBuildSlots() {
   });
 }
 
+function clearSharedBuildFromUrl() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("build");
+  url.searchParams.delete("id");
+  history.replaceState(history.state, "", url);
+}
+
+// Opening a share link must never overwrite a saved build: the shared build goes into the first empty
+// slot, and the build being edited moves to the stored slots. Returns the slot to load it into, if any.
+function placeSharedBuild(currentBuild, hasSavedBuild) {
+  const slots = readBuildSlots();
+  if (!hasSavedBuild) return { slot: slots.active };
+  let free = 0;
+  for (let slot = 1; slot <= BUILD_SLOT_COUNT && !free; slot += 1) {
+    if (slot !== slots.active && !slots.slots[slot]) free = slot;
+  }
+  if (!free) return { slot: 0 };
+  slots.slots[slots.active] = { build: currentBuild, outfit: structuredClone(state.outfit) };
+  const kept = slots.active;
+  slots.active = free;
+  store("build-slots", JSON.stringify(slots));
+  return { slot: free, kept };
+}
+
 // The active slot lives in the regular "build"/"outfit" storage; inactive slots are kept in "build-slots".
 function switchBuildSlot(slot) {
   const current = state.buildSlots.active;
@@ -2846,15 +2870,25 @@ async function initEditors() {
   const sharedCode = new URL(window.location.href).searchParams.get("build");
   let initialBuild = safeJson(fields.build[0], EXAMPLES.build);
   if (sharedCode) {
+    // Forget the code once read, or every reload would import the shared build again.
+    clearSharedBuildFromUrl();
+    $("#build-code").value = sharedCode;
     try {
       const decoded = await decodeBuildCode(sharedCode);
-      initialBuild = decoded.build;
-      applyDecodedOutfit(decoded.outfit);
-      fields.build[0].value = pretty(initialBuild);
-      $("#build-code").value = sharedCode;
-      $("#build-code-status").textContent = decoded.source === "database"
-        ? "Loaded Fantasy Online 2 Database build from shared URL."
-        : "Loaded build from shared URL.";
+      const placement = placeSharedBuild(initialBuild, fields.build[0].value !== pretty(EXAMPLES.build));
+      if (placement.slot) {
+        initialBuild = decoded.build;
+        state.outfit = {};
+        applyDecodedOutfit(decoded.outfit);
+        store("outfit", JSON.stringify(state.outfit));
+        fields.build[0].value = pretty(initialBuild);
+        store("build", fields.build[0].value);
+      }
+      const from = decoded.source === "database" ? "Fantasy Online 2 Database build" : "build";
+      $("#build-code-status").textContent = placement.slot
+        ? `Loaded shared ${from} into build ${placement.slot}${placement.kept ? `; your build ${placement.kept} was kept` : ""}.`
+        : `All ${BUILD_SLOT_COUNT} build slots are in use, so the shared ${from} was not loaded. Press "Load build code" to replace the current build with it.`;
+      toast(placement.slot ? `Shared build loaded into build ${placement.slot}` : "Shared build not loaded: all build slots are in use");
     } catch {
       $("#build-code-status").textContent = "The shared build code is invalid; your saved build was kept.";
     }
