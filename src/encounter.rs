@@ -35,6 +35,12 @@ pub struct EncounterAssumptions {
     /// Optional resource scenario. Positive means net energy spent per second;
     /// negative means net regeneration.
     pub energy: Option<EnergyAssumptions>,
+    /// Expected active-skill damage per second added on top of basic attacks.
+    /// Basic attacks continue while casting, so the two simply add. Skill damage
+    /// accrues continuously and is credited at each basic-attack timestamp after
+    /// the opening hit. Grinding fills this from the selected skill rotation.
+    #[serde(default)]
+    pub expected_skill_dps: f64,
 }
 
 impl EncounterAssumptions {
@@ -91,6 +97,9 @@ pub struct EncounterEstimate {
     pub expected_crit_multiplier: f64,
     pub expected_player_damage_per_attack: f64,
     pub player_attack_interval_seconds: f64,
+    pub expected_basic_attack_dps: f64,
+    pub expected_skill_dps: f64,
+    /// Basic-attack DPS plus skill DPS.
     pub expected_outgoing_dps: f64,
     /// Continuous analytical estimate after an immediate opening player attack.
     pub expected_time_to_kill_seconds: f64,
@@ -121,6 +130,7 @@ pub fn estimate_encounter(
     )?;
     positive_finite(assumptions.player_max_health, "player_max_health")?;
     percentage(assumptions.player_dodge_percent, "player_dodge_percent")?;
+    nonnegative_finite(assumptions.expected_skill_dps, "expected_skill_dps")?;
 
     let mob_health = mob
         .health
@@ -132,7 +142,10 @@ pub fn estimate_encounter(
     let crit_multiplier = expected_crit_multiplier(assumptions.player_crit_percent)
         .ok_or_else(|| "player Crit is outside the supported numeric domain".to_string())?;
     let expected_player_damage = assumptions.expected_noncritical_player_hit * crit_multiplier;
-    let outgoing_dps = expected_player_damage / assumptions.player_attack_interval_seconds;
+    let basic_attack_dps = expected_player_damage / assumptions.player_attack_interval_seconds;
+    let skill_dps = assumptions.expected_skill_dps;
+    let outgoing_dps = basic_attack_dps + skill_dps;
+    let skill_damage_per_interval = skill_dps * assumptions.player_attack_interval_seconds;
     let health_after_opening = (mob_health as f64 - expected_player_damage).max(0.0);
     let time_to_kill = health_after_opening / outgoing_dps;
 
@@ -173,6 +186,7 @@ pub fn estimate_encounter(
     let timeline = expected_event_timeline(
         mob_health as f64,
         expected_player_damage,
+        skill_damage_per_interval,
         assumptions.player_attack_interval_seconds,
         assumptions.player_max_health,
         mob_hit * (1.0 - assumptions.player_dodge_percent / 100.0),
@@ -193,6 +207,8 @@ pub fn estimate_encounter(
         expected_crit_multiplier: crit_multiplier,
         expected_player_damage_per_attack: expected_player_damage,
         player_attack_interval_seconds: assumptions.player_attack_interval_seconds,
+        expected_basic_attack_dps: basic_attack_dps,
+        expected_skill_dps: skill_dps,
         expected_outgoing_dps: outgoing_dps,
         expected_time_to_kill_seconds: time_to_kill,
         expected_mob_damage_per_landed_attack: mob_hit,
@@ -214,7 +230,12 @@ pub fn estimate_encounter(
                 "Expected landed mob damage uses mob_damage × (200 + player_level × 50) ÷ ((200 + player_level × 50) + Armor).".into()
             },
             "DPS and continuous time-to-kill remain analytical cross-checks; expected_event_timeline resolves expected-damage events at explicit attack timestamps.".into(),
-            "Mob debuffs, player skills, healing, regeneration ticks, absorption, movement, latency, and recovery are not modeled.".into(),
+            if skill_dps > 0.0 {
+                "Active-skill damage is an expected per-second rate added to basic attacks and credited at each basic-attack timestamp after the opening hit, so a kill landing between basic attacks is rounded up to the next one.".into()
+            } else {
+                "Only basic attacks deal damage in this scenario; no active-skill DPS was supplied.".into()
+            },
+            "Mob debuffs, healing, in-combat regeneration ticks, absorption, movement, latency, and recovery are not modeled.".into(),
         ],
     })
 }
@@ -237,9 +258,11 @@ pub fn expected_mob_hit_after_armor(
     Ok(expected_raw_damage * level_scale / denominator)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn expected_event_timeline(
     mut mob_health: f64,
     player_damage: f64,
+    skill_damage_per_interval: f64,
     player_interval: f64,
     mut player_health: f64,
     mob_damage: f64,
@@ -260,6 +283,9 @@ fn expected_event_timeline(
                 .checked_add(1)
                 .ok_or_else(|| "player attack count overflow".to_string())?;
             mob_health -= player_damage;
+            if player_attacks > 1 {
+                mob_health -= skill_damage_per_interval;
+            }
             if mob_health <= 0.0 {
                 return Ok(ExpectedEventTimeline {
                     outcome: EncounterOutcome::MobDefeated,
@@ -379,6 +405,7 @@ mod tests {
                 initial_energy: 50.0,
                 net_cost_per_second: 5.0,
             }),
+            expected_skill_dps: 0.0,
         }
     }
 

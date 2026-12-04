@@ -5,11 +5,18 @@
 
 use std::collections::BTreeMap;
 
+use crate::character::BuildInspection;
 use crate::db::Item;
 use crate::encounter::{
     EncounterAssumptions, EncounterEstimate, EncounterOutcome, estimate_encounter,
 };
+use crate::mechanics::OUT_OF_COMBAT_REGEN_TICK_SECONDS;
 use crate::mobs::{Mob, MobDrop, MobDropProfile};
+use crate::rotation::{MAX_ROTATION_SKILLS, RotationCandidate, solve_rotation};
+
+/// Error returned when the player is expected to die before the mob does.
+pub const PLAYER_DEFEATED_ERROR: &str =
+    "grinding requires an encounter scenario where the mob is defeated";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -60,6 +67,127 @@ pub struct GrindingAssumptions {
     pub recently_sold_threshold_multiplier: f64,
     #[serde(default)]
     pub consumables: Vec<ConsumableAssumption>,
+    /// Attack skills the player casts while grinding, by skill name. Application
+    /// entry points resolve them against the build's castable skills into
+    /// `rotation_skills`.
+    #[serde(default)]
+    pub attack_skill_names: Vec<String>,
+    /// Resolved castable skills used for the expected rotation. Filled from
+    /// Build Lab when `attack_skill_names` is set.
+    #[serde(default)]
+    pub rotation_skills: Vec<RotationSkill>,
+    /// Requested names that are not castable by this build, cost Health, or
+    /// exceed the rotation size limit. Filled by application entry points.
+    #[serde(default)]
+    pub unavailable_attack_skills: Vec<String>,
+    /// Adds the wait needed for out-of-combat regeneration to replace the
+    /// Health lost per kill, beyond the time already spent travelling, waiting
+    /// for respawns, and in explicit recovery.
+    #[serde(default)]
+    pub derive_recovery_from_regen: bool,
+    /// Build-derived regeneration rates. Filled from Build Lab.
+    #[serde(default)]
+    pub resources: Option<PlayerResourceRates>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Deserialize, serde::Serialize)]
+pub struct RotationSkill {
+    pub skill_name: String,
+    pub skill_slug: String,
+    /// Expected damage per cast including the build's Crit expectation.
+    pub expected_damage_per_cast: f64,
+    /// max(cast time, cooldown, 1-second cast-request interval).
+    pub minimum_repeat_seconds: f64,
+    /// Seconds of the shared cast channel each cast occupies: max(cast time, 1).
+    pub channel_seconds: f64,
+    pub energy_cost: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Deserialize, serde::Serialize)]
+pub struct PlayerResourceRates {
+    pub maximum_energy: f64,
+    /// Active buff, morph, and pet Energy ticks. They continue in and out of combat.
+    pub active_energy_per_second: f64,
+    /// Out-of-combat base Energy regeneration candidate per second.
+    pub out_of_combat_energy_per_second: f64,
+    /// Out-of-combat base Health regeneration candidate per second.
+    pub out_of_combat_health_per_second: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct RotationSkillUsage {
+    pub skill_name: String,
+    pub skill_slug: String,
+    pub casts_per_second: f64,
+    pub casts_per_kill: f64,
+    pub expected_dps: f64,
+    pub energy_per_second: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct SkillRotationEstimate {
+    /// Energy available per second of combat: active ticks over the whole
+    /// cycle plus out-of-combat regeneration between kills (capped at a full
+    /// pool), divided by combat time.
+    pub energy_budget_per_combat_second: f64,
+    pub energy_spent_per_combat_second: f64,
+    pub cast_channel_utilization: f64,
+    pub expected_skill_dps: f64,
+    pub energy_limited: bool,
+    pub skills: Vec<RotationSkillUsage>,
+}
+
+/// Fills build-derived grinding inputs: Armor/level for mob mitigation,
+/// regeneration rates, and the selected attack skills.
+pub fn apply_build_to_grinding(
+    assumptions: &mut GrindingAssumptions,
+    inspection: &BuildInspection,
+) {
+    let derived = &inspection.confirmed_derived_stats;
+    assumptions
+        .encounter
+        .apply_build_defense(inspection.level, derived.armor);
+    let tick_seconds = f64::from(OUT_OF_COMBAT_REGEN_TICK_SECONDS);
+    assumptions.resources = Some(PlayerResourceRates {
+        maximum_energy: derived.maximum_energy as f64,
+        active_energy_per_second: inspection.active_energy_regen.expected_energy_per_second,
+        out_of_combat_energy_per_second: derived.out_of_combat_energy_regen_per_tick_candidate
+            / tick_seconds,
+        out_of_combat_health_per_second: derived.out_of_combat_health_regen_per_tick_candidate
+            / tick_seconds,
+    });
+    if assumptions.attack_skill_names.is_empty() {
+        return;
+    }
+    let castable = &inspection.recommended_attack_skills.castable;
+    let mut rotation: Vec<RotationSkill> = Vec::new();
+    let mut unavailable = Vec::new();
+    for name in &assumptions.attack_skill_names {
+        let name = name.trim();
+        if name.is_empty()
+            || rotation
+                .iter()
+                .any(|skill| skill.skill_name.eq_ignore_ascii_case(name))
+        {
+            continue;
+        }
+        let skill = castable
+            .iter()
+            .find(|skill| skill.skill_name.eq_ignore_ascii_case(name) && !skill.costs_health);
+        match skill {
+            Some(skill) if rotation.len() < MAX_ROTATION_SKILLS => rotation.push(RotationSkill {
+                skill_name: skill.skill_name.clone(),
+                skill_slug: skill.skill_slug.clone(),
+                expected_damage_per_cast: skill.expected_damage_per_cast,
+                minimum_repeat_seconds: skill.effective_repeat_seconds,
+                channel_seconds: skill.cast_time_seconds.max(1.0),
+                energy_cost: f64::from(skill.energy_cost),
+            }),
+            _ => unavailable.push(name.to_owned()),
+        }
+    }
+    assumptions.rotation_skills = rotation;
+    assumptions.unavailable_attack_skills = unavailable;
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Deserialize, serde::Serialize)]
@@ -122,9 +250,16 @@ pub struct GrindingEstimate {
     pub published_map_location_count: Option<u64>,
     pub encounter: EncounterEstimate,
     pub travel_seconds_per_kill: f64,
+    /// Explicit recovery plus any regeneration-derived wait.
     pub recovery_seconds_per_kill: f64,
+    /// The regeneration-derived part of `recovery_seconds_per_kill`.
+    pub derived_recovery_seconds_per_kill: f64,
+    pub expected_health_lost_per_kill: f64,
     pub respawn_wait_seconds_per_kill: f64,
     pub cycle_seconds: f64,
+    pub skill_rotation: Option<SkillRotationEstimate>,
+    /// Mob debuffs present in the data but not included in the combat model.
+    pub unmodeled_mob_debuffs: Vec<String>,
     pub uncapped_kills_per_hour: f64,
     pub inferred_spawn_cap_kills_per_hour: Option<f64>,
     pub spawn_cap_applied: bool,
@@ -211,6 +346,7 @@ pub struct GrindingLeaderboardResult {
     pub failed_route_count: usize,
     pub unrankable_route_count: usize,
     pub click_filtered_route_count: usize,
+    pub unsurvivable_mob_count: usize,
     pub rows: Vec<GrindingLeaderboardRow>,
     pub notes: Vec<String>,
 }
@@ -381,6 +517,7 @@ pub fn grinding_leaderboard_for_faction(
     let mut excluded_boss_candidate_count = 0usize;
     let mut excluded_daily_dungeon_mob_count = 0usize;
     let mut click_filtered_route_count = 0usize;
+    let mut unsurvivable_mob_count = 0usize;
 
     for mob in mobs {
         if !faction_matches(mob) {
@@ -400,6 +537,7 @@ pub fn grinding_leaderboard_for_faction(
         }
 
         let mut best: Option<(f64, GrindingEstimate)> = None;
+        let mut unsurvivable = false;
 
         for drop_profile_index in 0..mob.drop_profiles.len() {
             evaluated_route_count += 1;
@@ -433,10 +571,16 @@ pub fn grinding_leaderboard_for_faction(
                         }
                     }
                 }
+                Err(error) if error == PLAYER_DEFEATED_ERROR => {
+                    unsurvivable = true;
+                }
                 Err(_) => {
                     failed_route_count += 1;
                 }
             }
+        }
+        if unsurvivable && best.is_none() {
+            unsurvivable_mob_count += 1;
         }
 
         if let Some((value, estimate)) = best {
@@ -493,6 +637,11 @@ pub fn grinding_leaderboard_for_faction(
         4,
         "known_gold_per_hour is an MVP subtotal of known expected coin and drop value per hour minus consumable cost per hour; unknown drop values contribute zero. ExpectedNetValuePerHour leaderboard ranking uses this subtotal without changing the detailed estimate's strict null propagation.".into(),
     );
+    if unsurvivable_mob_count > 0 {
+        notes.push(format!(
+            "Excluded {unsurvivable_mob_count} mobs this build is expected to lose to from full Health."
+        ));
+    }
     if let Some(maximum) = maximum_loot_clicks_per_hour {
         notes.push(format!(
             "Filtered {click_filtered_route_count} routes whose expected loot clicks were unknown or exceeded the {maximum} clicks/hour limit."
@@ -520,6 +669,7 @@ pub fn grinding_leaderboard_for_faction(
         failed_route_count,
         unrankable_route_count,
         click_filtered_route_count,
+        unsurvivable_mob_count,
         rows,
         notes,
     })
@@ -555,10 +705,14 @@ pub fn estimate_grinding(
         )?;
         nonnegative_finite(consumable.unit_cost, "consumable unit_cost")?;
     }
-    let encounter = estimate_encounter(mob, assumptions.encounter.clone())?;
+    let (encounter, derived_recovery_seconds, health_lost_per_kill, skill_rotation) =
+        resolve_combat_cycle(mob, &assumptions)?;
     if encounter.expected_event_timeline.outcome != EncounterOutcome::MobDefeated {
-        return Err("grinding requires an encounter scenario where the mob is defeated".into());
+        return Err(PLAYER_DEFEATED_ERROR.into());
     }
+    let recovery_seconds_per_kill =
+        assumptions.recovery_seconds_per_kill + derived_recovery_seconds;
+    let derives_recovery = assumptions.derive_recovery_from_regen;
     let profile = mob
         .drop_profiles
         .get(assumptions.drop_profile_index)
@@ -572,8 +726,14 @@ pub fn estimate_grinding(
     let combat_cycle_seconds = encounter.expected_event_timeline.elapsed_seconds;
     let cycle_seconds = combat_cycle_seconds
         + assumptions.travel_seconds_per_kill
-        + assumptions.recovery_seconds_per_kill
+        + recovery_seconds_per_kill
         + assumptions.respawn_wait_seconds_per_kill;
+    let skill_rotation = skill_rotation.map(|mut rotation| {
+        for usage in &mut rotation.skills {
+            usage.casts_per_kill = usage.casts_per_second * combat_cycle_seconds;
+        }
+        rotation
+    });
     let inferred_spawn_cap_kills_per_hour = profile
         .map_location_count
         .filter(|count| *count > 0)
@@ -671,9 +831,13 @@ pub fn estimate_grinding(
         published_map_location_count: profile.map_location_count,
         encounter,
         travel_seconds_per_kill: assumptions.travel_seconds_per_kill,
-        recovery_seconds_per_kill: assumptions.recovery_seconds_per_kill,
+        recovery_seconds_per_kill,
+        derived_recovery_seconds_per_kill: derived_recovery_seconds,
+        expected_health_lost_per_kill: health_lost_per_kill,
         respawn_wait_seconds_per_kill: assumptions.respawn_wait_seconds_per_kill,
         cycle_seconds,
+        skill_rotation,
+        unmodeled_mob_debuffs: mob.debuffs.iter().map(|debuff| debuff.text.clone()).collect(),
         uncapped_kills_per_hour,
         inferred_spawn_cap_kills_per_hour,
         spawn_cap_applied,
@@ -708,8 +872,187 @@ pub fn estimate_grinding(
             "Market and recently-sold prices are observations, not guaranteed proceeds; shop prices are fixed source values but availability and transaction costs are not modeled.".into(),
             "Consumable costs are explicit expected quantities and unit costs; implicit durability, repair, and opportunity costs are not inferred.".into(),
             "Grinding estimates omit competition, downtime variance, inventory limits, death recovery, taxes, and price liquidity.".into(),
+            if derives_recovery {
+                "Recovery waits until out-of-combat Health regeneration replaces the Health lost per kill; regeneration during travel, respawn waits, explicit recovery, and the tick that fires when combat ends counts toward it.".into()
+            } else {
+                "Recovery uses only the explicit seconds per kill.".into()
+            },
         ],
     })
+}
+
+type CombatCycle = (EncounterEstimate, f64, f64, Option<SkillRotationEstimate>);
+
+/// Iterates combat time, regeneration downtime, and the Energy-limited skill
+/// rotation to a consistent cycle: faster kills leave less downtime Energy per
+/// combat second, and less Health lost shortens recovery.
+fn resolve_combat_cycle(
+    mob: &Mob,
+    assumptions: &GrindingAssumptions,
+) -> Result<CombatCycle, String> {
+    let needs_resources =
+        assumptions.derive_recovery_from_regen || !assumptions.rotation_skills.is_empty();
+    let resources = match (&assumptions.resources, needs_resources) {
+        (Some(resources), _) => Some(resources),
+        (None, true) => {
+            return Err(
+                "skill rotations and regeneration-derived recovery require build resource rates"
+                    .into(),
+            );
+        }
+        (None, false) => None,
+    };
+    if let Some(resources) = resources {
+        for (value, name) in [
+            (resources.maximum_energy, "maximum_energy"),
+            (
+                resources.active_energy_per_second,
+                "active_energy_per_second",
+            ),
+            (
+                resources.out_of_combat_energy_per_second,
+                "out_of_combat_energy_per_second",
+            ),
+            (
+                resources.out_of_combat_health_per_second,
+                "out_of_combat_health_per_second",
+            ),
+        ] {
+            nonnegative_finite(value, name)?;
+        }
+    }
+    let rotation_skills =
+        &assumptions.rotation_skills[..assumptions.rotation_skills.len().min(MAX_ROTATION_SKILLS)];
+    let candidates: Vec<RotationCandidate> = rotation_skills
+        .iter()
+        .map(|skill| {
+            nonnegative_finite(
+                skill.expected_damage_per_cast,
+                "rotation expected_damage_per_cast",
+            )?;
+            nonnegative_finite(skill.energy_cost, "rotation energy_cost")?;
+            nonnegative_finite(skill.channel_seconds, "rotation channel_seconds")?;
+            if !(skill.minimum_repeat_seconds.is_finite() && skill.minimum_repeat_seconds > 0.0) {
+                return Err("rotation minimum_repeat_seconds must be finite and positive".into());
+            }
+            Ok(RotationCandidate {
+                expected_damage_per_cast: skill.expected_damage_per_cast,
+                max_casts_per_second: 1.0 / skill.minimum_repeat_seconds,
+                channel_seconds: skill.channel_seconds,
+                energy_cost: skill.energy_cost,
+            })
+        })
+        .collect::<Result<_, String>>()?;
+
+    let fixed_downtime = assumptions.travel_seconds_per_kill
+        + assumptions.respawn_wait_seconds_per_kill
+        + assumptions.recovery_seconds_per_kill;
+    let mut encounter_assumptions = assumptions.encounter.clone();
+    if !candidates.is_empty() {
+        encounter_assumptions.expected_skill_dps = 0.0;
+    }
+    let mut encounter = estimate_encounter(mob, encounter_assumptions.clone())?;
+    let mut rotation = None;
+    let energy_at_full_speed: f64 = candidates
+        .iter()
+        .map(|candidate| candidate.max_casts_per_second * candidate.energy_cost)
+        .sum();
+
+    for _ in 0..40 {
+        let (derived_recovery, health_lost) =
+            regeneration_recovery(&encounter, assumptions, resources, fixed_downtime)?;
+        let Some(resources) = resources.filter(|_| !candidates.is_empty()) else {
+            return Ok((encounter, derived_recovery, health_lost, rotation));
+        };
+        let combat_seconds = encounter.expected_event_timeline.elapsed_seconds;
+        if encounter.expected_event_timeline.outcome == EncounterOutcome::MobDefeated
+            && combat_seconds <= 0.0
+        {
+            // The opening hit kills; skills never get cast.
+            return Ok((encounter, derived_recovery, health_lost, rotation));
+        }
+        let downtime = fixed_downtime + derived_recovery;
+        let downtime_energy = (resources.active_energy_per_second * downtime
+            + resources.out_of_combat_energy_per_second
+                * (downtime + combat_end_catch_up_seconds(combat_seconds)))
+        .min(resources.maximum_energy);
+        let budget = if combat_seconds > 0.0 {
+            (resources.active_energy_per_second * combat_seconds + downtime_energy) / combat_seconds
+        } else {
+            resources.active_energy_per_second
+        };
+        let solution = solve_rotation(&candidates, budget);
+        rotation = Some(SkillRotationEstimate {
+            energy_budget_per_combat_second: budget,
+            energy_spent_per_combat_second: solution.energy_per_second,
+            cast_channel_utilization: solution.channel_utilization,
+            expected_skill_dps: solution.expected_dps,
+            energy_limited: budget < energy_at_full_speed
+                && solution.energy_per_second + 1e-6 >= budget,
+            skills: rotation_skills
+                .iter()
+                .zip(&candidates)
+                .zip(&solution.casts_per_second)
+                .map(|((skill, candidate), rate)| RotationSkillUsage {
+                    skill_name: skill.skill_name.clone(),
+                    skill_slug: skill.skill_slug.clone(),
+                    casts_per_second: *rate,
+                    casts_per_kill: 0.0,
+                    expected_dps: rate * candidate.expected_damage_per_cast,
+                    energy_per_second: rate * candidate.energy_cost,
+                })
+                .collect(),
+        });
+        let previous = encounter_assumptions.expected_skill_dps;
+        if (solution.expected_dps - previous).abs() <= 1e-6 * solution.expected_dps.max(1.0) {
+            return Ok((encounter, derived_recovery, health_lost, rotation));
+        }
+        encounter_assumptions.expected_skill_dps = solution.expected_dps;
+        encounter = estimate_encounter(mob, encounter_assumptions.clone())?;
+    }
+    let (derived_recovery, health_lost) =
+        regeneration_recovery(&encounter, assumptions, resources, fixed_downtime)?;
+    Ok((encounter, derived_recovery, health_lost, rotation))
+}
+
+/// Out-of-combat regeneration keeps its two-second timer running in combat;
+/// a tick that comes due during combat fires as soon as combat ends. With a
+/// uniformly random timer phase, the expected catch-up is worth
+/// min(combat seconds, tick interval) seconds of out-of-combat regeneration.
+fn combat_end_catch_up_seconds(combat_seconds: f64) -> f64 {
+    combat_seconds.clamp(0.0, f64::from(OUT_OF_COMBAT_REGEN_TICK_SECONDS))
+}
+
+/// Returns (regeneration-derived extra recovery seconds, Health lost per kill).
+fn regeneration_recovery(
+    encounter: &EncounterEstimate,
+    assumptions: &GrindingAssumptions,
+    resources: Option<&PlayerResourceRates>,
+    fixed_downtime: f64,
+) -> Result<(f64, f64), String> {
+    let health_lost = (assumptions.encounter.player_max_health
+        - encounter
+            .expected_event_timeline
+            .expected_player_health_remaining)
+        .max(0.0);
+    if !assumptions.derive_recovery_from_regen
+        || health_lost <= 0.0
+        || encounter.expected_event_timeline.outcome != EncounterOutcome::MobDefeated
+    {
+        return Ok((0.0, health_lost));
+    }
+    let rate = resources.map_or(0.0, |resources| resources.out_of_combat_health_per_second);
+    if rate <= 0.0 {
+        return Err(
+            "regeneration-derived recovery requires positive out-of-combat Health regeneration"
+                .into(),
+        );
+    }
+    let catch_up = combat_end_catch_up_seconds(encounter.expected_event_timeline.elapsed_seconds);
+    Ok((
+        (health_lost / rate - fixed_downtime - catch_up).max(0.0),
+        health_lost,
+    ))
 }
 
 fn coin_estimate(
@@ -912,6 +1255,7 @@ mod tests {
                     initial_energy: 100.0,
                     net_cost_per_second: 0.0,
                 }),
+                expected_skill_dps: 0.0,
             },
             drop_profile_index: 0,
             travel_seconds_per_kill: 1.0,
@@ -923,6 +1267,11 @@ mod tests {
             price_model: PriceModel::Shop,
             recently_sold_threshold_multiplier: 3.0,
             consumables: Vec::new(),
+            attack_skill_names: Vec::new(),
+            rotation_skills: Vec::new(),
+            unavailable_attack_skills: Vec::new(),
+            derive_recovery_from_regen: false,
+            resources: None,
         }
     }
 
@@ -1354,6 +1703,118 @@ mod tests {
 
         let error = estimate_grinding(&mob, &items, scenario).unwrap_err();
         assert!(error.contains("positive published spawn count"));
+    }
+
+    fn resources(out_of_combat_energy: f64, out_of_combat_health: f64) -> PlayerResourceRates {
+        PlayerResourceRates {
+            maximum_energy: 1_000.0,
+            active_energy_per_second: 0.0,
+            out_of_combat_energy_per_second: out_of_combat_energy,
+            out_of_combat_health_per_second: out_of_combat_health,
+        }
+    }
+
+    fn rotation_skill(energy_cost: f64) -> RotationSkill {
+        RotationSkill {
+            skill_name: "Bolt".into(),
+            skill_slug: "bolt-1".into(),
+            expected_damage_per_cast: 20.0,
+            minimum_repeat_seconds: 2.0,
+            channel_seconds: 1.0,
+            energy_cost,
+        }
+    }
+
+    #[test]
+    fn free_skill_rotation_adds_to_basic_attacks() {
+        let (mob, items) = fixture();
+        let mut scenario = assumptions();
+        scenario.resources = Some(resources(0.0, 1.0));
+        scenario.rotation_skills = vec![rotation_skill(0.0)];
+
+        let estimate = estimate_grinding(&mob, &items, scenario).unwrap();
+        let rotation = estimate.skill_rotation.unwrap();
+        // 10 skill DPS on top of 10 basic: 10 at t=0, then 20 per second.
+        assert_eq!(rotation.expected_skill_dps, 10.0);
+        assert!(!rotation.energy_limited);
+        assert_eq!(estimate.encounter.expected_outgoing_dps, 20.0);
+        assert_eq!(
+            estimate.encounter.expected_event_timeline.elapsed_seconds,
+            5.0
+        );
+        assert_eq!(rotation.skills[0].casts_per_kill, 2.5);
+        assert_eq!(estimate.cycle_seconds, 11.0);
+    }
+
+    #[test]
+    fn energy_limited_rotation_spends_only_regenerated_energy() {
+        let (mob, items) = fixture();
+        let mut scenario = assumptions();
+        // 6 seconds of downtime plus the 2-second combat-end catch-up tick at
+        // 5 Energy/s fund 40 Energy per kill; full speed would need 10 Energy
+        // per second of combat.
+        scenario.resources = Some(resources(5.0, 1.0));
+        scenario.rotation_skills = vec![rotation_skill(20.0)];
+
+        let estimate = estimate_grinding(&mob, &items, scenario).unwrap();
+        let rotation = estimate.skill_rotation.unwrap();
+        let combat = estimate.encounter.expected_event_timeline.elapsed_seconds;
+        assert!(rotation.energy_limited);
+        assert_eq!(combat, 6.0);
+        assert!((rotation.energy_spent_per_combat_second * combat - 40.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn regeneration_recovery_covers_health_lost_beyond_existing_downtime() {
+        let (mob, items) = fixture();
+        let mut scenario = assumptions();
+        scenario.derive_recovery_from_regen = true;
+        scenario.resources = Some(resources(0.0, 0.25));
+
+        let estimate = estimate_grinding(&mob, &items, scenario).unwrap();
+        // Mob hits for 1 at t=2,4,6,8 before dying at t=9: 4 Health lost needs
+        // 16 seconds at 0.25/s. The combat-end catch-up tick is worth 2 of them
+        // and 6 seconds of travel, recovery, and respawn already elapse, so 8
+        // more are added.
+        assert_eq!(estimate.expected_health_lost_per_kill, 4.0);
+        assert_eq!(estimate.derived_recovery_seconds_per_kill, 8.0);
+        assert_eq!(estimate.recovery_seconds_per_kill, 10.0);
+        assert_eq!(estimate.cycle_seconds, 23.0);
+    }
+
+    #[test]
+    fn rotation_and_regeneration_need_build_resources() {
+        let (mob, items) = fixture();
+        let mut scenario = assumptions();
+        scenario.derive_recovery_from_regen = true;
+        assert!(estimate_grinding(&mob, &items, scenario).is_err());
+    }
+
+    #[test]
+    fn leaderboard_counts_unsurvivable_mobs_separately() {
+        let (mob, items) = fixture();
+        let mut scenario = assumptions();
+        scenario.encounter.player_max_health = 1.0;
+        let result = grinding_leaderboard(
+            &[mob],
+            &items,
+            scenario,
+            GrindingRankingMetric::ExpectedCoinsPerHour,
+            10,
+            None,
+        )
+        .unwrap();
+        assert!(result.rows.is_empty());
+        assert_eq!(result.unsurvivable_mob_count, 1);
+        assert_eq!(result.failed_route_count, 0);
+    }
+
+    #[test]
+    fn mob_debuffs_are_flagged_as_unmodeled() {
+        let (mut mob, items) = fixture();
+        mob.debuffs = vec![value("Pinched", Some("/skills/pinched-304"))];
+        let estimate = estimate_grinding(&mob, &items, assumptions()).unwrap();
+        assert_eq!(estimate.unmodeled_mob_debuffs, vec!["Pinched".to_string()]);
     }
 
     #[test]

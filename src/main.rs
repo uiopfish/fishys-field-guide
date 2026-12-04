@@ -154,10 +154,7 @@ fn run_grind_comparison(build_path: &str, comparison_path: &str) -> Result<()> {
         bail!("Character build has validation errors");
     }
     for target in &mut comparison.targets {
-        target.assumptions.encounter.apply_build_defense(
-            build_inspection.level,
-            build_inspection.confirmed_derived_stats.armor,
-        );
+        grinding::apply_build_to_grinding(&mut target.assumptions, &build_inspection);
     }
     let result = grinding::compare_grinding(&mobs, &items, comparison)
         .map_err(anyhow::Error::msg)
@@ -195,10 +192,7 @@ fn run_grind(build_path: &str, mob_slug: &str, assumptions_path: &str) -> Result
         println!("{}", serde_json::to_string_pretty(&build_inspection)?);
         bail!("Character build has validation errors");
     }
-    assumptions.encounter.apply_build_defense(
-        build_inspection.level,
-        build_inspection.confirmed_derived_stats.armor,
-    );
+    grinding::apply_build_to_grinding(&mut assumptions, &build_inspection);
     let estimate = grinding::estimate_grinding(mob, &items, assumptions)
         .map_err(anyhow::Error::msg)
         .context("Could not estimate grinding")?;

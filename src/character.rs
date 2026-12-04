@@ -230,11 +230,17 @@ pub struct AttackSkillRecommendation {
     pub energy_per_second_at_timing_limit: f64,
     pub is_energy_sustainable: bool,
     pub full_energy_casts: u32,
+    /// The skill also costs the caster Health, so it is excluded from
+    /// sustained grinding rotations.
+    pub costs_health: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct AttackSkillRecommendationSummary {
     pub top: Vec<AttackSkillRecommendation>,
+    /// Every castable direct-damage skill (strongest rank per name), in the
+    /// same order as `top`. Grinding rotations select from this list.
+    pub castable: Vec<AttackSkillRecommendation>,
     pub direct_damage_records_evaluated: usize,
     pub castable_distinct_skills: usize,
     pub excluded_by_requirements_or_energy: usize,
@@ -785,6 +791,11 @@ fn recommend_attack_skills(
             continue;
         }
         evaluated += 1;
+        let costs_health = skill
+            .effects
+            .iter()
+            .flat_map(|effect| &effect.components)
+            .any(|component| matches!(component, SkillEffectComponent::HealthLoss { .. }));
 
         let requirements_met = !skill
             .level_requirement
@@ -898,6 +909,7 @@ fn recommend_attack_skills(
             } else {
                 u32::try_from(derived.maximum_energy / i64::from(energy_cost)).unwrap_or(u32::MAX)
             },
+            costs_health,
         };
         let replace = best_by_name.get(&skill.name).is_none_or(|current| {
             recommendation.standalone_expected_dps > current.standalone_expected_dps
@@ -920,10 +932,12 @@ fn recommend_attack_skills(
             })
             .then_with(|| left.skill_name.cmp(&right.skill_name))
     });
+    let castable = top.clone();
     top.truncate(3);
 
     AttackSkillRecommendationSummary {
         top,
+        castable,
         direct_damage_records_evaluated: evaluated,
         castable_distinct_skills,
         excluded_by_requirements_or_energy: excluded,

@@ -32,15 +32,17 @@ const EXAMPLES = {
       energy: null
     },
     drop_profile_index: 0,
-    travel_seconds_per_kill: 4,
-    recovery_seconds_per_kill: 2,
+    travel_seconds_per_kill: 0.5,
+    recovery_seconds_per_kill: 0,
     respawn_wait_seconds_per_kill: 0,
     apply_inferred_spawn_cap: false,
     coin_expectation_model: "midpoint_of_published_range",
     drop_quantity_model: "one_per_successful_roll",
     price_model: "shop",
     recently_sold_threshold_multiplier: 3,
-    consumables: []
+    consumables: [],
+    attack_skill_names: [],
+    derive_recovery_from_regen: true
   }
 };
 EXAMPLES.compare = {
@@ -62,6 +64,7 @@ const state = {
   activeTab: "overview",
   explorer: { type: "items", search: "", itemType: "", offset: 0, limit: 24, total: 0, records: [], controller: null },
   grindMode: "leaderboard",
+  grindSkillNames: [],
   outfit: {},
   picker: null,
   pickerRequestId: 0,
@@ -576,13 +579,27 @@ function saveGrindingPreferences() {
     maximumLootClicks: $("#grind-leaderboard-max-clicks")?.value || "",
     travel: $("#grind-leaderboard-travel")?.value || "0",
     recovery: $("#grind-leaderboard-recovery")?.value || "0",
-    respawn: $("#grind-leaderboard-respawn")?.value || "0"
+    respawn: $("#grind-leaderboard-respawn")?.value || "0",
+    hideUnsurvivable: $("#grind-leaderboard-hide-unsurvivable")?.checked ?? true,
+    autoRecovery: $("#grind-auto-recovery")?.checked ?? true,
+    attackSkills: [...state.grindSkillNames],
+    version: GRINDING_PREFERENCES_VERSION
   };
   store("grinding-preferences", JSON.stringify(preferences));
 }
 
+// Version 2 changed the travel default from 0 to 0.5 seconds for packed spawns
+// and enabled the spawn cap by default.
+const GRINDING_PREFERENCES_VERSION = 2;
+
 function restoreGrindingPreferences() {
   const preferences = readGrindingPreferences();
+  if ((preferences.version || 1) < 2) {
+    // With a nonzero travel default, one-shot routes no longer hit the automatic
+    // zero-second spawn bound, so the 30-second respawn cap is on by default.
+    if (preferences.travel == null || preferences.travel === "0") preferences.travel = "0.5";
+    preferences.spawnCap = true;
+  }
   const values = [
     ["#grind-leaderboard-metric", preferences.metric, ["expected_net_value_per_hour", "expected_coins_per_hour", "faction_xp_per_hour"]],
     ["#grind-leaderboard-max-clicks", preferences.maximumLootClicks],
@@ -595,6 +612,9 @@ function restoreGrindingPreferences() {
     if (field && value != null && (!allowed || allowed.includes(value))) field.value = value;
   }
   if (typeof preferences.spawnCap === "boolean") $("#grind-leaderboard-spawn-cap").checked = preferences.spawnCap;
+  if (typeof preferences.hideUnsurvivable === "boolean") $("#grind-leaderboard-hide-unsurvivable").checked = preferences.hideUnsurvivable;
+  if (typeof preferences.autoRecovery === "boolean") $("#grind-auto-recovery").checked = preferences.autoRecovery;
+  if (Array.isArray(preferences.attackSkills)) state.grindSkillNames = preferences.attackSkills.filter(name => typeof name === "string");
   if (["leaderboard", "single", "compare"].includes(preferences.mode)) state.grindMode = preferences.mode;
 }
 
@@ -865,6 +885,7 @@ function openGrindingBreakdown(row) {
       <div class="detail-fact"><span>Spawn capacity</span><strong>${escapeHtml(spawnCapacity)}</strong></div>
       <div class="detail-fact"><span>Cap affected result</span><strong>${estimate.spawn_cap_applied ? "Yes" : "No"}</strong></div>
     </div>
+    ${killCycleMarkup(estimate)}
     <section class="grind-breakdown-section">
       <div class="breakdown-heading"><div><h3>Expected income per hour</h3><p>${escapeHtml(valuationModel)} valuation</p></div>${unknownValues ? `<span class="breakdown-warning">${unknownValues} unvalued ${unknownValues === 1 ? "item" : "items"}</span>` : ""}</div>
       <div class="table-wrap"><table class="stat-table gold-breakdown-table"><thead><tr><th>Source</th><th>Expected / hour</th><th>Unit value</th><th>Handling</th><th>Gold / hour</th></tr></thead><tbody>
@@ -1879,8 +1900,38 @@ function applyBuildStatsToScenarios() {
   const incomingPolicy = $("#enc-assume-survival").checked
     ? "Incoming damage skipped."
     : "Incoming damage derived from mob damage, level, and Armor.";
+  renderGrindSkillPicker();
   $("#scenario-build-sync").innerHTML = `<strong>Using current Build Lab:</strong> ${escapeHtml(inherited.join(", ") || "no combat values can be safely derived")}. <strong>Enter:</strong> ${escapeHtml(required.join(", ") || "no additional combat values")}. ${escapeHtml(incomingPolicy)}`;
   syncGrindFromGuided();
+}
+
+function castableGrindSkills() {
+  return (state.buildInspection?.recommended_attack_skills?.castable || []).filter(skill => !skill.costs_health);
+}
+
+function renderGrindSkillPicker() {
+  const container = $("#grind-skill-list");
+  if (!container) return;
+  const inspection = state.buildInspection;
+  if (!inspection) { container.innerHTML = '<p class="sheet-empty">Waiting for Build Lab inspection…</p>'; return; }
+  const all = inspection.recommended_attack_skills?.castable || [];
+  const castable = castableGrindSkills();
+  const healthCost = all.length - castable.length;
+  const castableNames = new Set(castable.map(skill => skill.skill_name.toLowerCase()));
+  const unavailable = state.grindSkillNames.filter(name => !castableNames.has(name.toLowerCase()));
+  const selected = new Set(state.grindSkillNames.map(name => name.toLowerCase()));
+  container.innerHTML = castable.length
+    ? `<div class="grind-skill-options">${castable.map(skill => `<label class="grind-skill-option" data-tooltip-kind="skill" data-tooltip-slug="${escapeHtml(skill.skill_slug)}"><input type="checkbox" value="${escapeHtml(skill.skill_name)}" ${selected.has(skill.skill_name.toLowerCase()) ? "checked" : ""}><span><strong>${escapeHtml(skill.skill_name)}${skill.rank == null ? "" : ` · Rank ${escapeHtml(skill.rank)}`}</strong><small>${escapeHtml(formatValue(skill.expected_damage_per_cast))} dmg/cast · every ${escapeHtml(formatValue(skill.effective_repeat_seconds))}s · ${escapeHtml(formatValue(skill.energy_cost))} Energy</small></span></label>`).join("")}</div>`
+      + `<p class="recommendation-note">Selected skills share one cast channel and the Energy you regain in combat (buff, morph, and pet ticks) plus out-of-combat regen between kills. Basic attacks keep going while you cast.${healthCost ? ` ${healthCost} Health-costing ${healthCost === 1 ? "skill is" : "skills are"} hidden because they aren't sustainable.` : ""}</p>`
+    : '<p class="sheet-empty">This build has no castable direct-damage skills; only basic attacks are counted.</p>';
+  if (unavailable.length) container.insertAdjacentHTML("beforeend", `<p class="breakdown-warning">Not castable by this build, so ignored: ${escapeHtml(unavailable.join(", "))}</p>`);
+  $$('input[type="checkbox"]', container).forEach(input => input.addEventListener("change", () => {
+    const keep = state.grindSkillNames.filter(name => !castableNames.has(name.toLowerCase()));
+    const chosen = $$('input[type="checkbox"]', container).filter(box => box.checked).map(box => box.value);
+    state.grindSkillNames = [...chosen, ...keep];
+    saveGrindingPreferences();
+    syncGrindFromGuided();
+  }));
 }
 
 function applyEncounterToGuided(value) {
@@ -1943,6 +1994,9 @@ function renderConsumableRows(consumables = []) {
 }
 
 function applyGrindToGuided(value) {
+  if (Array.isArray(value.attack_skill_names)) state.grindSkillNames = value.attack_skill_names.filter(name => typeof name === "string");
+  if (typeof value.derive_recovery_from_regen === "boolean") $("#grind-auto-recovery").checked = value.derive_recovery_from_regen;
+  renderGrindSkillPicker();
   $("#grind-profile").value = value.drop_profile_index ?? 0;
   $("#grind-travel").value = value.travel_seconds_per_kill ?? 0;
   $("#grind-recovery").value = value.recovery_seconds_per_kill ?? 0;
@@ -1968,7 +2022,9 @@ function grindFromGuided() {
       label: $(".row-label", row).value.trim() || "Consumable",
       expected_quantity_per_kill: Number($(".row-quantity", row).value) || 0,
       unit_cost: Number($(".row-cost", row).value) || 0
-    }))
+    })),
+    attack_skill_names: [...state.grindSkillNames],
+    derive_recovery_from_regen: $("#grind-auto-recovery").checked
   };
 }
 
@@ -1985,7 +2041,7 @@ function leaderboardAssumptions() {
     ...assumptions,
     encounter: {
       ...assumptions.encounter,
-      assume_player_survives: true,
+      assume_player_survives: !$("#grind-leaderboard-hide-unsurvivable").checked,
       expected_post_mitigation_mob_hit: null
     },
     drop_profile_index: 0,
@@ -2000,6 +2056,54 @@ function leaderboardAssumptions() {
   };
 }
 
+function debuffLabel(estimate) {
+  const debuffs = estimate?.unmodeled_mob_debuffs || [];
+  return debuffs.length ? `<small class="spawn-cap-label debuff-label" title="${escapeHtml(`Not modeled: ${debuffs.join(", ")}`)}">Debuffs</small>` : "";
+}
+
+function killTimeCell(estimate) {
+  const combat = estimate?.encounter?.expected_event_timeline?.elapsed_seconds;
+  const regen = estimate?.derived_recovery_seconds_per_kill || 0;
+  return `${formatValue(combat)}s${regen > 0 ? `<small class="spawn-cap-label">+${escapeHtml(formatValue(regen))}s regen</small>` : ""}`;
+}
+
+function rotationSummary(rows) {
+  const rotation = rows.find(row => row.estimate?.skill_rotation)?.estimate?.assumptions;
+  const names = (rotation?.rotation_skills || []).map(skill => skill.skill_name);
+  const ignored = rotation?.unavailable_attack_skills || [];
+  if (!names.length && !ignored.length) return '<p class="recommendation-note">Basic attacks only. Pick attack skills above to include them.</p>';
+  return `<p class="recommendation-note">${names.length ? `Casting ${escapeHtml(names.join(", "))} alongside basic attacks.` : "Basic attacks only."}${ignored.length ? ` Ignored (not castable): ${escapeHtml(ignored.join(", "))}.` : ""}</p>`;
+}
+
+function killCycleMarkup(estimate) {
+  const encounter = estimate?.encounter || {};
+  const timeline = encounter.expected_event_timeline || {};
+  const rotation = estimate?.skill_rotation;
+  const debuffs = estimate?.unmodeled_mob_debuffs || [];
+  const explicitRecovery = (estimate?.recovery_seconds_per_kill || 0) - (estimate?.derived_recovery_seconds_per_kill || 0);
+  const rows = [
+    ["Combat", `${formatValue(timeline.elapsed_seconds)}s`, `${formatValue(timeline.player_attacks)} basic attacks`],
+    ["Travel", `${formatValue(estimate?.travel_seconds_per_kill)}s`, "Per kill"],
+    ["Regen recovery", `${formatValue(estimate?.derived_recovery_seconds_per_kill)}s`, `${formatValue(estimate?.expected_health_lost_per_kill)} Health lost per kill`],
+    ["Extra recovery", `${formatValue(explicitRecovery)}s`, "Entered manually"],
+    ["Respawn wait", `${formatValue(estimate?.respawn_wait_seconds_per_kill)}s`, "Entered manually"]
+  ];
+  return `<section class="grind-breakdown-section">
+    <div class="breakdown-heading"><div><h3>Kill cycle</h3><p>${escapeHtml(formatValue(estimate?.cycle_seconds))}s per kill · ${escapeHtml(formatValue(encounter.expected_outgoing_dps))} DPS (${escapeHtml(formatValue(encounter.expected_basic_attack_dps))} basic + ${escapeHtml(formatValue(encounter.expected_skill_dps))} skills)</p></div>${debuffs.length ? `<span class="breakdown-warning">Debuffs not modeled: ${escapeHtml(debuffs.join(", "))}</span>` : ""}</div>
+    <ul class="breakdown-cost-list">${rows.map(([label, value, detail]) => `<li><span>${escapeHtml(label)} · ${escapeHtml(detail)}</span><strong>${escapeHtml(value)}</strong></li>`).join("")}</ul>
+    ${rotation ? `<div class="table-wrap"><table class="stat-table"><thead><tr><th>Skill</th><th>Casts / kill</th><th>DPS</th><th>Energy / s</th></tr></thead><tbody>${rotation.skills.map(skill => `<tr><th>${escapeHtml(skill.skill_name)}</th><td>${escapeHtml(formatValue(skill.casts_per_kill))}</td><td>${escapeHtml(formatValue(skill.expected_dps))}</td><td>${escapeHtml(formatValue(skill.energy_per_second))}</td></tr>`).join("")}</tbody></table></div>
+    <p class="breakdown-note">${rotation.energy_limited ? `Energy-limited: ${escapeHtml(formatValue(rotation.energy_budget_per_combat_second))} Energy per combat second is available (in-combat ticks plus regen between kills), so skills can't be cast at full speed.` : `Not Energy-limited: ${escapeHtml(formatValue(rotation.energy_budget_per_combat_second))} Energy per combat second available.`} Cast channel ${escapeHtml(formatValue(rotation.cast_channel_utilization * 100))}% busy.</p>` : ""}
+  </section>`;
+}
+
+function renderGrindingEstimate(container, data, title) {
+  renderResult(container, data, title);
+  const estimate = data?.grinding;
+  if (!estimate) return;
+  const header = $(".result-metrics", container) || $(".result-header", container);
+  header?.insertAdjacentHTML("afterend", killCycleMarkup(estimate));
+}
+
 function renderGrindingLeaderboard(container, data) {
   const leaderboard = data.leaderboard;
   const rows = leaderboard?.rows || [];
@@ -2012,15 +2116,15 @@ function renderGrindingLeaderboard(container, data) {
   })[metric] || humanize(metric);
   const scopeLabel = faction ? `${faction} · ${metricLabel}` : metricLabel;
   const heading = faction ? `Top ${faction} grinding targets` : "Top grinding targets";
-  const noRowsReason = `Of ${formatValue(leaderboard?.evaluated_mob_count || 0)} candidate mobs, ${formatValue(leaderboard?.excluded_resource_mob_count || 0)} resource targets, ${formatValue(leaderboard?.excluded_boss_candidate_count || 0)} boss candidates, and ${formatValue(leaderboard?.excluded_daily_dungeon_mob_count || 0)} daily-dungeon mobs were excluded; ${formatValue(leaderboard?.failed_route_count || 0)} routes failed estimation, ${formatValue(leaderboard?.unrankable_route_count || 0)} lacked the selected metric, and ${formatValue(leaderboard?.click_filtered_route_count || 0)} exceeded the loot-click limit.`;
+  const noRowsReason = `Of ${formatValue(leaderboard?.evaluated_mob_count || 0)} candidate mobs, ${formatValue(leaderboard?.excluded_resource_mob_count || 0)} resource targets, ${formatValue(leaderboard?.excluded_boss_candidate_count || 0)} boss candidates, and ${formatValue(leaderboard?.excluded_daily_dungeon_mob_count || 0)} daily-dungeon mobs were excluded; ${formatValue(leaderboard?.failed_route_count || 0)} routes failed estimation, ${formatValue(leaderboard?.unrankable_route_count || 0)} lacked the selected metric, and ${formatValue(leaderboard?.click_filtered_route_count || 0)} exceeded the loot-click limit.${leaderboard?.unsurvivable_mob_count ? ` ${formatValue(leaderboard.unsurvivable_mob_count)} mobs were hidden because this build is expected to lose to them.` : ""}`;
   container.innerHTML = `<div class="leaderboard-result">
-    <div class="result-header"><div><p class="eyebrow">${escapeHtml(scopeLabel)} ranking</p><h2>${escapeHtml(heading)}</h2><p>${formatValue(leaderboard?.ranked_mob_count || 0)} rankable of ${formatValue(leaderboard?.evaluated_mob_count || 0)} ${faction ? `${escapeHtml(faction)} ` : ""}mobs · showing ${formatValue(rows.length)} · ${formatValue(leaderboard?.excluded_resource_mob_count || 0)} resources, ${formatValue(leaderboard?.excluded_boss_candidate_count || 0)} boss candidates, and ${formatValue(leaderboard?.excluded_daily_dungeon_mob_count || 0)} daily-dungeon mobs excluded</p></div></div>
-    ${rows.length ? `<div class="table-wrap"><table class="stat-table grinding-table"><thead><tr><th>#</th><th>Mob</th><th>Level</th><th>Best location</th><th><button type="button" data-rank-metric="expected_net_value_per_hour">Gold/h</button></th><th><button type="button" data-rank-metric="expected_coins_per_hour">Pure coins/h</button></th><th>Faction</th><th>XP/kill</th><th><button type="button" data-rank-metric="faction_xp_per_hour">Faction XP/h</button></th><th>Kills/h</th><th>Loot clicks/h</th></tr></thead><tbody>${rows.map(row => {
+    <div class="result-header"><div><p class="eyebrow">${escapeHtml(scopeLabel)} ranking</p><h2>${escapeHtml(heading)}</h2><p>${formatValue(leaderboard?.ranked_mob_count || 0)} rankable of ${formatValue(leaderboard?.evaluated_mob_count || 0)} ${faction ? `${escapeHtml(faction)} ` : ""}mobs · showing ${formatValue(rows.length)} · ${formatValue(leaderboard?.excluded_resource_mob_count || 0)} resources, ${formatValue(leaderboard?.excluded_boss_candidate_count || 0)} boss candidates, and ${formatValue(leaderboard?.excluded_daily_dungeon_mob_count || 0)} daily-dungeon mobs excluded${leaderboard?.unsurvivable_mob_count ? ` · ${formatValue(leaderboard.unsurvivable_mob_count)} mobs you'd lose to hidden` : ""}</p>${rotationSummary(rows)}</div></div>
+    ${rows.length ? `<div class="table-wrap"><table class="stat-table grinding-table"><thead><tr><th>#</th><th>Mob</th><th>Level</th><th>Best location</th><th><button type="button" data-rank-metric="expected_net_value_per_hour">Gold/h</button></th><th><button type="button" data-rank-metric="expected_coins_per_hour">Pure coins/h</button></th><th>Faction</th><th>XP/kill</th><th><button type="button" data-rank-metric="faction_xp_per_hour">Faction XP/h</button></th><th>Kill time</th><th>Kills/h</th><th>Loot clicks/h</th></tr></thead><tbody>${rows.map(row => {
       const estimate = row.estimate || {};
       const goldPerHour = row.known_gold_per_hour;
-      return `<tr><td><strong>${formatValue(row.rank)}</strong></td><th><button type="button" class="table-link" data-grind-row="${escapeHtml(row.rank - 1)}">${escapeHtml(row.mob_name)}</button></th><td>${formatValue(row.mob_level)}</td><td>${escapeHtml(estimate.zone || estimate.profile_summary || "—")}</td><td class="money-cell">${formatValue(goldPerHour)}</td><td class="money-cell">${formatValue(estimate.coins?.expected_per_hour)}</td><td>${escapeHtml(estimate.mob_faction_label || "—")}</td><td>${formatValue(estimate.faction_xp_per_kill)}</td><td>${formatValue(estimate.expected_faction_xp_per_hour)}</td><td>${formatValue(estimate.kills_per_hour)}${estimate.spawn_cap_applied ? '<small class="spawn-cap-label">Spawn-capped</small>' : ""}</td><td>${formatValue(estimate.expected_loot_clicks_per_hour)}</td></tr>`;
+      return `<tr><td><strong>${formatValue(row.rank)}</strong></td><th><button type="button" class="table-link" data-grind-row="${escapeHtml(row.rank - 1)}">${escapeHtml(row.mob_name)}</button>${debuffLabel(estimate)}</th><td>${formatValue(row.mob_level)}</td><td>${escapeHtml(estimate.zone || estimate.profile_summary || "—")}</td><td class="money-cell">${formatValue(goldPerHour)}</td><td class="money-cell">${formatValue(estimate.coins?.expected_per_hour)}</td><td>${escapeHtml(estimate.mob_faction_label || "—")}</td><td>${formatValue(estimate.faction_xp_per_kill)}</td><td>${formatValue(estimate.expected_faction_xp_per_hour)}</td><td>${killTimeCell(estimate)}</td><td>${formatValue(estimate.kills_per_hour)}${estimate.spawn_cap_applied ? '<small class="spawn-cap-label">Spawn-capped</small>' : ""}</td><td>${formatValue(estimate.expected_loot_clicks_per_hour)}</td></tr>`;
     }).join("")}</tbody></table></div>` : `<div class="result-error"><h2>No rankable mobs</h2><p>${escapeHtml(noRowsReason)}</p></div>`}
-    <section class="result-section"><h3>MVP model</h3><ul class="note-list"><li>${faction ? `Only mobs belonging to ${escapeHtml(faction)} are evaluated.` : "No faction filter is applied."} Each mob's drop profiles are evaluated; only its highest-ranked route is shown.</li><li>An opening one-shot resets the attack interval immediately. With zero route overhead, its finite rate is published map spawns × 120 kills/hour.</li><li>Each successful independent roll means one item and one loot click.</li><li>The spawn cap is optional for positive-duration routes and automatic for a zero-second one-shot cycle.</li><li>Mining, unlocking, and wood-cutting targets are excluded. Boss candidates and Crablands/Pirate Shores daily-dungeon mobs are also excluded because they are not sustainable farming targets.</li><li>Gold/hour combines published coins with known shop-valued item drops; unknown shop values contribute zero. Pure coin drops/hour uses only the midpoint of the published solo coin range and excludes item loot.</li></ul></section>
+    <section class="result-section"><h3>MVP model</h3><ul class="note-list"><li>${faction ? `Only mobs belonging to ${escapeHtml(faction)} are evaluated.` : "No faction filter is applied."} Each mob's drop profiles are evaluated; only its highest-ranked route is shown.</li><li>Kill time uses basic attacks plus the selected attack skills. Skill casts are limited by cooldowns, one shared cast channel, and the Energy regained per kill cycle. Mobs marked “Debuffs” have debuffs that are not modeled yet.</li><li>An opening one-shot resets the attack interval immediately. With zero route overhead, its finite rate is published map spawns × 120 kills/hour.</li><li>Each successful independent roll means one item and one loot click.</li><li>The spawn cap is optional for positive-duration routes and automatic for a zero-second one-shot cycle.</li><li>Mining, unlocking, and wood-cutting targets are excluded. Boss candidates and Crablands/Pirate Shores daily-dungeon mobs are also excluded because they are not sustainable farming targets.</li><li>Gold/hour combines published coins with known shop-valued item drops; unknown shop values contribute zero. Pure coin drops/hour uses only the midpoint of the published solo coin range and excludes item loot.</li></ul></section>
     <details class="raw-result"><summary>View raw leaderboard JSON</summary><pre>${escapeHtml(pretty(data))}</pre></details>
   </div>`;
   $$('[data-grind-row]', container).forEach(button => button.addEventListener("click", () => openGrindingBreakdown(rows[Number(button.dataset.grindRow)])));
@@ -2943,7 +3047,8 @@ async function initEditors() {
   ["#enc-order", "#enc-assume-survival", "#enc-hit", "#enc-speed", "#enc-crit", "#enc-dodge", "#enc-health", "#enc-mob-hit", "#enc-energy", "#enc-energy-rate"].forEach(selector => $(selector).addEventListener("input", syncGrindFromGuided));
   $("#enc-assume-survival").addEventListener("input", applyBuildStatsToScenarios);
   ["#grind-profile", "#grind-travel", "#grind-recovery", "#grind-respawn", "#grind-price", "#grind-threshold"].forEach(selector => $(selector).addEventListener("input", syncGrindFromGuided));
-  ["#grind-leaderboard-metric", "#grind-leaderboard-faction", "#grind-leaderboard-spawn-cap", "#grind-leaderboard-max-clicks", "#grind-leaderboard-travel", "#grind-leaderboard-recovery", "#grind-leaderboard-respawn"].forEach(selector => $(selector).addEventListener("input", saveGrindingPreferences));
+  ["#grind-leaderboard-metric", "#grind-leaderboard-faction", "#grind-leaderboard-spawn-cap", "#grind-leaderboard-max-clicks", "#grind-leaderboard-travel", "#grind-leaderboard-recovery", "#grind-leaderboard-respawn", "#grind-leaderboard-hide-unsurvivable"].forEach(selector => $(selector).addEventListener("input", saveGrindingPreferences));
+  $("#grind-auto-recovery").addEventListener("input", () => { saveGrindingPreferences(); syncGrindFromGuided(); });
 
   $("#add-consumable").addEventListener("click", () => { const grind = grindFromGuided(); grind.consumables.push({ label: "", expected_quantity_per_kill: 0, unit_cost: 0 }); renderConsumableRows(grind.consumables); });
   $("#download-build").addEventListener("click", () => {
@@ -3033,7 +3138,8 @@ async function initEditors() {
       const faction = $("#grind-leaderboard-faction").value;
       saveGrindingPreferences();
       if (rankingMetric === "faction_xp_per_hour" && !faction) { result.innerHTML = errorMarkup("Choose the faction you are grinding before ranking by faction XP.", "Faction required"); return; }
-      const missing = missingScenarioInputs().filter(label => !["displayed Dodge", "maximum Health"].includes(label));
+      const hideUnsurvivable = $("#grind-leaderboard-hide-unsurvivable").checked;
+      const missing = missingScenarioInputs().filter(label => hideUnsurvivable || !["displayed Dodge", "maximum Health"].includes(label));
       if (missing.length) { result.innerHTML = errorMarkup(`Enter ${missing.join(", ")} from the in-game panel or resolve it in Build Lab.`, "Combat assumptions required"); return; }
       runPost({
         button,
@@ -3064,7 +3170,7 @@ async function initEditors() {
     const missing = missingScenarioInputs();
     if (missing.length) { result.innerHTML = errorMarkup(`Enter ${missing.join(", ")} from the in-game panel or resolve it in Build Lab.`, "Combat assumptions required"); return; }
     syncGrindFromGuided();
-    runPost({ button, result, path: `/api/grind/${encodeURIComponent(mob)}`, body: () => ({ build: buildFromGuided(), assumptions: grindFromGuided() }), loading: "Calculating hourly yield…", title: "Grinding estimate" });
+    runPost({ button, result, path: `/api/grind/${encodeURIComponent(mob)}`, body: () => ({ build: buildFromGuided(), assumptions: grindFromGuided() }), loading: "Calculating hourly yield…", title: "Grinding estimate", renderer: renderGrindingEstimate });
   });
 }
 

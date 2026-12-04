@@ -190,19 +190,25 @@
               <div class="field"><label for="enc-energy-rate">Net energy cost / second</label><input id="enc-energy-rate" type="number" step="any" placeholder="0"></div>
             </div>
           </details>
+          <section class="collection-editor grind-rotation" aria-labelledby="grind-rotation-heading">
+            <div class="collection-heading"><div><h3 id="grind-rotation-heading">Attack skills while grinding</h3><p>Cast alongside basic attacks, limited by cast time, cooldown, and Energy</p></div></div>
+            <div id="grind-skill-list" class="grind-skill-list" aria-live="polite"><p class="sheet-empty">Waiting for Build Lab inspection…</p></div>
+            <label class="assumption-toggle" for="grind-auto-recovery"><input id="grind-auto-recovery" type="checkbox" checked><span><strong>Wait for natural regen</strong><small>Adds the time out-of-combat Health regen needs to replace the Health lost each kill; regen during travel and respawn waits counts toward it.</small></span></label>
+          </section>
           <div id="grind-leaderboard-fields">
             <div class="card-heading"><div><h2>Top 50 mobs by faction</h2><p>Rank by total known gold, pure coin drops, or faction XP</p></div></div>
             <div class="guided-grid two-columns scenario-controls">
               <div class="field"><label for="grind-leaderboard-metric">Order by</label><select id="grind-leaderboard-metric"><option value="expected_net_value_per_hour">Gold per hour</option><option value="expected_coins_per_hour">Pure coin drops per hour</option><option value="faction_xp_per_hour">Faction XP per hour</option></select></div>
               <div class="field"><label for="grind-leaderboard-faction">Faction</label><select id="grind-leaderboard-faction"><option value="">All factions (gold or coin ranking)</option></select></div>
               <div class="field"><label>Item valuation</label><div class="locked-field">Shop value only</div></div>
-              <label class="assumption-toggle" for="grind-leaderboard-spawn-cap"><input id="grind-leaderboard-spawn-cap" type="checkbox"><span><strong>Apply spawn cap</strong><small>Limits</small> positive-duration routes to published map spawns × 120 kills/hour; zero-second one-shots use this bound automatically.</small></span></label>
+              <label class="assumption-toggle" for="grind-leaderboard-spawn-cap"><input id="grind-leaderboard-spawn-cap" type="checkbox" checked><span><strong>Apply spawn cap</strong><small>Limits positive-duration routes to published map spawns × 120 kills/hour; zero-second one-shots use this bound automatically.</small></span></label>
               <div class="field"><label for="grind-leaderboard-max-clicks">Maximum loot clicks / hour</label><input id="grind-leaderboard-max-clicks" type="number" min="0" step="any" placeholder="No limit"></div>
-              <div class="field"><label for="grind-leaderboard-travel">Travel / kill (seconds)</label><input id="grind-leaderboard-travel" type="number" min="0" step="any" value="0"></div>
-              <div class="field"><label for="grind-leaderboard-recovery">Recovery / kill (seconds)</label><input id="grind-leaderboard-recovery" type="number" min="0" step="any" value="0"></div>
+              <label class="assumption-toggle" for="grind-leaderboard-hide-unsurvivable"><input id="grind-leaderboard-hide-unsurvivable" type="checkbox" checked><span><strong>Hide mobs I can't survive</strong><small>Uses mob damage, your Armor, Dodge, and Health; unchecked assumes you always survive.</small></span></label>
+              <div class="field"><label for="grind-leaderboard-travel">Travel / kill (seconds)</label><input id="grind-leaderboard-travel" type="number" min="0" step="any" value="0.5"></div>
+              <div class="field"><label for="grind-leaderboard-recovery">Extra recovery / kill (seconds)</label><input id="grind-leaderboard-recovery" type="number" min="0" step="any" value="0"></div>
               <div class="field"><label for="grind-leaderboard-respawn">Effective respawn wait / kill (seconds)</label><input id="grind-leaderboard-respawn" type="number" min="0" step="any" value="0"></div>
             </div>
-            <div class="scenario-build-sync"><strong>MVP assumptions:</strong> the player always survives, each successful roll drops one item requiring one loot click, and no consumables are spent. Opening one-shots reset attack timing and, with zero route overhead, use published map spawns × 120 kills/hour. Resource targets, boss candidates, and Crablands/Pirate Shores daily-dungeon mobs are excluded. Gold/hour is the known coin-plus-item subtotal; pure coin drops/hour ignores items and uses only published solo coin ranges. Unknown values remain unrankable or contribute zero as appropriate.</div>
+            <div class="scenario-build-sync"><strong>Model:</strong> basic attacks plus your selected attack skills; survival and regen recovery follow the toggles above. Mob debuffs are flagged but not modeled. Each successful roll drops one item requiring one loot click, and no consumables are spent. Opening one-shots reset attack timing and, with zero route overhead, use published map spawns × 120 kills/hour. Resource targets, boss candidates, and Crablands/Pirate Shores daily-dungeon mobs are excluded. Gold/hour is the known coin-plus-item subtotal; pure coin drops/hour ignores items and uses only published solo coin ranges. Unknown values remain unrankable or contribute zero as appropriate.</div>
           </div>
           <div id="grind-single-fields" hidden>
             <div class="card-heading"><div><h2>Farming route</h2><p>Uses the combat assumptions above</p></div><button class="text-button" type="button" data-reset="grind">Reset</button></div>
@@ -210,7 +216,7 @@
             <div class="guided-grid two-columns scenario-controls">
               <div class="field"><label for="grind-profile">Drop profile index</label><input id="grind-profile" type="number" min="0" step="1"></div>
               <div class="field"><label for="grind-travel">Travel / kill (seconds)</label><input id="grind-travel" type="number" min="0" step="any"></div>
-              <div class="field"><label for="grind-recovery">Recovery / kill (seconds)</label><input id="grind-recovery" type="number" min="0" step="any"></div>
+              <div class="field"><label for="grind-recovery">Extra recovery / kill (seconds)</label><input id="grind-recovery" type="number" min="0" step="any"></div>
               <div class="field"><label for="grind-respawn">Respawn wait / kill (seconds)</label><input id="grind-respawn" type="number" min="0" step="any"></div>
               <div class="field"><label for="grind-price">Item valuation</label><select id="grind-price"><option value="shop">Shop value</option><option value="shop_or_recently_sold">Shop or recently sold</option></select></div>
               <div class="field"><label for="grind-threshold">Recently sold threshold (× shop)</label><input id="grind-threshold" type="number" min="1" step="any" value="3"></div>

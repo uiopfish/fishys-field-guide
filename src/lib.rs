@@ -6,6 +6,7 @@ pub mod fishing;
 pub mod grinding;
 pub mod mechanics;
 pub mod mobs;
+pub mod rotation;
 pub mod web;
 
 #[cfg(not(target_arch = "wasm32"))]

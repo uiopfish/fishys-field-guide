@@ -204,6 +204,15 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
   await expect(page.locator("#grind-result .eyebrow")).toContainText("Pure coin drops/hour ranking");
   await expect(page.locator('#grind-result [data-rank-metric="expected_coins_per_hour"]')).toBeVisible();
   await expect(page.locator("#grind-result .result-header")).toContainText("61 daily-dungeon mobs excluded");
+  await expect(page.locator("#grind-skill-list")).not.toContainText("Waiting for Build Lab");
+  await expect(page.locator("#grind-auto-recovery")).toBeChecked();
+  await expect(page.locator("#grind-leaderboard-hide-unsurvivable")).toBeChecked();
+  await expect(page.locator("#grind-leaderboard-spawn-cap")).toBeChecked();
+  await expect(page.locator("#grind-leaderboard-travel")).toHaveValue("0.5");
+  await expect(page.locator("#grind-result .grinding-table th", { hasText: "Kill time" })).toBeVisible();
+  await page.locator("#grind-result [data-grind-row]").first().click();
+  await expect(page.locator("#detail-content")).toContainText("Kill cycle");
+  await page.locator("[data-close-dialog]").click();
 
   expect(apiRequests).toEqual([]);
   expect(consoleErrors).toEqual([]);

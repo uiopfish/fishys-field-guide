@@ -490,6 +490,15 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .assumption-toggle span, .assumption-toggle strong, .assumption-toggle small { display: block; }
 .assumption-toggle strong { color: var(--text); font-size: 11px; }
 .assumption-toggle small { margin-top: 2px; color: var(--faint); font-size: 9px; }
+.grind-rotation .assumption-toggle { margin-top: 10px; }
+.grind-skill-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.grind-skill-option { display: flex; align-items: center; gap: 10px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px; background: rgba(var(--mauve-rgb), .04); cursor: pointer; }
+.grind-skill-option:has(input:checked) { border-color: var(--gold); }
+.grind-skill-option input { flex: 0 0 auto; width: 17px; min-height: 17px; margin: 0; accent-color: var(--gold); }
+.grind-skill-option span, .grind-skill-option strong, .grind-skill-option small { display: block; }
+.grind-skill-option strong { color: var(--text); font-size: 11px; }
+.grind-skill-option small { margin-top: 2px; color: var(--faint); font-size: 9px; }
+.debuff-label { color: var(--faint); cursor: help; }
 .form-actions { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-top: 16px; }
 .json-validity { color: var(--muted); font-size: 11px; }
 .json-validity.invalid { color: var(--red); }

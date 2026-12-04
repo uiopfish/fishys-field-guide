@@ -24,8 +24,8 @@ use crate::db::{Item, ItemSet, Skill};
 
 use crate::fishing::{self, FishingData, FishingLoadout, GearSlot};
 use crate::grinding::{
-    GrindingAssumptions, GrindingComparison, GrindingRankingMetric, PriceModel, compare_grinding,
-    estimate_grinding, grinding_leaderboard_for_faction,
+    GrindingAssumptions, GrindingComparison, GrindingRankingMetric, PriceModel,
+    apply_build_to_grinding, compare_grinding, estimate_grinding, grinding_leaderboard_for_faction,
 };
 use crate::mobs::Mob;
 
@@ -1009,10 +1009,7 @@ fn grind_api(data: &WebData, mob_slug: &str, body: &[u8]) -> Response {
             json!({ "error": "build validation failed", "build": inspection }),
         );
     }
-    request
-        .assumptions
-        .encounter
-        .apply_build_defense(inspection.level, inspection.confirmed_derived_stats.armor);
+    apply_build_to_grinding(&mut request.assumptions, &inspection);
     match estimate_grinding(mob, &data.items, request.assumptions) {
         Ok(estimate) => Response::json(200, json!({ "build": inspection, "grinding": estimate })),
         Err(error) => Response::json_error(422, &error),
@@ -1031,10 +1028,7 @@ fn grind_leaderboard_api(data: &WebData, body: &[u8]) -> Response {
             json!({ "error": "build validation failed", "build": inspection }),
         );
     }
-    request
-        .assumptions
-        .encounter
-        .apply_build_defense(inspection.level, inspection.confirmed_derived_stats.armor);
+    apply_build_to_grinding(&mut request.assumptions, &inspection);
     let limit = request.limit.min(50);
     let requested_faction = request
         .faction
@@ -1085,10 +1079,7 @@ fn grind_compare_api(data: &WebData, body: &[u8]) -> Response {
         );
     }
     for target in &mut request.comparison.targets {
-        target
-            .assumptions
-            .encounter
-            .apply_build_defense(inspection.level, inspection.confirmed_derived_stats.armor);
+        apply_build_to_grinding(&mut target.assumptions, &inspection);
     }
     match compare_grinding(&data.mobs, &data.items, request.comparison) {
         Ok(comparison) => Response::json(
