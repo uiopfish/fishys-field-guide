@@ -1901,7 +1901,11 @@ function applyBuildStatsToScenarios() {
     ? "Incoming damage skipped."
     : "Incoming damage derived from mob damage, level, and Armor.";
   renderGrindSkillPicker();
-  $("#scenario-build-sync").innerHTML = `<strong>Using current Build Lab:</strong> ${escapeHtml(inherited.join(", ") || "no combat values can be safely derived")}. <strong>Enter:</strong> ${escapeHtml(required.join(", ") || "no additional combat values")}. ${escapeHtml(incomingPolicy)}`;
+  const buildErrors = (inspection.issues || []).filter(issue => issue.kind === "error");
+  const errorList = buildErrors.length
+    ? `<div class="compare-errors" role="alert"><strong>Build Lab has ${buildErrors.length} validation ${buildErrors.length === 1 ? "error" : "errors"}, so no combat stats can be used until ${buildErrors.length === 1 ? "it is" : "they are"} fixed:</strong><ul class="note-list">${buildErrors.map(issue => `<li>${issue.source_slug ? `<strong>${escapeHtml(humanize(issue.source_slug))}:</strong> ` : ""}${escapeHtml(issue.message)}</li>`).join("")}</ul></div>`
+    : "";
+  $("#scenario-build-sync").innerHTML = `${errorList}<strong>Using current Build Lab:</strong> ${escapeHtml(inherited.join(", ") || "no combat values can be safely derived")}. <strong>Enter:</strong> ${escapeHtml(required.join(", ") || "no additional combat values")}. ${escapeHtml(incomingPolicy)}`;
   syncGrindFromGuided();
 }
 
