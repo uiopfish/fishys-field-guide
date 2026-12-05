@@ -18,7 +18,7 @@ pub fn build_web_bundle() -> Result<()> {
     let items: Vec<Item> = load_json("data/items.json")?;
     let item_sets: Vec<ItemSet> = load_json("data/item-sets.json")?;
     let skills: Vec<Skill> = load_skills()?;
-    let mobs: Vec<Mob> = load_json("data/mobs.json")?;
+    let mobs: Vec<Mob> = crate::mobs::load_mobs_with_seasonal_data()?;
     let fishing: FishingData = load_json(FISHING_DATA_PATH)?;
 
     let bundle = WebBundle {

@@ -210,6 +210,7 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
   await expect(page.locator("#grind-auto-recovery")).toBeChecked();
   await expect(page.locator("#grind-leaderboard-hide-unsurvivable")).toBeChecked();
   await expect(page.locator("#grind-leaderboard-spawn-cap")).toBeChecked();
+  await expect(page.locator("#grind-leaderboard-seasonal")).toBeChecked();
   await expect(page.locator("#grind-leaderboard-travel")).toHaveValue("0.5");
   await expect(page.locator("#grind-result .grinding-table th", { hasText: "Kill time" })).toBeVisible();
   await page.locator("#grind-result [data-grind-row]").first().click();

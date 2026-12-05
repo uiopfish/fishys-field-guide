@@ -118,7 +118,7 @@ impl WebData {
         let items: Vec<Item> = load_json("data/items.json")?;
         let item_sets = load_json("data/item-sets.json")?;
         let skills = load_skills()?;
-        let mobs = load_json("data/mobs.json")?;
+        let mobs = crate::mobs::load_mobs_with_seasonal_data()?;
         let fishing = load_json(FISHING_DATA_PATH)?;
         Self::new(items, item_sets, skills, mobs)
             .with_fishing(fishing)
@@ -891,6 +891,12 @@ struct LeaderboardRequest {
     maximum_loot_clicks_per_hour: Option<f64>,
     #[serde(default)]
     faction: Option<String>,
+    #[serde(default = "default_true")]
+    include_seasonal_mobs: bool,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 fn parse_body<T: serde::de::DeserializeOwned>(body: &[u8]) -> Result<T, Response> {
@@ -1057,6 +1063,7 @@ fn grind_leaderboard_api(data: &WebData, body: &[u8]) -> Response {
         limit,
         request.maximum_loot_clicks_per_hour,
         faction,
+        request.include_seasonal_mobs,
     ) {
         Ok(leaderboard) => Response::json(
             200,

@@ -386,6 +386,8 @@ mod tests {
             locations: Vec::new(),
             drop_profiles: Vec::new(),
             boss_candidate: false,
+            season: None,
+            seasonal_stats_verified: false,
         }
     }
 

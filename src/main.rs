@@ -146,8 +146,7 @@ fn run_grind_comparison(build_path: &str, comparison_path: &str) -> Result<()> {
     let item_sets: Vec<ItemSet> = serde_json::from_slice(&fs::read("data/item-sets.json")?)
         .context("Could not load data/item-sets.json")?;
     let skills = load_skills()?;
-    let mobs: Vec<mobs::Mob> = serde_json::from_slice(&fs::read("data/mobs.json")?)
-        .context("Could not load data/mobs.json")?;
+    let mobs: Vec<mobs::Mob> = mobs::load_mobs_with_seasonal_data()?;
     let build_inspection = character::inspect_build(&build, &items, &item_sets, &skills);
     if !build_inspection.is_valid() {
         println!("{}", serde_json::to_string_pretty(&build_inspection)?);
@@ -181,8 +180,7 @@ fn run_grind(build_path: &str, mob_slug: &str, assumptions_path: &str) -> Result
     let item_sets: Vec<ItemSet> = serde_json::from_slice(&fs::read("data/item-sets.json")?)
         .context("Could not load data/item-sets.json")?;
     let skills = load_skills()?;
-    let mob_records: Vec<mobs::Mob> = serde_json::from_slice(&fs::read("data/mobs.json")?)
-        .context("Could not load data/mobs.json")?;
+    let mob_records: Vec<mobs::Mob> = mobs::load_mobs_with_seasonal_data()?;
     let mob = mob_records
         .iter()
         .find(|mob| mob.slug == mob_slug)

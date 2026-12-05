@@ -325,6 +325,8 @@ pub struct GrindingLeaderboardRow {
     pub mob_slug: String,
     pub mob_name: String,
     pub mob_level: Option<u64>,
+    /// Season name for event mobs; `None` for regular mobs.
+    pub season: Option<String>,
     pub ranking_value: f64,
     pub known_gold_per_hour: Option<f64>,
     pub estimate: GrindingEstimate,
@@ -342,6 +344,11 @@ pub struct GrindingLeaderboardResult {
     pub excluded_resource_mob_count: usize,
     pub excluded_boss_candidate_count: usize,
     pub excluded_daily_dungeon_mob_count: usize,
+    /// Seasonal mobs left out because seasonal mobs were not requested.
+    pub excluded_seasonal_mob_count: usize,
+    /// Seasonal mobs left out because no vetted in-season stats exist; their
+    /// scraped stats may be the inflated out-of-season values.
+    pub excluded_unverified_seasonal_mob_count: usize,
     pub evaluated_route_count: usize,
     pub failed_route_count: usize,
     pub unrankable_route_count: usize,
@@ -476,9 +483,11 @@ pub fn grinding_leaderboard(
         limit,
         maximum_loot_clicks_per_hour,
         None,
+        true,
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn grinding_leaderboard_for_faction(
     mobs: &[Mob],
     items: &[Item],
@@ -487,6 +496,7 @@ pub fn grinding_leaderboard_for_faction(
     limit: usize,
     maximum_loot_clicks_per_hour: Option<f64>,
     faction_filter: Option<&str>,
+    include_seasonal_mobs: bool,
 ) -> Result<GrindingLeaderboardResult, String> {
     if limit == 0 {
         return Err("grinding leaderboard limit must be greater than zero".into());
@@ -518,6 +528,8 @@ pub fn grinding_leaderboard_for_faction(
     let mut excluded_daily_dungeon_mob_count = 0usize;
     let mut click_filtered_route_count = 0usize;
     let mut unsurvivable_mob_count = 0usize;
+    let mut excluded_seasonal_mob_count = 0usize;
+    let mut excluded_unverified_seasonal_mob_count = 0usize;
 
     for mob in mobs {
         if !faction_matches(mob) {
@@ -534,6 +546,16 @@ pub fn grinding_leaderboard_for_faction(
         if is_daily_dungeon_target(mob) {
             excluded_daily_dungeon_mob_count += 1;
             continue;
+        }
+        if mob.season.is_some() {
+            if !include_seasonal_mobs {
+                excluded_seasonal_mob_count += 1;
+                continue;
+            }
+            if !mob.seasonal_stats_verified {
+                excluded_unverified_seasonal_mob_count += 1;
+                continue;
+            }
         }
 
         let mut best: Option<(f64, GrindingEstimate)> = None;
@@ -589,6 +611,7 @@ pub fn grinding_leaderboard_for_faction(
                 mob_slug: mob.slug.clone(),
                 mob_name: mob.name.clone(),
                 mob_level: mob.level,
+                season: mob.season.clone(),
                 ranking_value: value,
                 known_gold_per_hour: known_gold_per_hour(&estimate),
                 estimate,
@@ -637,6 +660,16 @@ pub fn grinding_leaderboard_for_faction(
         4,
         "known_gold_per_hour is an MVP subtotal of known expected coin and drop value per hour minus consumable cost per hour; unknown drop values contribute zero. ExpectedNetValuePerHour leaderboard ranking uses this subtotal without changing the detailed estimate's strict null propagation.".into(),
     );
+    if excluded_seasonal_mob_count > 0 {
+        notes.push(format!(
+            "Excluded {excluded_seasonal_mob_count} seasonal event mobs because seasonal mobs were not requested."
+        ));
+    }
+    if excluded_unverified_seasonal_mob_count > 0 {
+        notes.push(format!(
+            "Excluded {excluded_unverified_seasonal_mob_count} seasonal event mobs without vetted in-season stats; out of season the game inflates them to be unkillable."
+        ));
+    }
     if unsurvivable_mob_count > 0 {
         notes.push(format!(
             "Excluded {unsurvivable_mob_count} mobs this build is expected to lose to from full Health."
@@ -665,6 +698,8 @@ pub fn grinding_leaderboard_for_faction(
         excluded_resource_mob_count,
         excluded_boss_candidate_count,
         excluded_daily_dungeon_mob_count,
+        excluded_seasonal_mob_count,
+        excluded_unverified_seasonal_mob_count,
         evaluated_route_count,
         failed_route_count,
         unrankable_route_count,
@@ -1213,6 +1248,8 @@ mod tests {
                 notice: None,
             }],
             boss_candidate: false,
+            season: None,
+            seasonal_stats_verified: false,
         };
         let item = Item {
             name: "Loot".into(),
@@ -1424,6 +1461,7 @@ mod tests {
             50,
             None,
             Some("rangers"),
+            true,
         )
         .unwrap();
 
@@ -1807,6 +1845,53 @@ mod tests {
         assert!(result.rows.is_empty());
         assert_eq!(result.unsurvivable_mob_count, 1);
         assert_eq!(result.failed_route_count, 0);
+    }
+
+    #[test]
+    fn seasonal_mobs_follow_the_toggle_and_need_verified_stats() {
+        let (regular, items) = fixture();
+        let mut verified = regular.clone();
+        verified.slug = "verified".into();
+        verified.season = Some("Christmas".into());
+        verified.seasonal_stats_verified = true;
+        let mut unverified = verified.clone();
+        unverified.slug = "unverified".into();
+        unverified.seasonal_stats_verified = false;
+        let mobs = [regular, verified, unverified];
+        let run = |include| {
+            grinding_leaderboard_for_faction(
+                &mobs,
+                &items,
+                assumptions(),
+                GrindingRankingMetric::ExpectedCoinsPerHour,
+                10,
+                None,
+                None,
+                include,
+            )
+            .unwrap()
+        };
+
+        let included = run(true);
+        let slugs: Vec<_> = included
+            .rows
+            .iter()
+            .map(|row| row.mob_slug.as_str())
+            .collect();
+        assert_eq!(slugs.len(), 2);
+        assert!(slugs.contains(&"verified") && slugs.contains(&"mob"));
+        assert_eq!(included.excluded_unverified_seasonal_mob_count, 1);
+        assert_eq!(included.excluded_seasonal_mob_count, 0);
+        let seasonal_row = included
+            .rows
+            .iter()
+            .find(|row| row.mob_slug == "verified")
+            .unwrap();
+        assert_eq!(seasonal_row.season.as_deref(), Some("Christmas"));
+
+        let excluded = run(false);
+        assert_eq!(excluded.rows.len(), 1);
+        assert_eq!(excluded.excluded_seasonal_mob_count, 2);
     }
 
     #[test]

@@ -4,6 +4,8 @@
 //! Optional typed values mean absent/unrecognized, not zero. Native collection
 //! keeps the source HTML in a separate archive record.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -29,6 +31,91 @@ pub struct Mob {
     pub drop_profiles: Vec<MobDropProfile>,
     /// Derived solely from the source HTML's boss-achievement marker.
     pub boss_candidate: bool,
+    /// Season name when every location is in a seasonal zone. Filled from
+    /// `data/seasonal-mobs.json` at load time; never stored in `mobs.json`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub season: Option<String>,
+    /// True when vetted in-season combat stats replaced the scraped ones.
+    /// Out of season the game inflates these mobs to be unkillable.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub seasonal_stats_verified: bool,
+}
+
+/// Vetted in-season combat stats for seasonal mobs (`data/seasonal-mobs.json`),
+/// maintained by `scripts/refresh-seasonal-mobs.py`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SeasonalMobData {
+    pub schema_version: u32,
+    pub seasonal_zones: Vec<SeasonalZone>,
+    pub mobs: BTreeMap<String, SeasonalMobStats>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SeasonalZone {
+    /// Zone href as it appears in mob locations, e.g. `/zones/holiday-isle-13`.
+    pub href: String,
+    pub name: String,
+    pub season: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SeasonalMobStats {
+    pub level: u64,
+    pub health: u64,
+    pub damage: MobRange,
+    pub attack_speed_ms: u64,
+    pub source: String,
+    pub verified_on: String,
+}
+
+/// Marks seasonal mobs and replaces their combat stats with vetted in-season
+/// values. Returns (seasonal mobs, mobs with verified stats).
+pub fn apply_seasonal_data(mobs: &mut [Mob], data: &SeasonalMobData) -> (usize, usize) {
+    let mut seasonal = 0;
+    let mut verified = 0;
+    for mob in mobs.iter_mut() {
+        let seasons: Vec<&str> = mob
+            .locations
+            .iter()
+            .map(|location| {
+                data.seasonal_zones
+                    .iter()
+                    .find(|zone| zone.href == location.zone.href)
+                    .map(|zone| zone.season.as_str())
+            })
+            .collect::<Option<_>>()
+            .unwrap_or_default();
+        let Some(season) = seasons.first().filter(|_| !seasons.is_empty()) else {
+            continue;
+        };
+        seasonal += 1;
+        mob.season = Some((*season).to_owned());
+        if let Some(stats) = data.mobs.get(&mob.slug) {
+            mob.level = Some(stats.level);
+            mob.health = Some(stats.health);
+            mob.damage = Some(stats.damage.clone());
+            mob.attack_speed_ms = Some(stats.attack_speed_ms);
+            mob.seasonal_stats_verified = true;
+            verified += 1;
+        }
+    }
+    (seasonal, verified)
+}
+
+pub const SEASONAL_MOBS_PATH: &str = "data/seasonal-mobs.json";
+
+/// Loads `data/mobs.json` with seasonal overrides applied.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn load_mobs_with_seasonal_data() -> anyhow::Result<Vec<Mob>> {
+    use anyhow::Context;
+    let mut mobs: Vec<Mob> = serde_json::from_slice(&std::fs::read("data/mobs.json")?)
+        .context("Could not load data/mobs.json")?;
+    if std::path::Path::new(SEASONAL_MOBS_PATH).exists() {
+        let data: SeasonalMobData = serde_json::from_slice(&std::fs::read(SEASONAL_MOBS_PATH)?)
+            .with_context(|| format!("Could not load {SEASONAL_MOBS_PATH}"))?;
+        apply_seasonal_data(&mut mobs, &data);
+    }
+    Ok(mobs)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -85,6 +172,97 @@ pub struct MobDropRoll {
     /// Published source, e.g. Spawn, Global or Zone; not a closed enum.
     pub source: Option<String>,
     pub chance_percent: Option<f64>,
+}
+
+#[cfg(test)]
+mod seasonal_tests {
+    use super::*;
+
+    fn location(href: &str) -> MobLocation {
+        MobLocation {
+            zone: MobLink {
+                href: href.into(),
+                text: "Zone".into(),
+                aria_label: None,
+            },
+            map_location_count: None,
+        }
+    }
+
+    fn mob(slug: &str, hrefs: &[&str]) -> Mob {
+        Mob {
+            slug: slug.into(),
+            name: slug.into(),
+            source_url: String::new(),
+            level: Some(47),
+            health: Some(3_000),
+            damage: Some(MobRange {
+                min: 250_000,
+                max: 375_000,
+            }),
+            attack_speed_ms: Some(1_000),
+            attacks: Some(true),
+            faction: None,
+            faction_xp: None,
+            required_weapon: None,
+            aggressive: None,
+            debuff_skill_count: None,
+            debuffs: Vec::new(),
+            locations: hrefs.iter().map(|href| location(href)).collect(),
+            drop_profiles: Vec::new(),
+            boss_candidate: false,
+            season: None,
+            seasonal_stats_verified: false,
+        }
+    }
+
+    #[test]
+    fn verified_in_season_stats_replace_inflated_scraped_stats() {
+        let data = SeasonalMobData {
+            schema_version: 1,
+            seasonal_zones: vec![SeasonalZone {
+                href: "/zones/holiday-isle-13".into(),
+                name: "Holiday Isle".into(),
+                season: "Christmas".into(),
+            }],
+            mobs: BTreeMap::from([(
+                "evil-elf-152".into(),
+                SeasonalMobStats {
+                    level: 47,
+                    health: 3_000,
+                    damage: MobRange { min: 250, max: 375 },
+                    attack_speed_ms: 2_000,
+                    source: "official-api".into(),
+                    verified_on: "2026-12-04".into(),
+                },
+            )]),
+        };
+        let mut mobs = vec![
+            mob("evil-elf-152", &["/zones/holiday-isle-13"]),
+            mob("evil-present-151", &["/zones/holiday-isle-13"]),
+            mob(
+                "regular-1",
+                &["/zones/holiday-isle-13", "/zones/noob-island-1"],
+            ),
+        ];
+        assert_eq!(apply_seasonal_data(&mut mobs, &data), (2, 1));
+        assert_eq!(mobs[0].season.as_deref(), Some("Christmas"));
+        assert!(mobs[0].seasonal_stats_verified);
+        assert_eq!(mobs[0].damage, Some(MobRange { min: 250, max: 375 }));
+        assert_eq!(mobs[0].attack_speed_ms, Some(2_000));
+        assert!(!mobs[1].seasonal_stats_verified);
+        assert_eq!(
+            mobs[1].damage,
+            Some(MobRange {
+                min: 250_000,
+                max: 375_000
+            })
+        );
+        assert_eq!(mobs[2].season, None);
+        // Season fields are load-time only and never serialized for regular mobs.
+        let json = serde_json::to_value(&mobs[2]).unwrap();
+        assert!(json.get("season").is_none() && json.get("seasonal_stats_verified").is_none());
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -445,6 +623,8 @@ mod native {
                 .map(parse_profile)
                 .collect(),
             boss_candidate: html.contains("achievement-boss-"),
+            season: None,
+            seasonal_stats_verified: false,
         })
     }
 
