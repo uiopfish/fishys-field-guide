@@ -205,8 +205,8 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
   await expect(page.locator('#grind-result [data-rank-metric="expected_coins_per_hour"]')).toBeVisible();
   await expect(page.locator("#grind-result .result-header")).toContainText("61 daily-dungeon mobs excluded");
   await expect(page.locator("#grind-skill-list")).not.toContainText("Waiting for Build Lab");
-  await expect(page.locator("#grind-form [data-build-slot]")).toHaveCount(5);
-  await expect(page.locator("#grind-loadout-summary")).toContainText("Build 1 · Level 1");
+  await expect(page.locator("#grind-form [data-build-slot]:visible")).toHaveCount(6);
+  await expect(page.locator("#grind-loadout-summary")).toContainText("Shared build · Level 1");
   await expect(page.locator("#grind-auto-recovery")).toBeChecked();
   await expect(page.locator("#grind-leaderboard-hide-unsurvivable")).toBeChecked();
   await expect(page.locator("#grind-leaderboard-spawn-cap")).toBeChecked();
@@ -237,10 +237,10 @@ test("legacy v1 shared build URL loads without local setup", async ({ page }) =>
   await expect(page.locator("#tab-build")).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#build-level")).toHaveValue("10");
   await expect(page.locator("#build-strength")).toHaveValue("20");
-  await expect(page.locator("#build-code-status")).toHaveText("Loaded shared build into build 1.");
+  await expect(page.locator("#build-code-status")).toContainText("Opened the shared build in the Shared slot");
 });
 
-test("shared build URL goes into a free slot once and keeps the saved build", async ({ page }) => {
+test("shared build URL opens in the Shared slot once, keeps saved builds, and saves to a loadout", async ({ page }) => {
   const shared = Buffer.from(JSON.stringify({ v: 1, build: {
     level: 10, progression: "spawn", allocated: { stamina: 0, strength: 20, agility: 0, intellect: 0 },
     equipment: [], skills: [], active_skill_effects: [], faction_notoriety: null, guild_level: null
@@ -251,8 +251,9 @@ test("shared build URL goes into a free slot once and keeps the saved build", as
 
   await page.goto(`http://127.0.0.1:4173/?build=${encodeURIComponent(shared)}#build`, { waitUntil: "networkidle" });
   await expect(page.locator("#build-level")).toHaveValue("10");
-  await expect(page.locator("#build-code-status")).toHaveText("Loaded shared build into build 2; your build 1 was kept.");
-  await expect(page.locator('#panel-build [data-build-slot="2"]')).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("#build-code-status")).toContainText("Opened the shared build in the Shared slot; your builds 1–5 are unchanged (you were on build 1)");
+  await expect(page.locator('#panel-build [data-build-slot="6"]')).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator('#panel-build [data-build-slot="6"]')).toBeVisible();
   expect(new URL(page.url()).searchParams.has("build")).toBe(false);
 
   await page.fill("#build-level", "11");
@@ -261,6 +262,25 @@ test("shared build URL goes into a free slot once and keeps the saved build", as
   await expect(page.locator("#build-level")).toHaveValue("11");
   await page.locator('#panel-build [data-build-slot="1"]').click();
   await expect(page.locator("#build-level")).toHaveValue("42");
+  await expect(page.locator("#panel-build [data-save-shared]")).toBeHidden();
+
+  await page.locator('#panel-build [data-build-slot="6"]').click();
+  await expect(page.locator("#build-level")).toHaveValue("11");
+  await page.locator("#panel-build [data-save-shared]").click();
+  await expect(page.locator("#save-shared-dialog")).toBeVisible();
+  await expect(page.locator('#save-shared-slots input[value="2"]')).toBeChecked();
+  await page.locator('#save-shared-slots input[value="1"]').check();
+  await expect(page.locator("#save-shared-warning")).toContainText("Build 1 will be replaced");
+  await page.locator('#save-shared-slots input[value="2"]').check();
+  await expect(page.locator("#save-shared-confirm")).toHaveText("Save to build 2");
+  await page.locator("#save-shared-confirm").click();
+  await expect(page.locator('#panel-build [data-build-slot="2"]')).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("#build-level")).toHaveValue("11");
+  await expect(page.locator('#panel-build [data-build-slot="6"]')).toBeHidden();
+  await page.locator('#panel-build [data-build-slot="1"]').click();
+  await expect(page.locator("#build-level")).toHaveValue("42");
+  await page.locator('#panel-build [data-build-slot="2"]').click();
+  await expect(page.locator("#build-level")).toHaveValue("11");
 });
 
 test("compact v2 shared URL resolves item and skill IDs", async ({ page }) => {
@@ -273,7 +293,7 @@ test("compact v2 shared URL resolves item and skill IDs", async ({ page }) => {
   await expect(page.locator("#build-level")).toHaveValue("103");
   await expect(page.locator('[data-slot="face"]')).toHaveAttribute("data-tooltip-slug", "moon-talisman-387");
   await expect(page.locator('[data-effect-role="buff"][data-effect-index="0"]')).toHaveAttribute("data-tooltip-slug", "manhole-manifest-1st-edition-2848");
-  await expect(page.locator("#build-code-status")).toHaveText("Loaded shared build into build 1.");
+  await expect(page.locator("#build-code-status")).toContainText("Opened the shared build in the Shared slot");
 });
 
 test("database v4 links import and export compatible build state", async ({ page }) => {
@@ -293,7 +313,7 @@ test("database v4 links import and export compatible build state", async ({ page
   await page.locator("#build-code").fill(`https://db.fantasyonline2.com/build/${code}`);
   await page.locator("#load-build-code").click();
 
-  await expect(page.locator("#build-code-status")).toHaveText("Fantasy Online 2 Database build loaded.");
+  await expect(page.locator("#build-code-status")).toContainText("Fantasy Online 2 Database build opened in the Shared slot");
   await expect(page.locator("#build-level")).toHaveValue("103");
   await expect(page.locator("#build-progression")).toHaveValue("ascension");
   await expect(page.locator("#build-agility")).toHaveValue("2");

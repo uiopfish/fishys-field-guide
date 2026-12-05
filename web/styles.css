@@ -408,6 +408,19 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .build-slots button:hover { border-color: var(--blue); color: var(--text); }
 .build-slots button.saved { color: var(--subtext-1); }
 .build-slots button[aria-checked="true"] { border-color: rgba(var(--blue-rgb), .65); background: rgba(var(--blue-rgb), .14); color: var(--text); }
+.build-slots button.shared-slot { width: auto; padding: 0 8px; border-style: dashed; color: var(--subtext-1); }
+.build-slots button.shared-slot[aria-checked="true"] { border-style: solid; }
+.game-window .build-slots button.shared-slot { width: auto; padding: 0 6px; }
+.save-shared-button { flex: 0 0 auto; }
+.game-window-bar .save-shared-button { margin-left: 6px; }
+.save-shared-slots { display: grid; gap: 6px; margin: 12px 0 6px; padding: 0; border: 0; }
+.save-shared-slots label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.save-shared-slots label:has(input:checked) { border-color: rgba(var(--blue-rgb), .65); background: rgba(var(--blue-rgb), .1); }
+.save-shared-slots input[type="radio"] { flex: 0 0 auto; width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; border: 0; box-shadow: none; accent-color: var(--blue); }
+.save-shared-slots strong { white-space: nowrap; }
+.save-shared-slots small { margin-left: auto; color: var(--faint); }
+.save-shared-warning { min-height: 1.2em; color: var(--peach, var(--gold-pale)); font-size: 12px; }
+.danger-text { color: var(--red, #e78284); }
 .loadout-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
 .loadout-tabs:has(button[hidden]) { grid-template-columns: repeat(2, 1fr); }
 .loadout-tabs button { min-height: 48px; padding: 7px; border: 1px solid var(--line); border-radius: 5px; background: rgba(var(--crust-rgb), .24); color: var(--muted); cursor: pointer; font-size: 11px; font-weight: 750; }
