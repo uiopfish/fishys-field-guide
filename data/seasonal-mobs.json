@@ -1,0 +1,648 @@
+{
+ "schema_version": 1,
+ "seasonal_zones": [
+  {
+   "href": "/zones/haunted-forest-9",
+   "name": "Haunted Forest",
+   "season": "Halloween"
+  },
+  {
+   "href": "/zones/ghoulish-graveyard-25",
+   "name": "Ghoulish Graveyard",
+   "season": "Halloween"
+  },
+  {
+   "href": "/zones/holiday-isle-13",
+   "name": "Holiday Isle",
+   "season": "Christmas"
+  },
+  {
+   "href": "/zones/isle-of-coal-28",
+   "name": "Isle of Coal",
+   "season": "Christmas"
+  },
+  {
+   "href": "/zones/bonkos-carnival-40",
+   "name": "Bonko's Carnival",
+   "season": "Carnival"
+  }
+ ],
+ "mobs": {
+  "balloon-dog-519": {
+   "level": 92,
+   "health": 70000,
+   "damage": {
+    "min": 18000,
+    "max": 26000
+   },
+   "attack_speed_ms": 2000,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "balloon-giraffe-520": {
+   "level": 92,
+   "health": 70000,
+   "damage": {
+    "min": 18000,
+    "max": 26000
+   },
+   "attack_speed_ms": 2000,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "balloon-swan-521": {
+   "level": 92,
+   "health": 70000,
+   "damage": {
+    "min": 18000,
+    "max": 26000
+   },
+   "attack_speed_ms": 2000,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "black-widow-403": {
+   "level": 84,
+   "health": 47000,
+   "damage": {
+    "min": 5500,
+    "max": 10000
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "bonko-the-clown-526": {
+   "level": 120,
+   "health": 4000000,
+   "damage": {
+    "min": 55000,
+    "max": 75000
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "charcoal-pebble-424": {
+   "level": 87,
+   "health": 57000,
+   "damage": {
+    "min": 8500,
+    "max": 16000
+   },
+   "attack_speed_ms": 2500,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "charredbread-man-419": {
+   "level": 80,
+   "health": 42000,
+   "damage": {
+    "min": 5800,
+    "max": 9500
+   },
+   "attack_speed_ms": 2500,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "cursed-candy-524": {
+   "level": 95,
+   "health": 78000,
+   "damage": {
+    "min": 24000,
+    "max": 30000
+   },
+   "attack_speed_ms": 2000,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "elf-skele-423": {
+   "level": 84,
+   "health": 54000,
+   "damage": {
+    "min": 7800,
+    "max": 14000
+   },
+   "attack_speed_ms": 2500,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "evil-elf-152": {
+   "level": 47,
+   "health": 5000,
+   "damage": {
+    "min": 250,
+    "max": 375
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "evil-nutcracker-149": {
+   "level": 47,
+   "health": 5000,
+   "damage": {
+    "min": 250,
+    "max": 375
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "evil-present-151": {
+   "level": 47,
+   "health": 5000,
+   "damage": {
+    "min": 250,
+    "max": 375
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "evil-present-156": {
+   "level": 47,
+   "health": 5000,
+   "damage": {
+    "min": 250,
+    "max": 375
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "evil-present-157": {
+   "level": 47,
+   "health": 5000,
+   "damage": {
+    "min": 250,
+    "max": 375
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "evil-snowman-147": {
+   "level": 47,
+   "health": 5000,
+   "damage": {
+    "min": 250,
+    "max": 375
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "evil-teddy-146": {
+   "level": 47,
+   "health": 5000,
+   "damage": {
+    "min": 250,
+    "max": 375
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "evil-yeti-153": {
+   "level": 47,
+   "health": 5000,
+   "damage": {
+    "min": 250,
+    "max": 375
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "eyedra-409": {
+   "level": 89,
+   "health": 62000,
+   "damage": {
+    "min": 9000,
+    "max": 18000
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "firoctopus-425": {
+   "level": 100,
+   "health": 5000000,
+   "damage": {
+    "min": 42000,
+    "max": 58000
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "flashing-vampire-114": {
+   "level": 44,
+   "health": 3000,
+   "damage": {
+    "min": 230,
+    "max": 280
+   },
+   "attack_speed_ms": 2000,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "froctopus-155": {
+   "level": 80,
+   "health": 3000000,
+   "damage": {
+    "min": 8000,
+    "max": 22000
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "frozen-crab-150": {
+   "level": 47,
+   "health": 5000,
+   "damage": {
+    "min": 250,
+    "max": 375
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "gargoyle-405": {
+   "level": 85,
+   "health": 50000,
+   "damage": {
+    "min": 7500,
+    "max": 14750
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "ghost-111": {
+   "level": 44,
+   "health": 3000,
+   "damage": {
+    "min": 225,
+    "max": 250
+   },
+   "attack_speed_ms": 2000,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "ghostly-crab-109": {
+   "level": 42,
+   "health": 2600,
+   "damage": {
+    "min": 200,
+    "max": 240
+   },
+   "attack_speed_ms": 2000,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "ghoulish-skele-401": {
+   "level": 82,
+   "health": 42000,
+   "damage": {
+    "min": 4500,
+    "max": 9500
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "gingerbread-man-148": {
+   "level": 47,
+   "health": 5000,
+   "damage": {
+    "min": 250,
+    "max": 375
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "grim-gourd-116": {
+   "level": 45,
+   "health": 3800,
+   "damage": {
+    "min": 300,
+    "max": 340
+   },
+   "attack_speed_ms": 2000,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "groundskeeper-407": {
+   "level": 87,
+   "health": 57000,
+   "damage": {
+    "min": 8000,
+    "max": 15000
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "haunted-scarecrow-399": {
+   "level": 80,
+   "health": 40000,
+   "damage": {
+    "min": 4000,
+    "max": 8000
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "headless-mcbadguy-117": {
+   "level": 50,
+   "health": 30000,
+   "damage": {
+    "min": 425,
+    "max": 1000
+   },
+   "attack_speed_ms": 1200,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "jack-in-the-box-523": {
+   "level": 94,
+   "health": 75000,
+   "damage": {
+    "min": 19000,
+    "max": 26000
+   },
+   "attack_speed_ms": 1800,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "jerk-o-lantern-115": {
+   "level": 42,
+   "health": 2600,
+   "damage": {
+    "min": 240,
+    "max": 280
+   },
+   "attack_speed_ms": 2000,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "king-of-darkness-414": {
+   "level": 120,
+   "health": 4000000,
+   "damage": {
+    "min": 50000,
+    "max": 70000
+   },
+   "attack_speed_ms": 1800,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "nutcracker-skele-422": {
+   "level": 83,
+   "health": 50000,
+   "damage": {
+    "min": 8200,
+    "max": 13000
+   },
+   "attack_speed_ms": 2500,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "ocuwing-408": {
+   "level": 88,
+   "health": 60000,
+   "damage": {
+    "min": 8000,
+    "max": 17000
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "party-pack-525": {
+   "level": 100,
+   "health": 3000000,
+   "damage": {
+    "min": 48000,
+    "max": 60000
+   },
+   "attack_speed_ms": 2000,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "peppy-boulder-160": {
+   "level": 60,
+   "health": 600000,
+   "damage": {
+    "min": 785,
+    "max": 1350
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "peppy-pebble-158": {
+   "level": 45,
+   "health": 3200,
+   "damage": {
+    "min": 250,
+    "max": 375
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "peppy-rock-159": {
+   "level": 47,
+   "health": 5000,
+   "damage": {
+    "min": 250,
+    "max": 375
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "pumpkin-king-413": {
+   "level": 110,
+   "health": 3000000,
+   "damage": {
+    "min": 38000,
+    "max": 57000
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "pumpkin-mimic-404": {
+   "level": 85,
+   "health": 50000,
+   "damage": {
+    "min": 8000,
+    "max": 13000
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "raven-402": {
+   "level": 83,
+   "health": 44000,
+   "damage": {
+    "min": 8500,
+    "max": 12000
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "sandy-claws-154": {
+   "level": 60,
+   "health": 600000,
+   "damage": {
+    "min": 1000,
+    "max": 1550
+   },
+   "attack_speed_ms": 2000,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "scarlet-soul-410": {
+   "level": 90,
+   "health": 70000,
+   "damage": {
+    "min": 9999,
+    "max": 19999
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "skele-cat-412": {
+   "level": 100,
+   "health": 999999,
+   "damage": {
+    "min": 26000,
+    "max": 46000
+   },
+   "attack_speed_ms": 1600,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "skelekin-406": {
+   "level": 86,
+   "health": 54000,
+   "damage": {
+    "min": 7500,
+    "max": 14000
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "skeleman-421": {
+   "level": 82,
+   "health": 47000,
+   "damage": {
+    "min": 6700,
+    "max": 10000
+   },
+   "attack_speed_ms": 2500,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "teddy-skele-420": {
+   "level": 81,
+   "health": 44000,
+   "damage": {
+    "min": 8700,
+    "max": 12000
+   },
+   "attack_speed_ms": 2500,
+   "source": "official-api",
+   "verified_on": "2026-12-04"
+  },
+  "the-witchs-cat-118": {
+   "level": 60,
+   "health": 250000,
+   "damage": {
+    "min": 550,
+    "max": 1200
+   },
+   "attack_speed_ms": 1200,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "vampire-bat-113": {
+   "level": 42,
+   "health": 2600,
+   "damage": {
+    "min": 210,
+    "max": 230
+   },
+   "attack_speed_ms": 2000,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "werewolf-112": {
+   "level": 44,
+   "health": 3400,
+   "damage": {
+    "min": 270,
+    "max": 310
+   },
+   "attack_speed_ms": 2000,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "whack-a-mole-522": {
+   "level": 93,
+   "health": 72000,
+   "damage": {
+    "min": 22000,
+    "max": 30000
+   },
+   "attack_speed_ms": 2300,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "widow-mother-411": {
+   "level": 100,
+   "health": 2000000,
+   "damage": {
+    "min": 28000,
+    "max": 52000
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "widowling-400": {
+   "level": 81,
+   "health": 41000,
+   "damage": {
+    "min": 4000,
+    "max": 8000
+   },
+   "attack_speed_ms": 1900,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  },
+  "zombie-110": {
+   "level": 43,
+   "health": 2800,
+   "damage": {
+    "min": 210,
+    "max": 250
+   },
+   "attack_speed_ms": 2000,
+   "source": "db-snapshot",
+   "verified_on": "2026-12-04"
+  }
+ }
+}

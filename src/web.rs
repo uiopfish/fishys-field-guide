@@ -24,8 +24,8 @@ use crate::db::{Item, ItemSet, Skill};
 
 use crate::fishing::{self, FishingData, FishingLoadout, GearSlot};
 use crate::grinding::{
-    GrindingAssumptions, GrindingComparison, GrindingRankingMetric, PriceModel, compare_grinding,
-    estimate_grinding, grinding_leaderboard_for_faction,
+    GrindingAssumptions, GrindingComparison, GrindingRankingMetric, PriceModel,
+    apply_build_to_grinding, compare_grinding, estimate_grinding, grinding_leaderboard_for_faction,
 };
 use crate::mobs::Mob;
 
@@ -33,7 +33,7 @@ pub const FISHING_DATA_PATH: &str = "data/fishing.json";
 
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
-pub const WEB_BUILD_ID: &str = "2026-12-03-fishing-v2";
+pub const WEB_BUILD_ID: &str = "2026-12-05-fishing-v3";
 const DEFAULT_PAGE_SIZE: usize = 30;
 const MAX_PAGE_SIZE: usize = 100;
 const MAX_BUILD_ITEM_IDS: usize = 64;
@@ -118,7 +118,7 @@ impl WebData {
         let items: Vec<Item> = load_json("data/items.json")?;
         let item_sets = load_json("data/item-sets.json")?;
         let skills = load_skills()?;
-        let mobs = load_json("data/mobs.json")?;
+        let mobs = crate::mobs::load_mobs_with_seasonal_data()?;
         let fishing = load_json(FISHING_DATA_PATH)?;
         Self::new(items, item_sets, skills, mobs)
             .with_fishing(fishing)
@@ -891,6 +891,12 @@ struct LeaderboardRequest {
     maximum_loot_clicks_per_hour: Option<f64>,
     #[serde(default)]
     faction: Option<String>,
+    #[serde(default = "default_true")]
+    include_seasonal_mobs: bool,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 fn parse_body<T: serde::de::DeserializeOwned>(body: &[u8]) -> Result<T, Response> {
@@ -1009,10 +1015,7 @@ fn grind_api(data: &WebData, mob_slug: &str, body: &[u8]) -> Response {
             json!({ "error": "build validation failed", "build": inspection }),
         );
     }
-    request
-        .assumptions
-        .encounter
-        .apply_build_defense(inspection.level, inspection.confirmed_derived_stats.armor);
+    apply_build_to_grinding(&mut request.assumptions, &inspection);
     match estimate_grinding(mob, &data.items, request.assumptions) {
         Ok(estimate) => Response::json(200, json!({ "build": inspection, "grinding": estimate })),
         Err(error) => Response::json_error(422, &error),
@@ -1031,10 +1034,7 @@ fn grind_leaderboard_api(data: &WebData, body: &[u8]) -> Response {
             json!({ "error": "build validation failed", "build": inspection }),
         );
     }
-    request
-        .assumptions
-        .encounter
-        .apply_build_defense(inspection.level, inspection.confirmed_derived_stats.armor);
+    apply_build_to_grinding(&mut request.assumptions, &inspection);
     let limit = request.limit.min(50);
     let requested_faction = request
         .faction
@@ -1063,6 +1063,7 @@ fn grind_leaderboard_api(data: &WebData, body: &[u8]) -> Response {
         limit,
         request.maximum_loot_clicks_per_hour,
         faction,
+        request.include_seasonal_mobs,
     ) {
         Ok(leaderboard) => Response::json(
             200,
@@ -1085,10 +1086,7 @@ fn grind_compare_api(data: &WebData, body: &[u8]) -> Response {
         );
     }
     for target in &mut request.comparison.targets {
-        target
-            .assumptions
-            .encounter
-            .apply_build_defense(inspection.level, inspection.confirmed_derived_stats.armor);
+        apply_build_to_grinding(&mut target.assumptions, &inspection);
     }
     match compare_grinding(&data.mobs, &data.items, request.comparison) {
         Ok(comparison) => Response::json(

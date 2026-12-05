@@ -130,9 +130,9 @@ The workflow in `.github/workflows/pages.yml` deploys `dist/` through GitHub Pag
 }
 ```
 
-Valid active roles are `buff`, `pet`, and `morph`. The guided Build Lab uses five equipment-style buff slots and one pet slot; picker results show each skill's rank. At most five buffs and one pet may be active, and pets require Rebirth or Ascension progression. A role must reference a selected skill with a matching typed effect component. Buffs and morphs may be externally supplied, so their attribute requirements are not imposed on the receiving build; pets and attack skills still require the build's current attributes, where the stats of active morphs and the active pet count toward those self-cast requirements (a pet's own stats never help summon that pet). Typed attribute, Armor, Attack Power, Crit, Max Health, Max Energy, and strongest attack-speed modifiers from active effects are included in derived stats. Active Crit shares the same all-source 80% soft cap as gear and set Crit. Periodic regeneration remains effect-defined, while movement speed and damage absorption are not folded into combat estimates.
+Valid active roles are `buff`, `pet`, and `morph`. The guided Build Lab uses five equipment-style buff slots and one pet slot; picker results show each skill's rank. At most five buffs and one pet may be active, and pets require Rebirth or Ascension progression. A role must reference a selected skill with a matching typed effect component. Active buffs, morphs, and pets may be externally supplied (another player, or another loadout of the same character that summons the pet and switches back), so their attribute requirements are not imposed on the receiving build; their level requirements still apply. Attack skills still require the build's current attributes, where the stats of active morphs and the active pet count toward those self-cast requirements. Typed attribute, Armor, Attack Power, Crit, Max Health, Max Energy, and strongest attack-speed modifiers from active effects are included in derived stats. Active Crit shares the same all-source 80% soft cap as gear and set Crit. Periodic regeneration remains effect-defined, while movement speed and damage absorption are not folded into combat estimates.
 
-The output separates `item_stats`, `set_bonus_stats`, `requirement_attributes`, `self_cast_attributes`, and post-set `final_attributes`. Item attribute requirements are informational because Fantasy Online 2 permits overequipping with temporary stats; level, progression, faction, and guild restrictions remain validated. Locally cast pet and attack-skill attribute requirements use `self_cast_attributes`: `requirement_attributes` plus the attribute modifiers of active morphs and the active pet. A pet's own summon requirement excludes that pet's stats; whether active set bonuses may satisfy them is not confirmed. Indexed slots preserve repeated equipment without inventing maximum ring/implant counts. Exact repeated-slot limits, two-handed/off-hand exclusion, and skill-slot limits are therefore not yet enforced.
+The output separates `item_stats`, `set_bonus_stats`, `requirement_attributes`, `self_cast_attributes`, and post-set `final_attributes`. Item attribute requirements are informational because Fantasy Online 2 permits overequipping with temporary stats; level, progression, faction, and guild restrictions remain validated. Locally cast attack-skill attribute requirements use `self_cast_attributes`: `requirement_attributes` plus the attribute modifiers of active morphs and the active pet; whether active set bonuses may satisfy them is not confirmed. Indexed slots preserve repeated equipment without inventing maximum ring/implant counts. Exact repeated-slot limits, two-handed/off-hand exclusion, and skill-slot limits are therefore not yet enforced.
 
 ## Combat-cycle assumptions
 
@@ -272,7 +272,16 @@ The item parser uses the tooltip container and item-type line, the semantic desc
 
 ## Fishing
 
-The public database archives fishing items but not fishing spots, catch tables, or bait preferences. Those come from a player-maintained [community fishing spreadsheet](https://docs.google.com/spreadsheets/d/1uzrGhNeOy2khCoT2j-Y0-hiya7ESe_MhE3UDr0RE9iY), imported into `data/fishing.json` by a stdlib-only script:
+The public database archives fishing items but not fishing spots, catch tables, or bait preferences. `data/fishing.json` is imported from a fo2-tracker export of what the game server sends (kept in `data/community/`), using a stdlib-only script:
+
+```sh
+python3 -I scripts/import-fishing-tracker.py data/community/fo2-fishing-2026-12-05.json          # dry run
+python3 -I scripts/import-fishing-tracker.py data/community/fo2-fishing-2026-12-05.json --write  # write
+```
+
+The export gives each fish's water type, minimum Fishing Power, baits, XP, and donation value (exported under the mislabelled `rarityTier` field), and each spot's exact map position and bait options. Every bait option identifies exactly one fish, so spot catch tables are complete: a spot holds 7 of its water type's fish, determined by its spot type. Harvest and Fishmas waters are tagged as event-only. Fish missing from `data/items.json` (the Fishmas fish as of 2026-12-05) are skipped and listed until the next database rescan; zones without a stored database map (Holiday Isle) are skipped too.
+
+The earlier source, a player-maintained [community fishing spreadsheet](https://docs.google.com/spreadsheets/d/1uzrGhNeOy2khCoT2j-Y0-hiya7ESe_MhE3UDr0RE9iY), can still be imported (it overwrites the tracker data):
 
 ```sh
 curl -sSL -o /tmp/fishing.xlsx 'https://docs.google.com/spreadsheets/d/1uzrGhNeOy2khCoT2j-Y0-hiya7ESe_MhE3UDr0RE9iY/export?format=xlsx'
@@ -281,13 +290,13 @@ python3 -I scripts/import-fishing-sheet.py /tmp/fishing.xlsx --write  # update d
 cargo run --release -- build-web-bundle
 ```
 
-The `Import community fishing sheet` workflow (`.github/workflows/fishing-sheet.yml`) runs this import daily at 09:23 UTC and can be started by hand from the Actions tab. An unchanged sheet changes nothing; a changed sheet that passes validation is committed to `main` with a rebuilt bundle and triggers the Pages deploy; a sheet edit that fails validation fails the run (GitHub emails the failure) and the site keeps the last good data. Spots without a map position appear as run annotations.
+The `Import community fishing sheet` workflow (`.github/workflows/fishing-sheet.yml`) runs this import when started by hand from the Actions tab; its daily schedule is paused while the tracker export is the source. An unchanged sheet changes nothing; a changed sheet that passes validation is committed to `main` with a rebuilt bundle and triggers the Pages deploy; a sheet edit that fails validation fails the run (GitHub emails the failure) and the site keeps the last good data. Spots without a map position appear as run annotations.
 
 Every fish and bait must resolve to an archived `Fishing Gear` item (known sheet typos live in the script's `NAME_ALIASES`), and the server/bundle re-validate regions and bait tags on load. Spot columns with no ticked fish are stored as `recorded: false` and shown as not recorded, never as empty spots. Sheet zone codes map to database zones as DW → Driftwood, CC → Crab Coast, MC → Mirabella Cove, CoD → Cave of Despair, FN → Frozen North, CL → Crablantis, IU → Infested Undercity; each sheet screenshot aligns with that zone's database map, which confirms the mapping.
 
 The Fishing tab draws the public database's zone maps (hot-linked from `db.fantasyonline2.com/game/maps/content/`) with numbered SVG markers. Spot positions live in `data/fishing-spot-positions.json` as database-map pixels and are merged by the importer. They were produced by `scripts/locate-fishing-spots.py`, which aligns each sheet screenshot onto the database map (feature matching with a scale + offset fit, or open-water mask matching for crowded screenshots), snaps each hint in `data/fishing-spot-hints.json` to the sheet's drawn marker, and converts it. That script is developer tooling and needs `numpy` and `opencv-python-headless`; see its docstring for the extract → locate → import steps. If the database renames a map image (the URL carries a content hash), update its URL in the positions file.
 
-`src/fishing.rs` evaluates a loadout (`POST /api/fishing/evaluate`): total Fishing Power is the sum of rod, line, hook, tackle, and bait, and a fish is catchable when the rod covers its region, the bait is one it takes, and the total meets the sheet's minimum power. Line Strength is displayed but unused, and catch odds and bite timing are unknown, so no catches/hour or gold/hour is estimated.
+`src/fishing.rs` evaluates a loadout (`POST /api/fishing/evaluate`): total Fishing Power is the sum of rod, line, hook, tackle, and bait, and a fish is catchable when the rod covers its region, the bait is one it takes, and the total meets its published minimum power. Line Strength is displayed but unused, and catch odds and bite timing are unknown, so no catches/hour or gold/hour is estimated.
 
 ## Dataset validation
 
