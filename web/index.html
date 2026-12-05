@@ -111,7 +111,7 @@
     </section>
 
     <section class="tab-panel" id="panel-build" role="tabpanel" aria-labelledby="tab-build" data-panel="build" hidden>
-      <header class="page-heading"><div><p class="eyebrow">Character workshop</p><h1>Build Lab</h1><p>Edit the shared character build used by every model, then inspect it for invalid choices.</p></div><span class="shared-badge">Shared workspace</span></header>
+      <header class="page-heading"><div><p class="eyebrow">Character workshop</p><h1>Build Lab</h1><p>Edit the shared character build used by every model, then inspect it for invalid choices.</p></div></header>
       <div class="lab-layout">
         <form class="card editor-card" id="build-form" novalidate>
           <div class="card-heading"><div><h2>Character</h2><p>Configure progression, attributes, and loadout</p></div><button class="text-button" type="button" data-reset="build">Reset example</button></div>
@@ -123,7 +123,7 @@
             <div class="character-loadout game-window">
               <header class="game-window-bar">
                 <h3 id="equipment-heading" class="game-window-title"><span class="sr-only">Character window · </span><span id="game-window-level">Level 1</span> <span id="game-window-progression">Spawn</span></h3>
-                <div class="build-slots" role="radiogroup" aria-label="Saved build"><button type="button" role="radio" aria-checked="true" data-build-slot="1" aria-label="Build 1">1</button><button type="button" role="radio" aria-checked="false" data-build-slot="2" aria-label="Build 2">2</button><button type="button" role="radio" aria-checked="false" data-build-slot="3" aria-label="Build 3">3</button><button type="button" role="radio" aria-checked="false" data-build-slot="4" aria-label="Build 4">4</button><button type="button" role="radio" aria-checked="false" data-build-slot="5" aria-label="Build 5">5</button></div>
+                <div class="build-slots" role="radiogroup" aria-label="Saved build"><button type="button" role="radio" aria-checked="true" data-build-slot="1" aria-label="Build 1">1</button><button type="button" role="radio" aria-checked="false" data-build-slot="2" aria-label="Build 2">2</button><button type="button" role="radio" aria-checked="false" data-build-slot="3" aria-label="Build 3">3</button><button type="button" role="radio" aria-checked="false" data-build-slot="4" aria-label="Build 4">4</button><button type="button" role="radio" aria-checked="false" data-build-slot="5" aria-label="Build 5">5</button><button type="button" role="radio" aria-checked="false" data-build-slot="6" class="shared-slot" aria-label="Shared build" hidden>Shared</button></div><button type="button" class="button mini secondary save-shared-button" data-save-shared hidden>Save to loadout…</button>
               </header>
               <div class="loadout-tabs" role="tablist" aria-label="Loadout category">
                 <button type="button" role="tab" aria-selected="true" data-loadout-tab="equipment">Equip <span id="equipment-count">0/16</span></button>
@@ -175,7 +175,7 @@
       <div class="mode-switch" role="tablist" aria-label="Grinding mode"><button type="button" role="tab" aria-selected="true" data-grind-mode="leaderboard">Top mobs</button><button type="button" role="tab" aria-selected="false" data-grind-mode="single">Single target</button><button type="button" role="tab" aria-selected="false" data-grind-mode="compare">Advanced comparison</button></div>
       <div class="lab-layout leaderboard-layout" id="grind-layout">
         <form class="card editor-card" id="grind-form" novalidate>
-          <div class="grind-loadout-bar"><span class="grind-loadout-label">Loadout</span><div class="build-slots" role="radiogroup" aria-label="Grinding loadout"><button type="button" role="radio" aria-checked="true" data-build-slot="1" aria-label="Build 1">1</button><button type="button" role="radio" aria-checked="false" data-build-slot="2" aria-label="Build 2">2</button><button type="button" role="radio" aria-checked="false" data-build-slot="3" aria-label="Build 3">3</button><button type="button" role="radio" aria-checked="false" data-build-slot="4" aria-label="Build 4">4</button><button type="button" role="radio" aria-checked="false" data-build-slot="5" aria-label="Build 5">5</button></div><span id="grind-loadout-summary" class="grind-loadout-summary" aria-live="polite">Waiting for Build Lab inspection…</span></div>
+          <div class="grind-loadout-bar"><span class="grind-loadout-label">Loadout</span><div class="build-slots" role="radiogroup" aria-label="Grinding loadout"><button type="button" role="radio" aria-checked="true" data-build-slot="1" aria-label="Build 1">1</button><button type="button" role="radio" aria-checked="false" data-build-slot="2" aria-label="Build 2">2</button><button type="button" role="radio" aria-checked="false" data-build-slot="3" aria-label="Build 3">3</button><button type="button" role="radio" aria-checked="false" data-build-slot="4" aria-label="Build 4">4</button><button type="button" role="radio" aria-checked="false" data-build-slot="5" aria-label="Build 5">5</button><button type="button" role="radio" aria-checked="false" data-build-slot="6" class="shared-slot" aria-label="Shared build" hidden>Shared</button></div><button type="button" class="button mini secondary save-shared-button" data-save-shared hidden>Save to loadout…</button><span id="grind-loadout-summary" class="grind-loadout-summary" aria-live="polite">Waiting for Build Lab inspection…</span></div>
           <details class="combat-assumptions" open><summary>Combat assumptions</summary>
             <div id="scenario-build-sync" class="scenario-build-sync" aria-live="polite">Waiting for Build Lab inspection…</div>
             <div class="guided-grid two-columns scenario-controls">
@@ -310,6 +310,18 @@
           <button type="button" class="button mini secondary" data-attribute-max>Max</button>
         </div>
         <div class="attribute-actions"><button class="button primary" type="submit" value="apply" id="attribute-dialog-apply">Apply</button><button class="button secondary" type="button" data-close-attribute>Cancel</button></div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="save-shared-dialog" aria-labelledby="save-shared-title" aria-describedby="save-shared-message">
+    <form method="dialog" class="dialog-shell" id="save-shared-form">
+      <header class="dialog-header"><div><p class="eyebrow">Shared build</p><h2 id="save-shared-title">Save to a loadout</h2></div><button class="close-button" type="button" data-close-save-shared aria-label="Close">×</button></header>
+      <div class="dialog-content">
+        <p id="save-shared-message" class="confirm-message">Copy the shared build, its outfit, and its grinding skill picks into one of your builds. The shared slot is cleared afterwards.</p>
+        <fieldset class="save-shared-slots" id="save-shared-slots"><legend class="sr-only">Target build</legend></fieldset>
+        <p class="save-shared-warning" id="save-shared-warning" role="status"></p>
+        <div class="attribute-actions"><button class="button" type="submit" value="save" id="save-shared-confirm">Save</button><button class="button secondary" type="button" data-close-save-shared autofocus>Cancel</button><button class="button secondary danger-text" type="button" id="discard-shared">Discard shared build</button></div>
       </div>
     </form>
   </dialog>

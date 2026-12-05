@@ -1922,7 +1922,7 @@ function renderGrindLoadoutSummary() {
   const weapon = (inspection.equipment || []).find(item => item.slot === "main-hand");
   const errors = (inspection.issues || []).filter(issue => issue.kind === "error").length;
   summary.textContent = [
-    `Build ${state.buildSlots.active}`,
+    slotLabel(state.buildSlots.active),
     `Level ${inspection.level} ${humanize(inspection.progression)}`,
     weapon ? weapon.name : "No weapon",
     `${formatValue(inspection.confirmed_derived_stats?.maximum_health)} Health`,
@@ -2504,7 +2504,7 @@ function openResetDialog() {
   const assigned = ALLOCATED_ATTRIBUTES.reduce((sum, attribute) => sum + (Number(build.allocated?.[attribute]) || 0), 0);
   if (assigned <= 0) return;
   $("#reset-dialog-points").textContent = assigned.toLocaleString();
-  $("#reset-dialog-build").textContent = `build ${state.buildSlots.active}`;
+  $("#reset-dialog-build").textContent = slotLabel(state.buildSlots.active).toLowerCase();
   $("#reset-dialog").showModal();
 }
 
@@ -2515,16 +2515,36 @@ function resetAttributes() {
 }
 
 const BUILD_SLOT_COUNT = 5;
+// Slot 6 holds a build opened from someone else's code or link, so it never replaces one of the five loadouts.
+const SHARED_SLOT = BUILD_SLOT_COUNT + 1;
+
+function slotLabel(slot) {
+  return slot === SHARED_SLOT ? "Shared build" : `Build ${slot}`;
+}
 
 function readBuildSlots() {
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey("build-slots")) || "null");
     const active = Number(stored?.active);
-    if (stored && Number.isInteger(active) && active >= 1 && active <= BUILD_SLOT_COUNT) {
-      return { active, slots: stored.slots && typeof stored.slots === "object" ? stored.slots : {} };
+    if (stored && Number.isInteger(active) && active >= 1 && active <= SHARED_SLOT) {
+      const previous = Number(stored.previous);
+      return {
+        active,
+        slots: stored.slots && typeof stored.slots === "object" ? stored.slots : {},
+        previous: Number.isInteger(previous) && previous >= 1 && previous <= BUILD_SLOT_COUNT ? previous : 1
+      };
     }
   } catch { /* Fall back to a single active slot. */ }
-  return { active: 1, slots: {} };
+  return { active: 1, slots: {}, previous: 1 };
+}
+
+function hasSharedBuild() {
+  return state.buildSlots.active === SHARED_SLOT || Boolean(state.buildSlots.slots[SHARED_SLOT]);
+}
+
+function visibleBuildSlots() {
+  const slots = Array.from({ length: BUILD_SLOT_COUNT }, (_, index) => index + 1);
+  return hasSharedBuild() ? [...slots, SHARED_SLOT] : slots;
 }
 
 function renderBuildSlots() {
@@ -2535,8 +2555,14 @@ function renderBuildSlots() {
     button.setAttribute("aria-checked", String(isActive));
     button.tabIndex = isActive ? 0 : -1;
     button.classList.toggle("saved", isActive || Boolean(slots[slot]));
-    button.title = isActive ? `Build ${slot} (editing)` : slots[slot] ? `Switch to build ${slot}` : `Start build ${slot} (empty)`;
+    if (slot === SHARED_SLOT) {
+      button.hidden = !hasSharedBuild();
+      button.title = isActive ? "Shared build (editing). Save it to a loadout to keep it." : "Switch to the shared build";
+    } else {
+      button.title = isActive ? `Build ${slot} (editing)` : slots[slot] ? `Switch to build ${slot}` : `Start build ${slot} (empty)`;
+    }
   });
+  $$("[data-save-shared]").forEach(button => { button.hidden = active !== SHARED_SLOT; });
 }
 
 function clearSharedBuildFromUrl() {
@@ -2546,27 +2572,109 @@ function clearSharedBuildFromUrl() {
   history.replaceState(history.state, "", url);
 }
 
-// Opening a share link must never overwrite a saved build: the shared build goes into the first empty
-// slot, and the build being edited moves to the stored slots. Returns the slot to load it into, if any.
-function placeSharedBuild(currentBuild, hasSavedBuild) {
+// Opening a share link must never overwrite a saved build: the shared build always opens in the shared
+// slot, and the build being edited moves to the stored slots. Runs before the slot state is initialised.
+function placeSharedBuild(currentBuild) {
   const slots = readBuildSlots();
-  if (!hasSavedBuild) return { slot: slots.active };
-  let free = 0;
-  for (let slot = 1; slot <= BUILD_SLOT_COUNT && !free; slot += 1) {
-    if (slot !== slots.active && !slots.slots[slot]) free = slot;
+  if (slots.active !== SHARED_SLOT) {
+    slots.slots[slots.active] = { build: currentBuild, outfit: structuredClone(state.outfit) };
+    slots.previous = slots.active;
+    slots.active = SHARED_SLOT;
   }
-  if (!free) return { slot: 0 };
-  slots.slots[slots.active] = { build: currentBuild, outfit: structuredClone(state.outfit) };
-  const kept = slots.active;
-  slots.active = free;
+  delete slots.slots[SHARED_SLOT];
   store("build-slots", JSON.stringify(slots));
-  return { slot: free, kept };
+  // The previous shared build's grinding skill picks do not apply to this one.
+  const preferences = readGrindingPreferences();
+  if (preferences.attackSkillsBySlot?.[SHARED_SLOT]) {
+    preferences.attackSkillsBySlot[SHARED_SLOT] = [];
+    store("grinding-preferences", JSON.stringify(preferences));
+  }
+  return slots.previous;
+}
+
+// Opens a decoded build code in the shared slot while the page is running.
+function openInSharedSlot(decoded) {
+  const slots = state.buildSlots;
+  if (slots.active !== SHARED_SLOT) {
+    slots.slots[slots.active] = { build: buildFromGuided(), outfit: structuredClone(state.outfit) };
+    slots.previous = slots.active;
+    slots.active = SHARED_SLOT;
+  }
+  delete slots.slots[SHARED_SLOT];
+  store("build-slots", JSON.stringify(slots));
+  state.outfit = {};
+  applyDecodedOutfit(decoded.outfit);
+  store("outfit", JSON.stringify(state.outfit));
+  $("#build-json").value = pretty(decoded.build);
+  applyBuildToGuided(decoded.build);
+  syncBuildFromGuided();
+  renderBuildSlots();
+  state.grindSkillNames = [];
+  saveGrindingPreferences();
+  renderGrindSkillPicker();
+  syncGrindFromGuided();
+}
+
+function openSaveSharedDialog() {
+  const { slots } = state.buildSlots;
+  const describe = slot => {
+    const saved = slots[slot]?.build;
+    if (!saved) return "Empty";
+    const items = Array.isArray(saved.equipment) ? saved.equipment.filter(Boolean).length : 0;
+    return `Level ${saved.level ?? "?"} ${humanize(saved.progression || "spawn")} · ${items} ${items === 1 ? "item" : "items"}`;
+  };
+  const firstEmpty = Array.from({ length: BUILD_SLOT_COUNT }, (_, index) => index + 1).find(slot => !slots[slot]);
+  $("#save-shared-slots").innerHTML = `<legend class="sr-only">Target build</legend>` + Array.from({ length: BUILD_SLOT_COUNT }, (_, index) => {
+    const slot = index + 1;
+    return `<label><input type="radio" name="save-shared-slot" value="${slot}"${slot === firstEmpty ? " checked" : ""}><strong>Build ${slot}</strong><small>${escapeHtml(describe(slot))}</small></label>`;
+  }).join("");
+  updateSaveSharedWarning();
+  $("#save-shared-dialog").showModal();
+}
+
+function selectedSaveSharedSlot() {
+  return Number($("#save-shared-slots input:checked")?.value) || 0;
+}
+
+function updateSaveSharedWarning() {
+  const slot = selectedSaveSharedSlot();
+  const occupied = slot && state.buildSlots.slots[slot];
+  $("#save-shared-warning").textContent = !slot ? "Pick a build to save into." : occupied ? `Build ${slot} will be replaced by the shared build.` : "";
+  const confirm = $("#save-shared-confirm");
+  confirm.disabled = !slot;
+  confirm.textContent = occupied ? `Replace build ${slot}` : slot ? `Save to build ${slot}` : "Save";
+  confirm.classList.toggle("danger", Boolean(occupied));
+}
+
+function saveSharedToSlot(target) {
+  if (state.buildSlots.active !== SHARED_SLOT || target < 1 || target > BUILD_SLOT_COUNT) return;
+  const preferences = readGrindingPreferences();
+  const skills = [...state.grindSkillNames];
+  state.buildSlots.slots[target] = { build: buildFromGuided(), outfit: structuredClone(state.outfit) };
+  store("grinding-preferences", JSON.stringify({ ...preferences, attackSkillsBySlot: { ...(preferences.attackSkillsBySlot || {}), [target]: skills } }));
+  switchBuildSlot(target, { quiet: true });
+  delete state.buildSlots.slots[SHARED_SLOT];
+  store("build-slots", JSON.stringify(state.buildSlots));
+  renderBuildSlots();
+  toast(`Shared build saved to build ${target}`);
+}
+
+function discardSharedBuild() {
+  if (!hasSharedBuild()) return;
+  if (state.buildSlots.active === SHARED_SLOT) switchBuildSlot(state.buildSlots.previous || 1, { quiet: true });
+  delete state.buildSlots.slots[SHARED_SLOT];
+  store("build-slots", JSON.stringify(state.buildSlots));
+  renderBuildSlots();
+  toast("Shared build discarded");
 }
 
 // The active slot lives in the regular "build"/"outfit" storage; inactive slots are kept in "build-slots".
-function switchBuildSlot(slot) {
+function switchBuildSlot(slot, { quiet = false } = {}) {
   const current = state.buildSlots.active;
-  if (slot === current || slot < 1 || slot > BUILD_SLOT_COUNT) return;
+  if (slot === current || slot < 1 || slot > SHARED_SLOT) return;
+  if (slot === SHARED_SLOT && !state.buildSlots.slots[SHARED_SLOT]) return;
+  // Remember the loadout to return to when the shared build is discarded.
+  state.buildSlots.previous = slot === SHARED_SLOT ? current : slot;
   const build = buildFromGuided();
   state.buildSlots.slots[current] = { build, outfit: structuredClone(state.outfit) };
   const saved = state.buildSlots.slots[slot];
@@ -2586,7 +2694,7 @@ function switchBuildSlot(slot) {
   state.grindSkillNames = Array.isArray(slotSkills) ? slotSkills.filter(name => typeof name === "string") : [];
   renderGrindSkillPicker();
   syncGrindFromGuided();
-  toast(saved ? `Switched to build ${slot}` : `Started empty build ${slot}`);
+  if (!quiet) toast(slot === SHARED_SLOT ? "Switched to the shared build" : saved ? `Switched to build ${slot}` : `Started empty build ${slot}`);
 }
 
 function setLoadoutTab(name) {
@@ -3008,20 +3116,16 @@ async function initEditors() {
     $("#build-code").value = sharedCode;
     try {
       const decoded = await decodeBuildCode(sharedCode);
-      const placement = placeSharedBuild(initialBuild, fields.build[0].value !== pretty(EXAMPLES.build));
-      if (placement.slot) {
-        initialBuild = decoded.build;
-        state.outfit = {};
-        applyDecodedOutfit(decoded.outfit);
-        store("outfit", JSON.stringify(state.outfit));
-        fields.build[0].value = pretty(initialBuild);
-        store("build", fields.build[0].value);
-      }
+      const kept = placeSharedBuild(initialBuild);
+      initialBuild = decoded.build;
+      state.outfit = {};
+      applyDecodedOutfit(decoded.outfit);
+      store("outfit", JSON.stringify(state.outfit));
+      fields.build[0].value = pretty(initialBuild);
+      store("build", fields.build[0].value);
       const from = decoded.source === "database" ? "Fantasy Online 2 Database build" : "build";
-      $("#build-code-status").textContent = placement.slot
-        ? `Loaded shared ${from} into build ${placement.slot}${placement.kept ? `; your build ${placement.kept} was kept` : ""}.`
-        : `All ${BUILD_SLOT_COUNT} build slots are in use, so the shared ${from} was not loaded. Press "Load build code" to replace the current build with it.`;
-      toast(placement.slot ? `Shared build loaded into build ${placement.slot}` : "Shared build not loaded: all build slots are in use");
+      $("#build-code-status").textContent = `Opened the shared ${from} in the Shared slot; your builds 1–${BUILD_SLOT_COUNT} are unchanged (you were on build ${kept}). Use "Save to loadout…" to keep it.`;
+      toast("Shared build opened in the Shared slot");
     } catch {
       $("#build-code-status").textContent = "The shared build code is invalid; your saved build was kept.";
     }
@@ -3068,11 +3172,17 @@ async function initEditors() {
       const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
       if (!step) return;
       event.preventDefault();
-      const target = ((state.buildSlots.active - 1 + step + BUILD_SLOT_COUNT) % BUILD_SLOT_COUNT) + 1;
+      const order = visibleBuildSlots();
+      const target = order[(order.indexOf(state.buildSlots.active) + step + order.length) % order.length];
       switchBuildSlot(target);
       button.closest(".build-slots")?.querySelector(`[data-build-slot="${target}"]`)?.focus();
     });
   });
+  $$("[data-save-shared]").forEach(button => button.addEventListener("click", openSaveSharedDialog));
+  $("#save-shared-slots").addEventListener("change", updateSaveSharedWarning);
+  $$("[data-close-save-shared]").forEach(button => button.addEventListener("click", () => $("#save-shared-dialog").close("cancel")));
+  $("#save-shared-form").addEventListener("submit", () => saveSharedToSlot(selectedSaveSharedSlot()));
+  $("#discard-shared").addEventListener("click", () => { $("#save-shared-dialog").close("discard"); discardSharedBuild(); });
   ["#enc-order", "#enc-assume-survival", "#enc-hit", "#enc-speed", "#enc-crit", "#enc-dodge", "#enc-health", "#enc-mob-hit", "#enc-energy", "#enc-energy-rate"].forEach(selector => $(selector).addEventListener("input", syncGrindFromGuided));
   $("#enc-assume-survival").addEventListener("input", applyBuildStatsToScenarios);
   ["#grind-profile", "#grind-travel", "#grind-recovery", "#grind-respawn", "#grind-price", "#grind-threshold"].forEach(selector => $(selector).addEventListener("input", syncGrindFromGuided));
@@ -3121,14 +3231,9 @@ async function initEditors() {
     button.disabled = true;
     try {
       const decoded = await decodeBuildCode($("#build-code").value);
-      applyDecodedOutfit(decoded.outfit);
-      fields.build[0].value = pretty(decoded.build);
-      applyBuildToGuided(decoded.build);
-      syncBuildFromGuided();
-      $("#build-code-status").textContent = decoded.source === "database"
-        ? "Fantasy Online 2 Database build loaded."
-        : "Build code loaded.";
-      toast("Shared build loaded");
+      openInSharedSlot(decoded);
+      $("#build-code-status").textContent = `${decoded.source === "database" ? "Fantasy Online 2 Database build" : "Build code"} opened in the Shared slot; your builds 1–${BUILD_SLOT_COUNT} are unchanged. Use "Save to loadout…" to keep it.`;
+      toast("Build opened in the Shared slot");
     } catch (error) {
       $("#build-code-status").textContent = error.message;
     } finally {
