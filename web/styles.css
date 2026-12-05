@@ -996,7 +996,18 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .game-window .equipment-board .slot-ring.slot-index-1, .game-window .equipment-board .slot-trinket.slot-index-1, .game-window .equipment-board .slot-mount, .game-window .equipment-board .slot-faction { grid-column: 5; }
 .game-window .equipment-board .slot-main-hand, .game-window .equipment-board .slot-off-hand, .game-window .equipment-board .slot-guild, .game-window .equipment-board .slot-faction { align-self: end; }
 .game-window .implants-board { max-width: none; grid-template-columns: repeat(3, var(--slot)); grid-template-rows: repeat(3, var(--slot)); padding-block: calc(var(--slot) / 2 + 6px); }
-.game-window .outfit-board { grid-template-columns: repeat(5, var(--slot)); grid-auto-rows: var(--slot); padding-block: var(--slot); }
+/* Outfit tab mirrors the equipment layout: the eight worn slots on the left, the shared character preview in the middle. */
+.game-window .outfit-board { min-width: 0; grid-template-columns: var(--slot) var(--slot) minmax(72px, var(--figure)) var(--slot) var(--slot); grid-template-rows: repeat(3, var(--slot)) calc(var(--slot) + 12px); }
+.game-window .outfit-board .slot-outfit-face { grid-column: 1; grid-row: 1; }
+.game-window .outfit-board .slot-outfit-head { grid-column: 2; grid-row: 1; }
+.game-window .outfit-board .slot-outfit-shoulders { grid-column: 1; grid-row: 2; }
+.game-window .outfit-board .slot-outfit-back { grid-column: 2; grid-row: 2; }
+.game-window .outfit-board .slot-outfit-legs { grid-column: 1; grid-row: 3; }
+.game-window .outfit-board .slot-outfit-chest { grid-column: 2; grid-row: 3; }
+.game-window .outfit-board .slot-outfit-main-hand { grid-column: 1; grid-row: 4; align-self: end; }
+.game-window .outfit-board .slot-outfit-off-hand { grid-column: 2; grid-row: 4; align-self: end; }
+.game-window .outfit-board .slot-outfit-fight-line { grid-column: 4; grid-row: 3; }
+.game-window .outfit-board .slot-outfit-mount { grid-column: 5; grid-row: 3; }
 
 .game-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
 .game-panel { margin: 0; padding: 7px 10px; border: 2px solid var(--line-strong); border-radius: 4px; background: rgba(var(--crust-rgb), .55); }
@@ -1050,7 +1061,7 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 
 @media (max-width: 520px) {
   .game-window { --slot: 44px; padding-inline: 6px; }
-  .game-window .equipment-board { grid-template-columns: var(--slot) var(--slot) minmax(48px, 1fr) var(--slot) var(--slot); gap: 5px; }
+  .game-window .equipment-board, .game-window .outfit-board { grid-template-columns: var(--slot) var(--slot) minmax(48px, 1fr) var(--slot) var(--slot); gap: 5px; }
   .game-stats { grid-template-columns: 1fr; }
 }
 

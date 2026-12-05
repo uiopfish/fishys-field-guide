@@ -1731,10 +1731,11 @@ function slotButton(config, selected, category) {
 function renderSlotBoard(equipment = []) {
   const byKey = new Map(equipment.map(entry => [slotKey(entry.slot, Number(entry.slot_index || 0)), entry]));
   $("#loadout-equipment").innerHTML = EQUIPMENT_SLOTS.map(config => slotButton(config, byKey.get(slotKey(config[0], config[1])), "equipment")).join("") + characterViewMarkup();
+  $("#loadout-implants").innerHTML = IMPLANT_SLOTS.map(config => slotButton(config, byKey.get(slotKey(config[0], config[1])), "implants")).join("");
+  // The outfit tab shows the same preview so outfit changes can be checked without switching tabs.
+  $("#loadout-outfit").innerHTML = OUTFIT_SLOTS.map(config => slotButton(config, state.outfit[slotKey(config[0], config[1])], "outfit")).join("") + characterViewMarkup();
   $$('[data-rotate-character]').forEach(button => button.addEventListener("click", () => rotateCharacter(Number(button.dataset.rotateCharacter))));
   updateCharacterView(equipment);
-  $("#loadout-implants").innerHTML = IMPLANT_SLOTS.map(config => slotButton(config, byKey.get(slotKey(config[0], config[1])), "implants")).join("");
-  $("#loadout-outfit").innerHTML = OUTFIT_SLOTS.map(config => slotButton(config, state.outfit[slotKey(config[0], config[1])], "outfit")).join("");
   $("#equipment-count").textContent = `${equipment.filter(entry => !entry.slot.startsWith("implant-")).length}/16`;
   $("#implant-count").textContent = `${equipment.filter(entry => entry.slot.startsWith("implant-")).length}/6`;
   $("#outfit-count").textContent = `${Object.keys(state.outfit).length}/10`;
@@ -2409,12 +2410,12 @@ function characterViewMarkup() {
 }
 
 function paintCharacterView() {
-  const sprite = $("#loadout-equipment .character-sprite");
-  if (!sprite) return;
   const { shownUrl, facing } = state.character;
-  sprite.style.backgroundImage = shownUrl ? `url("${shownUrl}")` : "none";
-  sprite.style.backgroundPosition = `50% ${CHARACTER_FACING_ROWS[facing] * 100 / 3}%`;
-  sprite.closest(".character-view").classList.toggle("empty", !shownUrl);
+  $$(".character-sprite").forEach(sprite => {
+    sprite.style.backgroundImage = shownUrl ? `url("${shownUrl}")` : "none";
+    sprite.style.backgroundPosition = `50% ${CHARACTER_FACING_ROWS[facing] * 100 / 3}%`;
+    sprite.closest(".character-view").classList.toggle("empty", !shownUrl);
+  });
 }
 
 // Preload before swapping so the figure never flashes; a failed render leaves the spot empty.
