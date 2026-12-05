@@ -6,9 +6,10 @@ name: Import community fishing sheet
 # data changes are committed, and then the Pages deploy is started (pushes made
 # with the workflow token do not trigger other workflows on their own).
 
+# The daily schedule is paused: data/fishing.json now comes from the
+# fo2-tracker game-server export (scripts/import-fishing-tracker.py), and a
+# sheet import would overwrite it. Run by hand only to go back to the sheet.
 on:
-  schedule:
-    - cron: "23 9 * * *" # 09:23 UTC daily
   workflow_dispatch:
 
 permissions:

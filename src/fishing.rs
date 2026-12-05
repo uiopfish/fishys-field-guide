@@ -1,9 +1,10 @@
 //! Fishing spots, catch tables, and loadout evaluation.
 //!
 //! The public database archives fishing items but no fishing spots or catch
-//! tables. `data/fishing.json` is imported from a community spreadsheet by
-//! `scripts/import-fishing-sheet.py`; every fish and bait slug must resolve to a
-//! `Fishing Gear` item. Catch weights, bite timing, and the role of Line
+//! tables. `data/fishing.json` is imported from a fo2-tracker export of the game
+//! server's fishing data by `scripts/import-fishing-tracker.py` (the older
+//! community-sheet importer is `scripts/import-fishing-sheet.py`); every fish
+//! and bait slug must resolve to a `Fishing Gear` item. Catch weights, bite timing, and the role of Line
 //! Strength are not published, so evaluation only answers which fish a loadout
 //! can catch where, never how often.
 
@@ -51,6 +52,9 @@ pub struct FishingArea {
     pub zone_name: String,
     pub zone_slug: String,
     pub region: String,
+    /// Event whose water this is (Harvest, Christmas); only fishable while it runs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub season: Option<String>,
     pub map: FishingMap,
     pub spots: Vec<FishingSpot>,
 }
@@ -325,7 +329,7 @@ pub struct FishingEvaluation {
 }
 
 pub const ASSUMPTIONS: [&str; 4] = [
-    "Total Fishing Power is the sum of the rod, line, hook, tackle, and bait; a fish is reachable when it meets the sheet's minimum power.",
+    "Total Fishing Power is the sum of the rod, line, hook, tackle, and bait; a fish is reachable when it meets its published minimum power.",
     "Without a rod or bait selected, region and bait restrictions are not applied.",
     "Line Strength is shown but not used: its effect is not published.",
     "Catch odds and bite timing are unknown, so no catches/hour or gold/hour is estimated.",
@@ -582,6 +586,7 @@ mod tests {
                     zone_name: "Lake".into(),
                     zone_slug: "lake-1".into(),
                     region: "Freshwater".into(),
+                    season: None,
                     map: map(),
                     spots: vec![
                         FishingSpot {
@@ -604,6 +609,7 @@ mod tests {
                     zone_name: "Sea".into(),
                     zone_slug: "sea-1".into(),
                     region: "Ocean".into(),
+                    season: None,
                     map: map(),
                     spots: vec![FishingSpot {
                         number: 1,

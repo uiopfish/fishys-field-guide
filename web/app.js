@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-03-fishing-v2";
+const EXPECTED_WEB_BUILD_ID = "2026-12-05-fishing-v3";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -3321,7 +3321,8 @@ function renderFishingForm() {
   $("#fishing-level").value = loadout.fishing_level ?? "";
   $("#fishing-region").innerHTML = `<option value="">All waters</option>${data.regions.map(region => `<option>${escapeHtml(region)}</option>`).join("")}`;
   const source = data.source;
-  $("#fishing-source").innerHTML = `Spots, catch tables, minimum Fishing Power, bait preferences, donation values, and fishing XP come from the <a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title)}</a> maintained by players (imported ${escapeHtml(source.retrieved)}). Gear stats and shop prices come from the public database.`;
+  const sourceName = source.url ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title)}</a>` : escapeHtml(source.title);
+  $("#fishing-source").innerHTML = `Spots, spot positions, catch tables, minimum Fishing Power, bait preferences, donation values, and fishing XP come from the ${sourceName}, captured from the game server (imported ${escapeHtml(source.retrieved)}). Gear stats and shop prices come from the public database.`;
   $("#fishing-assumptions").innerHTML = data.assumptions.map(text => `<li>${escapeHtml(text)}</li>`).join("");
 }
 
@@ -3402,7 +3403,7 @@ function renderFishingAreas() {
     const unusable = result?.rod_fits === false;
     const unrecorded = area.spots.every(spot => !spot.recorded);
     const count = unrecorded ? "not recorded" : unusable ? "rod can’t fish" : `${result?.catchable ?? 0} catchable`;
-    return `<button type="button" role="tab" class="fishing-area${unusable || unrecorded ? " muted" : ""}" aria-selected="${area.id === selected}" data-fishing-area="${escapeHtml(area.id)}"><strong>${escapeHtml(area.zone_name)}</strong><span>${escapeHtml(area.region)} · ${escapeHtml(count)}</span></button>`;
+    return `<button type="button" role="tab" class="fishing-area${unusable || unrecorded ? " muted" : ""}" aria-selected="${area.id === selected}" data-fishing-area="${escapeHtml(area.id)}"><strong>${escapeHtml(area.zone_name)}</strong><span>${escapeHtml(area.region)}${area.season ? ` (${escapeHtml(area.season)} event)` : ""} · ${escapeHtml(count)}</span></button>`;
   }).join("");
 }
 
@@ -3470,7 +3471,7 @@ function fishingMapMarkup(area, spotResults) {
     <div class="fishing-map-frame"><svg viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="${escapeHtml(areaLabel(area))} map with ${located.length} numbered fishing spots" preserveAspectRatio="xMidYMid meet">
       <image href="${escapeHtml(area.map.image_url)}" x="0" y="0" width="${area.map.width}" height="${area.map.height}" preserveAspectRatio="none"/>${markers}</svg>
       <button type="button" class="fishing-map-toggle" data-fishing-map-toggle aria-pressed="${state.fishing.wholeMap}">${state.fishing.wholeMap ? "Zoom to spots" : "Whole zone"}</button></div>
-    <figcaption><span class="legend-dot catchable"></span>catchable here <span class="legend-dot none"></span>nothing catchable yet <span class="legend-dot unrecorded"></span>not recorded · Map: <a href="https://db.fantasyonline2.com/zones/${escapeHtml(area.zone_slug)}" target="_blank" rel="noopener noreferrer">Fantasy Online 2 Database</a>, spot positions from the community sheet${missing ? ` · ${missing} spot${missing === 1 ? "" : "s"} not placed on the map yet` : ""}</figcaption>
+    <figcaption><span class="legend-dot catchable"></span>catchable here <span class="legend-dot none"></span>nothing catchable yet <span class="legend-dot unrecorded"></span>not recorded · Map: <a href="https://db.fantasyonline2.com/zones/${escapeHtml(area.zone_slug)}" target="_blank" rel="noopener noreferrer">Fantasy Online 2 Database</a>, spot positions from the ${escapeHtml(state.fishing.data.source.title)}${missing ? ` · ${missing} spot${missing === 1 ? "" : "s"} not placed on the map yet` : ""}</figcaption>
   </figure>`;
 }
 
@@ -3491,6 +3492,7 @@ function renderFishingArea() {
   if (!area) { container.innerHTML = ""; return; }
   const result = evaluation.areas.find(entry => entry.id === area.id);
   const notices = [];
+  if (area.season) notices.push(`${area.region} water is only fishable during the ${area.season} event.`);
   if (result?.rod_fits === false) notices.push(`Your rod cannot fish ${area.region} water. Pick a rod with the ${area.region} region.`);
   if (result?.bait_fits === false) notices.push(`Your bait is for ${evaluation.bait_region} water, not ${area.region}.`);
   if (!state.fishing.loadout.rod) notices.push("No rod selected: region and bait checks are skipped, and Fishing Power only counts the gear you picked.");
