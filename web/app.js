@@ -705,13 +705,17 @@ function initTabs() {
   setTab($(`[data-tab="${initial}"]`) ? initial : "overview", { updateHash: false });
 }
 
+function icon(name, className = "icon") {
+  return `<svg class="${className}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+}
+
 function summaryEntries(data) {
-  const iconMap = { items: "◆", mobs: "♜", skills: "✦", item_sets: "⬡", itemsets: "⬡", sets: "⬡" };
+  const iconMap = { items: "sword", mobs: "skull", skills: "sparkles", item_sets: "layers", itemsets: "layers", sets: "layers" };
   const source = data?.counts && typeof data.counts === "object" ? data.counts : data;
   if (!source || typeof source !== "object") return [];
   return Object.entries(source)
     .filter(([, value]) => typeof value === "number" || (value && typeof value.count === "number"))
-    .map(([key, value]) => ({ key, value: typeof value === "number" ? value : value.count, icon: iconMap[key.toLowerCase().replace(/-/g, "_")] || "◇" }))
+    .map(([key, value]) => ({ key, value: typeof value === "number" ? value : value.count, icon: iconMap[key.toLowerCase().replace(/-/g, "_")] || "database" }))
     .slice(0, 8);
 }
 
@@ -741,7 +745,7 @@ async function loadSummary() {
       <article class="stat-card">
         <span class="stat-label">${escapeHtml(humanize(entry.key))}</span>
         <strong class="stat-value">${escapeHtml(entry.value.toLocaleString())}</strong>
-        <span class="stat-detail">${entry.icon} Indexed records</span>
+        <span class="stat-detail">${icon(entry.icon)} Indexed records</span>
       </article>`).join("") : '<div class="empty-state">The API responded, but no numeric summary fields were found.</div>';
     status.classList.add("online");
     $(".status-text", status).textContent = `Archive online · ${data.web_build_id}`;
@@ -915,7 +919,7 @@ function parseJson(textarea, label) {
 function validateTextarea(textarea, output) {
   try {
     JSON.parse(textarea.value);
-    output.textContent = "✓ Valid JSON";
+    output.innerHTML = `${icon("check")} Valid JSON`;
     output.className = "json-validity valid";
     textarea.removeAttribute("aria-invalid");
     return true;
@@ -1470,7 +1474,7 @@ function hidePickerComparison() {
 }
 
 function swapItemCardMarkup(item, heading) {
-  if (!item) return `<div class="swap-item empty"><span class="eyebrow">${escapeHtml(heading)}</span><span class="picker-icon" aria-hidden="true">+</span><strong>Empty slot</strong></div>`;
+  if (!item) return `<div class="swap-item empty"><span class="eyebrow">${escapeHtml(heading)}</span><span class="picker-icon" aria-hidden="true">${icon("plus")}</span><strong>Empty slot</strong></div>`;
   return `<div class="swap-item"><span class="eyebrow">${escapeHtml(heading)}</span><span class="picker-icon" aria-hidden="true">${item.image_url ? `<img src="${escapeHtml(item.image_url)}" alt="">` : escapeHtml((item.name?.[0] || "◆").toUpperCase())}</span><strong>${escapeHtml(item.name || item.slug)}</strong><small>${escapeHtml(item.item_type || "")}</small></div>`;
 }
 
@@ -1548,8 +1552,8 @@ async function showPickerComparison(item) {
     const counts = comparisonCounts(comparison);
     const baseErrors = new Set((baseData.build.issues || []).filter(issue => issue.kind === "error").map(issue => issue.message));
     const newErrors = (nextData.build.issues || []).filter(issue => issue.kind === "error" && !baseErrors.has(issue.message));
-    pane.innerHTML = `<div class="picker-compare-head"><button class="text-button" type="button" data-picker-compare-back>← Back to results</button><h3 id="picker-compare-heading" tabindex="-1">Swap preview</h3><span class="compare-summary"><span class="compare-chip delta-good">${counts.better} better</span><span class="compare-chip delta-bad">${counts.worse} worse</span></span></div>
-      <div class="swap-items">${swapItemCardMarkup(currentItem, "Equipped")}<span class="swap-arrow" aria-hidden="true">→</span>${swapItemCardMarkup(item, "Candidate")}</div>
+    pane.innerHTML = `<div class="picker-compare-head"><button class="text-button" type="button" data-picker-compare-back>${icon("arrow-left")} Back to results</button><h3 id="picker-compare-heading" tabindex="-1">Swap preview</h3><span class="compare-summary"><span class="compare-chip delta-good">${counts.better} better</span><span class="compare-chip delta-bad">${counts.worse} worse</span></span></div>
+      <div class="swap-items">${swapItemCardMarkup(currentItem, "Equipped")}<span class="swap-arrow" aria-hidden="true">${icon("arrow-right")}</span>${swapItemCardMarkup(item, "Candidate")}</div>
       ${sameItem ? '<p class="compare-note">This item is already equipped in this slot.</p>' : ""}
       ${newErrors.length ? `<div class="compare-errors" role="alert"><strong>Equipping it would add ${newErrors.length} validation ${newErrors.length === 1 ? "error" : "errors"}:</strong><ul class="note-list">${newErrors.map(issue => `<li>${escapeHtml(issue.message)}</li>`).join("")}</ul></div>` : ""}
       ${swapPreviewMarkup(comparison, itemComparisonRows(currentItem, item), Boolean(currentItem))}
@@ -1718,7 +1722,7 @@ function slotButton(config, selected, category) {
   const name = state.itemNames.get(slug) || selected?.name || slug || "Empty";
   const image = state.itemImages.get(slug) || selected?.image_url;
   return `<button class="equipment-slot slot-${slot} slot-index-${index} ${slug ? "equipped" : ""}" type="button" aria-label="${escapeHtml(`${label}: ${name}`)}" data-slot="${slot}" data-index="${index}" data-label="${escapeHtml(label)}" data-category="${category}" ${slug ? `data-tooltip-kind="item" data-tooltip-slug="${escapeHtml(slug)}"` : ""}>
-    <span class="slot-icon" aria-hidden="true">${image ? `<img src="${escapeHtml(image)}" alt="">` : slug ? escapeHtml((name[0] || "◆").toUpperCase()) : "+"}</span>
+    <span class="slot-icon" aria-hidden="true">${image ? `<img src="${escapeHtml(image)}" alt="">` : slug ? escapeHtml((name[0] || "◆").toUpperCase()) : icon("plus")}</span>
     <span class="slot-label">${escapeHtml(label)}</span>
     <span class="slot-item">${escapeHtml(name)}</span>
   </button>`;
@@ -1765,7 +1769,7 @@ function activeSkillSlotButton(role, index, slug, disabled = false) {
   const image = detail?.image_url;
   const label = role === "pet" ? "Pet" : `Buff ${index + 1}`;
   return `<button class="equipment-slot effect-slot ${slug ? "equipped" : ""}" type="button" ${disabled ? "disabled" : ""} aria-label="${escapeHtml(`${label}: ${name} · ${rank}`)}" data-effect-role="${role}" data-effect-index="${index}" ${slug ? `data-tooltip-kind="skill" data-tooltip-slug="${escapeHtml(slug)}"` : ""}>
-    <span class="slot-icon" aria-hidden="true">${image ? `<img src="${escapeHtml(image)}" alt="">` : slug ? escapeHtml((name[0] || "◆").toUpperCase()) : "+"}</span>
+    <span class="slot-icon" aria-hidden="true">${image ? `<img src="${escapeHtml(image)}" alt="">` : slug ? escapeHtml((name[0] || "◆").toUpperCase()) : icon("plus")}</span>
     <span class="slot-label">${escapeHtml(label)}</span>
     <span class="slot-item">${escapeHtml(name)}</span>
     <span class="slot-rank">${escapeHtml(disabled ? "Unlocks at Rebirth" : rank)}</span>
@@ -2010,7 +2014,7 @@ function renderConsumableRows(consumables = []) {
     <input class="row-label" value="${escapeHtml(entry.label || "")}" placeholder="Label" aria-label="Consumable label">
     <input class="row-quantity" type="number" min="0" step="any" value="${Number(entry.expected_quantity_per_kill || 0)}" aria-label="Quantity per kill">
     <input class="row-cost" type="number" min="0" step="any" value="${Number(entry.unit_cost || 0)}" aria-label="Unit cost">
-    <button class="remove-row" type="button" aria-label="Remove consumable">×</button>
+    <button class="remove-row" type="button" aria-label="Remove consumable">${icon("x")}</button>
   </div>`).join("") || '<p class="collection-empty">No consumable costs.</p>';
   $$(".consumable-row", region).forEach(row => {
     row.querySelectorAll("input").forEach(input => input.addEventListener("input", syncGrindFromGuided));
@@ -2400,7 +2404,7 @@ function characterRenderUrl(equipment) {
 function characterViewMarkup() {
   return `<div class="character-view" role="img" aria-label="Character preview">
     <div class="character-sprite"></div>
-    <div class="character-rotate"><button type="button" data-rotate-character="-1" aria-label="Rotate character left" title="Rotate left">⟲</button><button type="button" data-rotate-character="1" aria-label="Rotate character right" title="Rotate right">⟳</button></div>
+    <div class="character-rotate"><button type="button" data-rotate-character="-1" aria-label="Rotate character left" title="Rotate left">${icon("rotate-ccw")}</button><button type="button" data-rotate-character="1" aria-label="Rotate character right" title="Rotate right">${icon("rotate-cw")}</button></div>
   </div>`;
 }
 

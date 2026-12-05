@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#1e1e2e">
   <meta name="description" content="Explore Fantasy Online 2 data, inspect and share builds, and model grinding routes.">
-  <title>Forge of Numbers · FO2 Calculator</title>
+  <title>Fishy’s Field Guide · Fantasy Online 2</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <script>
     (function () {
@@ -27,6 +27,29 @@
   <script src="./app.js" defer></script>
 </head>
 <body>
+  <!-- Icon set: paths adapted from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Contributors. -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/><path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></symbol>
+    <symbol id="i-skull" viewBox="0 0 24 24"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.94 15.5a2 2 0 0 0-1.44-1.44l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"/></symbol>
+    <symbol id="i-rotate-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5"/></symbol>
+  </svg>
   <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="ambient ambient-one" aria-hidden="true"></div>
   <div class="ambient ambient-two" aria-hidden="true"></div>
@@ -35,13 +58,13 @@
     <div class="brand-wrap">
       <div class="brand-mark" aria-hidden="true"><img src="favicon.png" alt="" width="22" height="22"></div>
       <div>
-        <p class="eyebrow">Combat intelligence</p>
-        <a class="brand" href="#overview" data-tab-link="overview">Forge of Numbers</a>
+        <p class="eyebrow">Fantasy Online 2</p>
+        <a class="brand" href="#overview" data-tab-link="overview">Fishy’s Field Guide</a>
       </div>
     </div>
     <div class="header-actions">
       <label class="yokou-toggle" for="yokou-mode"><input id="yokou-mode" type="checkbox"><span class="yokou-switch" aria-hidden="true"></span><span class="yokou-label">Yokou Mode</span></label>
-      <label class="theme-picker" for="theme-select"><span></span>Color scheme</span><select id="theme-select" aria-label="Catppuccin color scheme"><option value="latte">Latte</option><option value="frappe">Frappé</option><option value="macchiato">Macchiato</option><option value="mocha">Mocha</option></select></label>
+      <label class="theme-picker" for="theme-select"><span>Color scheme</span><select id="theme-select" aria-label="Catppuccin color scheme"><option value="latte">Latte</option><option value="frappe">Frappé</option><option value="macchiato">Macchiato</option><option value="mocha">Mocha</option></select></label>
       <div class="api-status" id="api-status" role="status">
         <span class="status-dot" aria-hidden="true"></span>
         <span class="status-text">Checking archive…</span>
@@ -51,12 +74,12 @@
 
   <nav class="tab-bar" aria-label="Primary navigation">
     <div class="tab-list" role="tablist" aria-label="Workbench sections">
-      <button class="nav-tab" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" data-tab="overview"><span class="tab-icon" aria-hidden="true">◈</span>Overview</button>
-      <button class="nav-tab" id="tab-explorer" role="tab" aria-selected="false" aria-controls="panel-explorer" tabindex="-1" data-tab="explorer"><span class="tab-icon" aria-hidden="true">⌕</span>Data Explorer</button>
-      <button class="nav-tab" id="tab-build" role="tab" aria-selected="false" aria-controls="panel-build" tabindex="-1" data-tab="build"><span class="tab-icon" aria-hidden="true">⚒</span>Build Lab</button>
+      <button class="nav-tab" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" data-tab="overview"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-compass"/></svg>Overview</button>
+      <button class="nav-tab" id="tab-explorer" role="tab" aria-selected="false" aria-controls="panel-explorer" tabindex="-1" data-tab="explorer"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-search"/></svg>Data Explorer</button>
+      <button class="nav-tab" id="tab-build" role="tab" aria-selected="false" aria-controls="panel-build" tabindex="-1" data-tab="build"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-shield"/></svg>Build Lab</button>
 
-      <button class="nav-tab" id="tab-grinding" role="tab" aria-selected="false" aria-controls="panel-grinding" tabindex="-1" data-tab="grinding"><span class="tab-icon" aria-hidden="true">✦</span>Grinding</button>
-      <button class="nav-tab" id="tab-fishing" role="tab" aria-selected="false" aria-controls="panel-fishing" tabindex="-1" data-tab="fishing"><span class="tab-icon" aria-hidden="true">≋</span>Fishing</button>
+      <button class="nav-tab" id="tab-grinding" role="tab" aria-selected="false" aria-controls="panel-grinding" tabindex="-1" data-tab="grinding"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-crosshair"/></svg>Grinding</button>
+      <button class="nav-tab" id="tab-fishing" role="tab" aria-selected="false" aria-controls="panel-fishing" tabindex="-1" data-tab="fishing"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-fish"/></svg>Fishing</button>
     </div>
   </nav>
 
@@ -64,21 +87,21 @@
     <section class="tab-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
       <div class="hero">
         <div class="hero-copy">
-          <p class="kicker"><span></span>Analyst’s workbench</p>
-          <h1></h1>Turn the archive into<br><em>battle plans.</em></h1>
-          <p class="hero-text">Explore the compendium, validate and share a character build, and model farming routes with every assumption in view.</p>
+          <p class="kicker"><span></span>Made by Fish, for FO2 players</p>
+          <h1>Gear, mobs, and fish,<br><em>worked out.</em></h1>
+          <p class="hero-text">Look up any item, mob, or skill. Test a build before you farm for it. Then find out where your time pays best, whether that’s grinding mobs or fishing.</p>
           <div class="hero-actions">
-            <button class="button primary" type="button" data-go="build">Open Build Lab <span aria-hidden="true">→</span></button>
-            <button class="button secondary" type="button" data-go="explorer">Browse archive</button>
+            <button class="button primary" type="button" data-go="build">Open Build Lab <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+            <button class="button secondary" type="button" data-go="explorer">Search the data</button>
           </div>
         </div>
-        <div class="sigil" aria-hidden="true"><div class="sigil-ring"><span>FO</span></div><div class="sigil-line"></div></div>
+        <div class="sigil" aria-hidden="true"><div class="sigil-ring"><svg class="sigil-icon" aria-hidden="true"><use href="#i-fish"/></svg></div><div class="sigil-line"></div></div>
       </div>
 
       <section aria-labelledby="archive-heading" class="section-block">
         <div class="section-heading">
-          <div><p class="eyebrow">Live data</p><h2 id="archive-heading">Archive at a glance</h2></div>
-          <button class="icon-button" type="button" id="refresh-summary" aria-label="Refresh archive summary" title="Refresh summary">↻</button>
+          <div><p class="eyebrow">Current data</p><h2 id="archive-heading">What’s in the guide</h2></div>
+          <button class="icon-button" type="button" id="refresh-summary" aria-label="Refresh archive summary" title="Refresh summary"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
         </div>
         <div id="summary-state" class="summary-grid" aria-live="polite">
           <div class="stat-card skeleton-card"></div><div class="stat-card skeleton-card"></div><div class="stat-card skeleton-card"></div><div class="stat-card skeleton-card"></div>
@@ -86,11 +109,12 @@
       </section>
 
       <section aria-labelledby="workflow-heading" class="section-block">
-        <div class="section-heading"><div><p class="eyebrow">Suggested path</p><h2 id="workflow-heading">From records to results</h2></div></div>
+        <div class="section-heading"><div><p class="eyebrow">Where to start</p><h2 id="workflow-heading">Pick what you’re after</h2></div></div>
         <div class="workflow-grid">
-          <button class="workflow-card" type="button" data-go="explorer"><span class="step">01</span><span><strong>Find your loadout</strong><small>Search items, sets, skills, and enemies.</small></span><span aria-hidden="true">↗</span></button>
-          <button class="workflow-card" type="button" data-go="build"><span class="step">02</span><span><strong>Validate the build</strong><small>Check attributes, equipment, and effects.</small></span><span aria-hidden="true">↗</span></button>
-          <button class="workflow-card" type="button" data-go="grinding"><span class="step">03</span><span><strong>Plan the grind</strong><small>Rank targets by gold, pure coins, or faction XP.</small></span><span aria-hidden="true">↗</span></button>
+          <button class="workflow-card" type="button" data-go="explorer"><svg class="icon workflow-icon" aria-hidden="true"><use href="#i-search"/></svg><span><strong>Look something up</strong><small>Items, sets, skills, and mobs, straight from the game data.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
+          <button class="workflow-card" type="button" data-go="build"><svg class="icon workflow-icon" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Try out a build</strong><small>See your stats before you buy the gear or spend the points.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
+          <button class="workflow-card" type="button" data-go="grinding"><svg class="icon workflow-icon" aria-hidden="true"><use href="#i-crosshair"/></svg><span><strong>Plan a grind</strong><small>Rank mobs by gold, coins, or faction XP per hour.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
+          <button class="workflow-card" type="button" data-go="fishing"><svg class="icon workflow-icon" aria-hidden="true"><use href="#i-fish"/></svg><span><strong>Go fishing</strong><small>Find out what bites where with your rod and bait.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
         </div>
       </section>
     </section>
@@ -101,7 +125,7 @@
         <div class="record-count" id="explorer-count" aria-live="polite">— records</div>
       </header>
       <div class="toolbar card">
-        <div class="field search-field"><label for="entity-search">Search records</label><div class="input-with-icon"><span aria-hidden="true">⌕</span><input id="entity-search" type="search" placeholder="Name, slug, or keyword…" autocomplete="off"></div></div>
+        <div class="field search-field"><label for="entity-search">Search records</label><div class="input-with-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="entity-search" type="search" placeholder="Name, slug, or keyword…" autocomplete="off"></div></div>
         <div class="field"><label for="entity-type">Entity type</label><select id="entity-type"><option value="items">Items</option><option value="mobs">Mobs</option><option value="skills">Skills</option><option value="item-sets">Item sets</option></select></div>
         <div class="field" id="item-type-field"><label for="item-type">Item type</label><input id="item-type" type="text" list="item-types" placeholder="All types" autocomplete="off"><datalist id="item-types"></datalist></div>
       </div>
@@ -160,12 +184,12 @@
           <section class="collection-editor" aria-labelledby="effects-heading">
             <div class="collection-heading effect-collection-heading"><div><h3 id="effects-heading">Buffs, morphs, and pet</h3></div></div>
             <div class="active-effect-group"><div class="effect-group-heading"><strong>Active buffs / morphs</strong><span id="buff-count">0/5 active</span></div><div id="buff-slots" class="slot-board effect-slot-board"></div></div>
-            <div class="active-effect-group"><div class="effect-group-heading"><strong></strong>Active pet</strong><span id="pet-availability">Unlocks at Rebirth</span></div><div id="pet-slot" class="slot-board effect-slot-board pet-slot-board"></div></div>
+            <div class="active-effect-group"><div class="effect-group-heading"><strong>Active pet</strong><span id="pet-availability">Unlocks at Rebirth</span></div><div id="pet-slot" class="slot-board effect-slot-board pet-slot-board"></div></div>
           </section>
           <details class="advanced-editor"><summary>Advanced JSON / share format</summary><div class="advanced-actions"><button class="button mini secondary" id="download-build" type="button">Download build</button><label class="button mini secondary file-button" for="import-build">Import build<input id="import-build" type="file" accept="application/json,.json"></label><button class="button mini secondary" id="copy-build-code" type="button">Copy build code</button><button class="button mini secondary" id="copy-share-url" type="button">Copy share URL</button><button class="button mini secondary" id="copy-database-link" type="button">Copy database link</button></div><div class="field code-field"><label for="build-code">Build code</label><textarea id="build-code" rows="3" spellcheck="false" placeholder="Paste a build code or share URL here"></textarea><div class="code-actions"><button class="button mini secondary" id="load-build-code" type="button">Load build code</button><button class="button mini secondary" id="compare-build-code" type="button">Compare with code…</button></div><small id="build-code-status" aria-live="polite">Native codes keep skills and effects. Fantasy Online 2 Database v4 codes and links import gear, implants, outfits, progression, and attributes.</small></div><div class="field code-field"><label for="build-json">Build JSON</label><textarea id="build-json" spellcheck="false" aria-describedby="build-hint"></textarea><small id="build-hint">Edits here sync back to the guided form when the field loses focus.</small></div></details>
           <div class="live-validation"><span class="live-dot" aria-hidden="true"></span><span id="build-live-status" role="status">Waiting for validation…</span><span class="json-validity" id="build-validity" aria-live="polite"></span></div>
         </form>
-        <div class="result-column"><div id="build-result" class="result-placeholder"><span aria-hidden="true">⚒</span><h2>Awaiting inspection</h2><p>Submit the example or tailor it to your character. Validation and aggregate stats will appear here.</p></div></div>
+        <div class="result-column"><div id="build-result" class="result-placeholder"><svg class="icon placeholder-icon" aria-hidden="true"><use href="#i-shield"/></svg><h2>Awaiting inspection</h2><p>Submit the example or tailor it to your character. Validation and aggregate stats will appear here.</p></div></div>
       </div>
     </section>
 
@@ -223,16 +247,16 @@
               <div class="field"><label for="grind-price">Item valuation</label><select id="grind-price"><option value="shop">Shop value</option><option value="shop_or_recently_sold">Shop or recently sold</option></select></div>
               <div class="field"><label for="grind-threshold">Recently sold threshold (× shop)</label><input id="grind-threshold" type="number" min="1" step="any" value="3"></div>
             </div>
-            <section class="collection-editor" aria-labelledby="consumables-heading"><div class="collection-heading"><div><h3 id="consumables-heading">Consumables</h3><p>Expected usage and unit cost</p></div><button class="button mini secondary" id="add-consumable" type="button">+ Add cost</button></div><div id="consumable-rows" class="editor-rows"></div></section>
+            <section class="collection-editor" aria-labelledby="consumables-heading"><div class="collection-heading"><div><h3 id="consumables-heading">Consumables</h3><p>Expected usage and unit cost</p></div><button class="button mini secondary" id="add-consumable" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Add cost</button></div><div id="consumable-rows" class="editor-rows"></div></section>
             <details class="advanced-editor"><summary>Advanced JSON / save format</summary><div class="field code-field"><label for="grind-json">Assumptions JSON</label><textarea id="grind-json" spellcheck="false"></textarea></div></details>
           </div>
           <div id="grind-compare-fields" hidden>
             <div class="card-heading compact"><div><h2>Route comparison</h2><p>Ranking metric and target assumptions</p></div><button class="text-button" type="button" data-reset="compare">Reset</button></div>
             <div class="field code-field"><label for="compare-json">Comparison JSON</label><textarea id="compare-json" spellcheck="false"></textarea></div>
           </div>
-          <div class="form-actions"><span class="json-validity" id="grind-validity" aria-live="polite"></span><button class="button primary" type="submit"><span id="grind-submit-label">Rank top 50</span> <span aria-hidden="true">→</span></button></div>
+          <div class="form-actions"><span class="json-validity" id="grind-validity" aria-live="polite"></span><button class="button primary" type="submit"><span id="grind-submit-label">Rank top 50</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button></div>
         </form>
-        <div class="result-column"><div id="grind-result" class="result-placeholder"><span aria-hidden="true">✦</span><h2>Ready to rank mobs</h2><p>Use the current Build Lab character to rank targets by gold, pure coin drops, or faction XP per hour.</p></div></div>
+        <div class="result-column"><div id="grind-result" class="result-placeholder"><svg class="icon placeholder-icon" aria-hidden="true"><use href="#i-crosshair"/></svg><h2>Ready to rank mobs</h2><p>Use the current Build Lab character to rank targets by gold, pure coin drops, or faction XP per hour.</p></div></div>
       </div>
     </section>
 
@@ -257,7 +281,7 @@
           <section class="card fishing-card" aria-labelledby="fishing-fish-heading">
             <div class="card-heading"><div><h2 id="fishing-fish-heading">Fish index</h2><p>Every fish, where it bites, and what it takes</p></div><span class="record-count" id="fishing-fish-count"></span></div>
             <div class="fishing-filters">
-              <div class="field search-field"><label for="fishing-search">Search fish or bait</label><div class="input-with-icon"><span aria-hidden="true">⌕</span><input id="fishing-search" type="search" placeholder="Fish or bait name…" autocomplete="off"></div></div>
+              <div class="field search-field"><label for="fishing-search">Search fish or bait</label><div class="input-with-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="fishing-search" type="search" placeholder="Fish or bait name…" autocomplete="off"></div></div>
               <div class="field"><label for="fishing-region">Water</label><select id="fishing-region"><option value="">All waters</option></select></div>
               <label class="fishing-check" for="fishing-catchable-only"><input id="fishing-catchable-only" type="checkbox"> Catchable with my tackle</label>
             </div>
@@ -273,7 +297,7 @@
 
   <dialog id="item-picker" aria-labelledby="item-picker-title">
     <div class="dialog-shell picker-shell">
-      <header class="dialog-header"><div><p class="eyebrow" id="picker-kind">Choose an item</p><h2 id="item-picker-title">Equipment slot</h2></div><button class="close-button" type="button" data-close-picker aria-label="Close picker">×</button></header>
+      <header class="dialog-header"><div><p class="eyebrow" id="picker-kind">Choose an item</p><h2 id="item-picker-title">Equipment slot</h2></div><button class="close-button" type="button" data-close-picker aria-label="Close picker"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></header>
       <div class="picker-search"><label for="picker-search" id="picker-search-label">Search this slot</label><input id="picker-search" type="search" placeholder="Search compatible items…" autocomplete="off"><span id="picker-count" aria-live="polite"></span></div>
       <div id="picker-compare" class="picker-results picker-compare" aria-labelledby="picker-compare-heading" hidden></div>
       <div id="picker-results" class="picker-results" aria-live="polite"></div>
@@ -282,7 +306,7 @@
 
   <dialog id="skill-picker" aria-labelledby="skill-picker-title">
     <div class="dialog-shell picker-shell">
-      <header class="dialog-header"><div><p class="eyebrow" id="skill-picker-kind">Choose a buff</p><h2 id="skill-picker-title">Active buff</h2></div><button class="close-button" type="button" data-close-skill-picker aria-label="Close skill picker">×</button></header>
+      <header class="dialog-header"><div><p class="eyebrow" id="skill-picker-kind">Choose a buff</p><h2 id="skill-picker-title">Active buff</h2></div><button class="close-button" type="button" data-close-skill-picker aria-label="Close skill picker"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></header>
       <div class="picker-search"><label for="skill-picker-search" id="skill-picker-search-label">Search buff skills</label><input id="skill-picker-search" type="search" placeholder="Search buff skills by name or rank…" autocomplete="off"><span id="skill-picker-count" aria-live="polite"></span></div>
       <div id="skill-picker-results" class="picker-results" aria-live="polite"></div>
     </div>
@@ -290,18 +314,18 @@
 
   <dialog id="attribute-dialog" aria-labelledby="attribute-dialog-title">
     <form method="dialog" class="dialog-shell attribute-shell" id="attribute-form" novalidate>
-      <header class="dialog-header"><div><p class="eyebrow">Stat points</p><h2 id="attribute-dialog-title">Add Stamina</h2></div><button class="close-button" type="button" data-close-attribute aria-label="Close stat points">×</button></header>
+      <header class="dialog-header"><div><p class="eyebrow">Stat points</p><h2 id="attribute-dialog-title">Add Stamina</h2></div><button class="close-button" type="button" data-close-attribute aria-label="Close stat points"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></header>
       <div class="dialog-content">
         <p class="attribute-available">Available points: <strong id="attribute-dialog-available">0</strong></p>
         <div class="attribute-change">
-          <button type="button" class="button mini secondary" data-attribute-step="-1" aria-label="One point less">−</button>
+          <button type="button" class="button mini secondary" data-attribute-step="-1" aria-label="One point less"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
           <div class="attribute-totals">
             <span id="attribute-dialog-current" title="Current total">20</span>
             <span class="attribute-arrow" aria-hidden="true">»</span>
             <label class="sr-only" for="attribute-dialog-input">New <span id="attribute-dialog-name">Stamina</span> total</label>
             <input id="attribute-dialog-input" type="number" step="1" inputmode="numeric">
           </div>
-          <button type="button" class="button mini secondary" data-attribute-step="1" aria-label="One point more">+</button>
+          <button type="button" class="button mini secondary" data-attribute-step="1" aria-label="One point more"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
         </div>
         <div class="attribute-quick">
           <button type="button" class="button mini secondary" data-attribute-step="1">+1</button>
@@ -316,7 +340,7 @@
 
   <dialog id="save-shared-dialog" aria-labelledby="save-shared-title" aria-describedby="save-shared-message">
     <form method="dialog" class="dialog-shell" id="save-shared-form">
-      <header class="dialog-header"><div><p class="eyebrow">Shared build</p><h2 id="save-shared-title">Save to a loadout</h2></div><button class="close-button" type="button" data-close-save-shared aria-label="Close">×</button></header>
+      <header class="dialog-header"><div><p class="eyebrow">Shared build</p><h2 id="save-shared-title">Save to a loadout</h2></div><button class="close-button" type="button" data-close-save-shared aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></header>
       <div class="dialog-content">
         <p id="save-shared-message" class="confirm-message">Copy the shared build, its outfit, and its grinding skill picks into one of your builds. The shared slot is cleared afterwards.</p>
         <fieldset class="save-shared-slots" id="save-shared-slots"><legend class="sr-only">Target build</legend></fieldset>
@@ -328,7 +352,7 @@
 
   <dialog id="reset-dialog" aria-labelledby="reset-dialog-title" aria-describedby="reset-dialog-message">
     <form method="dialog" class="dialog-shell" id="reset-form">
-      <header class="dialog-header"><div><p class="eyebrow">Stat points</p><h2 id="reset-dialog-title">Reset stat points?</h2></div><button class="close-button" type="button" data-close-reset aria-label="Close reset confirmation">×</button></header>
+      <header class="dialog-header"><div><p class="eyebrow">Stat points</p><h2 id="reset-dialog-title">Reset stat points?</h2></div><button class="close-button" type="button" data-close-reset aria-label="Close reset confirmation"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></header>
       <div class="dialog-content">
         <p id="reset-dialog-message" class="confirm-message">All <strong id="reset-dialog-points">0</strong> assigned points in <strong id="reset-dialog-build">build 1</strong> go back to unassigned.</p>
         <div class="attribute-actions"><button class="button danger" type="submit" value="reset">Reset points</button><button class="button secondary" type="button" data-close-reset autofocus>Cancel</button></div>
@@ -338,7 +362,7 @@
 
   <dialog id="compare-dialog" aria-labelledby="compare-dialog-title">
     <form class="dialog-shell" id="compare-form" novalidate>
-      <header class="dialog-header"><div><p class="eyebrow">Build comparison</p><h2 id="compare-dialog-title">Compare two builds</h2></div><button class="close-button" type="button" data-close-compare aria-label="Close build comparison">×</button></header>
+      <header class="dialog-header"><div><p class="eyebrow">Build comparison</p><h2 id="compare-dialog-title">Compare two builds</h2></div><button class="close-button" type="button" data-close-compare aria-label="Close build comparison"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></header>
       <div class="dialog-content">
         <p class="compare-setup-intro">The sheet shows Build B with small inline changes measured against Build A. Codes are only read for the comparison; your workspace is not replaced.</p>
         <div class="compare-setup">
@@ -368,13 +392,13 @@
 
   <dialog id="detail-dialog" aria-labelledby="detail-title">
     <div class="dialog-shell">
-      <header class="dialog-header"><div><p class="eyebrow" id="detail-kind">Archive record</p><h2 id="detail-title">Record detail</h2></div><button class="close-button" type="button" data-close-dialog aria-label="Close details">×</button></header>
+      <header class="dialog-header"><div><p class="eyebrow" id="detail-kind">Archive record</p><h2 id="detail-title">Record detail</h2></div><button class="close-button" type="button" data-close-dialog aria-label="Close details"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></header>
       <div id="detail-content" class="dialog-content"></div>
     </div>
   </dialog>
 
   <div class="game-tooltip" id="game-tooltip" role="tooltip" popover="manual"></div>
   <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
-  <footer><span>Forge of Numbers</span><span>Transparent models. Explicit assumptions.</span></footer>
+  <footer><span>Fishy’s Field Guide</span><span>Unofficial fan tools for Fantasy Online 2</span></footer>
 </body>
 </html>
