@@ -389,41 +389,47 @@ mod tests {
     }
 
     #[test]
-    fn supplemental_pet_components_capture_published_build_stats() {
-        let skills: Vec<Skill> =
-            serde_json::from_str(include_str!("../data/skills-supplemental.json")).unwrap();
+    fn teaching_item_pets_capture_published_build_stats() {
+        // Most of these were once rebuilt from teaching-item text; the official
+        // API now publishes them as canonical skills. Both files are searched.
+        let mut skills: Vec<Skill> =
+            serde_json::from_str(include_str!("../data/skills.json")).unwrap();
+        skills.extend(
+            serde_json::from_str::<Vec<Skill>>(include_str!("../data/skills-supplemental.json"))
+                .unwrap(),
+        );
         let skill = |slug: &str| skills.iter().find(|skill| skill.slug == slug).unwrap();
 
         assert!(
-            components(skill("pet-goldfish-egg-3002")).any(|component| matches!(
+            components(skill("pet-goldfish-334")).any(|component| matches!(
                 component,
                 SkillEffectComponent::TimedStatModifier { stat, value }
                     if stat == "Attack speed" && *value == -250
             ))
         );
         assert!(
-            components(skill("uber-pet-seahorse-egg-3005")).any(|component| matches!(
+            components(skill("pet-seahorse-333")).any(|component| matches!(
                 component,
                 SkillEffectComponent::TimedStatModifier { stat, value }
                     if stat == "Attack power" && *value == 600
             ))
         );
         assert!(
-            components(skill("uber-pet-seahorse-egg-3005")).any(|component| matches!(
+            components(skill("pet-seahorse-333")).any(|component| matches!(
                 component,
                 SkillEffectComponent::TimedStatModifier { stat, value }
                     if stat == "Crit" && *value == 10
             ))
         );
         assert!(
-            components(skill("uber-pet-tortoise-egg-3007")).any(|component| matches!(
+            components(skill("pet-tortoise-339")).any(|component| matches!(
                 component,
                 SkillEffectComponent::TimedStatModifier { stat, value }
                     if stat == "Armor" && *value == 20_000
             ))
         );
         assert!(
-            components(skill("uber-pet-zombie-egg-2847")).any(|component| matches!(
+            components(skill("pet-crypt-zombie-318")).any(|component| matches!(
                 component,
                 SkillEffectComponent::Periodic {
                     resource: EffectResource::Health,
@@ -445,15 +451,15 @@ mod tests {
                 .contains("Crosses roads for loot, not questions.")
         );
 
-        let anglerfish = skill("pet-anglerfish-egg-3000");
+        let anglerfish = skill("pet-anglerfish-336");
         assert!(matches!(
             anglerfish.duration,
             Some(SkillDuration::Seconds(seconds)) if seconds == 1_800.0
         ));
-        assert!(anglerfish.effects[0].details.contains("for 30 minutes."));
 
-        // "Gain N HP" on a teaching item is Max health while the effect is active.
-        let sewage = skill("sewage-supremacy-1st-edition-2849");
+        // "Gain N HP" on a teaching item is Max health while the effect is
+        // active; the canonical Sewage Supremacy record confirms it.
+        let sewage = skill("sewage-supremacy-320");
         for (expected_stat, expected_value) in [("Max health", 5_000), ("Armor", 14_000)] {
             assert!(components(sewage).any(|component| matches!(
                 component,

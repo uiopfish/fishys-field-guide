@@ -1,0 +1,114 @@
+name: Refresh game data
+
+# Run by hand from the Actions tab. Imports items, item sets, and skills from
+# the official FO2 data API, refreshes mob combat stats from it, re-vets
+# seasonal mobs, validates everything, and opens a pull request with the
+# changes. Nothing reaches the site until that pull request is merged (merging
+# to main starts the Pages deploy).
+#
+# The API has no mob map-spawn counts, zone/global drops, debuffs, or extra
+# locations, so those still come from the player database. Tick "Re-collect
+# mob locations and drops" to scrape them again first (slow: one page per mob).
+#
+# Politeness: the importer asks for ids in batches of 100, one request every
+# 1.5 seconds (about 50 requests in all), and the seasonal check reuses those
+# responses instead of fetching again.
+on:
+  workflow_dispatch:
+    inputs:
+      scrape_mobs:
+        description: Re-collect mob locations and drops from the player database
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build the app
+        run: cargo build --release --locked
+
+      - name: Re-collect mob locations and drops
+        if: inputs.scrape_mobs
+        run: ./target/release/fo2-dps mobs
+
+      - name: Import from the official API
+        run: python3 -I scripts/import-official-api.py --write
+
+      - name: Rebuild supplemental skills
+        run: python3 -I scripts/rebuild-supplemental-skills.py . --write
+
+      - name: Re-vet seasonal mobs
+        run: python3 -I scripts/refresh-seasonal-mobs.py --offline
+
+      - name: Validate the data and rebuild the web bundle
+        run: |
+          ./target/release/fo2-dps validate-data
+          ./target/release/fo2-dps build-web-bundle
+
+      - name: Run the test suite
+        run: cargo test --release --locked
+
+      - name: Detect data changes
+        id: changes
+        run: |
+          git add -A data web/data
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No data changes." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Data changed"
+              echo '```'
+              git diff --cached --stat
+              echo '```'
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Open a pull request
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCRAPED_MOBS: ${{ inputs.scrape_mobs }}
+        run: |
+          branch="data-refresh/${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -q -m "Refresh game data from the official API"
+          git push -q origin "$branch"
+          {
+            echo "Automated data refresh from [run ${GITHUB_RUN_ID}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."
+            echo
+            echo "Items, item sets, and skills come from the official API; mob combat stats were refreshed from it."
+            if [ "$SCRAPED_MOBS" = "true" ]; then
+              echo "Mob locations and drops were re-collected from the player database."
+            fi
+            echo "\`validate-data\`, \`build-web-bundle\` and \`cargo test\` passed."
+            echo
+            echo '```'
+            git diff --stat HEAD~1 HEAD
+            echo '```'
+            echo
+            echo "Merging deploys the site."
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --base main --head "$branch" --title "Refresh game data" --body-file "$RUNNER_TEMP/body.md"

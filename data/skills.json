@@ -358,6 +358,65 @@
     ]
   },
   {
+    "name": "Archmage's Curse",
+    "slug": "archmages-curse-323",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "None"
+      },
+      {
+        "label": "Base cast time",
+        "value": "Instant"
+      },
+      {
+        "label": "Duration",
+        "value": "30 seconds"
+      },
+      {
+        "label": "Cooldown",
+        "value": "20 seconds"
+      },
+      {
+        "label": "Energy cost",
+        "value": "None"
+      }
+    ],
+    "level_requirement": null,
+    "attribute_requirements": [],
+    "cast_time": 0.0,
+    "duration": {
+      "Seconds": 30.0
+    },
+    "cooldown": {
+      "Seconds": 20.0
+    },
+    "energy_cost": null,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "500 energy lost every 5 seconds",
+        "components": [
+          {
+            "Periodic": {
+              "resource": "Energy",
+              "direction": "Loss",
+              "amount": {
+                "Fixed": 500
+              },
+              "interval_seconds": 5
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Archmage's Wisdom",
     "slug": "archmages-wisdom-303",
     "rank": 1,
@@ -1949,6 +2008,61 @@
     ]
   },
   {
+    "name": "Colossus' Curse",
+    "slug": "colossus-curse-324",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "None"
+      },
+      {
+        "label": "Base cast time",
+        "value": "Instant"
+      },
+      {
+        "label": "Duration",
+        "value": "30 seconds"
+      },
+      {
+        "label": "Cooldown",
+        "value": "20 seconds"
+      },
+      {
+        "label": "Energy cost",
+        "value": "None"
+      }
+    ],
+    "level_requirement": null,
+    "attribute_requirements": [],
+    "cast_time": 0.0,
+    "duration": {
+      "Seconds": 30.0
+    },
+    "cooldown": {
+      "Seconds": 20.0
+    },
+    "energy_cost": null,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Armor -20,000",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Armor",
+              "value": -20000
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Cottontail Carnage",
     "slug": "cottontail-carnage-128",
     "rank": 1,
@@ -2781,6 +2895,54 @@
               "text": "Transfers 1,000 energy."
             }
           }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Dino Playground Teleport",
+    "slug": "dino-playground-teleport-235",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "1"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "No timed duration"
+      },
+      {
+        "label": "Cooldown",
+        "value": "10 seconds"
+      },
+      {
+        "label": "Energy cost",
+        "value": "100"
+      }
+    ],
+    "level_requirement": 1,
+    "attribute_requirements": [],
+    "cast_time": 1.0,
+    "duration": "NoTimedDuration",
+    "cooldown": {
+      "Seconds": 10.0
+    },
+    "energy_cost": 100,
+    "effects": [
+      {
+        "effect_type": "Teleport",
+        "details": "Teleports the caster.",
+        "components": [
+          "Teleport"
         ]
       }
     ]
@@ -4895,6 +5057,54 @@
     ]
   },
   {
+    "name": "Hidden Reef Teleport",
+    "slug": "hidden-reef-teleport-340",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "96"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "No timed duration"
+      },
+      {
+        "label": "Cooldown",
+        "value": "10 seconds"
+      },
+      {
+        "label": "Energy cost",
+        "value": "100"
+      }
+    ],
+    "level_requirement": 96,
+    "attribute_requirements": [],
+    "cast_time": 1.0,
+    "duration": "NoTimedDuration",
+    "cooldown": {
+      "Seconds": 10.0
+    },
+    "energy_cost": 100,
+    "effects": [
+      {
+        "effect_type": "Teleport",
+        "details": "Teleports the caster.",
+        "components": [
+          "Teleport"
+        ]
+      }
+    ]
+  },
+  {
     "name": "Holy Mirror",
     "slug": "holy-mirror-109",
     "rank": 1,
@@ -5236,6 +5446,54 @@
     ]
   },
   {
+    "name": "Infested Undercity Teleport",
+    "slug": "infested-undercity-teleport-312",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "90"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "No timed duration"
+      },
+      {
+        "label": "Cooldown",
+        "value": "10 seconds"
+      },
+      {
+        "label": "Energy cost",
+        "value": "100"
+      }
+    ],
+    "level_requirement": 90,
+    "attribute_requirements": [],
+    "cast_time": 1.0,
+    "duration": "NoTimedDuration",
+    "cooldown": {
+      "Seconds": 10.0
+    },
+    "energy_cost": 100,
+    "effects": [
+      {
+        "effect_type": "Teleport",
+        "details": "Teleports the caster.",
+        "components": [
+          "Teleport"
+        ]
+      }
+    ]
+  },
+  {
     "name": "Inked",
     "slug": "inked-211",
     "rank": 1,
@@ -5296,6 +5554,54 @@
               "interval_seconds": 3
             }
           }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Invisibility",
+    "slug": "invisibility-100",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "None"
+      },
+      {
+        "label": "Base cast time",
+        "value": "Instant"
+      },
+      {
+        "label": "Duration",
+        "value": "20 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "10"
+      }
+    ],
+    "level_requirement": null,
+    "attribute_requirements": [],
+    "cast_time": 0.0,
+    "duration": {
+      "Seconds": 1200.0
+    },
+    "cooldown": "None",
+    "energy_cost": 10,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Morph effect",
+        "components": [
+          "Morph"
         ]
       }
     ]
@@ -6850,6 +7156,76 @@
     ]
   },
   {
+    "name": "Manhole Manifest",
+    "slug": "manhole-manifest-319",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "90"
+      },
+      {
+        "label": "Base cast time",
+        "value": "2 seconds"
+      },
+      {
+        "label": "Duration",
+        "value": "20 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "300"
+      }
+    ],
+    "level_requirement": 90,
+    "attribute_requirements": [
+      {
+        "attribute": "Strength",
+        "amount": 800,
+        "value": "800"
+      }
+    ],
+    "cast_time": 2.0,
+    "duration": {
+      "Seconds": 1200.0
+    },
+    "cooldown": "None",
+    "energy_cost": 300,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Attack power +700 · 480 energy gained every 12 seconds · Morph effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Attack power",
+              "value": 700
+            }
+          },
+          {
+            "Periodic": {
+              "resource": "Energy",
+              "direction": "Gain",
+              "amount": {
+                "Fixed": 480
+              },
+              "interval_seconds": 12
+            }
+          },
+          "Morph"
+        ]
+      }
+    ]
+  },
+  {
     "name": "Mirabella Cove Teleport",
     "slug": "mirabella-cove-teleport-35",
     "rank": 1,
@@ -7935,6 +8311,61 @@
     ]
   },
   {
+    "name": "Paladin's Curse",
+    "slug": "paladins-curse-325",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "None"
+      },
+      {
+        "label": "Base cast time",
+        "value": "Instant"
+      },
+      {
+        "label": "Duration",
+        "value": "30 seconds"
+      },
+      {
+        "label": "Cooldown",
+        "value": "20 seconds"
+      },
+      {
+        "label": "Energy cost",
+        "value": "None"
+      }
+    ],
+    "level_requirement": null,
+    "attribute_requirements": [],
+    "cast_time": 0.0,
+    "duration": {
+      "Seconds": 30.0
+    },
+    "cooldown": {
+      "Seconds": 20.0
+    },
+    "energy_cost": null,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Attack power -600",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Attack power",
+              "value": -600
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Paladin's Judgement",
     "slug": "paladins-judgement-302",
     "rank": 1,
@@ -8287,6 +8718,162 @@
             "TimedStatModifier": {
               "stat": "Strength",
               "value": 20
+            }
+          },
+          "Pet"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Pet Anglerfish",
+    "slug": "pet-anglerfish-336",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "96"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "30 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "250"
+      }
+    ],
+    "level_requirement": 96,
+    "attribute_requirements": [
+      {
+        "attribute": "Progression",
+        "amount": null,
+        "value": "Rebirth"
+      },
+      {
+        "attribute": "Strength",
+        "amount": 850,
+        "value": "850"
+      }
+    ],
+    "cast_time": 1.0,
+    "duration": {
+      "Seconds": 1800.0
+    },
+    "cooldown": "None",
+    "energy_cost": 250,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Attack power +400 · 300–400 health restored every 5 seconds · Pet effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Attack power",
+              "value": 400
+            }
+          },
+          {
+            "Periodic": {
+              "resource": "Health",
+              "direction": "Gain",
+              "amount": {
+                "Range": {
+                  "min": 300,
+                  "max": 400
+                }
+              },
+              "interval_seconds": 5
+            }
+          },
+          "Pet"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Pet Anglerfish",
+    "slug": "pet-anglerfish-337",
+    "rank": 2,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "2"
+      },
+      {
+        "label": "Level requirement",
+        "value": "96"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "30 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "250"
+      }
+    ],
+    "level_requirement": 96,
+    "attribute_requirements": [
+      {
+        "attribute": "Progression",
+        "amount": null,
+        "value": "Rebirth"
+      },
+      {
+        "attribute": "Strength",
+        "amount": 850,
+        "value": "850"
+      }
+    ],
+    "cast_time": 1.0,
+    "duration": {
+      "Seconds": 1800.0
+    },
+    "cooldown": "None",
+    "energy_cost": 250,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Attack power +800 · 350–500 health restored every 5 seconds · Pet effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Attack power",
+              "value": 800
+            }
+          },
+          {
+            "Periodic": {
+              "resource": "Health",
+              "direction": "Gain",
+              "amount": {
+                "Range": {
+                  "min": 350,
+                  "max": 500
+                }
+              },
+              "interval_seconds": 5
             }
           },
           "Pet"
@@ -10359,6 +10946,162 @@
     ]
   },
   {
+    "name": "Pet Crypt Zombie",
+    "slug": "pet-crypt-zombie-317",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "90"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "30 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "200"
+      }
+    ],
+    "level_requirement": 90,
+    "attribute_requirements": [
+      {
+        "attribute": "Agility",
+        "amount": 800,
+        "value": "800"
+      },
+      {
+        "attribute": "Progression",
+        "amount": null,
+        "value": "Rebirth"
+      }
+    ],
+    "cast_time": 1.0,
+    "duration": {
+      "Seconds": 1800.0
+    },
+    "cooldown": "None",
+    "energy_cost": 200,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Crit +6 · 100–600 health restored every 5 seconds · Pet effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Crit",
+              "value": 6
+            }
+          },
+          {
+            "Periodic": {
+              "resource": "Health",
+              "direction": "Gain",
+              "amount": {
+                "Range": {
+                  "min": 100,
+                  "max": 600
+                }
+              },
+              "interval_seconds": 5
+            }
+          },
+          "Pet"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Pet Crypt Zombie",
+    "slug": "pet-crypt-zombie-318",
+    "rank": 2,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "2"
+      },
+      {
+        "label": "Level requirement",
+        "value": "90"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "30 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "200"
+      }
+    ],
+    "level_requirement": 90,
+    "attribute_requirements": [
+      {
+        "attribute": "Agility",
+        "amount": 800,
+        "value": "800"
+      },
+      {
+        "attribute": "Progression",
+        "amount": null,
+        "value": "Rebirth"
+      }
+    ],
+    "cast_time": 1.0,
+    "duration": {
+      "Seconds": 1800.0
+    },
+    "cooldown": "None",
+    "energy_cost": 200,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Crit +8 · 100–700 health restored every 5 seconds · Pet effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Crit",
+              "value": 8
+            }
+          },
+          {
+            "Periodic": {
+              "resource": "Health",
+              "direction": "Gain",
+              "amount": {
+                "Range": {
+                  "min": 100,
+                  "max": 700
+                }
+              },
+              "interval_seconds": 5
+            }
+          },
+          "Pet"
+        ]
+      }
+    ]
+  },
+  {
     "name": "Pet Demowing",
     "slug": "pet-demowing-365",
     "rank": 1,
@@ -11853,6 +12596,156 @@
     ]
   },
   {
+    "name": "Pet Goldfish",
+    "slug": "pet-goldfish-334",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "96"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "30 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "250"
+      }
+    ],
+    "level_requirement": 96,
+    "attribute_requirements": [
+      {
+        "attribute": "Intellect",
+        "amount": 850,
+        "value": "850"
+      },
+      {
+        "attribute": "Progression",
+        "amount": null,
+        "value": "Rebirth"
+      }
+    ],
+    "cast_time": 1.0,
+    "duration": {
+      "Seconds": 1800.0
+    },
+    "cooldown": "None",
+    "energy_cost": 250,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Attack speed -250 · 500 energy gained every 7 seconds · Pet effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Attack speed",
+              "value": -250
+            }
+          },
+          {
+            "Periodic": {
+              "resource": "Energy",
+              "direction": "Gain",
+              "amount": {
+                "Fixed": 500
+              },
+              "interval_seconds": 7
+            }
+          },
+          "Pet"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Pet Goldfish",
+    "slug": "pet-goldfish-335",
+    "rank": 2,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "2"
+      },
+      {
+        "label": "Level requirement",
+        "value": "96"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "30 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "250"
+      }
+    ],
+    "level_requirement": 96,
+    "attribute_requirements": [
+      {
+        "attribute": "Intellect",
+        "amount": 850,
+        "value": "850"
+      },
+      {
+        "attribute": "Progression",
+        "amount": null,
+        "value": "Rebirth"
+      }
+    ],
+    "cast_time": 1.0,
+    "duration": {
+      "Seconds": 1800.0
+    },
+    "cooldown": "None",
+    "energy_cost": 250,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Attack speed -300 · 550 energy gained every 7 seconds · Pet effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Attack speed",
+              "value": -300
+            }
+          },
+          {
+            "Periodic": {
+              "resource": "Energy",
+              "direction": "Gain",
+              "amount": {
+                "Fixed": 550
+              },
+              "interval_seconds": 7
+            }
+          },
+          "Pet"
+        ]
+      }
+    ]
+  },
+  {
     "name": "Pet Hermit Crab",
     "slug": "pet-hermit-crab-190",
     "rank": 1,
@@ -13100,6 +13993,148 @@
     ]
   },
   {
+    "name": "Pet Rat",
+    "slug": "pet-rat-313",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "90"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "30 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "200"
+      }
+    ],
+    "level_requirement": 90,
+    "attribute_requirements": [
+      {
+        "attribute": "Progression",
+        "amount": null,
+        "value": "Rebirth"
+      },
+      {
+        "attribute": "Strength",
+        "amount": 800,
+        "value": "800"
+      }
+    ],
+    "cast_time": 1.0,
+    "duration": {
+      "Seconds": 1800.0
+    },
+    "cooldown": "None",
+    "energy_cost": 200,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Attack power +550 · Attack speed -250 · Pet effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Attack power",
+              "value": 550
+            }
+          },
+          {
+            "TimedStatModifier": {
+              "stat": "Attack speed",
+              "value": -250
+            }
+          },
+          "Pet"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Pet Rat",
+    "slug": "pet-rat-314",
+    "rank": 2,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "2"
+      },
+      {
+        "label": "Level requirement",
+        "value": "90"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "30 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "200"
+      }
+    ],
+    "level_requirement": 90,
+    "attribute_requirements": [
+      {
+        "attribute": "Progression",
+        "amount": null,
+        "value": "Rebirth"
+      },
+      {
+        "attribute": "Strength",
+        "amount": 800,
+        "value": "800"
+      }
+    ],
+    "cast_time": 1.0,
+    "duration": {
+      "Seconds": 1800.0
+    },
+    "cooldown": "None",
+    "energy_cost": 200,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Attack power +650 · Attack speed -300 · Pet effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Attack power",
+              "value": 650
+            }
+          },
+          {
+            "TimedStatModifier": {
+              "stat": "Attack speed",
+              "value": -300
+            }
+          },
+          "Pet"
+        ]
+      }
+    ]
+  },
+  {
     "name": "Pet Raven",
     "slug": "pet-raven-284",
     "rank": 1,
@@ -14242,6 +15277,160 @@
     ]
   },
   {
+    "name": "Pet Seahorse",
+    "slug": "pet-seahorse-332",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "96"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "30 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "250"
+      }
+    ],
+    "level_requirement": 96,
+    "attribute_requirements": [
+      {
+        "attribute": "Agility",
+        "amount": 850,
+        "value": "850"
+      },
+      {
+        "attribute": "Progression",
+        "amount": null,
+        "value": "Rebirth"
+      }
+    ],
+    "cast_time": 1.0,
+    "duration": {
+      "Seconds": 1800.0
+    },
+    "cooldown": "None",
+    "energy_cost": 250,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Attack power +500 · Attack speed -300 · Crit +5 · Pet effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Attack power",
+              "value": 500
+            }
+          },
+          {
+            "TimedStatModifier": {
+              "stat": "Attack speed",
+              "value": -300
+            }
+          },
+          {
+            "TimedStatModifier": {
+              "stat": "Crit",
+              "value": 5
+            }
+          },
+          "Pet"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Pet Seahorse",
+    "slug": "pet-seahorse-333",
+    "rank": 2,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "2"
+      },
+      {
+        "label": "Level requirement",
+        "value": "96"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "30 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "250"
+      }
+    ],
+    "level_requirement": 96,
+    "attribute_requirements": [
+      {
+        "attribute": "Agility",
+        "amount": 850,
+        "value": "850"
+      },
+      {
+        "attribute": "Progression",
+        "amount": null,
+        "value": "Rebirth"
+      }
+    ],
+    "cast_time": 1.0,
+    "duration": {
+      "Seconds": 1800.0
+    },
+    "cooldown": "None",
+    "energy_cost": 250,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Attack power +600 · Attack speed -350 · Crit +10 · Pet effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Attack power",
+              "value": 600
+            }
+          },
+          {
+            "TimedStatModifier": {
+              "stat": "Attack speed",
+              "value": -350
+            }
+          },
+          {
+            "TimedStatModifier": {
+              "stat": "Crit",
+              "value": 10
+            }
+          },
+          "Pet"
+        ]
+      }
+    ]
+  },
+  {
     "name": "Pet Shadow Walker",
     "slug": "pet-shadow-walker-206",
     "rank": 1,
@@ -15218,6 +16407,312 @@
             "TimedStatModifier": {
               "stat": "Attack power",
               "value": 400
+            }
+          },
+          "Pet"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Pet Tortoise",
+    "slug": "pet-tortoise-338",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "96"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "30 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "250"
+      }
+    ],
+    "level_requirement": 96,
+    "attribute_requirements": [
+      {
+        "attribute": "Progression",
+        "amount": null,
+        "value": "Rebirth"
+      },
+      {
+        "attribute": "Stamina",
+        "amount": 850,
+        "value": "850"
+      }
+    ],
+    "cast_time": 1.0,
+    "duration": {
+      "Seconds": 1800.0
+    },
+    "cooldown": "None",
+    "energy_cost": 250,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Armor +10,000 · 300–400 health restored every 5 seconds · Pet effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Armor",
+              "value": 10000
+            }
+          },
+          {
+            "Periodic": {
+              "resource": "Health",
+              "direction": "Gain",
+              "amount": {
+                "Range": {
+                  "min": 300,
+                  "max": 400
+                }
+              },
+              "interval_seconds": 5
+            }
+          },
+          "Pet"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Pet Tortoise",
+    "slug": "pet-tortoise-339",
+    "rank": 2,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "2"
+      },
+      {
+        "label": "Level requirement",
+        "value": "96"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "30 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "250"
+      }
+    ],
+    "level_requirement": 96,
+    "attribute_requirements": [
+      {
+        "attribute": "Progression",
+        "amount": null,
+        "value": "Rebirth"
+      },
+      {
+        "attribute": "Stamina",
+        "amount": 850,
+        "value": "850"
+      }
+    ],
+    "cast_time": 1.0,
+    "duration": {
+      "Seconds": 1800.0
+    },
+    "cooldown": "None",
+    "energy_cost": 250,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Armor +20,000 · 350–500 health restored every 5 seconds · Pet effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Armor",
+              "value": 20000
+            }
+          },
+          {
+            "Periodic": {
+              "resource": "Health",
+              "direction": "Gain",
+              "amount": {
+                "Range": {
+                  "min": 350,
+                  "max": 500
+                }
+              },
+              "interval_seconds": 5
+            }
+          },
+          "Pet"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Pet Toxic Slime",
+    "slug": "pet-toxic-slime-315",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "90"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "30 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "200"
+      }
+    ],
+    "level_requirement": 90,
+    "attribute_requirements": [
+      {
+        "attribute": "Intellect",
+        "amount": 800,
+        "value": "800"
+      },
+      {
+        "attribute": "Progression",
+        "amount": null,
+        "value": "Rebirth"
+      }
+    ],
+    "cast_time": 1.0,
+    "duration": {
+      "Seconds": 1800.0
+    },
+    "cooldown": "None",
+    "energy_cost": 200,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Armor +8,000 · 300 energy gained every 6 seconds · Pet effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Armor",
+              "value": 8000
+            }
+          },
+          {
+            "Periodic": {
+              "resource": "Energy",
+              "direction": "Gain",
+              "amount": {
+                "Fixed": 300
+              },
+              "interval_seconds": 6
+            }
+          },
+          "Pet"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Pet Toxic Slime",
+    "slug": "pet-toxic-slime-316",
+    "rank": 2,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "2"
+      },
+      {
+        "label": "Level requirement",
+        "value": "90"
+      },
+      {
+        "label": "Base cast time",
+        "value": "1 second"
+      },
+      {
+        "label": "Duration",
+        "value": "30 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "200"
+      }
+    ],
+    "level_requirement": 90,
+    "attribute_requirements": [
+      {
+        "attribute": "Intellect",
+        "amount": 800,
+        "value": "800"
+      },
+      {
+        "attribute": "Progression",
+        "amount": null,
+        "value": "Rebirth"
+      }
+    ],
+    "cast_time": 1.0,
+    "duration": {
+      "Seconds": 1800.0
+    },
+    "cooldown": "None",
+    "energy_cost": 200,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Armor +10,000 · 350 energy gained every 6 seconds · Pet effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Armor",
+              "value": 10000
+            }
+          },
+          {
+            "Periodic": {
+              "resource": "Energy",
+              "direction": "Gain",
+              "amount": {
+                "Fixed": 350
+              },
+              "interval_seconds": 6
             }
           },
           "Pet"
@@ -18354,6 +19849,85 @@
     ]
   },
   {
+    "name": "Sewage Supremacy",
+    "slug": "sewage-supremacy-320",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "90"
+      },
+      {
+        "label": "Base cast time",
+        "value": "2 seconds"
+      },
+      {
+        "label": "Duration",
+        "value": "20 minutes"
+      },
+      {
+        "label": "Cooldown",
+        "value": "None"
+      },
+      {
+        "label": "Energy cost",
+        "value": "300"
+      }
+    ],
+    "level_requirement": 90,
+    "attribute_requirements": [
+      {
+        "attribute": "Stamina",
+        "amount": 800,
+        "value": "800"
+      }
+    ],
+    "cast_time": 2.0,
+    "duration": {
+      "Seconds": 1200.0
+    },
+    "cooldown": "None",
+    "energy_cost": 300,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Armor +14,000 · Max health +5,000 · 220–380 health restored every 5 seconds · Morph effect",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Armor",
+              "value": 14000
+            }
+          },
+          {
+            "TimedStatModifier": {
+              "stat": "Max health",
+              "value": 5000
+            }
+          },
+          {
+            "Periodic": {
+              "resource": "Health",
+              "direction": "Gain",
+              "amount": {
+                "Range": {
+                  "min": 220,
+                  "max": 380
+                }
+              },
+              "interval_seconds": 5
+            }
+          },
+          "Morph"
+        ]
+      }
+    ]
+  },
+  {
     "name": "Shark Attack",
     "slug": "shark-attack-243",
     "rank": 1,
@@ -21202,6 +22776,61 @@
     ]
   },
   {
+    "name": "Tiamat's Curse",
+    "slug": "tiamats-curse-322",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "None"
+      },
+      {
+        "label": "Base cast time",
+        "value": "Instant"
+      },
+      {
+        "label": "Duration",
+        "value": "30 seconds"
+      },
+      {
+        "label": "Cooldown",
+        "value": "20 seconds"
+      },
+      {
+        "label": "Energy cost",
+        "value": "None"
+      }
+    ],
+    "level_requirement": null,
+    "attribute_requirements": [],
+    "cast_time": 0.0,
+    "duration": {
+      "Seconds": 30.0
+    },
+    "cooldown": {
+      "Seconds": 20.0
+    },
+    "energy_cost": null,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "Crit -15",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Crit",
+              "value": -15
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "Tiamat's Retribution",
     "slug": "tiamats-retribution-301",
     "rank": 1,
@@ -21255,6 +22884,80 @@
               "amount": {
                 "Fixed": 90000
               }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Toxic Fumes",
+    "slug": "toxic-fumes-321",
+    "rank": 1,
+    "quick_facts": [
+      {
+        "label": "Rank",
+        "value": "1"
+      },
+      {
+        "label": "Level requirement",
+        "value": "None"
+      },
+      {
+        "label": "Base cast time",
+        "value": "Instant"
+      },
+      {
+        "label": "Duration",
+        "value": "30 seconds"
+      },
+      {
+        "label": "Cooldown",
+        "value": "20 seconds"
+      },
+      {
+        "label": "Energy cost",
+        "value": "None"
+      }
+    ],
+    "level_requirement": null,
+    "attribute_requirements": [],
+    "cast_time": 0.0,
+    "duration": {
+      "Seconds": 30.0
+    },
+    "cooldown": {
+      "Seconds": 20.0
+    },
+    "energy_cost": null,
+    "effects": [
+      {
+        "effect_type": "Timed effect",
+        "details": "100–150 health lost every 7 seconds",
+        "components": [
+          {
+            "Periodic": {
+              "resource": "Health",
+              "direction": "Loss",
+              "amount": {
+                "Range": {
+                  "min": 100,
+                  "max": 150
+                }
+              },
+              "interval_seconds": 7
+            }
+          }
+        ]
+      },
+      {
+        "effect_type": "Timed effect",
+        "details": "Armor -5,000",
+        "components": [
+          {
+            "TimedStatModifier": {
+              "stat": "Armor",
+              "value": -5000
             }
           }
         ]
