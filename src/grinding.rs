@@ -112,6 +112,9 @@ pub struct PlayerResourceRates {
     pub out_of_combat_energy_per_second: f64,
     /// Out-of-combat base Health regeneration candidate per second.
     pub out_of_combat_health_per_second: f64,
+    /// Active buff, morph, and pet Health ticks. They continue in and out of combat.
+    #[serde(default)]
+    pub active_health_per_second: f64,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
@@ -150,7 +153,8 @@ pub fn apply_build_to_grinding(
     let tick_seconds = f64::from(OUT_OF_COMBAT_REGEN_TICK_SECONDS);
     assumptions.resources = Some(PlayerResourceRates {
         maximum_energy: derived.maximum_energy as f64,
-        active_energy_per_second: inspection.active_energy_regen.expected_energy_per_second,
+        active_energy_per_second: inspection.active_energy_regen.expected_per_second,
+        active_health_per_second: inspection.active_health_regen.expected_per_second,
         out_of_combat_energy_per_second: derived.out_of_combat_energy_regen_per_tick_candidate
             / tick_seconds,
         out_of_combat_health_per_second: derived.out_of_combat_health_regen_per_tick_candidate
@@ -908,7 +912,7 @@ pub fn estimate_grinding(
             "Consumable costs are explicit expected quantities and unit costs; implicit durability, repair, and opportunity costs are not inferred.".into(),
             "Grinding estimates omit competition, downtime variance, inventory limits, death recovery, taxes, and price liquidity.".into(),
             if derives_recovery {
-                "Recovery waits until out-of-combat Health regeneration replaces the Health lost per kill; regeneration during travel, respawn waits, explicit recovery, and the tick that fires when combat ends counts toward it.".into()
+                "Recovery waits until Health regeneration (out-of-combat regen plus active buff, morph, and pet Health ticks) replaces the Health lost per kill; active Health ticks during combat reduce that loss, and regeneration during travel, respawn waits, explicit recovery, and the tick that fires when combat ends counts toward it.".into()
             } else {
                 "Recovery uses only the explicit seconds per kill.".into()
             },
@@ -951,6 +955,10 @@ fn resolve_combat_cycle(
             (
                 resources.out_of_combat_health_per_second,
                 "out_of_combat_health_per_second",
+            ),
+            (
+                resources.active_health_per_second,
+                "active_health_per_second",
             ),
         ] {
             nonnegative_finite(value, name)?;
@@ -1065,10 +1073,13 @@ fn regeneration_recovery(
     resources: Option<&PlayerResourceRates>,
     fixed_downtime: f64,
 ) -> Result<(f64, f64), String> {
+    // Active Health ticks heal during the fight, offsetting the damage taken.
+    let active_health = resources.map_or(0.0, |resources| resources.active_health_per_second);
     let health_lost = (assumptions.encounter.player_max_health
         - encounter
             .expected_event_timeline
-            .expected_player_health_remaining)
+            .expected_player_health_remaining
+        - active_health * encounter.expected_event_timeline.elapsed_seconds)
         .max(0.0);
     if !assumptions.derive_recovery_from_regen
         || health_lost <= 0.0
@@ -1076,16 +1087,17 @@ fn regeneration_recovery(
     {
         return Ok((0.0, health_lost));
     }
-    let rate = resources.map_or(0.0, |resources| resources.out_of_combat_health_per_second);
+    let out_of_combat =
+        resources.map_or(0.0, |resources| resources.out_of_combat_health_per_second);
+    let rate = out_of_combat + active_health;
     if rate <= 0.0 {
-        return Err(
-            "regeneration-derived recovery requires positive out-of-combat Health regeneration"
-                .into(),
-        );
+        return Err("regeneration-derived recovery requires positive Health regeneration".into());
     }
-    let catch_up = combat_end_catch_up_seconds(encounter.expected_event_timeline.elapsed_seconds);
+    // The combat-end catch-up tick only applies to out-of-combat regeneration.
+    let catch_up = combat_end_catch_up_seconds(encounter.expected_event_timeline.elapsed_seconds)
+        * out_of_combat;
     Ok((
-        (health_lost / rate - fixed_downtime - catch_up).max(0.0),
+        ((health_lost - catch_up) / rate - fixed_downtime).max(0.0),
         health_lost,
     ))
 }
@@ -1749,6 +1761,7 @@ mod tests {
             active_energy_per_second: 0.0,
             out_of_combat_energy_per_second: out_of_combat_energy,
             out_of_combat_health_per_second: out_of_combat_health,
+            active_health_per_second: 0.0,
         }
     }
 
@@ -1800,6 +1813,23 @@ mod tests {
         assert!(rotation.energy_limited);
         assert_eq!(combat, 6.0);
         assert!((rotation.energy_spent_per_combat_second * combat - 40.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn active_health_ticks_offset_combat_damage_and_speed_recovery() {
+        let (mob, items) = fixture();
+        let mut scenario = assumptions();
+        scenario.derive_recovery_from_regen = true;
+        let mut rates = resources(0.0, 0.0);
+        rates.active_health_per_second = 0.25;
+        scenario.resources = Some(rates);
+
+        let estimate = estimate_grinding(&mob, &items, scenario).unwrap();
+        // 4 Health taken over a 9-second fight, 2.25 healed back by active
+        // ticks during it: 1.75 lost needs 7 seconds at 0.25/s, 6 of which
+        // travel, recovery, and respawn already cover.
+        assert!((estimate.expected_health_lost_per_kill - 1.75).abs() < 1e-9);
+        assert!((estimate.derived_recovery_seconds_per_kill - 1.0).abs() < 1e-9);
     }
 
     #[test]
