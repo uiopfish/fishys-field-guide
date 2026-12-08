@@ -192,19 +192,21 @@ pub struct SkillSelectionInspection {
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
-pub struct ActiveEnergyRegenEffect {
+pub struct ActiveRegenEffect {
     pub skill_slug: String,
     pub skill_name: String,
     pub rank: Option<u32>,
     pub amount: EffectAmount,
     pub interval_seconds: u32,
-    pub expected_energy_per_second: f64,
+    pub expected_per_second: f64,
 }
 
+/// Periodic resource gains from active buffs, morphs, and pets. They tick in
+/// and out of combat.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
-pub struct ActiveEnergyRegenSummary {
-    pub expected_energy_per_second: f64,
-    pub effects: Vec<ActiveEnergyRegenEffect>,
+pub struct ActiveRegenSummary {
+    pub expected_per_second: f64,
+    pub effects: Vec<ActiveRegenEffect>,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
@@ -373,7 +375,8 @@ pub struct BuildInspection {
     pub equipment: Vec<EquippedItemInspection>,
     pub active_set_tiers: Vec<ActiveSetTier>,
     pub skills: Vec<SkillSelectionInspection>,
-    pub active_energy_regen: ActiveEnergyRegenSummary,
+    pub active_energy_regen: ActiveRegenSummary,
+    pub active_health_regen: ActiveRegenSummary,
     pub recommended_attack_skills: AttackSkillRecommendationSummary,
     pub confirmed_derived_stats: ConfirmedDerivedStats,
     pub issues: Vec<BuildIssue>,
@@ -546,7 +549,8 @@ pub fn inspect_build(
     };
     let selected_skills = inspect_skills(build, skills, self_cast_attributes, &mut issues);
     let active_effect_stats = aggregate_active_effect_stats(build, skills);
-    let active_energy_regen = aggregate_active_energy_regen(build, skills);
+    let active_energy_regen = aggregate_active_regen(build, skills, EffectResource::Energy);
+    let active_health_regen = aggregate_active_regen(build, skills, EffectResource::Health);
     let final_attributes = AttributeTotals {
         stamina: requirement_attributes.stamina
             + set_bonus_stats.stamina
@@ -575,7 +579,7 @@ pub fn inspect_build(
         skills,
         self_cast_attributes,
         &confirmed_derived_stats,
-        active_energy_regen.expected_energy_per_second,
+        active_energy_regen.expected_per_second,
     );
 
     BuildInspection {
@@ -594,6 +598,7 @@ pub fn inspect_build(
         active_set_tiers,
         skills: selected_skills,
         active_energy_regen,
+        active_health_regen,
         recommended_attack_skills,
         confirmed_derived_stats,
         issues,
@@ -1032,10 +1037,11 @@ fn aggregate_active_effect_stats_for(
     totals
 }
 
-fn aggregate_active_energy_regen(
+fn aggregate_active_regen(
     build: &CharacterBuild,
     skills: &[Skill],
-) -> ActiveEnergyRegenSummary {
+    wanted: EffectResource,
+) -> ActiveRegenSummary {
     let skill_by_slug: BTreeMap<_, _> = skills
         .iter()
         .map(|skill| (skill.slug.as_str(), skill))
@@ -1058,7 +1064,7 @@ fn aggregate_active_energy_regen(
         }
         for component in skill.effects.iter().flat_map(|effect| &effect.components) {
             let SkillEffectComponent::Periodic {
-                resource: EffectResource::Energy,
+                resource,
                 direction: EffectDirection::Gain,
                 amount,
                 interval_seconds,
@@ -1066,27 +1072,27 @@ fn aggregate_active_energy_regen(
             else {
                 continue;
             };
-            if *interval_seconds == 0 {
+            if *resource != wanted || *interval_seconds == 0 {
                 continue;
             }
             let expected_amount = match amount {
                 EffectAmount::Fixed(value) => f64::from(*value),
                 EffectAmount::Range { min, max } => (f64::from(*min) + f64::from(*max)) / 2.0,
             };
-            effects.push(ActiveEnergyRegenEffect {
+            effects.push(ActiveRegenEffect {
                 skill_slug: skill.slug.clone(),
                 skill_name: skill.name.clone(),
                 rank: skill.rank,
                 amount: amount.clone(),
                 interval_seconds: *interval_seconds,
-                expected_energy_per_second: expected_amount / f64::from(*interval_seconds),
+                expected_per_second: expected_amount / f64::from(*interval_seconds),
             });
         }
     }
-    ActiveEnergyRegenSummary {
-        expected_energy_per_second: effects
+    ActiveRegenSummary {
+        expected_per_second: effects
             .iter()
-            .map(|effect| effect.expected_energy_per_second)
+            .map(|effect| effect.expected_per_second)
             .sum(),
         effects,
     }
@@ -1767,6 +1773,38 @@ mod tests {
     }
 
     #[test]
+    fn active_health_ticks_are_reported_as_in_combat_health_regen() {
+        let skills = crate::db::load_skills().unwrap();
+        let mut build = CharacterBuild {
+            level: 104,
+            progression: Progression::Ascension,
+            allocated: AttributeAllocation {
+                stamina: 0,
+                strength: 0,
+                agility: 0,
+                intellect: 0,
+            },
+            equipment: Vec::new(),
+            skills: vec!["frogget-about-it-129".into()],
+            active_skill_effects: vec![ActiveSkillEffect {
+                skill_slug: "frogget-about-it-129".into(),
+                role: ActiveSkillRole::Morph,
+            }],
+            faction_notoriety: None,
+            guild_level: None,
+        };
+        let inspection = inspect_build(&build, &[], &[], &skills);
+        // Gain 150-250 HP every 6 seconds: 200 / 6 expected Health per second.
+        assert!((inspection.active_health_regen.expected_per_second - 200.0 / 6.0).abs() < 1e-9);
+        assert_eq!(inspection.active_health_regen.effects.len(), 1);
+        assert_eq!(inspection.active_energy_regen.expected_per_second, 0.0);
+
+        build.active_skill_effects.clear();
+        let inactive = inspect_build(&build, &[], &[], &skills);
+        assert_eq!(inactive.active_health_regen.expected_per_second, 0.0);
+    }
+
+    #[test]
     fn attack_skill_recommendations_rank_distinct_locally_castable_skills() {
         let skills = crate::db::load_skills().unwrap();
         let mut build = CharacterBuild {
@@ -1792,10 +1830,7 @@ mod tests {
         let inspection = inspect_build(&build, &[], &[], &skills);
         let summary = &inspection.recommended_attack_skills;
 
-        assert_eq!(
-            inspection.active_energy_regen.expected_energy_per_second,
-            80.0
-        );
+        assert_eq!(inspection.active_energy_regen.expected_per_second, 80.0);
         assert_eq!(inspection.active_energy_regen.effects.len(), 1);
         assert_eq!(summary.direct_damage_records_evaluated, 40);
         assert_eq!(summary.top.len(), 3);
@@ -1858,7 +1893,7 @@ mod tests {
         build.skills.clear();
         build.active_skill_effects.clear();
         let no_regen = inspect_build(&build, &[], &[], &skills);
-        assert_eq!(no_regen.active_energy_regen.expected_energy_per_second, 0.0);
+        assert_eq!(no_regen.active_energy_regen.expected_per_second, 0.0);
         assert!(
             no_regen
                 .recommended_attack_skills
