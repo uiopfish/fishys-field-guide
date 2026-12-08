@@ -15,6 +15,7 @@ The calculator can inspect and share character builds, derive confirmed combat s
 - [Character build inspection](#character-build-inspection)
 - [Combat-cycle assumptions](#combat-cycle-assumptions)
 - [Grinding estimates](#grinding-estimates)
+- [Data sources and refresh](#data-sources-and-refresh)
 - [Mob snapshots](#mob-snapshots)
 - [Bulk collection](#bulk-collection)
 - [Coverage and limitations](#coverage-and-limitations)
@@ -97,7 +98,7 @@ cargo run -- serve
 
 The same API contracts and Rust calculations can run entirely in the browser through WebAssembly. `build-web-bundle` combines the already-normalized authoritative snapshots into `web/data/app-data.v1.json` without destructively compacting mob records. The generated file currently uses bundle schema version 2 and is about 4.56 MiB for all 3,612 items, 21 sets, 371 skills, and 470 mobs. `scripts/build-pages.sh` compiles the browser-safe Rust library, generates the JavaScript WebAssembly bindings, and then runs `assemble-pages` to build `dist/`. Because GitHub Pages lets browsers cache files for ten minutes under fixed names, `assemble-pages` adds a content hash (`?v=…`) to every asset URL (stylesheet, script, WebAssembly bindings and binary, and data bundle), so a visitor can never pair a new page with a stale cached file; it therefore expects `dist/pkg/` to exist. Pages never includes or downloads `data/mobs.raw.jsonl.gz`; the resulting site makes no requests to its own `/api` and needs no server, billing account, database, or paid service. Item icons and the character preview load from the Fantasy Online 2 art server.
 
-After a successful scrape, refresh and validate the deployment data with:
+After a data import (see [Data sources and refresh](#data-sources-and-refresh)), refresh and validate the deployment data with:
 
 ```sh
 cargo run -- normalize-data
@@ -239,6 +240,16 @@ Boss detection is currently a bounded heuristic, not typed boss metadata. Actual
 ```
 
 Ranking metrics are `kills_per_hour`, `expected_coins_per_hour`, `expected_item_value_per_hour`, `expected_gross_value_per_hour`, and `expected_net_value_per_hour`. Each target has independent combat, location, downtime, valuation, and consumable assumptions; drop quantity is fixed at one item per successful roll. Targets with unknown selected metrics or invalid scenarios remain unranked with their null/error details preserved; they are never assigned a zero value.
+
+## Data sources and refresh
+
+Items, item sets, and skills come from the official Fantasy Online 2 data API (`https://data.fantasyonline2.com/api`). `scripts/import-official-api.py` discovers records by asking for id ranges in batches of 100, one request every 1.5 seconds, until several batches in a row come back empty (about 50 requests in all). It caches the raw responses in `data/official-api/` (gitignored) and converts them into the same normalized `data/items.json`, `data/item-sets.json`, and `data/skills.json` the app already reads. Slugs follow the player database's rule (lowercase English name, punctuation dropped, spaces to dashes, then `-<id>`), so build codes, share links, and saved builds keep working. A short exclusion list drops internal records such as developer test gear. Run it with `--offline` to convert the cached responses without any request, and `--write` to replace the files.
+
+The API has no mob map-spawn counts, zone or global drops, debuffs, or second locations, which Grinding needs. Mobs therefore still come from the player database (`cargo run -- mobs`); the importer only refreshes the combat stats (level, Health, damage, attack speed, faction XP) of mobs already in the snapshot, leaves mobs in seasonal zones to `scripts/refresh-seasonal-mobs.py`, and reports API-only mobs instead of adding them without location data.
+
+Some skills were once rebuilt from teaching-item text (`data/skills-supplemental.json`) because the player database had no record for them. The API publishes most of them as canonical skills, so `scripts/rebuild-supplemental-skills.py` retires those entries; the web app rewrites the retired slugs and build-code ids to the canonical skills when a build is loaded.
+
+The **Refresh game data** workflow (`.github/workflows/data-refresh.yml`) runs the whole refresh by hand from the Actions tab: API import, supplemental skills, seasonal mobs, `validate-data`, `build-web-bundle`, and `cargo test`, then a pull request with the changes. Its "Re-collect mob locations and drops" option scrapes mobs from the player database first. Opening the pull request needs "Allow GitHub Actions to create and approve pull requests" under Settings → Actions → General.
 
 ## Mob snapshots
 

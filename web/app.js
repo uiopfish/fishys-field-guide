@@ -110,6 +110,33 @@ const BUILD_CODE_EQUIPMENT_SLOTS = [
   "relic", "mount", "guild", "faction", "bag", "fishing-gear"
 ];
 const BUILD_CODE_ACTIVE_ROLES = ["buff", "pet", "morph"];
+// Skills the app once rebuilt from teaching-item text, before the official
+// API published their real records. Saved builds, build codes, and share links
+// may still name the old slugs (or their numeric ids), so they are rewritten to
+// the canonical skill on load.
+const RETIRED_SKILL_SLUGS = {
+  "hidden-reef-teleport-1st-edition-3015": "hidden-reef-teleport-340",
+  "infested-undercity-teleport-1st-edition-2840": "infested-undercity-teleport-312",
+  "manhole-manifest-1st-edition-2848": "manhole-manifest-319",
+  "pet-anglerfish-egg-3000": "pet-anglerfish-336",
+  "pet-goldfish-egg-3002": "pet-goldfish-334",
+  "pet-rat-egg-2842": "pet-rat-313",
+  "pet-seahorse-egg-3004": "pet-seahorse-332",
+  "pet-tortoise-egg-3006": "pet-tortoise-338",
+  "pet-toxic-slime-egg-2844": "pet-toxic-slime-315",
+  "pet-zombie-egg-2846": "pet-crypt-zombie-317",
+  "sewage-supremacy-1st-edition-2849": "sewage-supremacy-320",
+  "uber-pet-anglerfish-egg-3001": "pet-anglerfish-337",
+  "uber-pet-goldfish-egg-3003": "pet-goldfish-335",
+  "uber-pet-rat-egg-2843": "pet-rat-314",
+  "uber-pet-seahorse-egg-3005": "pet-seahorse-333",
+  "uber-pet-tortoise-egg-3007": "pet-tortoise-339",
+  "uber-pet-toxic-slime-egg-2845": "pet-toxic-slime-316",
+  "uber-pet-zombie-egg-2847": "pet-crypt-zombie-318"
+};
+const RETIRED_SKILL_IDS = new Map(Object.entries(RETIRED_SKILL_SLUGS).map(([oldSlug, slug]) => [Number(oldSlug.match(/-(\d+)$/)[1]), Number(slug.match(/-(\d+)$/)[1])]));
+const canonicalSkillSlug = slug => RETIRED_SKILL_SLUGS[slug] || slug;
+const canonicalSkillId = id => RETIRED_SKILL_IDS.get(id) ?? id;
 const DATABASE_BUILD_CODE_PREFIX = "v4.";
 const DATABASE_BUILD_CODE_MAX_LENGTH = 1_536;
 const DATABASE_BUILD_MAX_INTEGER = 2_147_483_647;
@@ -275,7 +302,7 @@ async function expandBuildV2(payload) {
 
   const skillIds = new Set();
   const selectedSkillIds = compactSkills.map(value => {
-    const id = buildCodeInteger(value, "Skill ID");
+    const id = canonicalSkillId(buildCodeInteger(value, "Skill ID"));
     skillIds.add(id);
     return id;
   });
@@ -284,7 +311,7 @@ async function expandBuildV2(payload) {
     const roleCode = buildCodeInteger(compactEffects[index], "Active skill role");
     const role = BUILD_CODE_ACTIVE_ROLES[roleCode];
     if (!role) throw new Error("Invalid active skill role in build code");
-    const skillId = buildCodeInteger(compactEffects[index + 1], "Skill ID");
+    const skillId = canonicalSkillId(buildCodeInteger(compactEffects[index + 1], "Skill ID"));
     activeRecords.push({ role, skillId });
     skillIds.add(skillId);
   }
@@ -1693,6 +1720,13 @@ function updatePointBudget(build, finalAttributes = null) {
 
 function migrateBuild(build) {
   if (!build || typeof build !== "object") return build;
+  if (Array.isArray(build.skills)) build.skills = [...new Set(build.skills.map(canonicalSkillSlug))];
+  if (Array.isArray(build.active_skill_effects)) {
+    const seen = new Set();
+    build.active_skill_effects = build.active_skill_effects
+      .map(effect => ({ ...effect, skill_slug: canonicalSkillSlug(effect.skill_slug) }))
+      .filter(effect => !seen.has(`${effect.skill_slug}:${effect.role}`) && seen.add(`${effect.skill_slug}:${effect.role}`));
+  }
   build.equipment = (build.equipment || []).map(entry => {
     if (entry.slot !== "implant") return entry;
     const slug = entry.item_slug || "";
