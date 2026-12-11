@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-11-zone-sprites-v2";
+const EXPECTED_WEB_BUILD_ID = "2026-12-11-zone-sprites-v4";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -4054,6 +4054,8 @@ const ZONE_SPRITE_MIN_SIZE = 1;    // smallest on-screen size, as a fraction of 
 const ZONE_MAX_SCALE = 4;
 const ZONE_DOT_RADIUS = 7;      // screen pixels
 const ZONE_CLUSTER_COLUMNS = 6;
+const ZONE_STACK_MIN = 6;       // crowds this big that would overlap collapse into one stack marker
+const ZONE_STACK_SPRITES = 3;   // sprites drawn on a stack marker
 const NPC_TEXTURE_URL = "https://art.fantasyonline2.com/textures/npcs/";
 
 function zoneMapMarkers(zone) {
@@ -4134,6 +4136,60 @@ function layoutZoneMarkers(markers, width, height) {
   return positions;
 }
 
+/**
+ * Group visible markers whose boxes (width x height, map units) would overlap where they
+ * really are. Groups of ZONE_STACK_MIN or more become stacks; the rest stay single.
+ * Returns { singles: [marker index], stacks: [{ members, x, y }] }.
+ */
+function groupZoneMarkers(indices, width, height) {
+  const parent = new Map(indices.map(index => [index, index]));
+  const find = index => {
+    while (parent.get(index) !== index) {
+      parent.set(index, parent.get(parent.get(index)));
+      index = parent.get(index);
+    }
+    return index;
+  };
+  const sorted = [...indices].sort((a, b) => zoneMap.markers[a].x - zoneMap.markers[b].x);
+  for (let i = 0; i < sorted.length; i += 1) {
+    const a = zoneMap.markers[sorted[i]];
+    for (let j = i + 1; j < sorted.length; j += 1) {
+      const b = zoneMap.markers[sorted[j]];
+      if (b.x - a.x >= width) break;
+      if (Math.abs(a.y - b.y) < height) parent.set(find(sorted[i]), find(sorted[j]));
+    }
+  }
+  const groups = new Map();
+  for (const index of indices) {
+    const root = find(index);
+    if (!groups.has(root)) groups.set(root, []);
+    groups.get(root).push(index);
+  }
+  const singles = [], stacks = [];
+  for (const members of groups.values()) {
+    if (members.length < ZONE_STACK_MIN) { singles.push(...members); continue; }
+    stacks.push({
+      members,
+      x: members.reduce((sum, index) => sum + zoneMap.markers[index].x, 0) / members.length,
+      y: members.reduce((sum, index) => sum + zoneMap.markers[index].y, 0) / members.length
+    });
+  }
+  return { singles, stacks };
+}
+
+function zoneStackMarkup(stack, index) {
+  const members = stack.members.map(member => zoneMap.markers[member]);
+  const names = members.map(marker => marker.label.split(" · ")[0]);
+  const shown = names.slice(0, 8).join(", ") + (names.length > 8 ? `, and ${names.length - 8} more` : "");
+  // Up to three sprites side by side and overlapping, the middle one in front.
+  const faces = members.filter(marker => marker.sprite).slice(0, ZONE_STACK_SPRITES);
+  const offsets = [[0, 0], [-11, -3], [11, -3]].slice(0, faces.length);
+  const sprites = faces.map((marker, i) => ({ marker, offset: offsets[i] })).reverse()
+    .map(({ marker, offset }) => `<g transform="translate(${offset[0]} ${offset[1]})">${zoneSpriteMarkup(marker.sprite)}</g>`).join("");
+  const keys = members.map(marker => `${marker.kind}:${marker.key}`).join(" ");
+  return `<g class="zone-stack" data-zone-stack="${index}" data-stack-keys="${escapeHtml(keys)}"><title>${escapeHtml(`${members.length} here: ${shown}. Click to zoom in.`)}</title><ellipse class="zone-ring" rx="${ZONE_SPRITE_WIDTH / 2 + 13}" ry="${ZONE_SPRITE_HEIGHT / 2 + 4}"/>${sprites}<g class="zone-stack-badge" transform="translate(${ZONE_SPRITE_WIDTH / 2 + 6} ${-ZONE_SPRITE_HEIGHT / 2 + 4})"><circle r="9"/><text>${members.length}</text></g></g>`;
+}
+
 function zoneSpriteMarkup(url) {
   // viewBox 1 2 1 1 over a 3x4 image picks the middle column of the third row: the
   // standing, front-facing frame, whatever the sheet's pixel size.
@@ -4157,14 +4213,14 @@ function zoneMapMarkup(zone) {
     <div class="zone-map${zonesState.layers.mobs ? "" : " hide-mobs"}${zonesState.layers.npcs ? "" : " hide-npcs"}" style="aspect-ratio: ${width} / ${height}" data-width="${width}" data-height="${height}">
       <svg class="zone-map-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="${escapeHtml(`${zone.name} map`)}">
         <image class="zone-map-image" href="${escapeHtml(zone.map_url)}" width="${width}" height="${height}" preserveAspectRatio="none"/>
-        <g class="zone-mobs">${markerMarkup("mob")}</g><g class="zone-npcs">${markerMarkup("npc")}</g>${spawn}
+        <g class="zone-mobs">${markerMarkup("mob")}</g><g class="zone-npcs">${markerMarkup("npc")}</g><g class="zone-stacks"></g>${spawn}
       </svg>
     </div>
-    <p class="zone-map-note">Map from the Fantasy Online 2 Database. Scroll, double-click, or use + to zoom in for bigger sprites; drag to move around. Markers that would overlap are spread side by side, and each mob marker sits at the middle of one of its spawn areas.</p>`;
+    <p class="zone-map-note">Map from the Fantasy Online 2 Database. Scroll, double-click, or use + to zoom in for bigger sprites; drag to move around. Crowds that would overlap are stacked while zoomed out (click a stack to zoom in on it), small overlaps are spread side by side, and each mob marker sits at the middle of one of its spawn areas.</p>`;
 }
 
 /** Live state of the zone map on screen: its markers and the visible map region. */
-const zoneMap = { element: null, markers: [], width: 0, height: 0, view: null, resize: null, pointers: new Map(), drag: null, suppressClick: false };
+const zoneMap = { element: null, markers: [], width: 0, height: 0, view: null, stacks: [], highlight: null, resize: null, pointers: new Map(), drag: null, suppressClick: false };
 
 function setupZoneMap(zone) {
   zoneMap.resize?.disconnect();
@@ -4176,6 +4232,7 @@ function setupZoneMap(zone) {
   zoneMap.height = Number(element.dataset.height);
   zoneMap.view = { x: 0, y: 0, w: zoneMap.width };
   zoneMap.lastLayout = null;
+  zoneMap.highlight = null;
   zoneMap.resize = new ResizeObserver(() => applyZoneView());
   zoneMap.resize.observe(element);
   applyZoneView();
@@ -4214,14 +4271,28 @@ function applyZoneView() {
   const layoutKey = spriteScale.toFixed(4);
   if (zoneMap.lastLayout !== layoutKey) {
     zoneMap.lastLayout = layoutKey;
-    const positions = layoutZoneMarkers(zoneMap.markers, (ZONE_SPRITE_WIDTH + 4) * spriteScale, (ZONE_SPRITE_HEIGHT + 2) * spriteScale);
+    const boxWidth = (ZONE_SPRITE_WIDTH + 4) * spriteScale, boxHeight = (ZONE_SPRITE_HEIGHT + 2) * spriteScale;
+    // Only markers on a shown layer take part, so hiding mobs or NPCs re-forms the stacks.
+    const shown = zoneMap.markers.map((marker, index) => index)
+      .filter(index => zonesState.layers[zoneMap.markers[index].kind === "mob" ? "mobs" : "npcs"]);
+    const { singles, stacks } = groupZoneMarkers(shown, boxWidth, boxHeight);
+    zoneMap.stacks = stacks;
+    const items = [...singles.map(index => zoneMap.markers[index]), ...stacks];
+    const positions = layoutZoneMarkers(items, boxWidth, boxHeight);
+    const placed = new Map(singles.map((index, i) => [index, positions[i]]));
     $$(".zone-marker", svg).forEach(group => {
-      const position = positions[Number(group.dataset.markerIndex)];
+      const position = placed.get(Number(group.dataset.markerIndex));
+      group.classList.toggle("stacked", !position);
       if (position) group.setAttribute("transform", `translate(${position.x.toFixed(1)} ${position.y.toFixed(1)}) scale(${spriteScale.toFixed(4)})`);
       // Markers without a sprite show a dot of constant on-screen size instead.
       const dot = $(".zone-dot", group);
       if (dot) dot.setAttribute("r", (ZONE_DOT_RADIUS * unit / spriteScale).toFixed(2));
     });
+    $(".zone-stacks", svg).innerHTML = stacks.map((stack, i) => {
+      const position = positions[singles.length + i];
+      return zoneStackMarkup(stack, i).replace('<g class="zone-stack"', `<g class="zone-stack" transform="translate(${position.x.toFixed(1)} ${position.y.toFixed(1)}) scale(${spriteScale.toFixed(4)})"`);
+    }).join("");
+    applyZoneHighlight();
   }
   const entry = $(".zone-entry-point", svg);
   if (entry) entry.setAttribute("transform", `translate(${entry.dataset.x} ${entry.dataset.y}) scale(${unit.toFixed(4)})`);
@@ -4243,6 +4314,20 @@ function zoomZoneMap(factor, clientX, clientY) {
   applyZoneView();
 }
 
+/** Zoom in until a stack's members have room to stand apart, centred on the stack. */
+function zoomToZoneStack(index) {
+  const stack = zoneMap.stacks[index];
+  if (!stack) return;
+  const xs = stack.members.map(member => zoneMap.markers[member].x);
+  const ys = stack.members.map(member => zoneMap.markers[member].y);
+  const ratio = zoneMap.width / zoneMap.height;
+  const padding = 260;
+  const fit = Math.max(Math.max(...xs) - Math.min(...xs) + padding, (Math.max(...ys) - Math.min(...ys) + padding) * ratio);
+  const w = Math.min(fit, zoneMap.view.w / 2);
+  zoneMap.view = { w, x: stack.x - w / 2, y: stack.y - w / ratio / 2 };
+  applyZoneView();
+}
+
 function initZoneMapControls(detail) {
   const onMap = event => event.target.closest?.(".zone-map");
   detail.addEventListener("wheel", event => {
@@ -4252,7 +4337,7 @@ function initZoneMapControls(detail) {
     zoomZoneMap(Math.exp(-delta * 0.0015), event.clientX, event.clientY);
   }, { passive: false });
   detail.addEventListener("dblclick", event => {
-    if (!onMap(event)) return;
+    if (!onMap(event) || event.target.closest?.("[data-zone-stack]")) return;
     event.preventDefault();
     zoomZoneMap(event.shiftKey ? 1 / 2 : 2, event.clientX, event.clientY);
   });
@@ -4465,13 +4550,22 @@ function renderZoneDetail(zone) {
 }
 
 function highlightZoneMarker(kind, key) {
+  zoneMap.highlight = key ? { kind, key } : null;
+  applyZoneHighlight();
+}
+
+function applyZoneHighlight() {
   const map = $("#zone-detail .zone-map");
   if (!map) return;
   $$(".zone-highlight", map).forEach(element => element.classList.remove("zone-highlight"));
+  const { kind, key } = zoneMap.highlight || {};
   map.classList.toggle("has-highlight", Boolean(key));
   if (!key) return;
   const selector = kind === "mob" ? `[data-zone-mob="${CSS.escape(key)}"]` : `[data-zone-npc="${CSS.escape(key)}"]`;
   $$(selector, map).forEach(element => element.classList.add("zone-highlight"));
+  $$("[data-stack-keys]", map).forEach(element => {
+    if (element.dataset.stackKeys.split(" ").includes(`${kind}:${key}`)) element.classList.add("zone-highlight");
+  });
 }
 
 function initZones() {
@@ -4488,6 +4582,8 @@ function initZones() {
     zonesState.layers[toggle.dataset.zoneLayer] = toggle.checked;
     storeZones();
     $("#zone-detail .zone-map")?.classList.toggle(`hide-${toggle.dataset.zoneLayer}`, !toggle.checked);
+    zoneMap.lastLayout = null;
+    applyZoneView();
   });
   initZoneMapControls(detail);
   // Zone chips in the mob dialog open that zone in the Zones tab.
@@ -4502,6 +4598,8 @@ function initZones() {
   detail.addEventListener("click", event => {
     // A drag that pans the map ends in a click; it should not open what it ended on.
     if (zoneMap.suppressClick) { zoneMap.suppressClick = false; return; }
+    const stack = event.target.closest("[data-zone-stack]");
+    if (stack) { zoomToZoneStack(Number(stack.dataset.zoneStack)); return; }
     const mob = event.target.closest("[data-zone-open-mob], [data-zone-mob]");
     if (mob) { openDetail(mob.dataset.zoneOpenMob || mob.dataset.zoneMob, "mobs"); return; }
     const npc = event.target.closest("[data-zone-npc], [data-zone-npc-card]");

@@ -1233,7 +1233,12 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .zone-marker:hover .zone-ring { display: inline; fill: rgba(255, 255, 255, .1); stroke: rgba(255, 255, 255, .6); }
 .zone-entry-point path { fill: var(--peach); stroke: #11111b; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .zone-map.hide-mobs .zone-mobs, .zone-map.hide-npcs .zone-npcs { display: none; }
-.zone-map.has-highlight .zone-marker:not(.zone-highlight), .zone-map.has-highlight .zone-entry-point { opacity: .15; }
+.zone-marker.stacked { display: none; }
+.zone-stack { cursor: zoom-in; transition: opacity .15s; }
+.zone-stack:hover .zone-ring { display: inline; fill: rgba(255, 255, 255, .1); stroke: rgba(255, 255, 255, .6); }
+.zone-stack-badge circle { fill: #11111b; stroke: var(--gold-pale); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.zone-stack-badge text { fill: #fff; font: 700 11px var(--font-ui); text-anchor: middle; dominant-baseline: central; }
+.zone-map.has-highlight .zone-marker:not(.zone-highlight), .zone-map.has-highlight .zone-stack:not(.zone-highlight), .zone-map.has-highlight .zone-entry-point { opacity: .15; }
 .zone-map .zone-highlight .zone-dot { stroke: #fff; stroke-width: 4; }
 .zone-map .zone-highlight .zone-ring { display: inline; }
 .zone-map-empty { display: grid; place-items: center; gap: 6px; padding: 48px 16px; border: 1px dashed var(--line); border-radius: 7px; color: var(--muted); text-align: center; }
