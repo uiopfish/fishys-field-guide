@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-05-fishing-v3";
+const EXPECTED_WEB_BUILD_ID = "2026-12-11-zones-v4";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -710,6 +710,7 @@ function setTab(name, { focus = false, updateHash = true } = {}) {
   if (updateHash) history.replaceState(null, "", `#${name}`);
   if (name === "explorer" && !state.explorer.records.length) loadEntities(true);
   if (name === "fishing") loadFishing();
+  if (name === "zones") loadZones();
 }
 
 function initTabs() {
@@ -3806,9 +3807,232 @@ function initFishing() {
   $("#fishing-catchable-only").addEventListener("change", event => { state.fishing.filter.catchableOnly = event.target.checked; renderFishTable(); });
 }
 
+// ---- Zones -------------------------------------------------------------------------------------
+// Zone list, map with mob spawn areas and NPC markers, and NPC shops/quests. Map coordinates are
+// map-image pixels (origin top left), so the overlay SVG shares the image's viewBox.
+
+const zonesState = { list: null, loading: false, selected: null, details: new Map(), search: "", layers: { mobs: true, npcs: true } };
+
+function zoneLevelText(zone) {
+  const min = zone.mob_level_min, max = zone.mob_level_max;
+  if (min == null) return "No mobs";
+  return min === max ? `Mobs Lv ${min}` : `Mobs Lv ${min}–${max}`;
+}
+
+async function loadZones() {
+  if (zonesState.list || zonesState.loading) return;
+  zonesState.loading = true;
+  const error = $("#zones-error");
+  try {
+    const data = await api("/api/zones");
+    zonesState.list = data.zones;
+    let stored = {};
+    try { stored = JSON.parse(readStored("zones", {})) || {}; } catch { stored = {}; }
+    if (stored.layers) zonesState.layers = { ...zonesState.layers, ...stored.layers };
+    const initial = data.zones.find(zone => zone.slug === stored.selected) || sortedZones(data.zones).find(zone => zone.map_url) || data.zones[0];
+    renderZoneList();
+    error.hidden = true;
+    if (initial) await selectZone(initial.slug);
+  } catch (failure) {
+    error.textContent = `Could not load zones: ${failure.message || failure}`;
+    error.hidden = false;
+    $("#zone-detail").innerHTML = "";
+  } finally {
+    zonesState.loading = false;
+  }
+}
+
+function sortedZones(zones) {
+  // Zones without mobs (event holding areas, hubs) sort after the playable zones of their level.
+  return [...zones].sort((a, b) => a.level_requirement - b.level_requirement || (a.mob_level_min ?? Infinity) - (b.mob_level_min ?? Infinity) || a.id - b.id);
+}
+
+function storeZones() {
+  store("zones", JSON.stringify({ selected: zonesState.selected, layers: zonesState.layers }));
+}
+
+function renderZoneList() {
+  const region = $("#zone-list");
+  if (!region || !zonesState.list) return;
+  const term = zonesState.search.trim().toLowerCase();
+  const matches = sortedZones(zonesState.list).map(zone => {
+    if (!term) return { zone, hit: null };
+    if (zone.name.toLowerCase().includes(term)) return { zone, hit: null };
+    const mob = zone.mob_names.find(name => name.toLowerCase().includes(term));
+    if (mob) return { zone, hit: `Mob: ${mob}` };
+    const npc = zone.npc_names.find(name => name.toLowerCase().includes(term));
+    return npc ? { zone, hit: `NPC: ${npc}` } : null;
+  }).filter(Boolean);
+  $("#zone-list-count").textContent = term ? `${matches.length} of ${zonesState.list.length} zones` : `${zonesState.list.length} zones, by level requirement`;
+  region.innerHTML = matches.length ? matches.map(({ zone, hit }) => {
+    const selected = zone.slug === zonesState.selected;
+    const tags = [
+      zone.level_requirement ? `<span class="zone-tag level">Req Lv ${zone.level_requirement}</span>` : '<span class="zone-tag">No level req</span>',
+      zone.instanced ? '<span class="zone-tag instance">Instance</span>' : "",
+      zone.map_url ? "" : '<span class="zone-tag muted">No map</span>'
+    ].join("");
+    return `<button type="button" class="zone-entry${selected ? " selected" : ""}" role="option" aria-selected="${selected}" data-zone="${escapeHtml(zone.slug)}">
+      <strong>${escapeHtml(zone.name)}</strong>
+      <span class="zone-entry-tags">${tags}</span>
+      <small>${escapeHtml(zoneLevelText(zone))} · ${formatValue(zone.npc_count)} NPCs${zone.shop_count ? ` · ${formatValue(zone.shop_count)} shops` : ""}${zone.quest_count ? ` · ${formatValue(zone.quest_count)} quests` : ""}</small>
+      ${hit ? `<em>${escapeHtml(hit)}</em>` : ""}
+    </button>`;
+  }).join("") : '<p class="sheet-empty">No zone, mob, or NPC matches that search.</p>';
+}
+
+async function selectZone(slug) {
+  zonesState.selected = slug;
+  storeZones();
+  renderZoneList();
+  const region = $("#zone-detail");
+  let zone = zonesState.details.get(slug);
+  if (!zone) {
+    region.innerHTML = '<div class="result-loading"><div><div class="spinner"></div>Opening zone…</div></div>';
+    try {
+      zone = await api(`/api/zones/${encodeURIComponent(slug)}`);
+      zonesState.details.set(slug, zone);
+    } catch (failure) {
+      region.innerHTML = errorMarkup(failure, "Could not open this zone");
+      return;
+    }
+    if (zonesState.selected !== slug) return;
+  }
+  renderZoneDetail(zone);
+}
+
+function zoneMapMarkup(zone) {
+  if (!zone.map_url) {
+    return '<div class="zone-map-empty"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><p>No map is published for this zone.</p></div>';
+  }
+  const width = zone.width || 4096, height = zone.height || 3072;
+  // Single spawn points are tiny boxes; draw them as dots big enough to see at map scale.
+  const mobMarks = zone.mobs.flatMap(mob => (mob.areas || []).map(area => {
+    const label = `${mob.name} · Lv ${mob.level ?? "?"}`;
+    if (area.width <= 12 && area.height <= 12) {
+      return `<circle class="zone-mob-point" data-zone-mob="${escapeHtml(mob.slug)}" cx="${area.x + area.width / 2}" cy="${area.y + area.height / 2}" r="34"><title>${escapeHtml(label)}</title></circle>`;
+    }
+    return `<rect class="zone-mob-area" data-zone-mob="${escapeHtml(mob.slug)}" x="${area.x}" y="${area.y}" width="${area.width}" height="${area.height}" rx="18"><title>${escapeHtml(label)}</title></rect>`;
+  })).join("");
+  const npcMarks = zone.npcs.filter(npc => npc.x != null && npc.y != null).map(npc => {
+    const role = npc.shop ? "shop" : npc.quests.length ? "quest" : "npc";
+    const label = `${npc.name}${npc.shop ? ` · ${npc.shop.name || "Shop"}` : ""}${npc.quests.length ? ` · ${npc.quests.length} quest${npc.quests.length === 1 ? "" : "s"}` : ""}`;
+    return `<circle class="zone-npc ${role}" data-zone-npc="${npc.id}" cx="${npc.x}" cy="${npc.y}" r="30"><title>${escapeHtml(label)}</title></circle>`;
+  }).join("");
+  const spawn = zone.spawn?.x != null && zone.spawn?.y != null
+    ? `<path class="zone-entry-point" d="M${zone.spawn.x} ${zone.spawn.y - 60}l52 60-52 60-52-60z"><title>Zone entry point</title></path>` : "";
+  const layerToggle = (key, label) => `<label class="zone-layer"><input type="checkbox" data-zone-layer="${key}" ${zonesState.layers[key] ? "checked" : ""}><span>${label}</span></label>`;
+  return `<div class="zone-map-tools">${layerToggle("mobs", "Mob spawn areas")}${layerToggle("npcs", "NPCs")}<span class="zone-legend"><i class="dot shop"></i>Shop<i class="dot quest"></i>Quests<i class="dot npc"></i>Other<i class="diamond"></i>Entry</span></div>
+    <div class="zone-map${zonesState.layers.mobs ? "" : " hide-mobs"}${zonesState.layers.npcs ? "" : " hide-npcs"}" style="aspect-ratio: ${width} / ${height}">
+      <img src="${escapeHtml(zone.map_url)}" alt="${escapeHtml(`${zone.name} map`)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+      <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true"><g class="zone-mobs">${mobMarks}</g><g class="zone-npcs">${npcMarks}</g>${spawn}</svg>
+    </div>
+    <p class="zone-map-note">Map and spawn areas from the Fantasy Online 2 Database; boxes show where each mob spawns and wanders. Hover a mob or NPC below to find it on the map.</p>`;
+}
+
+function zoneMobRows(zone) {
+  if (!zone.mobs.length) return '<p class="sheet-empty">No mobs are recorded in this zone.</p>';
+  return `<div class="table-wrap"><table class="zone-mob-table"><thead><tr><th>Mob</th><th>Level</th><th>HP</th><th>Damage</th><th>Behaviour</th><th>Spots</th></tr></thead><tbody>${zone.mobs.map(mob => {
+    const damage = mob.damage ? `${formatValue(mob.damage.min)}–${formatValue(mob.damage.max)}` : "—";
+    const behaviour = [mob.attacks === false ? "Doesn’t attack" : mob.aggressive ? "Aggressive" : "Passive", mob.boss_candidate ? "Boss" : "", mob.season ? mob.season : ""].filter(Boolean).join(" · ");
+    const spots = mob.map_location_count ?? (mob.areas?.length || null);
+    return `<tr data-zone-mob-row="${escapeHtml(mob.slug)}"><th><button type="button" class="zone-mob-link" data-zone-open-mob="${escapeHtml(mob.slug)}">${mob.image_url ? `<img src="${escapeHtml(mob.image_url)}" alt="" loading="lazy">` : ""}<span>${escapeHtml(mob.name)}</span></button>${mob.areas?.length ? "" : '<small class="zone-unmapped">not on map</small>'}</th><td>${formatValue(mob.level)}</td><td>${formatValue(mob.health)}</td><td>${damage}</td><td>${escapeHtml(behaviour)}</td><td>${spots == null ? "—" : formatValue(spots)}</td></tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+
+function shopPriceText(item) {
+  if (item.buy_price == null) return "—";
+  return item.buy_currency === "gold" ? `${formatValue(item.buy_price)} gold` : `${formatValue(item.buy_price)} special currency`;
+}
+
+function zoneNpcCards(zone) {
+  const npcs = [...zone.npcs].sort((a, b) => Number(Boolean(b.shop)) - Number(Boolean(a.shop)) || b.quests.length - a.quests.length || a.name.localeCompare(b.name));
+  const interesting = npcs.filter(npc => npc.shop || npc.quests.length);
+  const others = npcs.filter(npc => !npc.shop && !npc.quests.length);
+  const itemLabel = (slug, name) => slug ? `<span class="zone-item" data-tooltip-kind="item" data-tooltip-slug="${escapeHtml(slug)}">${escapeHtml(name)}</span>` : escapeHtml(name || "Unknown item");
+  const cards = interesting.map(npc => {
+    const shop = npc.shop ? `<details class="zone-npc-section"><summary>${escapeHtml(npc.shop.name || "Shop")} · ${formatValue(npc.shop.items.length)} items</summary><ul class="zone-shop">${npc.shop.items.map(item => `<li>${itemLabel(item.item_slug, item.name)}<strong class="${item.buy_currency === "gold" ? "" : "special"}">${escapeHtml(shopPriceText(item))}</strong></li>`).join("")}</ul></details>` : "";
+    const quests = npc.quests.length ? `<details class="zone-npc-section"><summary>${formatValue(npc.quests.length)} quest${npc.quests.length === 1 ? "" : "s"}</summary><ul class="zone-quests">${[...npc.quests].sort((a, b) => (a.level ?? 0) - (b.level ?? 0)).map(quest => {
+      const objective = quest.objective ? `${quest.objective.kind === "kill" ? "Kill" : "Collect"} ${formatValue(quest.objective.count)} × ${quest.objective.slug && quest.objective.kind === "kill" ? `<button type="button" class="zone-inline-link" data-zone-open-mob="${escapeHtml(quest.objective.slug)}">${escapeHtml(quest.objective.name)}</button>` : itemLabel(quest.objective.kind === "collect" ? quest.objective.slug : null, quest.objective.name || "target")}` : escapeHtml(quest.summary || "");
+      const rewards = [quest.xp ? `${formatValue(quest.xp)} XP` : "", quest.gold ? `${formatValue(quest.gold)} gold` : ""].filter(Boolean).join(" · ");
+      const items = quest.reward_items.filter(item => item.name).map(item => itemLabel(item.slug, item.name)).join(", ");
+      return `<li><div class="zone-quest-head"><strong>${escapeHtml(quest.title || `Quest ${quest.id}`)}</strong><span class="zone-tag level">Lv ${formatValue(quest.level ?? 0)}</span>${quest.repeatable ? '<span class="zone-tag instance">Repeatable</span>' : ""}</div><p>${objective}</p>${rewards || items ? `<small>Rewards: ${rewards}${rewards && items ? " · " : ""}${items}</small>` : ""}</li>`;
+    }).join("")}</ul></details>` : "";
+    return `<article class="zone-npc-card" id="zone-npc-${npc.id}" data-zone-npc-card="${npc.id}"><header>${npc.sprite ? `<img src="https://art.fantasyonline2.com/textures/npcs/${encodeURIComponent(npc.sprite)}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}<strong>${escapeHtml(npc.name)}</strong></header>${shop}${quests}</article>`;
+  }).join("");
+  const rest = others.length ? `<p class="zone-other-npcs"><strong>Also here:</strong> ${others.map(npc => `<span data-zone-npc-card="${npc.id}">${escapeHtml(npc.name)}</span>`).join(", ")}</p>` : "";
+  return cards || rest ? `<div class="zone-npc-grid">${cards}</div>${rest}` : '<p class="sheet-empty">No NPCs are recorded in this zone.</p>';
+}
+
+function renderZoneDetail(zone) {
+  const region = $("#zone-detail");
+  const summary = zonesState.list?.find(entry => entry.slug === zone.slug) || {};
+  const facts = [
+    zone.level_requirement ? `Requires level ${formatValue(zone.level_requirement)}` : "No level requirement",
+    zoneLevelText(summary),
+    zone.instanced ? "Instanced" : "",
+    `${formatValue(zone.npcs.length)} NPCs`
+  ].filter(Boolean).map(text => `<span>${escapeHtml(text)}</span>`).join("");
+  region.innerHTML = `<section class="card zone-card" aria-labelledby="zone-title">
+      <div class="card-heading"><div><h2 id="zone-title">${escapeHtml(zone.name)}</h2><p class="zone-facts">${facts}</p></div></div>
+      ${zoneMapMarkup(zone)}
+    </section>
+    <section class="card zone-card" aria-labelledby="zone-mobs-heading"><div class="card-heading"><div><h2 id="zone-mobs-heading">Mobs</h2><p>Click a mob for its stats and drops.</p></div></div>${zoneMobRows(zone)}</section>
+    <section class="card zone-card" aria-labelledby="zone-npcs-heading"><div class="card-heading"><div><h2 id="zone-npcs-heading">NPCs, shops, and quests</h2><p>Hover an item for its tooltip.</p></div></div>${zoneNpcCards(zone)}</section>`;
+}
+
+function highlightZoneMarker(kind, key) {
+  const map = $("#zone-detail .zone-map");
+  if (!map) return;
+  $$(".zone-highlight", map).forEach(element => element.classList.remove("zone-highlight"));
+  map.classList.toggle("has-highlight", Boolean(key));
+  if (!key) return;
+  const selector = kind === "mob" ? `[data-zone-mob="${CSS.escape(key)}"]` : `[data-zone-npc="${CSS.escape(key)}"]`;
+  $$(selector, map).forEach(element => element.classList.add("zone-highlight"));
+}
+
+function initZones() {
+  $("#zone-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-zone]");
+    if (button) selectZone(button.dataset.zone);
+  });
+  const refilter = debounce(renderZoneList, 120);
+  $("#zone-search").addEventListener("input", event => { zonesState.search = event.target.value; refilter(); });
+  const detail = $("#zone-detail");
+  detail.addEventListener("change", event => {
+    const toggle = event.target.closest("[data-zone-layer]");
+    if (!toggle) return;
+    zonesState.layers[toggle.dataset.zoneLayer] = toggle.checked;
+    storeZones();
+    $("#zone-detail .zone-map")?.classList.toggle(`hide-${toggle.dataset.zoneLayer}`, !toggle.checked);
+  });
+  detail.addEventListener("click", event => {
+    const mob = event.target.closest("[data-zone-open-mob], [data-zone-mob]");
+    if (mob) { openDetail(mob.dataset.zoneOpenMob || mob.dataset.zoneMob, "mobs"); return; }
+    const npc = event.target.closest("[data-zone-npc]");
+    if (npc) {
+      const card = $(`#zone-npc-${CSS.escape(npc.dataset.zoneNpc)}`);
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.classList.add("zone-flash");
+        setTimeout(() => card.classList.remove("zone-flash"), 1400);
+      }
+    }
+  });
+  detail.addEventListener("mouseover", event => {
+    const mob = event.target.closest("[data-zone-mob-row]");
+    const npc = event.target.closest("[data-zone-npc-card]");
+    if (mob) highlightZoneMarker("mob", mob.dataset.zoneMobRow);
+    else if (npc) highlightZoneMarker("npc", npc.dataset.zoneNpcCard);
+  });
+  detail.addEventListener("mouseout", event => {
+    if (event.target.closest("[data-zone-mob-row], [data-zone-npc-card]") && !event.relatedTarget?.closest?.("[data-zone-mob-row], [data-zone-npc-card]")) highlightZoneMarker(null, null);
+  });
+}
+
 async function init() {
   initThemeSwitcher();
   initFishing();
+  initZones();
   initYokouMode();
   initTabs();
   initExplorer();

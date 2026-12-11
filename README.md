@@ -19,6 +19,7 @@ The calculator can inspect and share character builds, derive confirmed combat s
 - [Mob snapshots](#mob-snapshots)
 - [Bulk collection](#bulk-collection)
 - [Coverage and limitations](#coverage-and-limitations)
+- [Zones](#zones)
 - [Fishing](#fishing)
 - [Dataset validation](#dataset-validation)
 - [SQLite query database](#sqlite-query-database)
@@ -282,6 +283,23 @@ The current 3,612-item snapshot includes the published item description and artw
 The current normalized snapshots retain one energy-transfer skill description as untyped data. Fishing is a separate activity with its own equipment: its 244 `Fishing Gear` items (115 fish, 31 baits, 31 rods, 7 lines, 30 hooks, 30 tackle) carry a typed `fishing` object (Fishing Power, Line Strength, Fishing Level, rod regions, and the `[REGION BAIT]` description tag). They never enter combat build calculations; the separate Fishing tab uses them instead (see [Fishing](#fishing)). Cosmetic rod/pole outfits remain ordinary Main hand outfits. Unknown effect fragments become explicit `Unknown` components rather than being silently discarded. Review `data/normalization-report.json` before using these records in damage calculations.
 
 The item parser uses the tooltip container and item-type line, the semantic description class prefix, and Open Graph artwork metadata. A clean unknown-line report is not proof that the site exposes all game mechanics. Skill/debuff effect semantics and game-wide damage rules still need calculator implementation.
+
+## Zones
+
+The Zones tab shows every zone's map with mob spawn areas, NPC positions, and the zone entry point, followed by the zone's mobs (level, HP, damage, behaviour; click one for its stats and drops) and its NPCs with shop stock and quests. Hovering a mob or NPC highlights it on the map, the zone list can be searched by zone, mob, or NPC name, and the selected zone and map layers are remembered in the browser.
+
+`data/zones.json` is built by a stdlib-only script:
+
+```sh
+python3 -I scripts/import-zones.py            # build from cached responses (no requests when cached)
+python3 -I scripts/import-zones.py --refresh  # re-download everything
+```
+
+- Zones and NPCs come from the official data API (`/zones` and `/npcs`, one batched request each). Shop prices use the API's buy (`vsp`) and sell (`vbp`) values; the sell value matches `shop_price` in `data/items.json`. Items priced in a non-gold currency are shown as "special currency". Quests carry their level, XP, gold, objective (a kill or collect target linked to our mob or item data), and reward items.
+- Map images and mob spawn areas come from the player database: its `/zones` index, each zone's `/map` page, and that page's marker SVG. The SVG's mob regions (rectangles linked to `/mobs/<slug>`) are the spawn/wander areas, and its NPC markers (linked to `/npcs/<slug>-<id>`) place each API NPC in its zone, since API NPC records carry no zone id.
+- Coordinates are stored in map-image pixels with the origin at the top left. The API counts NPC and entry-point y upwards, so the importer flips it (`height - y`).
+- Requests are spaced at least 3 seconds apart, retried at most three times, and every response is cached under `data/official-api/` (git-ignored), so rebuilding makes no requests. A full refresh is about 70 requests, almost all to the player database.
+- Five zones have no player-database page (Dino Playground, Ascension's Peak, Ascension's Forge, Guild Warfare Hub, Mirabella Meadows), so they have no map, spawn areas, or placed NPCs; 72 API NPCs are not on any zone map. Map images and portraits load from the game's art and database servers, not from this site.
 
 ## Fishing
 

@@ -28,12 +28,14 @@ use crate::grinding::{
     apply_build_to_grinding, compare_grinding, estimate_grinding, grinding_leaderboard_for_faction,
 };
 use crate::mobs::Mob;
+use crate::zones::{self, ZoneData};
 
 pub const FISHING_DATA_PATH: &str = "data/fishing.json";
+pub const ZONES_DATA_PATH: &str = "data/zones.json";
 
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
-pub const WEB_BUILD_ID: &str = "2026-12-05-fishing-v3";
+pub const WEB_BUILD_ID: &str = "2026-12-11-zones-v4";
 const DEFAULT_PAGE_SIZE: usize = 30;
 const MAX_PAGE_SIZE: usize = 100;
 const MAX_BUILD_ITEM_IDS: usize = 64;
@@ -51,9 +53,10 @@ pub struct WebData {
     mobs: Vec<Mob>,
     item_types: Vec<String>,
     fishing: Option<FishingData>,
+    zones: Option<ZoneData>,
 }
 
-pub const WEB_BUNDLE_SCHEMA_VERSION: u32 = 3;
+pub const WEB_BUNDLE_SCHEMA_VERSION: u32 = 4;
 
 #[derive(Debug, serde::Deserialize, serde::Serialize)]
 pub struct WebBundle {
@@ -64,6 +67,7 @@ pub struct WebBundle {
     pub skills: Vec<Skill>,
     pub mobs: Vec<Mob>,
     pub fishing: FishingData,
+    pub zones: ZoneData,
 }
 
 impl WebData {
@@ -86,6 +90,7 @@ impl WebData {
             mobs,
             item_types,
             fishing: None,
+            zones: None,
         }
     }
 
@@ -93,6 +98,13 @@ impl WebData {
     pub fn with_fishing(mut self, fishing: FishingData) -> std::result::Result<Self, String> {
         fishing::validate(&fishing, &self.items)?;
         self.fishing = Some(fishing);
+        Ok(self)
+    }
+
+    /// Attach the zone dataset after checking its mob and item links.
+    pub fn with_zones(mut self, zones: ZoneData) -> std::result::Result<Self, String> {
+        zones::validate(&zones, &self.items, &self.mobs)?;
+        self.zones = Some(zones);
         Ok(self)
     }
 
@@ -110,7 +122,8 @@ impl WebData {
             ));
         }
         Self::new(bundle.items, bundle.item_sets, bundle.skills, bundle.mobs)
-            .with_fishing(bundle.fishing)
+            .with_fishing(bundle.fishing)?
+            .with_zones(bundle.zones)
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -120,9 +133,12 @@ impl WebData {
         let skills = load_skills()?;
         let mobs = crate::mobs::load_mobs_with_seasonal_data()?;
         let fishing = load_json(FISHING_DATA_PATH)?;
+        let zones = load_json(ZONES_DATA_PATH)?;
         Self::new(items, item_sets, skills, mobs)
             .with_fishing(fishing)
-            .map_err(|error| anyhow::anyhow!("{FISHING_DATA_PATH}: {error}"))
+            .map_err(|error| anyhow::anyhow!("{FISHING_DATA_PATH}: {error}"))?
+            .with_zones(zones)
+            .map_err(|error| anyhow::anyhow!("{ZONES_DATA_PATH}: {error}"))
     }
 }
 
@@ -333,6 +349,8 @@ fn route(data: &WebData, method: &str, target: &str, body: &[u8]) -> Response {
             "/api/skills" => list_skills(data, query),
             "/api/item-sets" => list_item_sets(data, query),
             "/api/fishing" => fishing_overview(data),
+            "/api/zones" => zones_overview(data),
+            _ if path.starts_with("/api/zones/") => zone_detail(data, &path[11..]),
             _ if path.starts_with("/api/items/") => item_detail(data, &path[11..]),
             _ if path.starts_with("/api/mobs/") => mob_detail(data, &path[10..]),
             _ if path.starts_with("/api/skills/") => skill_detail(data, &path[12..]),
@@ -380,7 +398,7 @@ fn summary(data: &WebData) -> Response {
             "item_types": data.item_types,
             "factions": factions,
             "web_build_id": WEB_BUILD_ID,
-            "capabilities": ["builds", "grinding", "comparisons", "fishing"]
+            "capabilities": ["builds", "grinding", "comparisons", "fishing", "zones"]
         }),
     )
 }
@@ -704,6 +722,106 @@ fn fishing_item_summary(item: &Item) -> Value {
         "market_price": item.market_price,
         "fishing": item.fishing,
     })
+}
+
+/// Mobs in a zone: those with marked spawn areas plus those the mob data places there.
+fn zone_mobs<'a>(
+    data: &'a WebData,
+    zone: &'a zones::Zone,
+) -> Vec<(&'a Mob, Option<&'a zones::MobSpawn>)> {
+    let href = format!("/zones/{}", zone.slug);
+    data.mobs
+        .iter()
+        .filter_map(|mob| {
+            let spawn = zone
+                .mob_spawns
+                .iter()
+                .find(|spawn| spawn.mob_slug == mob.slug);
+            let listed = mob
+                .locations
+                .iter()
+                .any(|location| location.zone.href == href);
+            (spawn.is_some() || listed).then_some((mob, spawn))
+        })
+        .collect()
+}
+
+fn zones_overview(data: &WebData) -> Response {
+    let Some(zone_data) = &data.zones else {
+        return Response::json_error(404, "zone data is not loaded");
+    };
+    let zones: Vec<Value> = zone_data
+        .zones
+        .iter()
+        .map(|zone| {
+            let mobs = zone_mobs(data, zone);
+            let levels: Vec<u64> = mobs.iter().filter_map(|(mob, _)| mob.level).collect();
+            json!({
+                "id": zone.id,
+                "slug": zone.slug,
+                "name": zone.name,
+                "level_requirement": zone.level_requirement,
+                "instanced": zone.instanced,
+                "map_url": zone.map_url,
+                "mob_count": mobs.len(),
+                "mob_level_min": levels.iter().min(),
+                "mob_level_max": levels.iter().max(),
+                "npc_count": zone.npcs.len(),
+                "shop_count": zone.npcs.iter().filter(|npc| npc.shop.is_some()).count(),
+                "quest_count": zone.npcs.iter().map(|npc| npc.quests.len()).sum::<usize>(),
+                // Lets the zone list search by mob or NPC name without loading every zone.
+                "mob_names": mobs.iter().map(|(mob, _)| mob.name.as_str()).collect::<Vec<_>>(),
+                "npc_names": zone.npcs.iter().map(|npc| npc.name.as_str()).collect::<Vec<_>>(),
+            })
+        })
+        .collect();
+    Response::json(200, json!({ "source": zone_data.source, "zones": zones }))
+}
+
+fn zone_detail(data: &WebData, slug: &str) -> Response {
+    let Some(zone_data) = &data.zones else {
+        return Response::json_error(404, "zone data is not loaded");
+    };
+    let Some(zone) = zone_data.zones.iter().find(|zone| zone.slug == slug) else {
+        return Response::json_error(404, "zone not found");
+    };
+    let href = format!("/zones/{}", zone.slug);
+    let mut mobs: Vec<Value> = zone_mobs(data, zone)
+        .into_iter()
+        .map(|(mob, spawn)| {
+            let map_locations = mob
+                .locations
+                .iter()
+                .find(|location| location.zone.href == href)
+                .and_then(|location| location.map_location_count);
+            json!({
+                "slug": mob.slug,
+                "name": mob.name,
+                "level": mob.level,
+                "health": mob.health,
+                "damage": mob.damage,
+                "aggressive": mob.aggressive,
+                "attacks": mob.attacks,
+                "boss_candidate": mob.boss_candidate,
+                "season": mob.season,
+                "map_location_count": map_locations,
+                "image_url": spawn.and_then(|spawn| spawn.image_url.as_deref()),
+                "areas": spawn.map(|spawn| spawn.areas.as_slice()).unwrap_or_default(),
+            })
+        })
+        .collect();
+    mobs.sort_by_key(|mob| {
+        (
+            mob["level"].as_u64().unwrap_or(0),
+            mob["name"].as_str().unwrap_or("").to_owned(),
+        )
+    });
+    let mut value = serde_json::to_value(zone).unwrap();
+    value["mobs"] = json!(mobs);
+    if let Some(object) = value.as_object_mut() {
+        object.remove("mob_spawns");
+    }
+    Response::json(200, value)
 }
 
 fn fishing_overview(data: &WebData) -> Response {
@@ -1130,7 +1248,67 @@ mod tests {
             mobs: Vec::new(),
             item_types: vec!["One-Hand Sword".into()],
             fishing: None,
+            zones: None,
         }
+    }
+
+    #[test]
+    fn frontend_expects_the_current_web_build_id() {
+        // The page refuses a server whose build id differs, so a bump must touch both sides.
+        assert!(
+            APP_JS.contains(&format!(
+                "const EXPECTED_WEB_BUILD_ID = \"{WEB_BUILD_ID}\";"
+            )),
+            "web/app.js EXPECTED_WEB_BUILD_ID must equal WEB_BUILD_ID ({WEB_BUILD_ID})"
+        );
+    }
+
+    #[test]
+    fn zone_routes_serve_the_shipped_zone_data() {
+        let data = WebData::load().unwrap();
+        let overview: Value =
+            serde_json::from_str(&dispatch_json(&data, "GET", "/api/zones", &[]).unwrap()).unwrap();
+        let zones = overview["zones"].as_array().unwrap();
+        assert_eq!(zones.len(), 40);
+        let noob = zones
+            .iter()
+            .find(|zone| zone["slug"] == "noob-island-1")
+            .unwrap();
+        assert!(noob["mob_count"].as_u64().unwrap() >= 16);
+        assert_eq!(noob["mob_level_min"], 1);
+
+        let detail: Value = serde_json::from_str(
+            &dispatch_json(&data, "GET", "/api/zones/noob-island-1", &[]).unwrap(),
+        )
+        .unwrap();
+        let (width, height) = (
+            detail["width"].as_i64().unwrap(),
+            detail["height"].as_i64().unwrap(),
+        );
+        let scarecrow = detail["mobs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|mob| mob["slug"] == "scarecrow-36")
+            .unwrap();
+        assert_eq!(scarecrow["level"], 1);
+        assert!(scarecrow["areas"].as_array().unwrap().len() >= 2);
+        let sal = detail["npcs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|npc| npc["name"] == "Shopkeep Sal")
+            .unwrap();
+        assert!(!sal["shop"]["items"].as_array().unwrap().is_empty());
+        for npc in detail["npcs"].as_array().unwrap() {
+            let (x, y) = (npc["x"].as_i64().unwrap(), npc["y"].as_i64().unwrap());
+            assert!(
+                (0..=width).contains(&x) && (0..=height).contains(&y),
+                "{} off the map",
+                npc["name"]
+            );
+        }
+        assert!(dispatch_json(&data, "GET", "/api/zones/no-such-zone-0", &[]).is_err());
     }
 
     fn empty_skill(slug: &str) -> Skill {
