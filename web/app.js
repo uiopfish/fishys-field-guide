@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-11-outfit-cost-v10";
+const EXPECTED_WEB_BUILD_ID = "2026-12-11-outfit-cost-v11";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -1964,10 +1964,10 @@ function renderBuildCost(inspection, comparison = null, { includeOutfit = true }
   const outfitPriced = (outfit || []).filter(item => item.price != null).length;
   const total = cost.total + outfitTotal;
   const outfitText = !outfitCount ? "No outfit equipped" : outfitLoading ? "Pricing…" : costCoverage(outfit, outfitPriced);
-  const part = (label, value, detail, extra = "") => `<div class="build-cost-part"><span>${label}</span><strong>${value}${extra}</strong><em>${escapeHtml(detail)}</em></div>`;
+  const part = (label, value, detail, extra = "", cls = "") => `<div class="build-cost-part${cls}"><span>${label}</span><strong>${value}${extra}</strong><em>${escapeHtml(detail)}</em></div>`;
   region.innerHTML = `<article class="build-cost-card">
-      <div class="build-cost-identity"><span>Estimated total cost</span><strong>${outfitLoading ? "…" : formatValue(total)} <small>coins</small></strong><em>Gear + outfit</em></div>
       <div class="build-cost-split">
+        ${part("Total (gear + outfit)", outfitLoading ? "…" : formatValue(total), "coins", "", " total")}
         ${part("Gear (stat items)", formatValue(cost.total), equipment.length ? costCoverage(equipment, cost.priced_items) : "No gear equipped", chip)}
         ${part("Outfit", outfitLoading ? "…" : formatValue(outfitTotal), outfitText)}
       </div>
