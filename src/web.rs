@@ -1,6 +1,6 @@
 //! Dependency-free local web server for the read-only data explorer and calculators.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 #[cfg(not(target_arch = "wasm32"))]
 use std::io::{Read, Write};
 #[cfg(not(target_arch = "wasm32"))]
@@ -798,13 +798,46 @@ fn zones_overview(data: &WebData) -> Response {
     Response::json(200, json!({ "source": zone_data.source, "zones": zones }))
 }
 
-/// Every achievement, with boss and mob-tab entries carrying the mob's level and the
-/// zones it is found in (spawn areas first, then the mob's own location list).
+/// Zones in the order the Zones tab lists them: level requirement, then the lowest mob
+/// level (zones without mobs last), then id. Returns each zone's position in that order.
+fn zone_play_order(data: &WebData) -> HashMap<&str, usize> {
+    let Some(zone_data) = &data.zones else {
+        return HashMap::new();
+    };
+    let mut keyed: Vec<(u32, u64, u32, &str)> = zone_data
+        .zones
+        .iter()
+        .map(|zone| {
+            let min_level = zone_mobs(data, zone)
+                .iter()
+                .filter_map(|(mob, _)| mob.level)
+                .min()
+                .unwrap_or(u64::MAX);
+            (
+                zone.level_requirement,
+                min_level,
+                zone.id,
+                zone.slug.as_str(),
+            )
+        })
+        .collect();
+    keyed.sort();
+    keyed
+        .into_iter()
+        .enumerate()
+        .map(|(index, (_, _, _, slug))| (slug, index))
+        .collect()
+}
+
+/// Every achievement, with boss and mob-tab entries carrying the mob's level, the zones
+/// it is found in (in play order), and its primary zone: the earliest zone with a marked
+/// spawn area for it, else the earliest zone that lists it.
 fn achievements_list(data: &WebData) -> Response {
     let Some(achievement_data) = &data.achievements else {
         return Response::json_error(404, "achievement data is not loaded");
     };
     let zone_list: &[zones::Zone] = data.zones.as_ref().map_or(&[], |z| z.zones.as_slice());
+    let order = zone_play_order(data);
     let achievements: Vec<Value> = achievement_data
         .achievements
         .iter()
@@ -815,19 +848,36 @@ fn achievements_list(data: &WebData) -> Response {
                 .as_deref()
                 .and_then(|slug| data.mobs.iter().find(|mob| mob.slug == slug));
             if let (Some(mob), Value::Object(map)) = (mob, &mut value) {
-                let found_in: Vec<Value> = zone_list
+                // (zone, has a marked spawn area for this mob)
+                let mut found_in: Vec<(&zones::Zone, bool)> = zone_list
                     .iter()
-                    .filter(|zone| {
+                    .filter_map(|zone| {
                         let href = format!("/zones/{}", zone.slug);
-                        zone.mob_spawns
+                        let spawns = zone
+                            .mob_spawns
                             .iter()
-                            .any(|spawn| spawn.mob_slug == mob.slug)
-                            || mob
-                                .locations
-                                .iter()
-                                .any(|location| location.zone.href == href)
+                            .any(|spawn| spawn.mob_slug == mob.slug);
+                        let listed = mob
+                            .locations
+                            .iter()
+                            .any(|location| location.zone.href == href);
+                        (spawns || listed).then_some((zone, spawns))
                     })
-                    .map(|zone| json!({ "slug": zone.slug, "name": zone.name }))
+                    .collect();
+                let position = |zone: &zones::Zone| {
+                    order.get(zone.slug.as_str()).copied().unwrap_or(usize::MAX)
+                };
+                found_in.sort_by_key(|(zone, _)| position(zone));
+                let primary = found_in
+                    .iter()
+                    .find(|(_, spawns)| *spawns)
+                    .or_else(|| found_in.first())
+                    .map(|(zone, _)| {
+                        json!({ "slug": zone.slug, "name": zone.name, "order": position(zone) })
+                    });
+                let zones: Vec<Value> = found_in
+                    .iter()
+                    .map(|(zone, _)| json!({ "slug": zone.slug, "name": zone.name }))
                     .collect();
                 map.insert(
                     "mob".into(),
@@ -836,7 +886,8 @@ fn achievements_list(data: &WebData) -> Response {
                         "name": mob.name,
                         "level": mob.level,
                         "season": mob.season,
-                        "zones": found_in,
+                        "zones": zones,
+                        "primary_zone": primary,
                     }),
                 );
             }
@@ -1358,6 +1409,8 @@ mod tests {
                 .iter()
                 .any(|zone| zone["slug"] == "noob-island-1")
         );
+        assert_eq!(crab_tab["mob"]["primary_zone"]["slug"], "noob-island-1");
+        assert_eq!(crab_tab["mob"]["primary_zone"]["order"], 0);
         let factions: Vec<_> = list
             .iter()
             .filter(|a| a["category"] == "factions")

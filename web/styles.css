@@ -1182,26 +1182,36 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .zone-layer input { width: auto; min-height: 0; accent-color: var(--gold-pale); }
 .zone-legend { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-left: auto; color: var(--muted); font-size: 10px; }
 .zone-legend i { display: inline-block; width: 10px; height: 10px; margin-left: 6px; border: 2px solid var(--crust); border-radius: 50%; }
+.zone-legend i.mob { background: var(--red); }
 .zone-legend i.shop { background: var(--yellow); }
 .zone-legend i.quest { background: var(--green); }
 .zone-legend i.npc { background: var(--blue); }
-.zone-legend i.diamond { border-radius: 1px; background: var(--peach, #fab387); transform: rotate(45deg) scale(.85); }
-.zone-map { position: relative; width: 100%; border: 1px solid var(--line); border-radius: 7px; background: var(--crust); overflow: hidden; }
-.zone-map img, .zone-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.zone-map img { object-fit: fill; image-rendering: pixelated; }
-.zone-map svg { pointer-events: none; }
-.zone-map svg :is(rect, circle, path) { pointer-events: auto; cursor: pointer; vector-effect: non-scaling-stroke; transition: opacity .15s, stroke-width .15s; }
-.zone-mob-area { fill: rgba(243, 139, 168, .22); stroke: #f38ba8; stroke-width: 2; }
-.zone-mob-point { fill: rgba(243, 139, 168, .55); stroke: #f38ba8; stroke-width: 2; }
-.zone-npc { stroke: #11111b; stroke-width: 2.5; }
-.zone-npc.shop { fill: var(--yellow); }
-.zone-npc.quest { fill: var(--green); }
-.zone-npc.npc { fill: var(--blue); }
-.zone-entry-point { fill: var(--peach, #fab387); stroke: #11111b; stroke-width: 2.5; }
+.zone-legend i.diamond { border-radius: 1px; background: var(--peach); transform: rotate(45deg) scale(.85); }
+.zone-zoom { display: inline-flex; align-items: center; gap: 4px; }
+.zone-zoom-button { min-width: 28px; height: 26px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: rgba(var(--crust-rgb), .4); color: var(--text); font: 650 13px var(--font-ui); cursor: pointer; }
+.zone-zoom-button.fit { font-size: 11px; }
+.zone-zoom-button:hover, .zone-zoom-button:focus-visible { border-color: var(--gold-pale); color: var(--gold-pale); }
+.zone-zoom-level { min-width: 34px; color: var(--muted); font-size: 11px; text-align: center; font-variant-numeric: tabular-nums; }
+.zone-map { position: relative; width: 100%; border: 1px solid var(--line); border-radius: 7px; background: var(--crust); overflow: hidden; touch-action: none; user-select: none; cursor: grab; }
+.zone-map.dragging { cursor: grabbing; }
+.zone-map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.zone-map-image, .zone-sprite image { image-rendering: pixelated; }
+.zone-marker { cursor: pointer; transition: opacity .15s; }
+.zone-dot { stroke: #11111b; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.zone-marker.mob .zone-dot { fill: var(--red); }
+.zone-marker.shop .zone-dot { fill: var(--yellow); }
+.zone-marker.quest .zone-dot { fill: var(--green); }
+.zone-marker.npc .zone-dot { fill: var(--blue); }
+.zone-ring { display: none; fill: rgba(255, 255, 255, .18); stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.zone-sprite { display: none; overflow: hidden; }
+.zone-map.sprite-mode .zone-sprite { display: inline; }
+.zone-map.sprite-mode .zone-marker:not(.no-sprite) .zone-dot { display: none; }
+.zone-map.sprite-mode .zone-marker:hover .zone-ring { display: inline; fill: rgba(255, 255, 255, .1); stroke: rgba(255, 255, 255, .6); }
+.zone-entry-point path { fill: var(--peach); stroke: #11111b; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .zone-map.hide-mobs .zone-mobs, .zone-map.hide-npcs .zone-npcs { display: none; }
-.zone-map.has-highlight svg :is(rect, circle, path):not(.zone-highlight) { opacity: .12; }
-.zone-map .zone-highlight { stroke: #fff; stroke-width: 4; opacity: 1; }
-.zone-map .zone-mob-area.zone-highlight, .zone-map .zone-mob-point.zone-highlight { fill: rgba(243, 139, 168, .55); }
+.zone-map.has-highlight .zone-marker:not(.zone-highlight), .zone-map.has-highlight .zone-entry-point { opacity: .15; }
+.zone-map .zone-highlight .zone-dot { stroke: #fff; stroke-width: 4; }
+.zone-map.sprite-mode .zone-highlight .zone-ring { display: inline; }
 .zone-map-empty { display: grid; place-items: center; gap: 6px; padding: 48px 16px; border: 1px dashed var(--line); border-radius: 7px; color: var(--muted); text-align: center; }
 .zone-map-empty .icon { width: 28px; height: 28px; }
 .zone-map-empty p { margin: 0; font-size: 12px; }
@@ -1214,7 +1224,8 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .zone-mob-table tbody tr:hover { background: rgba(var(--lavender-rgb), .06); }
 .zone-mob-link, .zone-inline-link { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 650; cursor: pointer; text-align: left; }
 .zone-mob-link:hover span, .zone-inline-link:hover { color: var(--gold-pale); text-decoration: underline; text-underline-offset: 3px; }
-.zone-mob-link img { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+/* Front-facing frame of a 3x4 sprite sheet (middle column, third row). */
+.sprite-face { display: inline-block; flex: 0 0 auto; width: 32px; height: 48px; margin: -8px 0; background: no-repeat 50% 66.667% / 300% 400%; image-rendering: pixelated; }
 .zone-inline-link { display: inline; color: var(--gold-pale); }
 .zone-unmapped { display: block; margin-top: 2px; color: var(--faint); font-size: 9px; font-weight: 500; }
 .zone-npc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; align-items: start; }
@@ -1222,9 +1233,7 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .zone-npc-card:hover { border-color: rgba(var(--blue-rgb), .5); }
 .zone-npc-card.zone-flash { border-color: var(--gold-pale); box-shadow: 0 0 0 3px rgba(var(--lavender-rgb), .25); }
 .zone-npc-card header { display: flex; align-items: center; gap: 8px; }
-/* NPC textures are one small figure in the lower half of a mostly empty 96x192 canvas (opaque
-   pixels at about y 112-147): show that band at native size. */
-.zone-npc-card header img { width: 44px; height: 52px; flex: 0 0 auto; object-fit: none; object-position: 50% 74%; image-rendering: pixelated; border-radius: 6px; background: rgba(var(--crust-rgb), .45); }
+.zone-npc-card header .sprite-face { width: 32px; height: 48px; margin: 0; border-radius: 6px; background-color: rgba(var(--crust-rgb), .45); }
 .zone-npc-card header strong { font: 500 15px var(--font-display); }
 .zone-npc-section summary { cursor: pointer; color: var(--subtext-1); font-size: 11px; font-weight: 650; }
 .zone-shop, .zone-quests { display: grid; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 11px; }

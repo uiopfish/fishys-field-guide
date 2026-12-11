@@ -287,7 +287,7 @@ The item parser uses the tooltip container and item-type line, the semantic desc
 
 ## Zones
 
-The Zones tab shows every zone's map with mob spawn areas, NPC positions, and the zone entry point, followed by the zone's mobs (level, HP, damage, behaviour; click one for its stats and drops) and its NPCs with shop stock and quests. Hovering a mob or NPC highlights it on the map, the zone list can be searched by zone, mob, or NPC name, and the selected zone and map layers are remembered in the browser.
+The Zones tab shows every zone's map with a marker for each mob spawn area and NPC, plus the zone entry point. The map zooms (scroll, double-click, the +/− buttons, or pinch) and pans by dragging; zoomed out, markers are coloured dots, and zoomed in they become the mob's or NPC's front-facing sprite (the standing frame of its 3×4 sprite sheet). Markers that would overlap on screen are spread side by side around their shared position, and sprites are only downloaded once someone zooms in far enough to see them. Below the map come the zone's mobs (level, HP, damage, behaviour; click one for its stats and drops) and its NPCs with shop stock and quests. Hovering a mob or NPC highlights it on the map, the zone list can be searched by zone, mob, or NPC name, and the selected zone and map layers are remembered in the browser.
 
 `data/zones.json` is built by a stdlib-only script:
 
@@ -304,7 +304,7 @@ python3 -I scripts/import-zones.py --refresh  # re-download everything
 
 ## Achievements
 
-The Achievements tab is a checklist of all 561 achievements (5,610 points), grouped by category, with factions and unique-fish waters in their own groups. Tick what you have earned; progress is saved in this browser only, and a short progress code (under "Back up or move your progress") copies it to another browser. Loading a code only adds ticks, so an old code never removes progress. Boss and mob-tab achievements are sorted by mob level and link to the mob's stats and drops and to the zones where it is found (opening the Zones tab on that zone).
+The Achievements tab is a checklist of all 561 achievements (5,610 points), grouped by category, with factions and unique-fish waters in their own groups. Tick what you have earned; progress is saved in this browser only, and a short progress code (under "Back up or move your progress") copies it to another browser. Loading a code only adds ticks, so an old code never removes progress. Boss and mob-tab achievements are grouped by the mob's zone (the first zone, in level order, where it has a spawn area, else the first zone that lists it), zones in the same order as the Zones tab, and sorted by mob level within each zone. Each zone group links to its map, and each mob links to its stats and drops and to any other zones it is found in.
 
 `data/achievements.json` comes from one request to the official data API's `/achievements`, cached under `data/official-api/`:
 

@@ -3901,33 +3901,296 @@ async function selectZone(slug) {
   renderZoneDetail(zone);
 }
 
+// Map markers: a coloured dot per mob spawn area and NPC while zoomed out, the mob's or
+// NPC's front-facing sprite once zoomed in. Markers that would overlap are spread out
+// side by side around their shared centre.
+const ZONE_SPRITE_WIDTH = 32;   // one frame of a 3x4 sprite sheet, in map pixels
+const ZONE_SPRITE_HEIGHT = 48;
+const ZONE_SPRITE_SCALE = 0.55; // screen pixels per map pixel at which sprites replace dots
+const ZONE_MAX_SCALE = 4;
+const ZONE_DOT_RADIUS = 7;      // screen pixels
+const ZONE_CLUSTER_COLUMNS = 6;
+const NPC_TEXTURE_URL = "https://art.fantasyonline2.com/textures/npcs/";
+
+function zoneMapMarkers(zone) {
+  const mobs = zone.mobs.flatMap(mob => (mob.areas || []).map(area => ({
+    kind: "mob",
+    key: mob.slug,
+    role: "mob",
+    x: area.x + area.width / 2,
+    y: area.y + area.height / 2,
+    sprite: mob.image_url || null,
+    label: `${mob.name} · Lv ${mob.level ?? "?"}`
+  })));
+  const npcs = zone.npcs.filter(npc => npc.x != null && npc.y != null).map(npc => ({
+    kind: "npc",
+    key: String(npc.id),
+    role: npc.shop ? "shop" : npc.quests.length ? "quest" : "npc",
+    x: npc.x,
+    y: npc.y,
+    sprite: npc.sprite ? `${NPC_TEXTURE_URL}${encodeURIComponent(npc.sprite)}.png` : null,
+    label: `${npc.name}${npc.shop ? ` · ${npc.shop.name || "Shop"}` : ""}${npc.quests.length ? ` · ${npc.quests.length} quest${npc.quests.length === 1 ? "" : "s"}` : ""}`
+  }));
+  return [...mobs, ...npcs];
+}
+
+/**
+ * Place markers of size width x height (map units) so none overlap: markers whose boxes
+ * touch are merged into a cluster laid out as a grid around the members' mean position,
+ * repeating until no cluster overlaps another. Returns positions in marker order.
+ */
+function layoutZoneMarkers(markers, width, height) {
+  let clusters = markers.map((marker, index) => ({ members: [index], cx: marker.x, cy: marker.y }));
+  const box = cluster => {
+    const columns = Math.min(cluster.members.length, ZONE_CLUSTER_COLUMNS);
+    const rows = Math.ceil(cluster.members.length / ZONE_CLUSTER_COLUMNS);
+    return { w: columns * width, h: rows * height, columns };
+  };
+  for (let pass = 0; pass < markers.length; pass += 1) {
+    let merged = false;
+    outer: for (let i = 0; i < clusters.length; i += 1) {
+      const a = clusters[i], boxA = box(a);
+      for (let j = i + 1; j < clusters.length; j += 1) {
+        const b = clusters[j], boxB = box(b);
+        if (Math.abs(a.cx - b.cx) < (boxA.w + boxB.w) / 2 && Math.abs(a.cy - b.cy) < (boxA.h + boxB.h) / 2) {
+          const members = [...a.members, ...b.members];
+          clusters[i] = {
+            members,
+            cx: members.reduce((sum, index) => sum + markers[index].x, 0) / members.length,
+            cy: members.reduce((sum, index) => sum + markers[index].y, 0) / members.length
+          };
+          clusters.splice(j, 1);
+          merged = true;
+          break outer;
+        }
+      }
+    }
+    if (!merged) break;
+  }
+  const positions = new Array(markers.length);
+  for (const cluster of clusters) {
+    const { columns } = box(cluster);
+    const rows = Math.ceil(cluster.members.length / columns);
+    // Keep left-to-right order close to where each marker really is.
+    const members = [...cluster.members].sort((a, b) => markers[a].y - markers[b].y || markers[a].x - markers[b].x);
+    const ordered = [];
+    for (let row = 0; row < rows; row += 1) {
+      ordered.push(...members.slice(row * columns, (row + 1) * columns).sort((a, b) => markers[a].x - markers[b].x));
+    }
+    ordered.forEach((index, slot) => {
+      const row = Math.floor(slot / columns);
+      const inRow = Math.min(columns, ordered.length - row * columns);
+      const column = slot % columns;
+      positions[index] = {
+        x: cluster.cx + (column - (inRow - 1) / 2) * width,
+        y: cluster.cy + (row - (rows - 1) / 2) * height
+      };
+    });
+  }
+  return positions;
+}
+
+function zoneSpriteMarkup(url) {
+  // viewBox 1 2 1 1 over a 3x4 image picks the middle column of the third row: the
+  // standing, front-facing frame, whatever the sheet's pixel size.
+  return `<svg class="zone-sprite" x="${-ZONE_SPRITE_WIDTH / 2}" y="${-ZONE_SPRITE_HEIGHT / 2}" width="${ZONE_SPRITE_WIDTH}" height="${ZONE_SPRITE_HEIGHT}" viewBox="1 2 1 1" preserveAspectRatio="none"><image href="${escapeHtml(url)}" width="3" height="4" preserveAspectRatio="none"/></svg>`;
+}
+
 function zoneMapMarkup(zone) {
   if (!zone.map_url) {
     return '<div class="zone-map-empty"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><p>No map is published for this zone.</p></div>';
   }
   const width = zone.width || 4096, height = zone.height || 3072;
-  // Single spawn points are tiny boxes; draw them as dots big enough to see at map scale.
-  const mobMarks = zone.mobs.flatMap(mob => (mob.areas || []).map(area => {
-    const label = `${mob.name} · Lv ${mob.level ?? "?"}`;
-    if (area.width <= 12 && area.height <= 12) {
-      return `<circle class="zone-mob-point" data-zone-mob="${escapeHtml(mob.slug)}" cx="${area.x + area.width / 2}" cy="${area.y + area.height / 2}" r="34"><title>${escapeHtml(label)}</title></circle>`;
-    }
-    return `<rect class="zone-mob-area" data-zone-mob="${escapeHtml(mob.slug)}" x="${area.x}" y="${area.y}" width="${area.width}" height="${area.height}" rx="18"><title>${escapeHtml(label)}</title></rect>`;
-  })).join("");
-  const npcMarks = zone.npcs.filter(npc => npc.x != null && npc.y != null).map(npc => {
-    const role = npc.shop ? "shop" : npc.quests.length ? "quest" : "npc";
-    const label = `${npc.name}${npc.shop ? ` · ${npc.shop.name || "Shop"}` : ""}${npc.quests.length ? ` · ${npc.quests.length} quest${npc.quests.length === 1 ? "" : "s"}` : ""}`;
-    return `<circle class="zone-npc ${role}" data-zone-npc="${npc.id}" cx="${npc.x}" cy="${npc.y}" r="30"><title>${escapeHtml(label)}</title></circle>`;
-  }).join("");
+  const markers = zoneMapMarkers(zone);
+  const markerMarkup = kind => markers.map((marker, index) => marker.kind !== kind ? "" :
+    `<g class="zone-marker ${marker.role}" data-marker-index="${index}" ${kind === "mob" ? `data-zone-mob="${escapeHtml(marker.key)}"` : `data-zone-npc="${escapeHtml(marker.key)}"`}><title>${escapeHtml(marker.label)}</title><ellipse class="zone-ring" rx="${ZONE_SPRITE_WIDTH / 2 + 2}" ry="${ZONE_SPRITE_HEIGHT / 2 + 2}"/><circle class="zone-dot" r="${ZONE_DOT_RADIUS}"/></g>`).join("");
   const spawn = zone.spawn?.x != null && zone.spawn?.y != null
-    ? `<path class="zone-entry-point" d="M${zone.spawn.x} ${zone.spawn.y - 60}l52 60-52 60-52-60z"><title>Zone entry point</title></path>` : "";
+    ? `<g class="zone-entry-point" data-x="${zone.spawn.x}" data-y="${zone.spawn.y}"><title>Zone entry point</title><path d="M0 -10l8 10-8 10-8-10z"/></g>` : "";
   const layerToggle = (key, label) => `<label class="zone-layer"><input type="checkbox" data-zone-layer="${key}" ${zonesState.layers[key] ? "checked" : ""}><span>${label}</span></label>`;
-  return `<div class="zone-map-tools">${layerToggle("mobs", "Mob spawn areas")}${layerToggle("npcs", "NPCs")}<span class="zone-legend"><i class="dot shop"></i>Shop<i class="dot quest"></i>Quests<i class="dot npc"></i>Other<i class="diamond"></i>Entry</span></div>
-    <div class="zone-map${zonesState.layers.mobs ? "" : " hide-mobs"}${zonesState.layers.npcs ? "" : " hide-npcs"}" style="aspect-ratio: ${width} / ${height}">
-      <img src="${escapeHtml(zone.map_url)}" alt="${escapeHtml(`${zone.name} map`)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-      <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true"><g class="zone-mobs">${mobMarks}</g><g class="zone-npcs">${npcMarks}</g>${spawn}</svg>
+  return `<div class="zone-map-tools">${layerToggle("mobs", "Mobs")}${layerToggle("npcs", "NPCs")}
+      <span class="zone-legend"><i class="mob"></i>Mob<i class="shop"></i>Shop<i class="quest"></i>Quests<i class="npc"></i>Other<i class="diamond"></i>Entry</span>
+      <span class="zone-zoom" role="group" aria-label="Map zoom"><button type="button" class="zone-zoom-button" data-zone-zoom="out" aria-label="Zoom out">−</button><output class="zone-zoom-level" aria-live="polite">1×</output><button type="button" class="zone-zoom-button" data-zone-zoom="in" aria-label="Zoom in">+</button><button type="button" class="zone-zoom-button fit" data-zone-zoom="fit">Fit</button></span></div>
+    <div class="zone-map${zonesState.layers.mobs ? "" : " hide-mobs"}${zonesState.layers.npcs ? "" : " hide-npcs"}" style="aspect-ratio: ${width} / ${height}" data-width="${width}" data-height="${height}">
+      <svg class="zone-map-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="${escapeHtml(`${zone.name} map`)}">
+        <image class="zone-map-image" href="${escapeHtml(zone.map_url)}" width="${width}" height="${height}" preserveAspectRatio="none"/>
+        <g class="zone-mobs">${markerMarkup("mob")}</g><g class="zone-npcs">${markerMarkup("npc")}</g>${spawn}
+      </svg>
     </div>
-    <p class="zone-map-note">Map and spawn areas from the Fantasy Online 2 Database; boxes show where each mob spawns and wanders. Hover a mob or NPC below to find it on the map.</p>`;
+    <p class="zone-map-note">Map from the Fantasy Online 2 Database. Scroll, double-click, or use + to zoom in and see each mob and NPC; drag to move around. Markers that would overlap are spread side by side, and each mob marker sits at the middle of one of its spawn areas.</p>`;
+}
+
+/** Live state of the zone map on screen: its markers and the visible map region. */
+const zoneMap = { element: null, markers: [], width: 0, height: 0, view: null, spritesLoaded: false, resize: null, pointers: new Map(), drag: null, suppressClick: false };
+
+function setupZoneMap(zone) {
+  zoneMap.resize?.disconnect();
+  const element = $("#zone-detail .zone-map");
+  zoneMap.element = element;
+  if (!element) return;
+  zoneMap.markers = zoneMapMarkers(zone);
+  zoneMap.width = Number(element.dataset.width);
+  zoneMap.height = Number(element.dataset.height);
+  zoneMap.view = { x: 0, y: 0, w: zoneMap.width };
+  zoneMap.spritesLoaded = false;
+  zoneMap.lastLayout = null;
+  zoneMap.resize = new ResizeObserver(() => applyZoneView());
+  zoneMap.resize.observe(element);
+  applyZoneView();
+}
+
+function zoneMapScale() {
+  const width = zoneMap.element?.getBoundingClientRect().width || 0;
+  return width ? width / zoneMap.view.w : 0;
+}
+
+function clampZoneView(view) {
+  const screen = zoneMap.element.getBoundingClientRect().width || 1;
+  const w = Math.min(zoneMap.width, Math.max(screen / ZONE_MAX_SCALE, view.w));
+  const h = w * zoneMap.height / zoneMap.width;
+  return {
+    w,
+    x: Math.min(Math.max(0, view.x), zoneMap.width - w),
+    y: Math.min(Math.max(0, view.y), zoneMap.height - h)
+  };
+}
+
+function applyZoneView() {
+  const element = zoneMap.element;
+  if (!element?.isConnected) return;
+  const scale = zoneMapScale();
+  if (!scale) return;
+  zoneMap.view = clampZoneView(zoneMap.view);
+  const { x, y, w } = zoneMap.view;
+  const svg = $(".zone-map-svg", element);
+  svg.setAttribute("viewBox", `${x} ${y} ${w} ${w * zoneMap.height / zoneMap.width}`);
+  const sprites = scale >= ZONE_SPRITE_SCALE;
+  element.classList.toggle("sprite-mode", sprites);
+  if (sprites && !zoneMap.spritesLoaded) {
+    // Sprites are only requested the first time someone zooms in far enough to see them.
+    zoneMap.spritesLoaded = true;
+    $$(".zone-marker", svg).forEach(group => {
+      const marker = zoneMap.markers[Number(group.dataset.markerIndex)];
+      if (marker?.sprite) group.insertAdjacentHTML("beforeend", zoneSpriteMarkup(marker.sprite));
+      else group.classList.add("no-sprite");
+    });
+  }
+  // Dots stay the same size on screen. Sprites are drawn at the map's own pixel scale, but
+  // never smaller on screen than their native 32x48, so they are readable as soon as they appear.
+  const unit = 1 / scale;
+  const spriteScale = Math.max(1, unit);
+  const layoutKey = sprites ? `sprites:${spriteScale.toFixed(4)}` : `dots:${unit.toFixed(4)}`;
+  if (zoneMap.lastLayout !== layoutKey) {
+    zoneMap.lastLayout = layoutKey;
+    const size = sprites
+      ? [(ZONE_SPRITE_WIDTH + 4) * spriteScale, (ZONE_SPRITE_HEIGHT + 2) * spriteScale]
+      : [(ZONE_DOT_RADIUS * 2 + 3) * unit, (ZONE_DOT_RADIUS * 2 + 3) * unit];
+    const positions = layoutZoneMarkers(zoneMap.markers, size[0], size[1]);
+    $$(".zone-marker", svg).forEach(group => {
+      const position = positions[Number(group.dataset.markerIndex)];
+      if (position) group.setAttribute("transform", `translate(${position.x.toFixed(1)} ${position.y.toFixed(1)})${sprites ? ` scale(${spriteScale.toFixed(4)})` : ""}`);
+      // Markers without a sprite keep their dot in sprite mode.
+      const dot = $(".zone-dot", group);
+      if (dot) dot.setAttribute("r", (ZONE_DOT_RADIUS * unit / (sprites ? spriteScale : 1)).toFixed(2));
+    });
+  }
+  const entry = $(".zone-entry-point", svg);
+  if (entry) entry.setAttribute("transform", `translate(${entry.dataset.x} ${entry.dataset.y}) scale(${unit.toFixed(4)})`);
+  const level = $(".zone-zoom-level", element.parentElement);
+  if (level) level.textContent = `${(zoneMap.width / w).toFixed(zoneMap.width / w < 10 ? 1 : 0).replace(/\.0$/, "")}×`;
+}
+
+/** Zoom by factor keeping the map point under (clientX, clientY) in place. */
+function zoomZoneMap(factor, clientX, clientY) {
+  const rect = zoneMap.element?.getBoundingClientRect();
+  if (!rect?.width) return;
+  const px = clientX == null ? 0.5 : (clientX - rect.left) / rect.width;
+  const py = clientY == null ? 0.5 : (clientY - rect.top) / rect.height;
+  const { x, y, w } = zoneMap.view;
+  const h = w * zoneMap.height / zoneMap.width;
+  const next = clampZoneView({ x, y, w: w / factor });
+  const nextH = next.w * zoneMap.height / zoneMap.width;
+  zoneMap.view = clampZoneView({ w: next.w, x: x + px * w - px * next.w, y: y + py * h - py * nextH });
+  applyZoneView();
+}
+
+function initZoneMapControls(detail) {
+  const onMap = event => event.target.closest?.(".zone-map");
+  detail.addEventListener("wheel", event => {
+    if (!onMap(event) || !zoneMap.element) return;
+    event.preventDefault();
+    const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
+    zoomZoneMap(Math.exp(-delta * 0.0015), event.clientX, event.clientY);
+  }, { passive: false });
+  detail.addEventListener("dblclick", event => {
+    if (!onMap(event)) return;
+    event.preventDefault();
+    zoomZoneMap(event.shiftKey ? 1 / 2 : 2, event.clientX, event.clientY);
+  });
+  detail.addEventListener("pointerdown", event => {
+    const map = onMap(event);
+    if (!map || event.button !== 0) return;
+    zoneMap.suppressClick = false;
+    zoneMap.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    zoneMap.drag = { startX: event.clientX, startY: event.clientY, moved: false, view: { ...zoneMap.view }, pinch: null };
+    if (zoneMap.pointers.size === 2) {
+      const [a, b] = [...zoneMap.pointers.values()];
+      zoneMap.drag.pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y), w: zoneMap.view.w };
+    }
+  });
+  detail.addEventListener("pointermove", event => {
+    const drag = zoneMap.drag;
+    if (!drag || !zoneMap.pointers.has(event.pointerId)) return;
+    zoneMap.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const rect = zoneMap.element.getBoundingClientRect();
+    if (zoneMap.pointers.size === 2 && drag.pinch) {
+      const [a, b] = [...zoneMap.pointers.values()];
+      const factor = Math.hypot(a.x - b.x, a.y - b.y) / (drag.pinch.distance || 1);
+      const current = zoneMap.view.w;
+      zoomZoneMap(current / (drag.pinch.w / factor), (a.x + b.x) / 2, (a.y + b.y) / 2);
+      drag.moved = true;
+      return;
+    }
+    const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      zoneMap.element.classList.add("dragging");
+      zoneMap.element.setPointerCapture?.(event.pointerId);
+    }
+    const perPixel = drag.view.w / rect.width;
+    zoneMap.view = { ...drag.view, x: drag.view.x - dx * perPixel, y: drag.view.y - dy * perPixel };
+    applyZoneView();
+  });
+  const end = event => {
+    if (!zoneMap.pointers.delete(event.pointerId)) return;
+    if (zoneMap.drag?.moved) zoneMap.suppressClick = true;
+    if (!zoneMap.pointers.size) {
+      zoneMap.drag = null;
+      zoneMap.element?.classList.remove("dragging");
+    } else if (zoneMap.drag) {
+      // One finger left after a pinch: continue as a pan from here.
+      const [rest] = zoneMap.pointers.values();
+      zoneMap.drag = { startX: rest.x, startY: rest.y, moved: true, view: { ...zoneMap.view }, pinch: null };
+    }
+  };
+  detail.addEventListener("pointerup", end);
+  detail.addEventListener("pointercancel", end);
+  detail.addEventListener("click", event => {
+    const button = event.target.closest("[data-zone-zoom]");
+    if (!button || !zoneMap.element) return;
+    const action = button.dataset.zoneZoom;
+    if (action === "fit") {
+      zoneMap.view = { x: 0, y: 0, w: zoneMap.width };
+      applyZoneView();
+    } else {
+      zoomZoneMap(action === "in" ? 1.6 : 1 / 1.6);
+    }
+  });
+}
+
+/** The standing, front-facing frame (middle column, third row) of a 3x4 sprite sheet. */
+function spriteFaceMarkup(url) {
+  return `<span class="sprite-face" style="background-image: url('${escapeHtml(url)}')" aria-hidden="true"></span>`;
 }
 
 function zoneMobRows(zone) {
@@ -3936,7 +4199,7 @@ function zoneMobRows(zone) {
     const damage = mob.damage ? `${formatValue(mob.damage.min)}–${formatValue(mob.damage.max)}` : "—";
     const behaviour = [mob.attacks === false ? "Doesn’t attack" : mob.aggressive ? "Aggressive" : "Passive", mob.boss_candidate ? "Boss" : "", mob.season ? mob.season : ""].filter(Boolean).join(" · ");
     const spots = mob.map_location_count ?? (mob.areas?.length || null);
-    return `<tr data-zone-mob-row="${escapeHtml(mob.slug)}"><th><button type="button" class="zone-mob-link" data-zone-open-mob="${escapeHtml(mob.slug)}">${mob.image_url ? `<img src="${escapeHtml(mob.image_url)}" alt="" loading="lazy">` : ""}<span>${escapeHtml(mob.name)}</span></button>${mob.areas?.length ? "" : '<small class="zone-unmapped">not on map</small>'}</th><td>${formatValue(mob.level)}</td><td>${formatValue(mob.health)}</td><td>${damage}</td><td>${escapeHtml(behaviour)}</td><td>${spots == null ? "—" : formatValue(spots)}</td></tr>`;
+    return `<tr data-zone-mob-row="${escapeHtml(mob.slug)}"><th><button type="button" class="zone-mob-link" data-zone-open-mob="${escapeHtml(mob.slug)}">${mob.image_url ? spriteFaceMarkup(mob.image_url) : ""}<span>${escapeHtml(mob.name)}</span></button>${mob.areas?.length ? "" : '<small class="zone-unmapped">not on map</small>'}</th><td>${formatValue(mob.level)}</td><td>${formatValue(mob.health)}</td><td>${damage}</td><td>${escapeHtml(behaviour)}</td><td>${spots == null ? "—" : formatValue(spots)}</td></tr>`;
   }).join("")}</tbody></table></div>`;
 }
 
@@ -3958,7 +4221,7 @@ function zoneNpcCards(zone) {
       const items = quest.reward_items.filter(item => item.name).map(item => itemLabel(item.slug, item.name)).join(", ");
       return `<li><div class="zone-quest-head"><strong>${escapeHtml(quest.title || `Quest ${quest.id}`)}</strong><span class="zone-tag level">Lv ${formatValue(quest.level ?? 0)}</span>${quest.repeatable ? '<span class="zone-tag instance">Repeatable</span>' : ""}</div><p>${objective}</p>${rewards || items ? `<small>Rewards: ${rewards}${rewards && items ? " · " : ""}${items}</small>` : ""}</li>`;
     }).join("")}</ul></details>` : "";
-    return `<article class="zone-npc-card" id="zone-npc-${npc.id}" data-zone-npc-card="${npc.id}"><header>${npc.sprite ? `<img src="https://art.fantasyonline2.com/textures/npcs/${encodeURIComponent(npc.sprite)}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}<strong>${escapeHtml(npc.name)}</strong></header>${shop}${quests}</article>`;
+    return `<article class="zone-npc-card" id="zone-npc-${npc.id}" data-zone-npc-card="${npc.id}"><header>${npc.sprite ? spriteFaceMarkup(`${NPC_TEXTURE_URL}${encodeURIComponent(npc.sprite)}.png`) : ""}<strong>${escapeHtml(npc.name)}</strong></header>${shop}${quests}</article>`;
   }).join("");
   const rest = others.length ? `<p class="zone-other-npcs"><strong>Also here:</strong> ${others.map(npc => `<span data-zone-npc-card="${npc.id}">${escapeHtml(npc.name)}</span>`).join(", ")}</p>` : "";
   return cards || rest ? `<div class="zone-npc-grid">${cards}</div>${rest}` : '<p class="sheet-empty">No NPCs are recorded in this zone.</p>';
@@ -3979,6 +4242,7 @@ function renderZoneDetail(zone) {
     </section>
     <section class="card zone-card" aria-labelledby="zone-mobs-heading"><div class="card-heading"><div><h2 id="zone-mobs-heading">Mobs</h2><p>Click a mob for its stats and drops.</p></div></div>${zoneMobRows(zone)}</section>
     <section class="card zone-card" aria-labelledby="zone-npcs-heading"><div class="card-heading"><div><h2 id="zone-npcs-heading">NPCs, shops, and quests</h2><p>Hover an item for its tooltip.</p></div></div>${zoneNpcCards(zone)}</section>`;
+  setupZoneMap(zone);
 }
 
 function highlightZoneMarker(kind, key) {
@@ -4006,7 +4270,10 @@ function initZones() {
     storeZones();
     $("#zone-detail .zone-map")?.classList.toggle(`hide-${toggle.dataset.zoneLayer}`, !toggle.checked);
   });
+  initZoneMapControls(detail);
   detail.addEventListener("click", event => {
+    // A drag that pans the map ends in a click; it should not open what it ended on.
+    if (zoneMap.suppressClick) { zoneMap.suppressClick = false; return; }
     const mob = event.target.closest("[data-zone-open-mob], [data-zone-mob]");
     if (mob) { openDetail(mob.dataset.zoneOpenMob || mob.dataset.zoneMob, "mobs"); return; }
     const npc = event.target.closest("[data-zone-npc]");
@@ -4044,6 +4311,7 @@ const ACHIEVEMENT_CATEGORIES = [
   ["fishing_unique", "Unique fish"]
 ];
 const ACHIEVEMENT_CODE_PREFIX = "ach1:";
+const MOB_ACHIEVEMENT_CATEGORIES = new Set(["bosses", "mob_tabs"]);
 
 // `recent` holds rows ticked or unticked since the filters last changed: they stay listed so
 // a row does not vanish from under the pointer in the To do and Done views.
@@ -4079,11 +4347,13 @@ async function loadAchievements() {
   try {
     const data = await api("/api/achievements");
     const order = new Map(ACHIEVEMENT_CATEGORIES.map(([key], index) => [key, index]));
-    // Bosses and mob tabs read best in the order you meet the mobs.
+    // Bosses and mob tabs are grouped by the mob's zone in play order, then by mob level.
+    const zoneOrder = item => (MOB_ACHIEVEMENT_CATEGORIES.has(item.category) ? item.mob?.primary_zone?.order ?? Infinity : 0);
     achievementsState.list = [...data.achievements].sort((a, b) =>
       (order.get(a.category) ?? 99) - (order.get(b.category) ?? 99)
       || (a.faction || "").localeCompare(b.faction || "")
       || (a.water || "").localeCompare(b.water || "")
+      || (zoneOrder(a) === zoneOrder(b) ? 0 : zoneOrder(a) < zoneOrder(b) ? -1 : 1)
       || (a.mob?.level ?? Infinity) - (b.mob?.level ?? Infinity)
       || (a.target ?? 0) - (b.target ?? 0)
       || a.name.localeCompare(b.name));
@@ -4102,10 +4372,12 @@ async function loadAchievements() {
 }
 
 function achievementGroupKey(item) {
+  if (MOB_ACHIEVEMENT_CATEGORIES.has(item.category)) return `${item.category}|zone:${item.mob?.primary_zone?.slug || ""}`;
   return `${item.category}|${item.faction || item.water || ""}`;
 }
 
 function achievementGroupLabel(item) {
+  if (MOB_ACHIEVEMENT_CATEGORIES.has(item.category)) return item.mob?.primary_zone?.name || "Zone unknown";
   if (item.faction) return item.faction;
   if (item.water) return `Unique ${item.water} fish`;
   return achievementCategoryLabel(item.category);
@@ -4125,7 +4397,10 @@ function achievementGroups() {
     if (achievementsState.category && item.category !== achievementsState.category) continue;
     if (!achievementMatches(item, term)) continue;
     const key = achievementGroupKey(item);
-    if (!groups.has(key)) groups.set(key, { key, label: achievementGroupLabel(item), category: item.category, items: [] });
+    if (!groups.has(key)) {
+      const zone = MOB_ACHIEVEMENT_CATEGORIES.has(item.category) ? item.mob?.primary_zone?.slug || null : null;
+      groups.set(key, { key, label: achievementGroupLabel(item), category: item.category, zone, items: [] });
+    }
     groups.get(key).items.push(item);
   }
   return [...groups.values()];
@@ -4165,7 +4440,8 @@ function achievementMobMarkup(item) {
   if (!item.mob) {
     return item.category === "bosses" || item.category === "mob_tabs" ? '<span class="achievement-where muted">Mob not in our data yet</span>' : "";
   }
-  const zones = item.mob.zones || [];
+  // The group heading already names the primary zone; chips list the other zones it is found in.
+  const zones = (item.mob.zones || []).filter(zone => zone.slug !== item.mob.primary_zone?.slug);
   const shown = zones.slice(0, 3).map(zone => `<button type="button" class="achievement-zone" data-achievement-zone="${escapeHtml(zone.slug)}" title="Open ${escapeHtml(zone.name)} in Zones">${escapeHtml(zone.name)}</button>`).join("");
   const more = zones.length > 3 ? `<span class="achievement-where muted">+${zones.length - 3} more</span>` : "";
   return `<span class="achievement-where">
@@ -4202,6 +4478,7 @@ function renderAchievementList() {
       <header class="achievement-group-head">
         <div><h2>${escapeHtml(group.label)}</h2><p>${formatValue(doneCount)} / ${formatValue(group.items.length)} done${group.label !== achievementCategoryLabel(group.category) ? ` · ${escapeHtml(achievementCategoryLabel(group.category))}` : ""}</p></div>
         <div class="achievement-group-actions">
+          ${group.zone ? `<button type="button" class="text-button" data-achievement-zone="${escapeHtml(group.zone)}">Open map</button>` : ""}
           ${remaining ? `<button type="button" class="text-button" data-achievement-mark="${escapeHtml(group.key)}">Tick all ${formatValue(remaining)}</button>` : ""}
           ${doneCount ? `<button type="button" class="text-button" data-achievement-clear="${escapeHtml(group.key)}">Untick all</button>` : ""}
         </div>
