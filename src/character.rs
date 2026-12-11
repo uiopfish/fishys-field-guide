@@ -11,11 +11,11 @@ use crate::db::{
     ItemStats, Skill, SkillCooldown, SkillEffectComponent,
 };
 use crate::mechanics::{
-    BASE_ATTACK_POWER, BASE_ATTRIBUTE_VALUE, MAX_CHARACTER_LEVEL, OUT_OF_COMBAT_REGEN_TICK_SECONDS,
-    Progression, UNARMED_ATTACK_INTERVAL_SECONDS, active_set_tier,
-    attack_interval_with_strongest_buff, attribute_allocation_budget,
-    basic_attack_power_damage_contribution, displayed_crit_from_total_attributes,
-    displayed_dodge_candidate, expected_crit_multiplier, out_of_combat_energy_regen_candidate,
+    BASE_ATTACK_POWER, BASE_ATTRIBUTE_VALUE, OUT_OF_COMBAT_REGEN_TICK_SECONDS, Progression,
+    UNARMED_ATTACK_INTERVAL_SECONDS, active_set_tier, attack_interval_with_strongest_buff,
+    attribute_allocation_budget, basic_attack_power_damage_contribution,
+    displayed_crit_from_total_attributes, displayed_dodge_candidate, expected_crit_multiplier,
+    max_character_level, out_of_combat_energy_regen_candidate,
     out_of_combat_health_regen_candidate,
 };
 
@@ -405,13 +405,14 @@ pub fn inspect_build(
     let budget = attribute_allocation_budget(build.level, build.progression).unwrap_or(u32::MAX);
     let spent = build.allocated.spent().unwrap_or(u32::MAX);
     let mut issues = Vec::new();
-    if build.level > MAX_CHARACTER_LEVEL {
+    let level_cap = max_character_level(build.progression);
+    if build.level > level_cap {
         issues.push(BuildIssue {
             kind: BuildIssueKind::Error,
             source_slug: None,
             message: format!(
-                "level {} is above the level cap of {MAX_CHARACTER_LEVEL}",
-                build.level
+                "level {} is above the {:?} level cap of {level_cap}",
+                build.level, build.progression
             ),
         });
     }
@@ -1772,24 +1773,25 @@ mod tests {
     }
 
     #[test]
-    fn levels_above_the_cap_are_rejected() {
-        let mut capped = build(Vec::new());
-        capped.level = MAX_CHARACTER_LEVEL;
-        assert!(
-            !inspect_build(&capped, &[], &[], &[])
+    fn levels_above_the_progression_cap_are_rejected() {
+        let has_cap_error = |build: &CharacterBuild| {
+            inspect_build(build, &[], &[], &[])
                 .issues
                 .iter()
                 .any(|issue| issue.message.contains("level cap"))
-        );
-        capped.level = MAX_CHARACTER_LEVEL + 1;
-        let inspection = inspect_build(&capped, &[], &[], &[]);
-        assert!(!inspection.is_valid());
-        assert!(
-            inspection
-                .issues
-                .iter()
-                .any(|issue| issue.message.contains("level cap of 120"))
-        );
+        };
+        for (progression, cap) in [
+            (Progression::Spawn, 60),
+            (Progression::Rebirth, 100),
+            (Progression::Ascension, 120),
+        ] {
+            let mut capped = build(Vec::new());
+            capped.progression = progression;
+            capped.level = cap;
+            assert!(!has_cap_error(&capped), "{progression:?} at {cap}");
+            capped.level = cap + 1;
+            assert!(has_cap_error(&capped), "{progression:?} above {cap}");
+        }
     }
 
     #[test]
