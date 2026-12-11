@@ -37,7 +37,7 @@ pub const ACHIEVEMENTS_DATA_PATH: &str = "data/achievements.json";
 
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
-pub const WEB_BUILD_ID: &str = "2026-12-11-npc-crafting-v6";
+pub const WEB_BUILD_ID: &str = "2026-12-11-faction-ranks-v7";
 const DEFAULT_PAGE_SIZE: usize = 30;
 const MAX_PAGE_SIZE: usize = 100;
 const MAX_BUILD_ITEM_IDS: usize = 64;
@@ -1746,6 +1746,23 @@ mod tests {
             ingredients,
             ["Fire Metamorph 1st Edition", "Core Crystal", "Fire Crystal"]
         );
+
+        // Faction shop stock names the faction rank each item needs.
+        let lumber = marsh["npcs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|npc| npc["name"] == "Lumber Lords Shop")
+            .unwrap();
+        let medallion = lumber["shop"]["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["name"] == "Lumber Lords Medallion")
+            .unwrap();
+        assert_eq!(medallion["faction_requirement"]["faction"], "Lumber Lords");
+        assert_eq!(medallion["faction_requirement"]["rank"], "Friendly");
+        assert_eq!(medallion["faction_requirement"]["points"], 3000);
     }
 
     fn empty_skill(slug: &str) -> Skill {

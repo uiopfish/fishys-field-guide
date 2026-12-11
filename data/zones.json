@@ -237,7 +237,8 @@
         "name": "Small Health Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 19,
@@ -245,7 +246,8 @@
         "name": "Small Energy Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 12,
@@ -253,7 +255,8 @@
         "name": "Filthy Pants",
         "buy_price": 50,
         "buy_currency": "gold",
-        "sell_price": 40
+        "sell_price": 40,
+        "faction_requirement": null
        },
        {
         "item_id": 13,
@@ -261,7 +264,8 @@
         "name": "Wanderer's Cloak",
         "buy_price": 150,
         "buy_currency": "gold",
-        "sell_price": 100
+        "sell_price": 100,
+        "faction_requirement": null
        },
        {
         "item_id": 21,
@@ -269,7 +273,8 @@
         "name": "Pointy Helmet",
         "buy_price": 50,
         "buy_currency": "gold",
-        "sell_price": 40
+        "sell_price": 40,
+        "faction_requirement": null
        },
        {
         "item_id": 2346,
@@ -277,7 +282,8 @@
         "name": "Wanderer's Cap",
         "buy_price": 50,
         "buy_currency": "gold",
-        "sell_price": 40
+        "sell_price": 40,
+        "faction_requirement": null
        },
        {
         "item_id": 22,
@@ -285,7 +291,8 @@
         "name": "Barrel Lid",
         "buy_price": 50,
         "buy_currency": "gold",
-        "sell_price": 25
+        "sell_price": 25,
+        "faction_requirement": null
        },
        {
         "item_id": 15,
@@ -293,7 +300,8 @@
         "name": "Dull Wooden Sword",
         "buy_price": 50,
         "buy_currency": "gold",
-        "sell_price": 25
+        "sell_price": 25,
+        "faction_requirement": null
        },
        {
         "item_id": 16,
@@ -301,7 +309,8 @@
         "name": "Small Basic Bow",
         "buy_price": 50,
         "buy_currency": "gold",
-        "sell_price": 25
+        "sell_price": 25,
+        "faction_requirement": null
        },
        {
         "item_id": 17,
@@ -309,7 +318,8 @@
         "name": "Magic Stick",
         "buy_price": 50,
         "buy_currency": "gold",
-        "sell_price": 25
+        "sell_price": 25,
+        "faction_requirement": null
        },
        {
         "item_id": 1,
@@ -317,7 +327,8 @@
         "name": "Fanny Pack",
         "buy_price": 900,
         "buy_currency": "gold",
-        "sell_price": 900
+        "sell_price": 900,
+        "faction_requirement": null
        }
       ]
      },
@@ -400,7 +411,8 @@
         "name": "Lick Wounds 2nd Edition",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 100
+        "sell_price": 100,
+        "faction_requirement": null
        },
        {
         "item_id": 27,
@@ -408,7 +420,8 @@
         "name": "Thick Skin 1st Edition",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 100
+        "sell_price": 100,
+        "faction_requirement": null
        },
        {
         "item_id": 28,
@@ -416,7 +429,8 @@
         "name": "Nerd Rage 1st Edition",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 100
+        "sell_price": 100,
+        "faction_requirement": null
        },
        {
         "item_id": 29,
@@ -424,7 +438,8 @@
         "name": "l33t Skillz 1st Edition",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 100
+        "sell_price": 100,
+        "faction_requirement": null
        },
        {
         "item_id": 30,
@@ -432,7 +447,8 @@
         "name": "Boom! Headshot! 1st Edition",
         "buy_price": 200,
         "buy_currency": "gold",
-        "sell_price": 200
+        "sell_price": 200,
+        "faction_requirement": null
        },
        {
         "item_id": 31,
@@ -440,7 +456,8 @@
         "name": "Fireball 1st Edition",
         "buy_price": 200,
         "buy_currency": "gold",
-        "sell_price": 200
+        "sell_price": 200,
+        "faction_requirement": null
        },
        {
         "item_id": 32,
@@ -448,7 +465,8 @@
         "name": "Self-Motivated 1st Edition",
         "buy_price": 200,
         "buy_currency": "gold",
-        "sell_price": 200
+        "sell_price": 200,
+        "faction_requirement": null
        },
        {
         "item_id": 34,
@@ -456,7 +474,8 @@
         "name": "Sucker Punch 2nd Edition",
         "buy_price": 300,
         "buy_currency": "gold",
-        "sell_price": 300
+        "sell_price": 300,
+        "faction_requirement": null
        },
        {
         "item_id": 1340,
@@ -464,7 +483,8 @@
         "name": "Feelin' Crabby 1st Edition",
         "buy_price": 500,
         "buy_currency": "gold",
-        "sell_price": 500
+        "sell_price": 500,
+        "faction_requirement": null
        },
        {
         "item_id": 462,
@@ -472,7 +492,8 @@
         "name": "Noob Island Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -494,7 +515,8 @@
         "name": "Small Health Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 19,
@@ -502,7 +524,8 @@
         "name": "Small Energy Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 7,
@@ -510,7 +533,8 @@
         "name": "Basic Leg Armor",
         "buy_price": 160,
         "buy_currency": "gold",
-        "sell_price": 40
+        "sell_price": 40,
+        "faction_requirement": null
        },
        {
         "item_id": 6,
@@ -518,7 +542,8 @@
         "name": "Basic Body Armor",
         "buy_price": 200,
         "buy_currency": "gold",
-        "sell_price": 50
+        "sell_price": 50,
+        "faction_requirement": null
        },
        {
         "item_id": 76,
@@ -526,7 +551,8 @@
         "name": "Standard Sword",
         "buy_price": 550,
         "buy_currency": "gold",
-        "sell_price": 125
+        "sell_price": 125,
+        "faction_requirement": null
        },
        {
         "item_id": 78,
@@ -534,7 +560,8 @@
         "name": "Moderately Large Weapon",
         "buy_price": 550,
         "buy_currency": "gold",
-        "sell_price": 125
+        "sell_price": 125,
+        "faction_requirement": null
        }
       ]
      },
@@ -1548,7 +1575,8 @@
         "name": "Noob Island Teleport Scroll",
         "buy_price": 25,
         "buy_currency": "gold",
-        "sell_price": 25
+        "sell_price": 25,
+        "faction_requirement": null
        },
        {
         "item_id": 158,
@@ -1556,7 +1584,8 @@
         "name": "Crab Coast Teleport Scroll",
         "buy_price": 50,
         "buy_currency": "gold",
-        "sell_price": 50
+        "sell_price": 50,
+        "faction_requirement": null
        },
        {
         "item_id": 18,
@@ -1564,7 +1593,8 @@
         "name": "Small Health Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 19,
@@ -1572,7 +1602,8 @@
         "name": "Small Energy Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 7,
@@ -1580,7 +1611,8 @@
         "name": "Basic Leg Armor",
         "buy_price": 160,
         "buy_currency": "gold",
-        "sell_price": 40
+        "sell_price": 40,
+        "faction_requirement": null
        },
        {
         "item_id": 6,
@@ -1588,7 +1620,8 @@
         "name": "Basic Body Armor",
         "buy_price": 200,
         "buy_currency": "gold",
-        "sell_price": 50
+        "sell_price": 50,
+        "faction_requirement": null
        },
        {
         "item_id": 1,
@@ -1596,7 +1629,8 @@
         "name": "Fanny Pack",
         "buy_price": 900,
         "buy_currency": "gold",
-        "sell_price": 900
+        "sell_price": 900,
+        "faction_requirement": null
        },
        {
         "item_id": 3187,
@@ -1604,7 +1638,8 @@
         "name": "Wood Pickaxe",
         "buy_price": 1500,
         "buy_currency": "gold",
-        "sell_price": 1500
+        "sell_price": 1500,
+        "faction_requirement": null
        },
        {
         "item_id": 211,
@@ -1612,7 +1647,8 @@
         "name": "Standard Lockpick",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        },
        {
         "item_id": 196,
@@ -1620,7 +1656,8 @@
         "name": "Standard Pickaxe",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        },
        {
         "item_id": 400,
@@ -1628,7 +1665,8 @@
         "name": "Bank Expansion Contract",
         "buy_price": 200,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -1650,7 +1688,8 @@
         "name": "Metal Body Armor",
         "buy_price": 500,
         "buy_currency": "gold",
-        "sell_price": 100
+        "sell_price": 100,
+        "faction_requirement": null
        },
        {
         "item_id": 11,
@@ -1658,7 +1697,8 @@
         "name": "Metal Leg Armor",
         "buy_price": 500,
         "buy_currency": "gold",
-        "sell_price": 100
+        "sell_price": 100,
+        "faction_requirement": null
        },
        {
         "item_id": 140,
@@ -1666,7 +1706,8 @@
         "name": "Metal Shield",
         "buy_price": 600,
         "buy_currency": "gold",
-        "sell_price": 100
+        "sell_price": 100,
+        "faction_requirement": null
        },
        {
         "item_id": 108,
@@ -1674,7 +1715,8 @@
         "name": "Long Metal Sword",
         "buy_price": 875,
         "buy_currency": "gold",
-        "sell_price": 220
+        "sell_price": 220,
+        "faction_requirement": null
        },
        {
         "item_id": 205,
@@ -1682,7 +1724,8 @@
         "name": "Iron Helm Mold",
         "buy_price": 5000,
         "buy_currency": "gold",
-        "sell_price": 5000
+        "sell_price": 5000,
+        "faction_requirement": null
        },
        {
         "item_id": 206,
@@ -1690,7 +1733,8 @@
         "name": "Iron Body Mold",
         "buy_price": 2000,
         "buy_currency": "gold",
-        "sell_price": 2000
+        "sell_price": 2000,
+        "faction_requirement": null
        },
        {
         "item_id": 207,
@@ -1698,7 +1742,8 @@
         "name": "Iron Leg Mold",
         "buy_price": 1000,
         "buy_currency": "gold",
-        "sell_price": 1000
+        "sell_price": 1000,
+        "faction_requirement": null
        },
        {
         "item_id": 233,
@@ -1706,7 +1751,8 @@
         "name": "Silver Helm Mold",
         "buy_price": 5000,
         "buy_currency": "gold",
-        "sell_price": 5000
+        "sell_price": 5000,
+        "faction_requirement": null
        },
        {
         "item_id": 234,
@@ -1714,7 +1760,8 @@
         "name": "Silver Body Mold",
         "buy_price": 2000,
         "buy_currency": "gold",
-        "sell_price": 2000
+        "sell_price": 2000,
+        "faction_requirement": null
        },
        {
         "item_id": 235,
@@ -1722,7 +1769,8 @@
         "name": "Silver Leg Mold",
         "buy_price": 1000,
         "buy_currency": "gold",
-        "sell_price": 1000
+        "sell_price": 1000,
+        "faction_requirement": null
        }
       ]
      },
@@ -1744,7 +1792,8 @@
         "name": "Thick Skin 2nd Edition",
         "buy_price": 300,
         "buy_currency": "gold",
-        "sell_price": 300
+        "sell_price": 300,
+        "faction_requirement": null
        },
        {
         "item_id": 178,
@@ -1752,7 +1801,8 @@
         "name": "Nerd Rage 2nd Edition",
         "buy_price": 600,
         "buy_currency": "gold",
-        "sell_price": 600
+        "sell_price": 600,
+        "faction_requirement": null
        },
        {
         "item_id": 180,
@@ -1760,7 +1810,8 @@
         "name": "l33t Skillz 2nd Edition",
         "buy_price": 600,
         "buy_currency": "gold",
-        "sell_price": 600
+        "sell_price": 600,
+        "faction_requirement": null
        },
        {
         "item_id": 177,
@@ -1768,7 +1819,8 @@
         "name": "Self-Motivated 2nd Edition",
         "buy_price": 600,
         "buy_currency": "gold",
-        "sell_price": 600
+        "sell_price": 600,
+        "faction_requirement": null
        },
        {
         "item_id": 792,
@@ -1776,7 +1828,8 @@
         "name": "Twilightning Bolt 1st Edition",
         "buy_price": 600,
         "buy_currency": "gold",
-        "sell_price": 600
+        "sell_price": 600,
+        "faction_requirement": null
        },
        {
         "item_id": 179,
@@ -1784,7 +1837,8 @@
         "name": "Fireball 2nd Edition",
         "buy_price": 700,
         "buy_currency": "gold",
-        "sell_price": 700
+        "sell_price": 700,
+        "faction_requirement": null
        },
        {
         "item_id": 1336,
@@ -1792,7 +1846,8 @@
         "name": "Reckless Strike 1st Edition",
         "buy_price": 800,
         "buy_currency": "gold",
-        "sell_price": 800
+        "sell_price": 800,
+        "faction_requirement": null
        },
        {
         "item_id": 1395,
@@ -1800,7 +1855,8 @@
         "name": "Webwalker 1st Edition",
         "buy_price": 1500,
         "buy_currency": "gold",
-        "sell_price": 1500
+        "sell_price": 1500,
+        "faction_requirement": null
        },
        {
         "item_id": 418,
@@ -1808,7 +1864,8 @@
         "name": "Gotta Go 1st Edition",
         "buy_price": 30000,
         "buy_currency": "gold",
-        "sell_price": 30000
+        "sell_price": 30000,
+        "faction_requirement": null
        },
        {
         "item_id": 463,
@@ -1816,7 +1873,8 @@
         "name": "Crab Coast Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -2511,7 +2569,8 @@
         "name": "Full Throttle Battle Pass",
         "buy_price": 200,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3283,
@@ -2519,7 +2578,8 @@
         "name": "Regal Warriors Battle Pass",
         "buy_price": 200,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1584,
@@ -2527,7 +2587,8 @@
         "name": "Battle Pass of Noobness",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 299,
@@ -2535,7 +2596,8 @@
         "name": "Small Battle Pass XP Potion",
         "buy_price": 5,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 300,
@@ -2543,7 +2605,8 @@
         "name": "Medium Battle Pass XP Potion",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2386,
@@ -2551,7 +2614,8 @@
         "name": "Large Battle Pass XP Potion",
         "buy_price": 20,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -2989,7 +3053,8 @@
         "name": "Small Health Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 19,
@@ -2997,7 +3062,8 @@
         "name": "Small Energy Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 7,
@@ -3005,7 +3071,8 @@
         "name": "Basic Leg Armor",
         "buy_price": 160,
         "buy_currency": "gold",
-        "sell_price": 40
+        "sell_price": 40,
+        "faction_requirement": null
        },
        {
         "item_id": 6,
@@ -3013,7 +3080,8 @@
         "name": "Basic Body Armor",
         "buy_price": 200,
         "buy_currency": "gold",
-        "sell_price": 50
+        "sell_price": 50,
+        "faction_requirement": null
        },
        {
         "item_id": 76,
@@ -3021,7 +3089,8 @@
         "name": "Standard Sword",
         "buy_price": 550,
         "buy_currency": "gold",
-        "sell_price": 125
+        "sell_price": 125,
+        "faction_requirement": null
        },
        {
         "item_id": 78,
@@ -3029,7 +3098,8 @@
         "name": "Moderately Large Weapon",
         "buy_price": 550,
         "buy_currency": "gold",
-        "sell_price": 125
+        "sell_price": 125,
+        "faction_requirement": null
        }
       ]
      },
@@ -3578,7 +3648,8 @@
         "name": "Cave of Some Return Teleport Scroll",
         "buy_price": 50,
         "buy_currency": "gold",
-        "sell_price": 50
+        "sell_price": 50,
+        "faction_requirement": null
        },
        {
         "item_id": 184,
@@ -3586,7 +3657,8 @@
         "name": "Medium Health Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 212,
@@ -3594,7 +3666,8 @@
         "name": "Medium Energy Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 207,
@@ -3602,7 +3675,8 @@
         "name": "Iron Leg Mold",
         "buy_price": 1000,
         "buy_currency": "gold",
-        "sell_price": 1000
+        "sell_price": 1000,
+        "faction_requirement": null
        },
        {
         "item_id": 206,
@@ -3610,7 +3684,8 @@
         "name": "Iron Body Mold",
         "buy_price": 2000,
         "buy_currency": "gold",
-        "sell_price": 2000
+        "sell_price": 2000,
+        "faction_requirement": null
        },
        {
         "item_id": 205,
@@ -3618,7 +3693,8 @@
         "name": "Iron Helm Mold",
         "buy_price": 5000,
         "buy_currency": "gold",
-        "sell_price": 5000
+        "sell_price": 5000,
+        "faction_requirement": null
        },
        {
         "item_id": 211,
@@ -3626,7 +3702,8 @@
         "name": "Standard Lockpick",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        },
        {
         "item_id": 196,
@@ -3634,7 +3711,8 @@
         "name": "Standard Pickaxe",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        }
       ]
      },
@@ -3753,7 +3831,8 @@
         "name": "Sucker Punch 3rd Edition",
         "buy_price": 1500,
         "buy_currency": "gold",
-        "sell_price": 1500
+        "sell_price": 1500,
+        "faction_requirement": null
        },
        {
         "item_id": 215,
@@ -3761,7 +3840,8 @@
         "name": "Boom! Headshot! 2nd Edition",
         "buy_price": 1500,
         "buy_currency": "gold",
-        "sell_price": 1500
+        "sell_price": 1500,
+        "faction_requirement": null
        },
        {
         "item_id": 242,
@@ -3769,7 +3849,8 @@
         "name": "That's The Stuff 1st Edition",
         "buy_price": 2000,
         "buy_currency": "gold",
-        "sell_price": 2000
+        "sell_price": 2000,
+        "faction_requirement": null
        },
        {
         "item_id": 267,
@@ -3777,7 +3858,8 @@
         "name": "Self-Motivated 3rd Edition",
         "buy_price": 1500,
         "buy_currency": "gold",
-        "sell_price": 1500
+        "sell_price": 1500,
+        "faction_requirement": null
        },
        {
         "item_id": 1339,
@@ -3785,7 +3867,8 @@
         "name": "Like a Rock 1st Edition",
         "buy_price": 3000,
         "buy_currency": "gold",
-        "sell_price": 3000
+        "sell_price": 3000,
+        "faction_requirement": null
        },
        {
         "item_id": 484,
@@ -3793,7 +3876,8 @@
         "name": "Cave of Some Return Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -4398,7 +4482,8 @@
         "name": "Thick Skin 3rd Edition",
         "buy_price": 5000,
         "buy_currency": "gold",
-        "sell_price": 5000
+        "sell_price": 5000,
+        "faction_requirement": null
        },
        {
         "item_id": 279,
@@ -4406,7 +4491,8 @@
         "name": "Nerd Rage 3rd Edition",
         "buy_price": 5000,
         "buy_currency": "gold",
-        "sell_price": 5000
+        "sell_price": 5000,
+        "faction_requirement": null
        },
        {
         "item_id": 280,
@@ -4414,7 +4500,8 @@
         "name": "l33t Skillz 3rd Edition",
         "buy_price": 5000,
         "buy_currency": "gold",
-        "sell_price": 5000
+        "sell_price": 5000,
+        "faction_requirement": null
        },
        {
         "item_id": 793,
@@ -4422,7 +4509,8 @@
         "name": "Twilightning Bolt 2nd Edition",
         "buy_price": 5000,
         "buy_currency": "gold",
-        "sell_price": 5000
+        "sell_price": 5000,
+        "faction_requirement": null
        },
        {
         "item_id": 281,
@@ -4430,7 +4518,8 @@
         "name": "Lick Wounds 3rd Edition",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 1333,
@@ -4438,7 +4527,8 @@
         "name": "Vampiric Blade 1st Edition",
         "buy_price": 800,
         "buy_currency": "gold",
-        "sell_price": 800
+        "sell_price": 800,
+        "faction_requirement": null
        },
        {
         "item_id": 1396,
@@ -4446,7 +4536,8 @@
         "name": "Arachnid Ascension 1st Edition",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 485,
@@ -4454,7 +4545,8 @@
         "name": "Swamp Grotto Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -4476,7 +4568,8 @@
         "name": "Swamp Grotto Teleport Scroll",
         "buy_price": 50,
         "buy_currency": "gold",
-        "sell_price": 50
+        "sell_price": 50,
+        "faction_requirement": null
        },
        {
         "item_id": 184,
@@ -4484,7 +4577,8 @@
         "name": "Medium Health Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 212,
@@ -4492,7 +4586,8 @@
         "name": "Medium Energy Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 235,
@@ -4500,7 +4595,8 @@
         "name": "Silver Leg Mold",
         "buy_price": 1000,
         "buy_currency": "gold",
-        "sell_price": 1000
+        "sell_price": 1000,
+        "faction_requirement": null
        },
        {
         "item_id": 234,
@@ -4508,7 +4604,8 @@
         "name": "Silver Body Mold",
         "buy_price": 2000,
         "buy_currency": "gold",
-        "sell_price": 2000
+        "sell_price": 2000,
+        "faction_requirement": null
        },
        {
         "item_id": 233,
@@ -4516,7 +4613,8 @@
         "name": "Silver Helm Mold",
         "buy_price": 5000,
         "buy_currency": "gold",
-        "sell_price": 5000
+        "sell_price": 5000,
+        "faction_requirement": null
        },
        {
         "item_id": 301,
@@ -4524,7 +4622,8 @@
         "name": "Nightshade Wand",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 5000
+        "sell_price": 5000,
+        "faction_requirement": null
        },
        {
         "item_id": 307,
@@ -4532,7 +4631,8 @@
         "name": "Midnight Huntress",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 5000
+        "sell_price": 5000,
+        "faction_requirement": null
        },
        {
         "item_id": 308,
@@ -4540,7 +4640,8 @@
         "name": "Shadow Slayer",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 5000
+        "sell_price": 5000,
+        "faction_requirement": null
        },
        {
         "item_id": 240,
@@ -4548,7 +4649,8 @@
         "name": "Scorpion Guts",
         "buy_price": 8,
         "buy_currency": "gold",
-        "sell_price": 8
+        "sell_price": 8,
+        "faction_requirement": null
        },
        {
         "item_id": 211,
@@ -4556,7 +4658,8 @@
         "name": "Standard Lockpick",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        },
        {
         "item_id": 196,
@@ -4564,7 +4667,8 @@
         "name": "Standard Pickaxe",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        }
       ]
      },
@@ -5134,7 +5238,8 @@
         "name": "Nude Head",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 172,
@@ -5142,7 +5247,8 @@
         "name": "Nude Face",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 173,
@@ -5150,7 +5256,8 @@
         "name": "Nude Body",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 174,
@@ -5158,7 +5265,8 @@
         "name": "Nude Legs",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 175,
@@ -5166,7 +5274,8 @@
         "name": "Nude Shoulders",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1199,
@@ -5174,7 +5283,8 @@
         "name": "Nude Back",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 419,
@@ -5182,7 +5292,8 @@
         "name": "Nude Sword",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 420,
@@ -5190,7 +5301,8 @@
         "name": "Nude Shield",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2401,
@@ -5198,7 +5310,8 @@
         "name": "Nude Mount",
         "buy_price": 20,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -5220,7 +5333,8 @@
         "name": "Firework",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 5
+        "sell_price": 5,
+        "faction_requirement": null
        },
        {
         "item_id": 2100,
@@ -5228,7 +5342,8 @@
         "name": "Firework",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 5
+        "sell_price": 5,
+        "faction_requirement": null
        },
        {
         "item_id": 2101,
@@ -5236,7 +5351,8 @@
         "name": "Firework",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 5
+        "sell_price": 5,
+        "faction_requirement": null
        }
       ]
      },
@@ -5258,7 +5374,8 @@
         "name": "Full Throttle Battle Pass",
         "buy_price": 200,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3283,
@@ -5266,7 +5383,8 @@
         "name": "Regal Warriors Battle Pass",
         "buy_price": 200,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1584,
@@ -5274,7 +5392,8 @@
         "name": "Battle Pass of Noobness",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 299,
@@ -5282,7 +5401,8 @@
         "name": "Small Battle Pass XP Potion",
         "buy_price": 5,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 300,
@@ -5290,7 +5410,8 @@
         "name": "Medium Battle Pass XP Potion",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2386,
@@ -5298,7 +5419,8 @@
         "name": "Large Battle Pass XP Potion",
         "buy_price": 20,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -5421,7 +5543,8 @@
         "name": "Left Hook 1st Edition",
         "buy_price": 14000,
         "buy_currency": "gold",
-        "sell_price": 14000
+        "sell_price": 14000,
+        "faction_requirement": null
        },
        {
         "item_id": 1337,
@@ -5429,7 +5552,8 @@
         "name": "Reckless Strike 2nd Edition",
         "buy_price": 16000,
         "buy_currency": "gold",
-        "sell_price": 16000
+        "sell_price": 16000,
+        "faction_requirement": null
        },
        {
         "item_id": 1334,
@@ -5437,7 +5561,8 @@
         "name": "Vampiric Blade 2nd Edition",
         "buy_price": 16000,
         "buy_currency": "gold",
-        "sell_price": 16000
+        "sell_price": 16000,
+        "faction_requirement": null
        },
        {
         "item_id": 321,
@@ -5445,7 +5570,8 @@
         "name": "Thick Skin 4th Edition",
         "buy_price": 16000,
         "buy_currency": "gold",
-        "sell_price": 16000
+        "sell_price": 16000,
+        "faction_requirement": null
        },
        {
         "item_id": 322,
@@ -5453,7 +5579,8 @@
         "name": "Boom! Headshot! 3rd Edition",
         "buy_price": 18000,
         "buy_currency": "gold",
-        "sell_price": 18000
+        "sell_price": 18000,
+        "faction_requirement": null
        },
        {
         "item_id": 323,
@@ -5461,7 +5588,8 @@
         "name": "That's The Stuff 2nd Edition",
         "buy_price": 18000,
         "buy_currency": "gold",
-        "sell_price": 18000
+        "sell_price": 18000,
+        "faction_requirement": null
        },
        {
         "item_id": 324,
@@ -5469,7 +5597,8 @@
         "name": "l33t Skillz 4th Edition",
         "buy_price": 20000,
         "buy_currency": "gold",
-        "sell_price": 20000
+        "sell_price": 20000,
+        "faction_requirement": null
        },
        {
         "item_id": 325,
@@ -5477,7 +5606,8 @@
         "name": "Fireball 3rd Edition",
         "buy_price": 20000,
         "buy_currency": "gold",
-        "sell_price": 20000
+        "sell_price": 20000,
+        "faction_requirement": null
        },
        {
         "item_id": 326,
@@ -5485,7 +5615,8 @@
         "name": "Nerd Rage 4th Edition",
         "buy_price": 20000,
         "buy_currency": "gold",
-        "sell_price": 20000
+        "sell_price": 20000,
+        "faction_requirement": null
        },
        {
         "item_id": 846,
@@ -5493,7 +5624,8 @@
         "name": "Agility Lick Wounds 1st Edition",
         "buy_price": 20000,
         "buy_currency": "gold",
-        "sell_price": 20000
+        "sell_price": 20000,
+        "faction_requirement": null
        },
        {
         "item_id": 1397,
@@ -5501,7 +5633,8 @@
         "name": "Swamp Keeper 1st Edition",
         "buy_price": 20000,
         "buy_currency": "gold",
-        "sell_price": 20000
+        "sell_price": 20000,
+        "faction_requirement": null
        },
        {
         "item_id": 486,
@@ -5509,7 +5642,8 @@
         "name": "Mirabella Cove Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -5558,7 +5692,8 @@
         "name": "Mirabella Cove Teleport Scroll",
         "buy_price": 75,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 184,
@@ -5566,7 +5701,8 @@
         "name": "Medium Health Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 212,
@@ -5574,7 +5710,8 @@
         "name": "Medium Energy Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 551,
@@ -5582,7 +5719,8 @@
         "name": "Clam Shucker",
         "buy_price": 5000,
         "buy_currency": "gold",
-        "sell_price": 500
+        "sell_price": 500,
+        "faction_requirement": null
        },
        {
         "item_id": 374,
@@ -5590,7 +5728,8 @@
         "name": "Undead Ring Base",
         "buy_price": 20000,
         "buy_currency": "gold",
-        "sell_price": 2000
+        "sell_price": 2000,
+        "faction_requirement": null
        },
        {
         "item_id": 400,
@@ -5598,7 +5737,8 @@
         "name": "Bank Expansion Contract",
         "buy_price": 200,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 211,
@@ -5606,7 +5746,8 @@
         "name": "Standard Lockpick",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        },
        {
         "item_id": 196,
@@ -5614,7 +5755,8 @@
         "name": "Standard Pickaxe",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        }
       ]
      },
@@ -5646,7 +5788,8 @@
         "name": "T1 Stamina Blueprint (Legs)",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 360,
@@ -5654,7 +5797,8 @@
         "name": "T1 Stamina Blueprint (Body)",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 361,
@@ -5662,7 +5806,8 @@
         "name": "T1 Stamina Blueprint (Helm)",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 1120,
@@ -5670,7 +5815,8 @@
         "name": "T1 Stamina Blueprint (Face)",
         "buy_price": 50000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        }
       ]
      },
@@ -5936,7 +6082,8 @@
         "name": "Guild Registration Form",
         "buy_price": 40000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 413,
@@ -5944,7 +6091,8 @@
         "name": "Toy Bow Trophy",
         "buy_price": 10000,
         "buy_currency": "special",
-        "sell_price": 1000
+        "sell_price": 1000,
+        "faction_requirement": null
        },
        {
         "item_id": 414,
@@ -5952,7 +6100,8 @@
         "name": "Horn of Rallying",
         "buy_price": 20000,
         "buy_currency": "special",
-        "sell_price": 2000
+        "sell_price": 2000,
+        "faction_requirement": null
        },
        {
         "item_id": 415,
@@ -5960,7 +6109,8 @@
         "name": "Glove of Allegiance",
         "buy_price": 40000,
         "buy_currency": "special",
-        "sell_price": 4000
+        "sell_price": 4000,
+        "faction_requirement": null
        },
        {
         "item_id": 416,
@@ -5968,7 +6118,8 @@
         "name": "Guild Pen of the Dragon",
         "buy_price": 60000,
         "buy_currency": "special",
-        "sell_price": 6000
+        "sell_price": 6000,
+        "faction_requirement": null
        },
        {
         "item_id": 442,
@@ -5976,7 +6127,8 @@
         "name": "Chronicle of FO: Volume 1",
         "buy_price": 80000,
         "buy_currency": "special",
-        "sell_price": 8000
+        "sell_price": 8000,
+        "faction_requirement": null
        },
        {
         "item_id": 443,
@@ -5984,7 +6136,8 @@
         "name": "Chronicle of FO: Volume 2",
         "buy_price": 100000,
         "buy_currency": "special",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 444,
@@ -5992,7 +6145,8 @@
         "name": "Chronicle of FO: Volume 3",
         "buy_price": 125000,
         "buy_currency": "special",
-        "sell_price": 12500
+        "sell_price": 12500,
+        "faction_requirement": null
        },
        {
         "item_id": 445,
@@ -6000,7 +6154,8 @@
         "name": "Will of the Founder",
         "buy_price": 250000,
         "buy_currency": "special",
-        "sell_price": 25000
+        "sell_price": 25000,
+        "faction_requirement": null
        }
       ]
      },
@@ -6229,7 +6384,8 @@
         "name": "T1 Intellect Blueprint (Legs)",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 407,
@@ -6237,7 +6393,8 @@
         "name": "T1 Intellect Blueprint (Body)",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 408,
@@ -6245,7 +6402,8 @@
         "name": "T1 Intellect Blueprint (Head)",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 1122,
@@ -6253,7 +6411,8 @@
         "name": "T1 Intellect Blueprint (Face)",
         "buy_price": 50000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        }
       ]
      },
@@ -7119,7 +7278,8 @@
         "name": "T1 Agility Blueprint (Legs)",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 422,
@@ -7127,7 +7287,8 @@
         "name": "T1 Agility Blueprint (Body)",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 423,
@@ -7135,7 +7296,8 @@
         "name": "T1 Agility Blueprint (Helm)",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 1123,
@@ -7143,7 +7305,8 @@
         "name": "T1 Agility Blueprint (Face)",
         "buy_price": 50000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        }
       ]
      },
@@ -7197,7 +7360,8 @@
         "name": "T1 Strength Blueprint (Legs)",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 452,
@@ -7205,7 +7369,8 @@
         "name": "T1 Strength Blueprint (Body)",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 453,
@@ -7213,7 +7378,8 @@
         "name": "T1 Strength Blueprint (Helm)",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 1121,
@@ -7221,7 +7387,8 @@
         "name": "T1 Strength Blueprint (Face)",
         "buy_price": 50000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        }
       ]
      },
@@ -7467,7 +7634,8 @@
         "name": "Small Health Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 184,
@@ -7475,7 +7643,8 @@
         "name": "Medium Health Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 19,
@@ -7483,7 +7652,8 @@
         "name": "Small Energy Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 212,
@@ -7491,7 +7661,8 @@
         "name": "Medium Energy Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 292,
@@ -7499,7 +7670,8 @@
         "name": "Small Faction XP Potion",
         "buy_price": 5,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 293,
@@ -7507,7 +7679,8 @@
         "name": "Medium Faction XP Potion",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 288,
@@ -7515,7 +7688,8 @@
         "name": "Small XP Potion",
         "buy_price": 5,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 289,
@@ -7523,7 +7697,8 @@
         "name": "Medium XP Potion",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -7555,7 +7730,12 @@
         "name": "Crab Crusaders Medallion",
         "buy_price": 25000,
         "buy_currency": "gold",
-        "sell_price": 25000
+        "sell_price": 25000,
+        "faction_requirement": {
+         "faction": "Crab Crusaders",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 860,
@@ -7563,7 +7743,12 @@
         "name": "Crab Crusader Legs",
         "buy_price": 25000,
         "buy_currency": "gold",
-        "sell_price": 25000
+        "sell_price": 25000,
+        "faction_requirement": {
+         "faction": "Crab Crusaders",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 861,
@@ -7571,7 +7756,12 @@
         "name": "Crab Crusader Body",
         "buy_price": 35000,
         "buy_currency": "gold",
-        "sell_price": 35000
+        "sell_price": 35000,
+        "faction_requirement": {
+         "faction": "Crab Crusaders",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 862,
@@ -7579,7 +7769,12 @@
         "name": "Crab Crusader Face",
         "buy_price": 45000,
         "buy_currency": "gold",
-        "sell_price": 45000
+        "sell_price": 45000,
+        "faction_requirement": {
+         "faction": "Crab Crusaders",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 1467,
@@ -7587,7 +7782,12 @@
         "name": "Crab Crusaders Banner",
         "buy_price": 50000,
         "buy_currency": "gold",
-        "sell_price": 50000
+        "sell_price": 50000,
+        "faction_requirement": {
+         "faction": "Crab Crusaders",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 863,
@@ -7595,7 +7795,12 @@
         "name": "Crab Crusader Hat",
         "buy_price": 60000,
         "buy_currency": "gold",
-        "sell_price": 60000
+        "sell_price": 60000,
+        "faction_requirement": {
+         "faction": "Crab Crusaders",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 864,
@@ -7603,7 +7808,12 @@
         "name": "Crab Crusader Claws",
         "buy_price": 85000,
         "buy_currency": "gold",
-        "sell_price": 85000
+        "sell_price": 85000,
+        "faction_requirement": {
+         "faction": "Crab Crusaders",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 865,
@@ -7611,7 +7821,12 @@
         "name": "Crab Crusaders Crest",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": {
+         "faction": "Crab Crusaders",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -7633,7 +7848,12 @@
         "name": "Miner Collective Medallion",
         "buy_price": 35000,
         "buy_currency": "gold",
-        "sell_price": 35000
+        "sell_price": 35000,
+        "faction_requirement": {
+         "faction": "Miner Collective",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 882,
@@ -7641,7 +7861,12 @@
         "name": "Miner Collective Pants",
         "buy_price": 40000,
         "buy_currency": "gold",
-        "sell_price": 40000
+        "sell_price": 40000,
+        "faction_requirement": {
+         "faction": "Miner Collective",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 883,
@@ -7649,7 +7874,12 @@
         "name": "Miner Collective Shirt",
         "buy_price": 50000,
         "buy_currency": "gold",
-        "sell_price": 50000
+        "sell_price": 50000,
+        "faction_requirement": {
+         "faction": "Miner Collective",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 884,
@@ -7657,7 +7887,12 @@
         "name": "Miner Collective Goatee",
         "buy_price": 65000,
         "buy_currency": "gold",
-        "sell_price": 65000
+        "sell_price": 65000,
+        "faction_requirement": {
+         "faction": "Miner Collective",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 1469,
@@ -7665,7 +7900,12 @@
         "name": "Miner Collective Banner",
         "buy_price": 70000,
         "buy_currency": "gold",
-        "sell_price": 70000
+        "sell_price": 70000,
+        "faction_requirement": {
+         "faction": "Miner Collective",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 885,
@@ -7673,7 +7913,12 @@
         "name": "Miner Collective Helmet",
         "buy_price": 75000,
         "buy_currency": "gold",
-        "sell_price": 75000
+        "sell_price": 75000,
+        "faction_requirement": {
+         "faction": "Miner Collective",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 886,
@@ -7681,7 +7926,12 @@
         "name": "Miner Collective Backpack",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": {
+         "faction": "Miner Collective",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 869,
@@ -7689,7 +7939,12 @@
         "name": "Miner Collective Crest",
         "buy_price": 125000,
         "buy_currency": "gold",
-        "sell_price": 125000
+        "sell_price": 125000,
+        "faction_requirement": {
+         "faction": "Miner Collective",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -7711,7 +7966,12 @@
         "name": "Skele Assassins Medallion",
         "buy_price": 25000,
         "buy_currency": "gold",
-        "sell_price": 25000
+        "sell_price": 25000,
+        "faction_requirement": {
+         "faction": "Skele Assassins",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 901,
@@ -7719,7 +7979,12 @@
         "name": "Skele Assassin Legs",
         "buy_price": 35000,
         "buy_currency": "gold",
-        "sell_price": 35000
+        "sell_price": 35000,
+        "faction_requirement": {
+         "faction": "Skele Assassins",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 902,
@@ -7727,7 +7992,12 @@
         "name": "Skele Assassin Body",
         "buy_price": 45000,
         "buy_currency": "gold",
-        "sell_price": 45000
+        "sell_price": 45000,
+        "faction_requirement": {
+         "faction": "Skele Assassins",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 903,
@@ -7735,7 +8005,12 @@
         "name": "Skele Assassin Head",
         "buy_price": 60000,
         "buy_currency": "gold",
-        "sell_price": 60000
+        "sell_price": 60000,
+        "faction_requirement": {
+         "faction": "Skele Assassins",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 1468,
@@ -7743,7 +8018,12 @@
         "name": "Skele Assassins Banner",
         "buy_price": 65000,
         "buy_currency": "gold",
-        "sell_price": 65000
+        "sell_price": 65000,
+        "faction_requirement": {
+         "faction": "Skele Assassins",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 904,
@@ -7751,7 +8031,12 @@
         "name": "Skele Assassin Club",
         "buy_price": 75000,
         "buy_currency": "gold",
-        "sell_price": 75000
+        "sell_price": 75000,
+        "faction_requirement": {
+         "faction": "Skele Assassins",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 905,
@@ -7759,7 +8044,12 @@
         "name": "Skele Assassin Shield",
         "buy_price": 90000,
         "buy_currency": "gold",
-        "sell_price": 90000
+        "sell_price": 90000,
+        "faction_requirement": {
+         "faction": "Skele Assassins",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 867,
@@ -7767,7 +8057,12 @@
         "name": "Skele Assassins Crest",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": {
+         "faction": "Skele Assassins",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -7789,7 +8084,12 @@
         "name": "New World Order Medallion",
         "buy_price": 25000,
         "buy_currency": "gold",
-        "sell_price": 25000
+        "sell_price": 25000,
+        "faction_requirement": {
+         "faction": "New World Order",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 906,
@@ -7797,7 +8097,12 @@
         "name": "New World Order Legs",
         "buy_price": 25000,
         "buy_currency": "gold",
-        "sell_price": 25000
+        "sell_price": 25000,
+        "faction_requirement": {
+         "faction": "New World Order",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 907,
@@ -7805,7 +8110,12 @@
         "name": "New World Order Body",
         "buy_price": 35000,
         "buy_currency": "gold",
-        "sell_price": 35000
+        "sell_price": 35000,
+        "faction_requirement": {
+         "faction": "New World Order",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 908,
@@ -7813,7 +8123,12 @@
         "name": "New World Order Shoulders",
         "buy_price": 45000,
         "buy_currency": "gold",
-        "sell_price": 45000
+        "sell_price": 45000,
+        "faction_requirement": {
+         "faction": "New World Order",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 1466,
@@ -7821,7 +8136,12 @@
         "name": "New World Order Banner",
         "buy_price": 50000,
         "buy_currency": "gold",
-        "sell_price": 50000
+        "sell_price": 50000,
+        "faction_requirement": {
+         "faction": "New World Order",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 909,
@@ -7829,7 +8149,12 @@
         "name": "New World Order Cape",
         "buy_price": 60000,
         "buy_currency": "gold",
-        "sell_price": 60000
+        "sell_price": 60000,
+        "faction_requirement": {
+         "faction": "New World Order",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 910,
@@ -7837,7 +8162,12 @@
         "name": "New World Order Helmet",
         "buy_price": 85000,
         "buy_currency": "gold",
-        "sell_price": 85000
+        "sell_price": 85000,
+        "faction_requirement": {
+         "faction": "New World Order",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 871,
@@ -7845,7 +8175,12 @@
         "name": "New World Order Crest",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": {
+         "faction": "New World Order",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -8571,7 +8906,8 @@
         "name": "Sapphire Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1653,
@@ -8579,7 +8915,8 @@
         "name": "Onyx Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1654,
@@ -8587,7 +8924,8 @@
         "name": "Pearl Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1655,
@@ -8595,7 +8933,8 @@
         "name": "Amethyst Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1660,
@@ -8603,7 +8942,8 @@
         "name": "Gold Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1656,
@@ -8611,7 +8951,8 @@
         "name": "Ruby Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1657,
@@ -8619,7 +8960,8 @@
         "name": "Emerald Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1658,
@@ -8627,7 +8969,8 @@
         "name": "Diamond Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1659,
@@ -8635,7 +8978,8 @@
         "name": "Antimatter Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1649,
@@ -8643,7 +8987,8 @@
         "name": "Celestial Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1801,
@@ -8651,7 +8996,8 @@
         "name": "Despairite Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1802,
@@ -8659,7 +9005,8 @@
         "name": "Gem Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -11048,7 +11395,8 @@
         "name": "Cave of Despair Teleport Scroll",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 100
+        "sell_price": 100,
+        "faction_requirement": null
        },
        {
         "item_id": 184,
@@ -11056,7 +11404,8 @@
         "name": "Medium Health Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 212,
@@ -11064,7 +11413,8 @@
         "name": "Medium Energy Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 211,
@@ -11072,7 +11422,8 @@
         "name": "Standard Lockpick",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        },
        {
         "item_id": 196,
@@ -11080,7 +11431,8 @@
         "name": "Standard Pickaxe",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        }
       ]
      },
@@ -11256,7 +11608,8 @@
         "name": "Lick Wounds 4th Edition",
         "buy_price": 14000,
         "buy_currency": "gold",
-        "sell_price": 14000
+        "sell_price": 14000,
+        "faction_requirement": null
        },
        {
         "item_id": 498,
@@ -11264,7 +11617,8 @@
         "name": "Self-Motivated 4th Edition",
         "buy_price": 16000,
         "buy_currency": "gold",
-        "sell_price": 16000
+        "sell_price": 16000,
+        "faction_requirement": null
        },
        {
         "item_id": 1398,
@@ -11272,7 +11626,8 @@
         "name": "Winged Terror 1st Edition",
         "buy_price": 20000,
         "buy_currency": "gold",
-        "sell_price": 20000
+        "sell_price": 20000,
+        "faction_requirement": null
        },
        {
         "item_id": 503,
@@ -11280,7 +11635,8 @@
         "name": "Cave of Despair Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -11757,7 +12113,12 @@
         "name": "Obsidian Brotherhood Medallion",
         "buy_price": 50000,
         "buy_currency": "gold",
-        "sell_price": 50000
+        "sell_price": 50000,
+        "faction_requirement": {
+         "faction": "Obsidian Brotherhood",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 887,
@@ -11765,7 +12126,12 @@
         "name": "Obsidian Brotherhood Legs",
         "buy_price": 65000,
         "buy_currency": "gold",
-        "sell_price": 65000
+        "sell_price": 65000,
+        "faction_requirement": {
+         "faction": "Obsidian Brotherhood",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 888,
@@ -11773,7 +12139,12 @@
         "name": "Obsidian Brotherhood Body",
         "buy_price": 75000,
         "buy_currency": "gold",
-        "sell_price": 75000
+        "sell_price": 75000,
+        "faction_requirement": {
+         "faction": "Obsidian Brotherhood",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 889,
@@ -11781,7 +12152,12 @@
         "name": "Obsidian Brotherhood Helmet",
         "buy_price": 85000,
         "buy_currency": "gold",
-        "sell_price": 85000
+        "sell_price": 85000,
+        "faction_requirement": {
+         "faction": "Obsidian Brotherhood",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 1470,
@@ -11789,7 +12165,12 @@
         "name": "Obsidian Brotherhood Banner",
         "buy_price": 90000,
         "buy_currency": "gold",
-        "sell_price": 90000
+        "sell_price": 90000,
+        "faction_requirement": {
+         "faction": "Obsidian Brotherhood",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 890,
@@ -11797,7 +12178,12 @@
         "name": "Obsidian Brotherhood Shield",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": {
+         "faction": "Obsidian Brotherhood",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 891,
@@ -11805,7 +12191,12 @@
         "name": "Obsidian Brotherhood Torch",
         "buy_price": 150000,
         "buy_currency": "gold",
-        "sell_price": 150000
+        "sell_price": 150000,
+        "faction_requirement": {
+         "faction": "Obsidian Brotherhood",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 873,
@@ -11813,7 +12204,12 @@
         "name": "Obsidian Brotherhood Crest",
         "buy_price": 150000,
         "buy_currency": "gold",
-        "sell_price": 150000
+        "sell_price": 150000,
+        "faction_requirement": {
+         "faction": "Obsidian Brotherhood",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -12494,7 +12890,8 @@
         "name": "Forgotten Wasteland Teleport",
         "buy_price": 150,
         "buy_currency": "gold",
-        "sell_price": 150
+        "sell_price": 150,
+        "faction_requirement": null
        },
        {
         "item_id": 184,
@@ -12502,7 +12899,8 @@
         "name": "Medium Health Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 212,
@@ -12510,7 +12908,8 @@
         "name": "Medium Energy Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 472,
@@ -12518,7 +12917,8 @@
         "name": "Gold Leg Mold",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 473,
@@ -12526,7 +12926,8 @@
         "name": "Gold Body Mold",
         "buy_price": 15000,
         "buy_currency": "gold",
-        "sell_price": 15000
+        "sell_price": 15000,
+        "faction_requirement": null
        },
        {
         "item_id": 474,
@@ -12534,7 +12935,8 @@
         "name": "Gold Helm Mold",
         "buy_price": 20000,
         "buy_currency": "gold",
-        "sell_price": 20000
+        "sell_price": 20000,
+        "faction_requirement": null
        },
        {
         "item_id": 761,
@@ -12542,7 +12944,8 @@
         "name": "Ring Mold",
         "buy_price": 20000,
         "buy_currency": "gold",
-        "sell_price": 20000
+        "sell_price": 20000,
+        "faction_requirement": null
        },
        {
         "item_id": 752,
@@ -12550,7 +12953,8 @@
         "name": "Blank Page",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        }
       ]
      },
@@ -12582,7 +12986,8 @@
         "name": "Arrow Barrage 1st Edition",
         "buy_price": 28000,
         "buy_currency": "gold",
-        "sell_price": 28000
+        "sell_price": 28000,
+        "faction_requirement": null
        },
        {
         "item_id": 682,
@@ -12590,7 +12995,8 @@
         "name": "Energy Orbs 1st Edition",
         "buy_price": 30000,
         "buy_currency": "gold",
-        "sell_price": 30000
+        "sell_price": 30000,
+        "faction_requirement": null
        },
        {
         "item_id": 683,
@@ -12598,7 +13004,8 @@
         "name": "Rage 1st Edition",
         "buy_price": 30000,
         "buy_currency": "gold",
-        "sell_price": 30000
+        "sell_price": 30000,
+        "faction_requirement": null
        },
        {
         "item_id": 1399,
@@ -12606,7 +13013,8 @@
         "name": "Prickle Power 1st Edition",
         "buy_price": 30000,
         "buy_currency": "gold",
-        "sell_price": 30000
+        "sell_price": 30000,
+        "faction_requirement": null
        },
        {
         "item_id": 624,
@@ -12614,7 +13022,8 @@
         "name": "Forgotten Wasteland Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -14206,7 +14615,12 @@
         "name": "Legion of the Dead Medallion",
         "buy_price": 75000,
         "buy_currency": "gold",
-        "sell_price": 75000
+        "sell_price": 75000,
+        "faction_requirement": {
+         "faction": "Legion of the Dead",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 892,
@@ -14214,7 +14628,12 @@
         "name": "Legion of the Dead Shendyt",
         "buy_price": 85000,
         "buy_currency": "gold",
-        "sell_price": 85000
+        "sell_price": 85000,
+        "faction_requirement": {
+         "faction": "Legion of the Dead",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 893,
@@ -14222,7 +14641,12 @@
         "name": "Legion of the Dead Body",
         "buy_price": 95000,
         "buy_currency": "gold",
-        "sell_price": 95000
+        "sell_price": 95000,
+        "faction_requirement": {
+         "faction": "Legion of the Dead",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 894,
@@ -14230,7 +14654,12 @@
         "name": "Legion of the Dead Weapon",
         "buy_price": 125000,
         "buy_currency": "gold",
-        "sell_price": 125000
+        "sell_price": 125000,
+        "faction_requirement": {
+         "faction": "Legion of the Dead",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 1471,
@@ -14238,7 +14667,12 @@
         "name": "Legion of the Dead Banner",
         "buy_price": 135000,
         "buy_currency": "gold",
-        "sell_price": 135000
+        "sell_price": 135000,
+        "faction_requirement": {
+         "faction": "Legion of the Dead",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 641,
@@ -14246,7 +14680,12 @@
         "name": "Legion of the Dead Nemes",
         "buy_price": 150000,
         "buy_currency": "gold",
-        "sell_price": 150000
+        "sell_price": 150000,
+        "faction_requirement": {
+         "faction": "Legion of the Dead",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 895,
@@ -14254,7 +14693,12 @@
         "name": "Legion of the Dead Mask",
         "buy_price": 175000,
         "buy_currency": "gold",
-        "sell_price": 175000
+        "sell_price": 175000,
+        "faction_requirement": {
+         "faction": "Legion of the Dead",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 875,
@@ -14262,7 +14706,12 @@
         "name": "Legion of the Dead Crest",
         "buy_price": 200000,
         "buy_currency": "gold",
-        "sell_price": 200000
+        "sell_price": 200000,
+        "faction_requirement": {
+         "faction": "Legion of the Dead",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -14641,7 +15090,8 @@
         "name": "Forgotten Underground Teleport Scroll",
         "buy_price": 200,
         "buy_currency": "gold",
-        "sell_price": 200
+        "sell_price": 200,
+        "faction_requirement": null
        },
        {
         "item_id": 350,
@@ -14649,7 +15099,8 @@
         "name": "Mirabella Cove Teleport Scroll",
         "buy_price": 75,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 184,
@@ -14657,7 +15108,8 @@
         "name": "Medium Health Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 212,
@@ -14665,7 +15117,8 @@
         "name": "Medium Energy Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 211,
@@ -14673,7 +15126,8 @@
         "name": "Standard Lockpick",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        },
        {
         "item_id": 684,
@@ -14681,7 +15135,8 @@
         "name": "Gold Pickaxe",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -14703,7 +15158,8 @@
         "name": "Ruse 1st Edition",
         "buy_price": 36000,
         "buy_currency": "gold",
-        "sell_price": 36000
+        "sell_price": 36000,
+        "faction_requirement": null
        },
        {
         "item_id": 732,
@@ -14711,7 +15167,8 @@
         "name": "Left Hook 2nd Edition",
         "buy_price": 38000,
         "buy_currency": "gold",
-        "sell_price": 38000
+        "sell_price": 38000,
+        "faction_requirement": null
        },
        {
         "item_id": 731,
@@ -14719,7 +15176,8 @@
         "name": "That's The Stuff 3rd Edition",
         "buy_price": 40000,
         "buy_currency": "gold",
-        "sell_price": 40000
+        "sell_price": 40000,
+        "faction_requirement": null
        },
        {
         "item_id": 1400,
@@ -14727,7 +15185,8 @@
         "name": "Mr Roboto 1st Edition",
         "buy_price": 40000,
         "buy_currency": "gold",
-        "sell_price": 40000
+        "sell_price": 40000,
+        "faction_requirement": null
        },
        {
         "item_id": 734,
@@ -14735,7 +15194,8 @@
         "name": "Forgotten Underground Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -15479,7 +15939,12 @@
         "name": "Martian Marauders Medallion",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": {
+         "faction": "Martian Marauders",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 896,
@@ -15487,7 +15952,12 @@
         "name": "Martian Marauders Pants",
         "buy_price": 115000,
         "buy_currency": "gold",
-        "sell_price": 115000
+        "sell_price": 115000,
+        "faction_requirement": {
+         "faction": "Martian Marauders",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 897,
@@ -15495,7 +15965,12 @@
         "name": "Martian Marauders Shirt",
         "buy_price": 125000,
         "buy_currency": "gold",
-        "sell_price": 125000
+        "sell_price": 125000,
+        "faction_requirement": {
+         "faction": "Martian Marauders",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 898,
@@ -15503,7 +15978,12 @@
         "name": "Martian Marauders BFG",
         "buy_price": 140000,
         "buy_currency": "gold",
-        "sell_price": 140000
+        "sell_price": 140000,
+        "faction_requirement": {
+         "faction": "Martian Marauders",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 1472,
@@ -15511,7 +15991,12 @@
         "name": "Martian Marauders Banner",
         "buy_price": 150000,
         "buy_currency": "gold",
-        "sell_price": 150000
+        "sell_price": 150000,
+        "faction_requirement": {
+         "faction": "Martian Marauders",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 899,
@@ -15519,7 +16004,12 @@
         "name": "Martian Marauders Shades",
         "buy_price": 175000,
         "buy_currency": "gold",
-        "sell_price": 175000
+        "sell_price": 175000,
+        "faction_requirement": {
+         "faction": "Martian Marauders",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 900,
@@ -15527,7 +16017,12 @@
         "name": "Martian Marauders Head",
         "buy_price": 200000,
         "buy_currency": "gold",
-        "sell_price": 200000
+        "sell_price": 200000,
+        "faction_requirement": {
+         "faction": "Martian Marauders",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 877,
@@ -15535,7 +16030,12 @@
         "name": "Martian Marauders Crest",
         "buy_price": 250000,
         "buy_currency": "gold",
-        "sell_price": 250000
+        "sell_price": 250000,
+        "faction_requirement": {
+         "faction": "Martian Marauders",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -16215,7 +16715,8 @@
         "name": "Forgotten Under Underground Teleport Scroll",
         "buy_price": 200,
         "buy_currency": "gold",
-        "sell_price": 200
+        "sell_price": 200,
+        "faction_requirement": null
        },
        {
         "item_id": 184,
@@ -16223,7 +16724,8 @@
         "name": "Medium Health Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 212,
@@ -16231,7 +16733,8 @@
         "name": "Medium Energy Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 833,
@@ -16239,7 +16742,8 @@
         "name": "Unobtainium Leg Mold",
         "buy_price": 15000,
         "buy_currency": "gold",
-        "sell_price": 15000
+        "sell_price": 15000,
+        "faction_requirement": null
        },
        {
         "item_id": 834,
@@ -16247,7 +16751,8 @@
         "name": "Unobtainium Body Mold",
         "buy_price": 20000,
         "buy_currency": "gold",
-        "sell_price": 20000
+        "sell_price": 20000,
+        "faction_requirement": null
        },
        {
         "item_id": 835,
@@ -16255,7 +16760,8 @@
         "name": "Unobtainium Helm Mold",
         "buy_price": 25000,
         "buy_currency": "gold",
-        "sell_price": 25000
+        "sell_price": 25000,
+        "faction_requirement": null
        },
        {
         "item_id": 1100,
@@ -16263,7 +16769,8 @@
         "name": "Ancient Pauldron Blueprint",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": null
        },
        {
         "item_id": 211,
@@ -16271,7 +16778,8 @@
         "name": "Standard Lockpick",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        },
        {
         "item_id": 196,
@@ -16279,7 +16787,8 @@
         "name": "Standard Pickaxe",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        }
       ]
      },
@@ -16301,7 +16810,8 @@
         "name": "Nerd Rage 5th Edition",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": null
        },
        {
         "item_id": 790,
@@ -16309,7 +16819,8 @@
         "name": "l33t Skillz 5th Edition",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": null
        },
        {
         "item_id": 791,
@@ -16317,7 +16828,8 @@
         "name": "Thick Skin 5th Edition",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": null
        },
        {
         "item_id": 794,
@@ -16325,7 +16837,8 @@
         "name": "Twilightning Bolt 3rd Edition",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": null
        },
        {
         "item_id": 1590,
@@ -16333,7 +16846,8 @@
         "name": "Boom! Headshot! 4th Edition",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": null
        },
        {
         "item_id": 1586,
@@ -16341,7 +16855,8 @@
         "name": "Agility Lick Wounds 2nd Edition",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": null
        },
        {
         "item_id": 1401,
@@ -16349,7 +16864,8 @@
         "name": "Alienated 1st Edition",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": null
        },
        {
         "item_id": 788,
@@ -16357,7 +16873,8 @@
         "name": "Forgotten Under Underground Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -18444,7 +18961,8 @@
         "name": "Mirky Woods Teleport Scroll",
         "buy_price": 500,
         "buy_currency": "gold",
-        "sell_price": 500
+        "sell_price": 500,
+        "faction_requirement": null
        },
        {
         "item_id": 934,
@@ -18452,7 +18970,8 @@
         "name": "Mirky Health Potion",
         "buy_price": 1000,
         "buy_currency": "gold",
-        "sell_price": 750
+        "sell_price": 750,
+        "faction_requirement": null
        },
        {
         "item_id": 935,
@@ -18460,7 +18979,8 @@
         "name": "Mirky Energy Potion",
         "buy_price": 1000,
         "buy_currency": "gold",
-        "sell_price": 750
+        "sell_price": 750,
+        "faction_requirement": null
        },
        {
         "item_id": 936,
@@ -18468,7 +18988,8 @@
         "name": "Mirky Mushroom Potion",
         "buy_price": 1500,
         "buy_currency": "gold",
-        "sell_price": 1000
+        "sell_price": 1000,
+        "faction_requirement": null
        },
        {
         "item_id": 211,
@@ -18476,7 +18997,8 @@
         "name": "Standard Lockpick",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        },
        {
         "item_id": 196,
@@ -18484,7 +19006,8 @@
         "name": "Standard Pickaxe",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        }
       ]
      },
@@ -18516,7 +19039,8 @@
         "name": "Energy Orbs 2nd Edition",
         "buy_price": 130000,
         "buy_currency": "gold",
-        "sell_price": 130000
+        "sell_price": 130000,
+        "faction_requirement": null
        },
        {
         "item_id": 857,
@@ -18524,7 +19048,8 @@
         "name": "Arrow Barrage 2nd Edition",
         "buy_price": 130000,
         "buy_currency": "gold",
-        "sell_price": 130000
+        "sell_price": 130000,
+        "faction_requirement": null
        },
        {
         "item_id": 858,
@@ -18532,7 +19057,8 @@
         "name": "Left Hook 3rd Edition",
         "buy_price": 130000,
         "buy_currency": "gold",
-        "sell_price": 130000
+        "sell_price": 130000,
+        "faction_requirement": null
        },
        {
         "item_id": 1338,
@@ -18540,7 +19066,8 @@
         "name": "Reckless Strike 3rd Edition",
         "buy_price": 130000,
         "buy_currency": "gold",
-        "sell_price": 130000
+        "sell_price": 130000,
+        "faction_requirement": null
        },
        {
         "item_id": 1335,
@@ -18548,7 +19075,8 @@
         "name": "Vampiric Blade 3rd Edition",
         "buy_price": 130000,
         "buy_currency": "gold",
-        "sell_price": 130000
+        "sell_price": 130000,
+        "faction_requirement": null
        },
        {
         "item_id": 1588,
@@ -18556,7 +19084,8 @@
         "name": "Lick Wounds 5th Edition",
         "buy_price": 130000,
         "buy_currency": "gold",
-        "sell_price": 130000
+        "sell_price": 130000,
+        "faction_requirement": null
        },
        {
         "item_id": 852,
@@ -18564,7 +19093,8 @@
         "name": "Mirky Woods Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -18939,7 +19469,8 @@
         "name": "Nerd Rage 6th Edition",
         "buy_price": 200000,
         "buy_currency": "gold",
-        "sell_price": 200000
+        "sell_price": 200000,
+        "faction_requirement": null
        },
        {
         "item_id": 854,
@@ -18947,7 +19478,8 @@
         "name": "l33t Skillz 6th Edition",
         "buy_price": 200000,
         "buy_currency": "gold",
-        "sell_price": 200000
+        "sell_price": 200000,
+        "faction_requirement": null
        },
        {
         "item_id": 855,
@@ -18955,7 +19487,8 @@
         "name": "Self-Motivated 5th Edition",
         "buy_price": 200000,
         "buy_currency": "gold",
-        "sell_price": 200000
+        "sell_price": 200000,
+        "faction_requirement": null
        },
        {
         "item_id": 1241,
@@ -18963,7 +19496,8 @@
         "name": "Tuff Luv 1st Edition",
         "buy_price": 200000,
         "buy_currency": "gold",
-        "sell_price": 200000
+        "sell_price": 200000,
+        "faction_requirement": null
        },
        {
         "item_id": 1402,
@@ -18971,7 +19505,8 @@
         "name": "Ghoulish Behavior 1st Edition",
         "buy_price": 200000,
         "buy_currency": "gold",
-        "sell_price": 200000
+        "sell_price": 200000,
+        "faction_requirement": null
        },
        {
         "item_id": 1646,
@@ -18979,7 +19514,8 @@
         "name": "Mirky Woods Teleport 2nd Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -19182,7 +19718,12 @@
         "name": "Forest Fellowship Medallion",
         "buy_price": 150000,
         "buy_currency": "gold",
-        "sell_price": 150000
+        "sell_price": 150000,
+        "faction_requirement": {
+         "faction": "Forest Fellowship",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 979,
@@ -19190,7 +19731,12 @@
         "name": "Forest Fellowship Legs",
         "buy_price": 150000,
         "buy_currency": "gold",
-        "sell_price": 150000
+        "sell_price": 150000,
+        "faction_requirement": {
+         "faction": "Forest Fellowship",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 980,
@@ -19198,7 +19744,12 @@
         "name": "Forest Fellowship Body",
         "buy_price": 165000,
         "buy_currency": "gold",
-        "sell_price": 165000
+        "sell_price": 165000,
+        "faction_requirement": {
+         "faction": "Forest Fellowship",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 981,
@@ -19206,7 +19757,12 @@
         "name": "Forest Fellowship Elf Ears",
         "buy_price": 190000,
         "buy_currency": "gold",
-        "sell_price": 190000
+        "sell_price": 190000,
+        "faction_requirement": {
+         "faction": "Forest Fellowship",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 1473,
@@ -19214,7 +19770,12 @@
         "name": "Forest Fellowship Banner",
         "buy_price": 200000,
         "buy_currency": "gold",
-        "sell_price": 200000
+        "sell_price": 200000,
+        "faction_requirement": {
+         "faction": "Forest Fellowship",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 982,
@@ -19222,7 +19783,12 @@
         "name": "Forest Fellowship Quiver",
         "buy_price": 225000,
         "buy_currency": "gold",
-        "sell_price": 225000
+        "sell_price": 225000,
+        "faction_requirement": {
+         "faction": "Forest Fellowship",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 983,
@@ -19230,7 +19796,12 @@
         "name": "Forest Fellowship Badger Head",
         "buy_price": 275000,
         "buy_currency": "gold",
-        "sell_price": 275000
+        "sell_price": 275000,
+        "faction_requirement": {
+         "faction": "Forest Fellowship",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 879,
@@ -19238,7 +19809,12 @@
         "name": "Forest Fellowship Crest",
         "buy_price": 300000,
         "buy_currency": "gold",
-        "sell_price": 300000
+        "sell_price": 300000,
+        "faction_requirement": {
+         "faction": "Forest Fellowship",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -20071,7 +20647,8 @@
         "name": "Santa Hat",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 247,
@@ -20079,7 +20656,8 @@
         "name": "Santa Suit",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 248,
@@ -20087,7 +20665,8 @@
         "name": "Santa Pants",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 249,
@@ -20095,7 +20674,8 @@
         "name": "Elfo Hat",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 250,
@@ -20103,7 +20683,8 @@
         "name": "Elfo Suit",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 251,
@@ -20111,7 +20692,8 @@
         "name": "Elfo Boots",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2657,
@@ -20119,7 +20701,8 @@
         "name": "Elfa Cap",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2656,
@@ -20127,7 +20710,8 @@
         "name": "Elfa Top",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2655,
@@ -20135,7 +20719,8 @@
         "name": "Elfa Skirt",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -20244,7 +20829,8 @@
         "name": "Egg Nog",
         "buy_price": 450,
         "buy_currency": "gold",
-        "sell_price": 450
+        "sell_price": 450,
+        "faction_requirement": null
        },
        {
         "item_id": 988,
@@ -20252,7 +20838,8 @@
         "name": "Hot Cocoa",
         "buy_price": 500,
         "buy_currency": "gold",
-        "sell_price": 450
+        "sell_price": 450,
+        "faction_requirement": null
        },
        {
         "item_id": 990,
@@ -20260,7 +20847,8 @@
         "name": "Cookies and Milk",
         "buy_price": 650,
         "buy_currency": "gold",
-        "sell_price": 450
+        "sell_price": 450,
+        "faction_requirement": null
        },
        {
         "item_id": 1064,
@@ -20268,7 +20856,8 @@
         "name": "Snowball 1st Edition",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        }
       ]
      },
@@ -21467,7 +22056,8 @@
         "name": "Frozen North Teleport Scroll",
         "buy_price": 1000,
         "buy_currency": "gold",
-        "sell_price": 1000
+        "sell_price": 1000,
+        "faction_requirement": null
        },
        {
         "item_id": 184,
@@ -21475,7 +22065,8 @@
         "name": "Medium Health Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 212,
@@ -21483,7 +22074,8 @@
         "name": "Medium Energy Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 1184,
@@ -21491,7 +22083,8 @@
         "name": "Frostite Leg Mold",
         "buy_price": 25000,
         "buy_currency": "gold",
-        "sell_price": 25000
+        "sell_price": 25000,
+        "faction_requirement": null
        },
        {
         "item_id": 1185,
@@ -21499,7 +22092,8 @@
         "name": "Frostite Body Mold",
         "buy_price": 30000,
         "buy_currency": "gold",
-        "sell_price": 30000
+        "sell_price": 30000,
+        "faction_requirement": null
        },
        {
         "item_id": 1186,
@@ -21507,7 +22101,8 @@
         "name": "Frostite Helm Mold",
         "buy_price": 35000,
         "buy_currency": "gold",
-        "sell_price": 35000
+        "sell_price": 35000,
+        "faction_requirement": null
        },
        {
         "item_id": 211,
@@ -21515,7 +22110,8 @@
         "name": "Standard Lockpick",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        },
        {
         "item_id": 196,
@@ -21523,7 +22119,8 @@
         "name": "Standard Pickaxe",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": null
+        "sell_price": null,
+        "faction_requirement": null
        }
       ]
      },
@@ -21691,7 +22288,8 @@
         "name": "Ruse 2nd Edition",
         "buy_price": 220000,
         "buy_currency": "gold",
-        "sell_price": 220000
+        "sell_price": 220000,
+        "faction_requirement": null
        },
        {
         "item_id": 1114,
@@ -21699,7 +22297,8 @@
         "name": "Rage 2nd Edition",
         "buy_price": 220000,
         "buy_currency": "gold",
-        "sell_price": 220000
+        "sell_price": 220000,
+        "faction_requirement": null
        },
        {
         "item_id": 1115,
@@ -21707,7 +22306,8 @@
         "name": "That's The Stuff 4th Edition",
         "buy_price": 220000,
         "buy_currency": "gold",
-        "sell_price": 220000
+        "sell_price": 220000,
+        "faction_requirement": null
        },
        {
         "item_id": 1116,
@@ -21715,7 +22315,8 @@
         "name": "Block of Ice 1st Edition",
         "buy_price": 250000,
         "buy_currency": "gold",
-        "sell_price": 250000
+        "sell_price": 250000,
+        "faction_requirement": null
        },
        {
         "item_id": 1117,
@@ -21723,7 +22324,8 @@
         "name": "Ice Shard 1st Edition",
         "buy_price": 250000,
         "buy_currency": "gold",
-        "sell_price": 250000
+        "sell_price": 250000,
+        "faction_requirement": null
        },
        {
         "item_id": 1403,
@@ -21731,7 +22333,8 @@
         "name": "Deep Freeze 1st Edition",
         "buy_price": 250000,
         "buy_currency": "gold",
-        "sell_price": 250000
+        "sell_price": 250000,
+        "faction_requirement": null
        },
        {
         "item_id": 1118,
@@ -21739,7 +22342,8 @@
         "name": "Frozen North Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -22550,7 +23154,12 @@
         "name": "Glacier Union Medallion",
         "buy_price": 175000,
         "buy_currency": "gold",
-        "sell_price": 175000
+        "sell_price": 175000,
+        "faction_requirement": {
+         "faction": "Glacier Union",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 1155,
@@ -22558,7 +23167,12 @@
         "name": "Glacier Union Legs",
         "buy_price": 195000,
         "buy_currency": "gold",
-        "sell_price": 195000
+        "sell_price": 195000,
+        "faction_requirement": {
+         "faction": "Glacier Union",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 1156,
@@ -22566,7 +23180,12 @@
         "name": "Glacier Union Body",
         "buy_price": 215000,
         "buy_currency": "gold",
-        "sell_price": 215000
+        "sell_price": 215000,
+        "faction_requirement": {
+         "faction": "Glacier Union",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 1158,
@@ -22574,7 +23193,12 @@
         "name": "Glacier Union Hood",
         "buy_price": 235000,
         "buy_currency": "gold",
-        "sell_price": 235000
+        "sell_price": 235000,
+        "faction_requirement": {
+         "faction": "Glacier Union",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 1474,
@@ -22582,7 +23206,12 @@
         "name": "Glacier Union Banner",
         "buy_price": 250000,
         "buy_currency": "gold",
-        "sell_price": 250000
+        "sell_price": 250000,
+        "faction_requirement": {
+         "faction": "Glacier Union",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 1157,
@@ -22590,7 +23219,12 @@
         "name": "Glacier Union Face",
         "buy_price": 270000,
         "buy_currency": "gold",
-        "sell_price": 270000
+        "sell_price": 270000,
+        "faction_requirement": {
+         "faction": "Glacier Union",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 1159,
@@ -22598,7 +23232,12 @@
         "name": "Glacier Union Wand",
         "buy_price": 315000,
         "buy_currency": "gold",
-        "sell_price": 315000
+        "sell_price": 315000,
+        "faction_requirement": {
+         "faction": "Glacier Union",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 1176,
@@ -22606,7 +23245,12 @@
         "name": "Glacier Union Crest",
         "buy_price": 350000,
         "buy_currency": "gold",
-        "sell_price": 350000
+        "sell_price": 350000,
+        "faction_requirement": {
+         "faction": "Glacier Union",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -24103,7 +24747,8 @@
         "name": "Crab Sub",
         "buy_price": 100000000,
         "buy_currency": "gold",
-        "sell_price": 85000000
+        "sell_price": 85000000,
+        "faction_requirement": null
        }
       ]
      },
@@ -24623,7 +25268,8 @@
         "name": "Crablantis Teleport Scroll",
         "buy_price": 2000,
         "buy_currency": "gold",
-        "sell_price": 2000
+        "sell_price": 2000,
+        "faction_requirement": null
        },
        {
         "item_id": 1321,
@@ -24631,7 +25277,8 @@
         "name": "Jug of Health",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        },
        {
         "item_id": 1322,
@@ -24639,7 +25286,8 @@
         "name": "Jug of Energy",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        },
        {
         "item_id": 1410,
@@ -24647,7 +25295,8 @@
         "name": "Blank Morph Book",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": null
        }
       ]
      },
@@ -24679,7 +25328,8 @@
         "name": "Boom! Headshot! 5th Edition",
         "buy_price": 500000,
         "buy_currency": "gold",
-        "sell_price": 500000
+        "sell_price": 500000,
+        "faction_requirement": null
        },
        {
         "item_id": 1587,
@@ -24687,7 +25337,8 @@
         "name": "Agility Lick Wounds 3rd Edition",
         "buy_price": 500000,
         "buy_currency": "gold",
-        "sell_price": 500000
+        "sell_price": 500000,
+        "faction_requirement": null
        },
        {
         "item_id": 1589,
@@ -24695,7 +25346,8 @@
         "name": "Lick Wounds 6th Edition",
         "buy_price": 500000,
         "buy_currency": "gold",
-        "sell_price": 500000
+        "sell_price": 500000,
+        "faction_requirement": null
        },
        {
         "item_id": 1585,
@@ -24703,7 +25355,8 @@
         "name": "Tuff Luv 2nd Edition",
         "buy_price": 500000,
         "buy_currency": "gold",
-        "sell_price": 500000
+        "sell_price": 500000,
+        "faction_requirement": null
        },
        {
         "item_id": 1446,
@@ -24711,7 +25364,8 @@
         "name": "Taunt 1st Edition",
         "buy_price": 250000,
         "buy_currency": "gold",
-        "sell_price": 250000
+        "sell_price": 250000,
+        "faction_requirement": null
        },
        {
         "item_id": 1409,
@@ -24719,7 +25373,8 @@
         "name": "Shell Shocked 1st Edition",
         "buy_price": 250000,
         "buy_currency": "gold",
-        "sell_price": 250000
+        "sell_price": 250000,
+        "faction_requirement": null
        },
        {
         "item_id": 1211,
@@ -24727,7 +25382,8 @@
         "name": "Crablantis Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -25834,7 +26490,12 @@
         "name": "Echoes of the Deep Medallion",
         "buy_price": 200000,
         "buy_currency": "gold",
-        "sell_price": 200000
+        "sell_price": 200000,
+        "faction_requirement": {
+         "faction": "Echoes of the Deep",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 1300,
@@ -25842,7 +26503,12 @@
         "name": "Echoes of the Deep Legs",
         "buy_price": 225000,
         "buy_currency": "gold",
-        "sell_price": 225000
+        "sell_price": 225000,
+        "faction_requirement": {
+         "faction": "Echoes of the Deep",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 1301,
@@ -25850,7 +26516,12 @@
         "name": "Echoes of the Deep Body",
         "buy_price": 250000,
         "buy_currency": "gold",
-        "sell_price": 250000
+        "sell_price": 250000,
+        "faction_requirement": {
+         "faction": "Echoes of the Deep",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 1302,
@@ -25858,7 +26529,12 @@
         "name": "Echoes of the Deep Head",
         "buy_price": 275000,
         "buy_currency": "gold",
-        "sell_price": 275000
+        "sell_price": 275000,
+        "faction_requirement": {
+         "faction": "Echoes of the Deep",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 1475,
@@ -25866,7 +26542,12 @@
         "name": "Echoes of the Deep Banner",
         "buy_price": 285000,
         "buy_currency": "gold",
-        "sell_price": 285000
+        "sell_price": 285000,
+        "faction_requirement": {
+         "faction": "Echoes of the Deep",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 1303,
@@ -25874,7 +26555,12 @@
         "name": "Echoes of the Deep Shield",
         "buy_price": 300000,
         "buy_currency": "gold",
-        "sell_price": 300000
+        "sell_price": 300000,
+        "faction_requirement": {
+         "faction": "Echoes of the Deep",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 1304,
@@ -25882,7 +26568,12 @@
         "name": "Echoes of the Deep Sword",
         "buy_price": 325000,
         "buy_currency": "gold",
-        "sell_price": 325000
+        "sell_price": 325000,
+        "faction_requirement": {
+         "faction": "Echoes of the Deep",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 1299,
@@ -25890,7 +26581,12 @@
         "name": "Echoes of the Deep Crest",
         "buy_price": 400000,
         "buy_currency": "gold",
-        "sell_price": 400000
+        "sell_price": 400000,
+        "faction_requirement": {
+         "faction": "Echoes of the Deep",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -26581,7 +27277,8 @@
         "name": "Temple of Lost Souls Teleport Scroll",
         "buy_price": 2500,
         "buy_currency": "gold",
-        "sell_price": 2500
+        "sell_price": 2500,
+        "faction_requirement": null
        },
        {
         "item_id": 1321,
@@ -26589,7 +27286,8 @@
         "name": "Jug of Health",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        },
        {
         "item_id": 1322,
@@ -26597,7 +27295,8 @@
         "name": "Jug of Energy",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        },
        {
         "item_id": 1455,
@@ -26605,7 +27304,8 @@
         "name": "Fusion Shield Blueprint",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": null
        },
        {
         "item_id": 1456,
@@ -26613,7 +27313,8 @@
         "name": "Fusion Weapon (1H) Blueprint",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": null
        },
        {
         "item_id": 1457,
@@ -26621,7 +27322,8 @@
         "name": "Fusion Wand Blueprint",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": null
        },
        {
         "item_id": 1780,
@@ -26629,7 +27331,8 @@
         "name": "Marble Leg Mold",
         "buy_price": 75000,
         "buy_currency": "gold",
-        "sell_price": 75000
+        "sell_price": 75000,
+        "faction_requirement": null
        },
        {
         "item_id": 1781,
@@ -26637,7 +27340,8 @@
         "name": "Marble Body Mold",
         "buy_price": 85000,
         "buy_currency": "gold",
-        "sell_price": 85000
+        "sell_price": 85000,
+        "faction_requirement": null
        },
        {
         "item_id": 1782,
@@ -26645,7 +27349,8 @@
         "name": "Marble Helm Mold",
         "buy_price": 100000,
         "buy_currency": "gold",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": null
        }
       ]
      },
@@ -26667,7 +27372,8 @@
         "name": "Nerd Rage 7th Edition",
         "buy_price": 1000000,
         "buy_currency": "gold",
-        "sell_price": 1000000
+        "sell_price": 1000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1448,
@@ -26675,7 +27381,8 @@
         "name": "l33t Skillz 7th Edition",
         "buy_price": 1000000,
         "buy_currency": "gold",
-        "sell_price": 1000000
+        "sell_price": 1000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1449,
@@ -26683,7 +27390,8 @@
         "name": "Thick Skin 6th Edition",
         "buy_price": 1000000,
         "buy_currency": "gold",
-        "sell_price": 1000000
+        "sell_price": 1000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1450,
@@ -26691,7 +27399,8 @@
         "name": "Fireball 4th Edition",
         "buy_price": 1000000,
         "buy_currency": "gold",
-        "sell_price": 1000000
+        "sell_price": 1000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1552,
@@ -26699,7 +27408,8 @@
         "name": "Berserk 1st Edition",
         "buy_price": 1000000,
         "buy_currency": "gold",
-        "sell_price": 1000000
+        "sell_price": 1000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1553,
@@ -26707,7 +27417,8 @@
         "name": "Volley 1st Edition",
         "buy_price": 1000000,
         "buy_currency": "gold",
-        "sell_price": 1000000
+        "sell_price": 1000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1554,
@@ -26715,7 +27426,8 @@
         "name": "Holy Mirror 1st Edition",
         "buy_price": 1000000,
         "buy_currency": "gold",
-        "sell_price": 1000000
+        "sell_price": 1000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1555,
@@ -26723,7 +27435,8 @@
         "name": "Devotion 1st Edition",
         "buy_price": 1000000,
         "buy_currency": "gold",
-        "sell_price": 1000000
+        "sell_price": 1000000,
+        "faction_requirement": null
        },
        {
         "item_id": 2830,
@@ -26731,7 +27444,8 @@
         "name": "Fortify",
         "buy_price": 1000000,
         "buy_currency": "gold",
-        "sell_price": 1000000
+        "sell_price": 1000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1557,
@@ -26739,7 +27453,8 @@
         "name": "Little Light 1st Edition",
         "buy_price": 1000000,
         "buy_currency": "gold",
-        "sell_price": 1000000
+        "sell_price": 1000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1444,
@@ -26747,7 +27462,8 @@
         "name": "Temple of Lost Souls Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1760,
@@ -26755,7 +27471,8 @@
         "name": "Temple of Lost Souls Teleport 2nd Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -28334,7 +29051,12 @@
         "name": "Lost Vanguard Medallion",
         "buy_price": 225000,
         "buy_currency": "gold",
-        "sell_price": 225000
+        "sell_price": 225000,
+        "faction_requirement": {
+         "faction": "Lost Vanguard",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 1546,
@@ -28342,7 +29064,12 @@
         "name": "Lost Vanguard Legs",
         "buy_price": 250000,
         "buy_currency": "gold",
-        "sell_price": 250000
+        "sell_price": 250000,
+        "faction_requirement": {
+         "faction": "Lost Vanguard",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 1547,
@@ -28350,7 +29077,12 @@
         "name": "Lost Vanguard Body",
         "buy_price": 275000,
         "buy_currency": "gold",
-        "sell_price": 275000
+        "sell_price": 275000,
+        "faction_requirement": {
+         "faction": "Lost Vanguard",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 1548,
@@ -28358,7 +29090,12 @@
         "name": "Lost Vanguard Face",
         "buy_price": 300000,
         "buy_currency": "gold",
-        "sell_price": 300000
+        "sell_price": 300000,
+        "faction_requirement": {
+         "faction": "Lost Vanguard",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 1534,
@@ -28366,7 +29103,12 @@
         "name": "Lost Vanguard Banner",
         "buy_price": 315000,
         "buy_currency": "gold",
-        "sell_price": 315000
+        "sell_price": 315000,
+        "faction_requirement": {
+         "faction": "Lost Vanguard",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 1549,
@@ -28374,7 +29116,12 @@
         "name": "Lost Vanguard Head",
         "buy_price": 350000,
         "buy_currency": "gold",
-        "sell_price": 350000
+        "sell_price": 350000,
+        "faction_requirement": {
+         "faction": "Lost Vanguard",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 1550,
@@ -28382,7 +29129,12 @@
         "name": "Lost Vanguard Sword",
         "buy_price": 385000,
         "buy_currency": "gold",
-        "sell_price": 385000
+        "sell_price": 385000,
+        "faction_requirement": {
+         "faction": "Lost Vanguard",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 1535,
@@ -28390,7 +29142,12 @@
         "name": "Lost Vanguard Crest",
         "buy_price": 425000,
         "buy_currency": "gold",
-        "sell_price": 425000
+        "sell_price": 425000,
+        "faction_requirement": {
+         "faction": "Lost Vanguard",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -30306,7 +31063,8 @@
         "name": "Small Pile of Pirate Booty",
         "buy_price": 250,
         "buy_currency": "gold",
-        "sell_price": 250
+        "sell_price": 250,
+        "faction_requirement": null
        },
        {
         "item_id": 2210,
@@ -30314,7 +31072,8 @@
         "name": "Pile of Pirate Booty",
         "buy_price": 750,
         "buy_currency": "gold",
-        "sell_price": 750
+        "sell_price": 750,
+        "faction_requirement": null
        },
        {
         "item_id": 2211,
@@ -30322,7 +31081,8 @@
         "name": "Large Pile of Pirate Booty",
         "buy_price": 1500,
         "buy_currency": "gold",
-        "sell_price": 1500
+        "sell_price": 1500,
+        "faction_requirement": null
        }
       ]
      },
@@ -30651,7 +31411,8 @@
         "name": "Small Pile of Pirate Booty",
         "buy_price": 250,
         "buy_currency": "gold",
-        "sell_price": 250
+        "sell_price": 250,
+        "faction_requirement": null
        },
        {
         "item_id": 2210,
@@ -30659,7 +31420,8 @@
         "name": "Pile of Pirate Booty",
         "buy_price": 750,
         "buy_currency": "gold",
-        "sell_price": 750
+        "sell_price": 750,
+        "faction_requirement": null
        },
        {
         "item_id": 2211,
@@ -30667,7 +31429,8 @@
         "name": "Large Pile of Pirate Booty",
         "buy_price": 1500,
         "buy_currency": "gold",
-        "sell_price": 1500
+        "sell_price": 1500,
+        "faction_requirement": null
        }
       ]
      },
@@ -30996,7 +31759,8 @@
         "name": "Small Pile of Pirate Booty",
         "buy_price": 250,
         "buy_currency": "gold",
-        "sell_price": 250
+        "sell_price": 250,
+        "faction_requirement": null
        },
        {
         "item_id": 2210,
@@ -31004,7 +31768,8 @@
         "name": "Pile of Pirate Booty",
         "buy_price": 750,
         "buy_currency": "gold",
-        "sell_price": 750
+        "sell_price": 750,
+        "faction_requirement": null
        },
        {
         "item_id": 2211,
@@ -31012,7 +31777,8 @@
         "name": "Large Pile of Pirate Booty",
         "buy_price": 1500,
         "buy_currency": "gold",
-        "sell_price": 1500
+        "sell_price": 1500,
+        "faction_requirement": null
        }
       ]
      },
@@ -31464,7 +32230,8 @@
         "name": "Dark Marsh Teleport Scroll",
         "buy_price": 3000,
         "buy_currency": "gold",
-        "sell_price": 3000
+        "sell_price": 3000,
+        "faction_requirement": null
        },
        {
         "item_id": 1321,
@@ -31472,7 +32239,8 @@
         "name": "Jug of Health",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        },
        {
         "item_id": 1322,
@@ -31480,7 +32248,8 @@
         "name": "Jug of Energy",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        }
       ]
      },
@@ -32120,7 +32889,8 @@
         "name": "That's The Stuff 5th Edition",
         "buy_price": 2000000,
         "buy_currency": "gold",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1758,
@@ -32128,7 +32898,8 @@
         "name": "Thick Skin 7th Edition",
         "buy_price": 2000000,
         "buy_currency": "gold",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1767,
@@ -32136,7 +32907,8 @@
         "name": "Tuff Luv 3rd Edition",
         "buy_price": 2000000,
         "buy_currency": "gold",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1759,
@@ -32144,7 +32916,8 @@
         "name": "Self-Motivated 6th Edition",
         "buy_price": 2000000,
         "buy_currency": "gold",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1746,
@@ -32152,7 +32925,8 @@
         "name": "Frogget About It 1st Edition",
         "buy_price": 2000000,
         "buy_currency": "gold",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1647,
@@ -32160,7 +32934,8 @@
         "name": "Dark Marsh Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -32699,7 +33474,12 @@
         "name": "Lumber Lords Medallion",
         "buy_price": 250000,
         "buy_currency": "gold",
-        "sell_price": 250000
+        "sell_price": 250000,
+        "faction_requirement": {
+         "faction": "Lumber Lords",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 1733,
@@ -32707,7 +33487,12 @@
         "name": "Lumber Lords Legs",
         "buy_price": 275000,
         "buy_currency": "gold",
-        "sell_price": 275000
+        "sell_price": 275000,
+        "faction_requirement": {
+         "faction": "Lumber Lords",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 1734,
@@ -32715,7 +33500,12 @@
         "name": "Lumber Lords Shirt",
         "buy_price": 300000,
         "buy_currency": "gold",
-        "sell_price": 300000
+        "sell_price": 300000,
+        "faction_requirement": {
+         "faction": "Lumber Lords",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 1735,
@@ -32723,7 +33513,12 @@
         "name": "Lumber Lords Helmet",
         "buy_price": 325000,
         "buy_currency": "gold",
-        "sell_price": 325000
+        "sell_price": 325000,
+        "faction_requirement": {
+         "faction": "Lumber Lords",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 1743,
@@ -32731,7 +33526,12 @@
         "name": "Lumber Lords Banner",
         "buy_price": 350000,
         "buy_currency": "gold",
-        "sell_price": 350000
+        "sell_price": 350000,
+        "faction_requirement": {
+         "faction": "Lumber Lords",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 1736,
@@ -32739,7 +33539,12 @@
         "name": "Lumber Lords Bag",
         "buy_price": 400000,
         "buy_currency": "gold",
-        "sell_price": 400000
+        "sell_price": 400000,
+        "faction_requirement": {
+         "faction": "Lumber Lords",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 1671,
@@ -32747,7 +33552,12 @@
         "name": "Gold Chainsaw",
         "buy_price": 450000,
         "buy_currency": "gold",
-        "sell_price": 450000
+        "sell_price": 450000,
+        "faction_requirement": {
+         "faction": "Lumber Lords",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 1744,
@@ -32755,7 +33565,12 @@
         "name": "Lumber Lords Crest",
         "buy_price": 500000,
         "buy_currency": "gold",
-        "sell_price": 500000
+        "sell_price": 500000,
+        "faction_requirement": {
+         "faction": "Lumber Lords",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -32777,7 +33592,12 @@
         "name": "Forest Keepers Medallion",
         "buy_price": 250000,
         "buy_currency": "gold",
-        "sell_price": 250000
+        "sell_price": 250000,
+        "faction_requirement": {
+         "faction": "Forest Keepers",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 1728,
@@ -32785,7 +33605,12 @@
         "name": "Forest Keepers Skirt",
         "buy_price": 275000,
         "buy_currency": "gold",
-        "sell_price": 275000
+        "sell_price": 275000,
+        "faction_requirement": {
+         "faction": "Forest Keepers",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 1729,
@@ -32793,7 +33618,12 @@
         "name": "Forest Keepers Top",
         "buy_price": 300000,
         "buy_currency": "gold",
-        "sell_price": 300000
+        "sell_price": 300000,
+        "faction_requirement": {
+         "faction": "Forest Keepers",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 1730,
@@ -32801,7 +33631,12 @@
         "name": "Forest Keepers Hair",
         "buy_price": 325000,
         "buy_currency": "gold",
-        "sell_price": 325000
+        "sell_price": 325000,
+        "faction_requirement": {
+         "faction": "Forest Keepers",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 1740,
@@ -32809,7 +33644,12 @@
         "name": "Forest Keepers Banner",
         "buy_price": 350000,
         "buy_currency": "gold",
-        "sell_price": 350000
+        "sell_price": 350000,
+        "faction_requirement": {
+         "faction": "Forest Keepers",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 1731,
@@ -32817,7 +33657,12 @@
         "name": "Forest Keepers Bow",
         "buy_price": 400000,
         "buy_currency": "gold",
-        "sell_price": 400000
+        "sell_price": 400000,
+        "faction_requirement": {
+         "faction": "Forest Keepers",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 1732,
@@ -32825,7 +33670,12 @@
         "name": "Fairy Wings",
         "buy_price": 450000,
         "buy_currency": "gold",
-        "sell_price": 450000
+        "sell_price": 450000,
+        "faction_requirement": {
+         "faction": "Forest Keepers",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 1741,
@@ -32833,7 +33683,12 @@
         "name": "Forest Keepers Crest",
         "buy_price": 500000,
         "buy_currency": "gold",
-        "sell_price": 500000
+        "sell_price": 500000,
+        "faction_requirement": {
+         "faction": "Forest Keepers",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -32855,7 +33710,8 @@
         "name": "Vampiric Blade 4th Edition",
         "buy_price": 2000000,
         "buy_currency": "gold",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1754,
@@ -32863,7 +33719,8 @@
         "name": "Reckless Strike 4th Edition",
         "buy_price": 2000000,
         "buy_currency": "gold",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1756,
@@ -32871,7 +33728,8 @@
         "name": "Arrow Barrage 3rd Edition",
         "buy_price": 2000000,
         "buy_currency": "gold",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1757,
@@ -32879,7 +33737,8 @@
         "name": "Energy Orbs 3rd Edition",
         "buy_price": 2000000,
         "buy_currency": "gold",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1755,
@@ -32887,7 +33746,8 @@
         "name": "Twilightning Bolt 4th Edition",
         "buy_price": 2000000,
         "buy_currency": "gold",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1844,
@@ -32895,7 +33755,8 @@
         "name": "Left Hook 4th Edition",
         "buy_price": 2000000,
         "buy_currency": "gold",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": null
        },
        {
         "item_id": 1789,
@@ -32903,7 +33764,8 @@
         "name": "Taunt 2nd Edition",
         "buy_price": 500000,
         "buy_currency": "gold",
-        "sell_price": 500000
+        "sell_price": 500000,
+        "faction_requirement": null
        },
        {
         "item_id": 1648,
@@ -32911,7 +33773,8 @@
         "name": "Dark Marsh Teleport 2nd Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -33345,7 +34208,8 @@
         "name": "Small Health Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 19,
@@ -33353,7 +34217,8 @@
         "name": "Small Energy Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 184,
@@ -33361,7 +34226,8 @@
         "name": "Medium Health Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 212,
@@ -33369,7 +34235,8 @@
         "name": "Medium Energy Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 1321,
@@ -33377,7 +34244,8 @@
         "name": "Jug of Health",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        },
        {
         "item_id": 1322,
@@ -33385,7 +34253,8 @@
         "name": "Jug of Energy",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        },
        {
         "item_id": 1898,
@@ -33393,7 +34262,8 @@
         "name": "Whispering Wilds Teleport Scroll",
         "buy_price": 500,
         "buy_currency": "gold",
-        "sell_price": 500
+        "sell_price": 500,
+        "faction_requirement": null
        },
        {
         "item_id": 1897,
@@ -33401,7 +34271,8 @@
         "name": "Whispering Wilds Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -34752,7 +35623,8 @@
         "name": "New Crab City Teleport Scroll",
         "buy_price": 5000,
         "buy_currency": "gold",
-        "sell_price": 5000
+        "sell_price": 5000,
+        "faction_requirement": null
        },
        {
         "item_id": 184,
@@ -34760,7 +35632,8 @@
         "name": "Medium Health Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 1321,
@@ -34768,7 +35641,8 @@
         "name": "Jug of Health",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        },
        {
         "item_id": 212,
@@ -34776,7 +35650,8 @@
         "name": "Medium Energy Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 1322,
@@ -34784,7 +35659,8 @@
         "name": "Jug of Energy",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        },
        {
         "item_id": 2647,
@@ -34792,7 +35668,8 @@
         "name": "New Skunk Doll",
         "buy_price": 50000,
         "buy_currency": "gold",
-        "sell_price": 50000
+        "sell_price": 50000,
+        "faction_requirement": null
        }
       ]
      },
@@ -34844,7 +35721,8 @@
         "name": "Ramen Bowl Crown",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3064,
@@ -34852,7 +35730,8 @@
         "name": "Gas Mask",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3090,
@@ -34860,7 +35739,8 @@
         "name": "Shurikens",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3181,
@@ -34868,7 +35748,8 @@
         "name": "Buffs Plz Sign",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3323,
@@ -34876,7 +35757,8 @@
         "name": "Lion Head",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 22018,
@@ -34884,7 +35766,8 @@
         "name": "Face the Art",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2992,
@@ -34892,7 +35775,8 @@
         "name": "Lightning Prince Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3063,
@@ -34900,7 +35784,8 @@
         "name": "Royal Knight Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3096,
@@ -34908,7 +35793,8 @@
         "name": "Data Runner Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3180,
@@ -34916,7 +35802,8 @@
         "name": "OctoHydra Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3329,
@@ -34924,7 +35811,8 @@
         "name": "Skele Girl Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 22017,
@@ -34932,7 +35820,8 @@
         "name": "Red Knight Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -34954,7 +35843,8 @@
         "name": "Full Throttle Battle Pass",
         "buy_price": 200,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3283,
@@ -34962,7 +35852,8 @@
         "name": "Regal Warriors Battle Pass",
         "buy_price": 200,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1584,
@@ -34970,7 +35861,8 @@
         "name": "Battle Pass of Noobness",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 299,
@@ -34978,7 +35870,8 @@
         "name": "Small Battle Pass XP Potion",
         "buy_price": 5,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 300,
@@ -34986,7 +35879,8 @@
         "name": "Medium Battle Pass XP Potion",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2386,
@@ -34994,7 +35888,8 @@
         "name": "Large Battle Pass XP Potion",
         "buy_price": 20,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -35056,7 +35951,8 @@
         "name": "Guild Registration Form",
         "buy_price": 40000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 446,
@@ -35064,7 +35960,8 @@
         "name": "Remnants of a Legend",
         "buy_price": 500000,
         "buy_currency": "special",
-        "sell_price": 50000
+        "sell_price": 50000,
+        "faction_requirement": null
        },
        {
         "item_id": 447,
@@ -35072,7 +35969,8 @@
         "name": "Keys to the Treasury",
         "buy_price": 1000000,
         "buy_currency": "special",
-        "sell_price": 100000
+        "sell_price": 100000,
+        "faction_requirement": null
        },
        {
         "item_id": 448,
@@ -35080,7 +35978,8 @@
         "name": "Medal of Valor",
         "buy_price": 5000000,
         "buy_currency": "special",
-        "sell_price": 500000
+        "sell_price": 500000,
+        "faction_requirement": null
        },
        {
         "item_id": 449,
@@ -35088,7 +35987,8 @@
         "name": "Chalice of Victory",
         "buy_price": 10000000,
         "buy_currency": "special",
-        "sell_price": 1000000
+        "sell_price": 1000000,
+        "faction_requirement": null
        },
        {
         "item_id": 450,
@@ -35096,7 +35996,8 @@
         "name": "Ring of Eternal Oath",
         "buy_price": 20000000,
         "buy_currency": "special",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": null
        },
        {
         "item_id": 3188,
@@ -35104,7 +36005,8 @@
         "name": "Standard of Unity",
         "buy_price": 30000000,
         "buy_currency": "special",
-        "sell_price": 3000000
+        "sell_price": 3000000,
+        "faction_requirement": null
        },
        {
         "item_id": 3189,
@@ -35112,7 +36014,8 @@
         "name": "Crown of Ruin",
         "buy_price": 50000000,
         "buy_currency": "special",
-        "sell_price": 5000000
+        "sell_price": 5000000,
+        "faction_requirement": null
        }
       ]
      },
@@ -35144,7 +36047,8 @@
         "name": "Iron Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2369,
@@ -35152,7 +36056,8 @@
         "name": "Silver Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2370,
@@ -35160,7 +36065,8 @@
         "name": "Unobtainium Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2371,
@@ -35168,7 +36074,8 @@
         "name": "Coral Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2372,
@@ -35176,7 +36083,8 @@
         "name": "Salt Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2373,
@@ -35184,7 +36092,8 @@
         "name": "Soul Fight Line",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -35206,7 +36115,8 @@
         "name": "Nude Head",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 172,
@@ -35214,7 +36124,8 @@
         "name": "Nude Face",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 173,
@@ -35222,7 +36133,8 @@
         "name": "Nude Body",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 174,
@@ -35230,7 +36142,8 @@
         "name": "Nude Legs",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 175,
@@ -35238,7 +36151,8 @@
         "name": "Nude Shoulders",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 1199,
@@ -35246,7 +36160,8 @@
         "name": "Nude Back",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 419,
@@ -35254,7 +36169,8 @@
         "name": "Nude Sword",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 420,
@@ -35262,7 +36178,8 @@
         "name": "Nude Shield",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2401,
@@ -35270,7 +36187,8 @@
         "name": "Nude Mount",
         "buy_price": 20,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -35292,7 +36210,8 @@
         "name": "Firework",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 5
+        "sell_price": 5,
+        "faction_requirement": null
        },
        {
         "item_id": 2100,
@@ -35300,7 +36219,8 @@
         "name": "Firework",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 5
+        "sell_price": 5,
+        "faction_requirement": null
        },
        {
         "item_id": 2101,
@@ -35308,7 +36228,8 @@
         "name": "Firework",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 5
+        "sell_price": 5,
+        "faction_requirement": null
        }
       ]
      },
@@ -35330,7 +36251,8 @@
         "name": "Small XP Potion",
         "buy_price": 5,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 289,
@@ -35338,7 +36260,8 @@
         "name": "Medium XP Potion",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2384,
@@ -35346,7 +36269,8 @@
         "name": "Large XP Potion",
         "buy_price": 20,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 292,
@@ -35354,7 +36278,8 @@
         "name": "Small Faction XP Potion",
         "buy_price": 5,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 293,
@@ -35362,7 +36287,8 @@
         "name": "Medium Faction XP Potion",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2385,
@@ -35370,7 +36296,8 @@
         "name": "Large Faction XP Potion",
         "buy_price": 20,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 299,
@@ -35378,7 +36305,8 @@
         "name": "Small Battle Pass XP Potion",
         "buy_price": 5,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 300,
@@ -35386,7 +36314,8 @@
         "name": "Medium Battle Pass XP Potion",
         "buy_price": 10,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2386,
@@ -35394,7 +36323,8 @@
         "name": "Large Battle Pass XP Potion",
         "buy_price": 20,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -35416,7 +36346,8 @@
         "name": "Quarter Horse",
         "buy_price": 10000000,
         "buy_currency": "gold",
-        "sell_price": 8500000
+        "sell_price": 8500000,
+        "faction_requirement": null
        },
        {
         "item_id": 2194,
@@ -35424,7 +36355,8 @@
         "name": "Arabian Horse",
         "buy_price": 15000000,
         "buy_currency": "gold",
-        "sell_price": 12750000
+        "sell_price": 12750000,
+        "faction_requirement": null
        },
        {
         "item_id": 2196,
@@ -35432,7 +36364,8 @@
         "name": "Friesian Horse",
         "buy_price": 20000000,
         "buy_currency": "gold",
-        "sell_price": 17000000
+        "sell_price": 17000000,
+        "faction_requirement": null
        }
       ]
      },
@@ -38406,7 +39339,8 @@
         "name": "New Crab City Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2365,
@@ -38414,7 +39348,8 @@
         "name": "Fragile Fury 1st Edition",
         "buy_price": 4000000,
         "buy_currency": "gold",
-        "sell_price": 4000000
+        "sell_price": 4000000,
+        "faction_requirement": null
        },
        {
         "item_id": 2366,
@@ -38422,7 +39357,8 @@
         "name": "Rapid Fire 1st Edition",
         "buy_price": 4000000,
         "buy_currency": "gold",
-        "sell_price": 4000000
+        "sell_price": 4000000,
+        "faction_requirement": null
        },
        {
         "item_id": 2367,
@@ -38430,7 +39366,8 @@
         "name": "Trade Off 1st Edition",
         "buy_price": 4000000,
         "buy_currency": "gold",
-        "sell_price": 4000000
+        "sell_price": 4000000,
+        "faction_requirement": null
        },
        {
         "item_id": 2387,
@@ -38438,7 +39375,8 @@
         "name": "Reckless Strike 5th Edition",
         "buy_price": 4000000,
         "buy_currency": "gold",
-        "sell_price": 4000000
+        "sell_price": 4000000,
+        "faction_requirement": null
        }
       ]
      },
@@ -41816,7 +42754,8 @@
         "name": "Skill Trainer's Facial Hair",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2348,
@@ -41824,7 +42763,8 @@
         "name": "Skill Trainer's Robe",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2351,
@@ -41832,7 +42772,8 @@
         "name": "Dr. Brewster's Glasses",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2350,
@@ -41840,7 +42781,8 @@
         "name": "Dr. Brewster's Lab Coat",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2353,
@@ -41848,7 +42790,8 @@
         "name": "Gemster's Gem",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2352,
@@ -41856,7 +42799,8 @@
         "name": "Gemster's Jacket",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2347,
@@ -41864,7 +42808,8 @@
         "name": "Collector's Shirt",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2358,
@@ -41872,7 +42817,8 @@
         "name": "Zutroy's Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2364,
@@ -41880,7 +42826,8 @@
         "name": "Lydia's Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -42617,7 +43564,12 @@
         "name": "New Crab Guard Medallion",
         "buy_price": 600000,
         "buy_currency": "gold",
-        "sell_price": 600000
+        "sell_price": 600000,
+        "faction_requirement": {
+         "faction": "New Crab Guard",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 2417,
@@ -42625,7 +43577,12 @@
         "name": "Crabtain Pants",
         "buy_price": 750000,
         "buy_currency": "gold",
-        "sell_price": 750000
+        "sell_price": 750000,
+        "faction_requirement": {
+         "faction": "New Crab Guard",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 2418,
@@ -42633,7 +43590,12 @@
         "name": "Crabtain Body",
         "buy_price": 850000,
         "buy_currency": "gold",
-        "sell_price": 850000
+        "sell_price": 850000,
+        "faction_requirement": {
+         "faction": "New Crab Guard",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 2419,
@@ -42641,7 +43603,12 @@
         "name": "Crabtain Mask",
         "buy_price": 1000000,
         "buy_currency": "gold",
-        "sell_price": 1000000
+        "sell_price": 1000000,
+        "faction_requirement": {
+         "faction": "New Crab Guard",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 2422,
@@ -42649,7 +43616,12 @@
         "name": "New Crab Guard Banner",
         "buy_price": 2000000,
         "buy_currency": "gold",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": {
+         "faction": "New Crab Guard",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 2420,
@@ -42657,7 +43629,12 @@
         "name": "Crabtain Helmet",
         "buy_price": 3000000,
         "buy_currency": "gold",
-        "sell_price": 3000000
+        "sell_price": 3000000,
+        "faction_requirement": {
+         "faction": "New Crab Guard",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 2423,
@@ -42665,7 +43642,12 @@
         "name": "New Crab Guard Crest",
         "buy_price": 5000000,
         "buy_currency": "gold",
-        "sell_price": 5000000
+        "sell_price": 5000000,
+        "faction_requirement": {
+         "faction": "New Crab Guard",
+         "rank": "Venerated",
+         "points": 140000
+        }
        },
        {
         "item_id": 2416,
@@ -42673,7 +43655,12 @@
         "name": "Crabtain's Mech",
         "buy_price": 50000000,
         "buy_currency": "gold",
-        "sell_price": 42500000
+        "sell_price": 42500000,
+        "faction_requirement": {
+         "faction": "New Crab Guard",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -43987,7 +44974,8 @@
         "name": "Ramen Bowl Crown",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3064,
@@ -43995,7 +44983,8 @@
         "name": "Gas Mask",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3090,
@@ -44003,7 +44992,8 @@
         "name": "Shurikens",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3181,
@@ -44011,7 +45001,8 @@
         "name": "Buffs Plz Sign",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3323,
@@ -44019,7 +45010,8 @@
         "name": "Lion Head",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 22018,
@@ -44027,7 +45019,8 @@
         "name": "Face the Art",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 2992,
@@ -44035,7 +45028,8 @@
         "name": "Lightning Prince Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3063,
@@ -44043,7 +45037,8 @@
         "name": "Royal Knight Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3096,
@@ -44051,7 +45046,8 @@
         "name": "Data Runner Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3180,
@@ -44059,7 +45055,8 @@
         "name": "OctoHydra Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3329,
@@ -44067,7 +45064,8 @@
         "name": "Skele Girl Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 22017,
@@ -44075,7 +45073,8 @@
         "name": "Red Knight Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -44117,7 +45116,8 @@
         "name": "OctoHydra Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -44139,7 +45139,8 @@
         "name": "Buffs Plz Sign",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -44161,7 +45162,8 @@
         "name": "Skele Girl Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -44183,7 +45185,8 @@
         "name": "Lion Head",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -44205,7 +45208,8 @@
         "name": "Red Knight Box",
         "buy_price": 100,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -44227,7 +45231,8 @@
         "name": "Face the Art",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -44780,7 +45785,8 @@
         "name": "Small Health Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 19,
@@ -44788,7 +45794,8 @@
         "name": "Small Energy Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 7,
@@ -44796,7 +45803,8 @@
         "name": "Basic Leg Armor",
         "buy_price": 160,
         "buy_currency": "gold",
-        "sell_price": 40
+        "sell_price": 40,
+        "faction_requirement": null
        },
        {
         "item_id": 6,
@@ -44804,7 +45812,8 @@
         "name": "Basic Body Armor",
         "buy_price": 200,
         "buy_currency": "gold",
-        "sell_price": 50
+        "sell_price": 50,
+        "faction_requirement": null
        },
        {
         "item_id": 76,
@@ -44812,7 +45821,8 @@
         "name": "Standard Sword",
         "buy_price": 550,
         "buy_currency": "gold",
-        "sell_price": 125
+        "sell_price": 125,
+        "faction_requirement": null
        },
        {
         "item_id": 78,
@@ -44820,7 +45830,8 @@
         "name": "Moderately Large Weapon",
         "buy_price": 550,
         "buy_currency": "gold",
-        "sell_price": 125
+        "sell_price": 125,
+        "faction_requirement": null
        }
       ]
      },
@@ -45016,7 +46027,8 @@
         "name": "Small Health Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 19,
@@ -45024,7 +46036,8 @@
         "name": "Small Energy Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 7,
@@ -45032,7 +46045,8 @@
         "name": "Basic Leg Armor",
         "buy_price": 160,
         "buy_currency": "gold",
-        "sell_price": 40
+        "sell_price": 40,
+        "faction_requirement": null
        },
        {
         "item_id": 6,
@@ -45040,7 +46054,8 @@
         "name": "Basic Body Armor",
         "buy_price": 200,
         "buy_currency": "gold",
-        "sell_price": 50
+        "sell_price": 50,
+        "faction_requirement": null
        },
        {
         "item_id": 76,
@@ -45048,7 +46063,8 @@
         "name": "Standard Sword",
         "buy_price": 550,
         "buy_currency": "gold",
-        "sell_price": 125
+        "sell_price": 125,
+        "faction_requirement": null
        },
        {
         "item_id": 78,
@@ -45056,7 +46072,8 @@
         "name": "Moderately Large Weapon",
         "buy_price": 550,
         "buy_currency": "gold",
-        "sell_price": 125
+        "sell_price": 125,
+        "faction_requirement": null
        }
       ]
      },
@@ -45252,7 +46269,8 @@
         "name": "Small Health Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 19,
@@ -45260,7 +46278,8 @@
         "name": "Small Energy Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 7,
@@ -45268,7 +46287,8 @@
         "name": "Basic Leg Armor",
         "buy_price": 160,
         "buy_currency": "gold",
-        "sell_price": 40
+        "sell_price": 40,
+        "faction_requirement": null
        },
        {
         "item_id": 6,
@@ -45276,7 +46296,8 @@
         "name": "Basic Body Armor",
         "buy_price": 200,
         "buy_currency": "gold",
-        "sell_price": 50
+        "sell_price": 50,
+        "faction_requirement": null
        },
        {
         "item_id": 76,
@@ -45284,7 +46305,8 @@
         "name": "Standard Sword",
         "buy_price": 550,
         "buy_currency": "gold",
-        "sell_price": 125
+        "sell_price": 125,
+        "faction_requirement": null
        },
        {
         "item_id": 78,
@@ -45292,7 +46314,8 @@
         "name": "Moderately Large Weapon",
         "buy_price": 550,
         "buy_currency": "gold",
-        "sell_price": 125
+        "sell_price": 125,
+        "faction_requirement": null
        }
       ]
      },
@@ -45962,7 +46985,8 @@
         "name": "Fortify",
         "buy_price": 5000000,
         "buy_currency": "gold",
-        "sell_price": 5000000
+        "sell_price": 5000000,
+        "faction_requirement": null
        },
        {
         "item_id": 2840,
@@ -45970,7 +46994,8 @@
         "name": "Infested Undercity Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -45992,7 +47017,8 @@
         "name": "Infested Undercity Teleport Scroll",
         "buy_price": 8000,
         "buy_currency": "gold",
-        "sell_price": 8000
+        "sell_price": 8000,
+        "faction_requirement": null
        },
        {
         "item_id": 1321,
@@ -46000,7 +47026,8 @@
         "name": "Jug of Health",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        },
        {
         "item_id": 1322,
@@ -46008,7 +47035,8 @@
         "name": "Jug of Energy",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        }
       ]
      },
@@ -48209,7 +49237,12 @@
         "name": "Drain Dwellers Medallion",
         "buy_price": 750000,
         "buy_currency": "gold",
-        "sell_price": 750000
+        "sell_price": 750000,
+        "faction_requirement": {
+         "faction": "Drain Dwellers",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 2942,
@@ -48217,7 +49250,12 @@
         "name": "Drain Dwellers Banner",
         "buy_price": 3000000,
         "buy_currency": "gold",
-        "sell_price": 3000000
+        "sell_price": 3000000,
+        "faction_requirement": {
+         "faction": "Drain Dwellers",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 2957,
@@ -48225,7 +49263,12 @@
         "name": "Sewer Worker Legs",
         "buy_price": 3000000,
         "buy_currency": "gold",
-        "sell_price": 3000000
+        "sell_price": 3000000,
+        "faction_requirement": {
+         "faction": "Drain Dwellers",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 2958,
@@ -48233,7 +49276,12 @@
         "name": "Sewer Worker Body",
         "buy_price": 3000000,
         "buy_currency": "gold",
-        "sell_price": 3000000
+        "sell_price": 3000000,
+        "faction_requirement": {
+         "faction": "Drain Dwellers",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 2959,
@@ -48241,7 +49289,12 @@
         "name": "Sewer Worker Head",
         "buy_price": 3000000,
         "buy_currency": "gold",
-        "sell_price": 3000000
+        "sell_price": 3000000,
+        "faction_requirement": {
+         "faction": "Drain Dwellers",
+         "rank": "Venerated",
+         "points": 140000
+        }
        },
        {
         "item_id": 2943,
@@ -48249,7 +49302,12 @@
         "name": "Drain Dwellers Crest",
         "buy_price": 5000000,
         "buy_currency": "gold",
-        "sell_price": 5000000
+        "sell_price": 5000000,
+        "faction_requirement": {
+         "faction": "Drain Dwellers",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -49183,7 +50241,8 @@
         "name": "Small Health Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 19,
@@ -49191,7 +50250,8 @@
         "name": "Small Energy Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 7,
@@ -49199,7 +50259,8 @@
         "name": "Basic Leg Armor",
         "buy_price": 160,
         "buy_currency": "gold",
-        "sell_price": 40
+        "sell_price": 40,
+        "faction_requirement": null
        },
        {
         "item_id": 6,
@@ -49207,7 +50268,8 @@
         "name": "Basic Body Armor",
         "buy_price": 200,
         "buy_currency": "gold",
-        "sell_price": 50
+        "sell_price": 50,
+        "faction_requirement": null
        },
        {
         "item_id": 76,
@@ -49215,7 +50277,8 @@
         "name": "Standard Sword",
         "buy_price": 550,
         "buy_currency": "gold",
-        "sell_price": 125
+        "sell_price": 125,
+        "faction_requirement": null
        },
        {
         "item_id": 78,
@@ -49223,7 +50286,8 @@
         "name": "Moderately Large Weapon",
         "buy_price": 550,
         "buy_currency": "gold",
-        "sell_price": 125
+        "sell_price": 125,
+        "faction_requirement": null
        }
       ]
      },
@@ -49623,7 +50687,8 @@
         "name": "Hidden Reef Teleport Scroll",
         "buy_price": 8000,
         "buy_currency": "gold",
-        "sell_price": 8000
+        "sell_price": 8000,
+        "faction_requirement": null
        },
        {
         "item_id": 1321,
@@ -49631,7 +50696,8 @@
         "name": "Jug of Health",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        },
        {
         "item_id": 1322,
@@ -49639,7 +50705,8 @@
         "name": "Jug of Energy",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        }
       ]
      },
@@ -49825,7 +50892,8 @@
         "name": "Nerd Rage 8th Edition",
         "buy_price": 5000000,
         "buy_currency": "gold",
-        "sell_price": 5000000
+        "sell_price": 5000000,
+        "faction_requirement": null
        },
        {
         "item_id": 2997,
@@ -49833,7 +50901,8 @@
         "name": "l33t Skillz 8th Edition",
         "buy_price": 5000000,
         "buy_currency": "gold",
-        "sell_price": 5000000
+        "sell_price": 5000000,
+        "faction_requirement": null
        },
        {
         "item_id": 2998,
@@ -49841,7 +50910,8 @@
         "name": "Self-Motivated 7th Edition",
         "buy_price": 5000000,
         "buy_currency": "gold",
-        "sell_price": 5000000
+        "sell_price": 5000000,
+        "faction_requirement": null
        },
        {
         "item_id": 2999,
@@ -49849,7 +50919,8 @@
         "name": "Thick Skin 8th Edition",
         "buy_price": 5000000,
         "buy_currency": "gold",
-        "sell_price": 5000000
+        "sell_price": 5000000,
+        "faction_requirement": null
        },
        {
         "item_id": 3015,
@@ -49857,7 +50928,8 @@
         "name": "Hidden Reef Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -50487,7 +51559,12 @@
         "name": "Reef Renegades Medallion",
         "buy_price": 800000,
         "buy_currency": "gold",
-        "sell_price": 800000
+        "sell_price": 800000,
+        "faction_requirement": {
+         "faction": "Reef Renegades",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 3042,
@@ -50495,7 +51572,12 @@
         "name": "Reef Renegades Banner",
         "buy_price": 800000,
         "buy_currency": "gold",
-        "sell_price": 800000
+        "sell_price": 800000,
+        "faction_requirement": {
+         "faction": "Reef Renegades",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 3043,
@@ -50503,7 +51585,12 @@
         "name": "Reef Renegades Crest",
         "buy_price": 6000000,
         "buy_currency": "gold",
-        "sell_price": 6000000
+        "sell_price": 6000000,
+        "faction_requirement": {
+         "faction": "Reef Renegades",
+         "rank": "Venerated",
+         "points": 140000
+        }
        },
        {
         "item_id": 3040,
@@ -50511,7 +51598,12 @@
         "name": "Sharks in the Water",
         "buy_price": 50000000,
         "buy_currency": "gold",
-        "sell_price": 42500000
+        "sell_price": 42500000,
+        "faction_requirement": {
+         "faction": "Reef Renegades",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -51218,7 +52310,8 @@
         "name": "King's Keep Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3141,
@@ -51226,7 +52319,8 @@
         "name": "Ruse 3rd Edition",
         "buy_price": 8000000,
         "buy_currency": "gold",
-        "sell_price": 8000000
+        "sell_price": 8000000,
+        "faction_requirement": null
        },
        {
         "item_id": 3142,
@@ -51234,7 +52328,8 @@
         "name": "Rage 3rd Edition",
         "buy_price": 8000000,
         "buy_currency": "gold",
-        "sell_price": 8000000
+        "sell_price": 8000000,
+        "faction_requirement": null
        },
        {
         "item_id": 3143,
@@ -51242,7 +52337,8 @@
         "name": "Ice Shard 2nd Edition",
         "buy_price": 8000000,
         "buy_currency": "gold",
-        "sell_price": 8000000
+        "sell_price": 8000000,
+        "faction_requirement": null
        }
       ]
      },
@@ -51892,7 +52988,12 @@
         "name": "King's Watch Medallion",
         "buy_price": 800000,
         "buy_currency": "gold",
-        "sell_price": 800000
+        "sell_price": 800000,
+        "faction_requirement": {
+         "faction": "King's Watch",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 3123,
@@ -51900,7 +53001,12 @@
         "name": "Crownclaw's Bow Outfit",
         "buy_price": 1000000,
         "buy_currency": "gold",
-        "sell_price": 1000000
+        "sell_price": 1000000,
+        "faction_requirement": {
+         "faction": "King's Watch",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 3122,
@@ -51908,7 +53014,12 @@
         "name": "Crownclaw's Staff Outfit",
         "buy_price": 2000000,
         "buy_currency": "gold",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": {
+         "faction": "King's Watch",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 3120,
@@ -51916,7 +53027,12 @@
         "name": "Crownclaw's Shield Outfit",
         "buy_price": 3000000,
         "buy_currency": "gold",
-        "sell_price": 3000000
+        "sell_price": 3000000,
+        "faction_requirement": {
+         "faction": "King's Watch",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 3127,
@@ -51924,7 +53040,12 @@
         "name": "King's Watch Banner",
         "buy_price": 3000000,
         "buy_currency": "gold",
-        "sell_price": 3000000
+        "sell_price": 3000000,
+        "faction_requirement": {
+         "faction": "King's Watch",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 3121,
@@ -51932,7 +53053,12 @@
         "name": "Crownclaw's Blade Outfit",
         "buy_price": 4000000,
         "buy_currency": "gold",
-        "sell_price": 4000000
+        "sell_price": 4000000,
+        "faction_requirement": {
+         "faction": "King's Watch",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 3124,
@@ -51940,7 +53066,12 @@
         "name": "Crownclaw's Battle Axe Outfit",
         "buy_price": 5000000,
         "buy_currency": "gold",
-        "sell_price": 5000000
+        "sell_price": 5000000,
+        "faction_requirement": {
+         "faction": "King's Watch",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 3128,
@@ -51948,7 +53079,12 @@
         "name": "King's Watch Crest",
         "buy_price": 6000000,
         "buy_currency": "gold",
-        "sell_price": 6000000
+        "sell_price": 6000000,
+        "faction_requirement": {
+         "faction": "King's Watch",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },
@@ -51970,7 +53106,8 @@
         "name": "King's Keep Teleport Scroll",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 3118,
@@ -51978,7 +53115,8 @@
         "name": "Superior Health Potion",
         "buy_price": 3250,
         "buy_currency": "gold",
-        "sell_price": 3000
+        "sell_price": 3000,
+        "faction_requirement": null
        },
        {
         "item_id": 3117,
@@ -51986,7 +53124,8 @@
         "name": "Superior Energy Potion",
         "buy_price": 3250,
         "buy_currency": "gold",
-        "sell_price": 3000
+        "sell_price": 3000,
+        "faction_requirement": null
        }
       ]
      },
@@ -52054,7 +53193,8 @@
         "name": "Jug of Health",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        },
        {
         "item_id": 1322,
@@ -52062,7 +53202,8 @@
         "name": "Jug of Energy",
         "buy_price": 1750,
         "buy_currency": "gold",
-        "sell_price": 1650
+        "sell_price": 1650,
+        "faction_requirement": null
        },
        {
         "item_id": 3088,
@@ -52070,7 +53211,8 @@
         "name": "Sunken Sands Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        }
       ]
      },
@@ -52162,7 +53304,8 @@
         "name": "Small Health Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 19,
@@ -52170,7 +53313,8 @@
         "name": "Small Energy Potion",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 10
+        "sell_price": 10,
+        "faction_requirement": null
        },
        {
         "item_id": 184,
@@ -52178,7 +53322,8 @@
         "name": "Medium Health Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        },
        {
         "item_id": 212,
@@ -52186,7 +53331,8 @@
         "name": "Medium Energy Potion",
         "buy_price": 100,
         "buy_currency": "gold",
-        "sell_price": 75
+        "sell_price": 75,
+        "faction_requirement": null
        }
       ]
      },
@@ -52208,7 +53354,8 @@
         "name": "Basic Fishing Line",
         "buy_price": 10,
         "buy_currency": "gold",
-        "sell_price": 1
+        "sell_price": 1,
+        "faction_requirement": null
        },
        {
         "item_id": 21512,
@@ -52216,7 +53363,8 @@
         "name": "Riverwood Fishing Line",
         "buy_price": 300,
         "buy_currency": "gold",
-        "sell_price": 1
+        "sell_price": 1,
+        "faction_requirement": null
        },
        {
         "item_id": 21513,
@@ -52224,7 +53372,8 @@
         "name": "Tide Chaser Fishing Line",
         "buy_price": 1000,
         "buy_currency": "gold",
-        "sell_price": 1
+        "sell_price": 1,
+        "faction_requirement": null
        },
        {
         "item_id": 21514,
@@ -52232,7 +53381,8 @@
         "name": "Emberline Fishing Line",
         "buy_price": 2000,
         "buy_currency": "gold",
-        "sell_price": 1
+        "sell_price": 1,
+        "faction_requirement": null
        },
        {
         "item_id": 21515,
@@ -52240,7 +53390,8 @@
         "name": "Glacial Fleet Fishing Line",
         "buy_price": 4000,
         "buy_currency": "gold",
-        "sell_price": 1
+        "sell_price": 1,
+        "faction_requirement": null
        },
        {
         "item_id": 21516,
@@ -52248,7 +53399,8 @@
         "name": "Trench Trawlers Fishing Line",
         "buy_price": 8000,
         "buy_currency": "gold",
-        "sell_price": 1
+        "sell_price": 1,
+        "faction_requirement": null
        },
        {
         "item_id": 21517,
@@ -52256,7 +53408,8 @@
         "name": "Murkwalkers Fishing Line",
         "buy_price": 15000,
         "buy_currency": "gold",
-        "sell_price": 1
+        "sell_price": 1,
+        "faction_requirement": null
        }
       ]
      },
@@ -53722,7 +54875,8 @@
         "name": "Molten Abyss Teleport Scroll",
         "buy_price": 10000,
         "buy_currency": "gold",
-        "sell_price": 10000
+        "sell_price": 10000,
+        "faction_requirement": null
        },
        {
         "item_id": 3118,
@@ -53730,7 +54884,8 @@
         "name": "Superior Health Potion",
         "buy_price": 3250,
         "buy_currency": "gold",
-        "sell_price": 3000
+        "sell_price": 3000,
+        "faction_requirement": null
        },
        {
         "item_id": 3117,
@@ -53738,7 +54893,8 @@
         "name": "Superior Energy Potion",
         "buy_price": 3250,
         "buy_currency": "gold",
-        "sell_price": 3000
+        "sell_price": 3000,
+        "faction_requirement": null
        }
       ]
      },
@@ -53760,7 +54916,8 @@
         "name": "Molten Abyss Teleport 1st Edition",
         "buy_price": 40,
         "buy_currency": "special",
-        "sell_price": 0
+        "sell_price": 0,
+        "faction_requirement": null
        },
        {
         "item_id": 3241,
@@ -53768,7 +54925,8 @@
         "name": "That's The Stuff 6th Edition",
         "buy_price": 9000000,
         "buy_currency": "gold",
-        "sell_price": 9000000
+        "sell_price": 9000000,
+        "faction_requirement": null
        },
        {
         "item_id": 3242,
@@ -53776,7 +54934,8 @@
         "name": "Tuff Luv 4th Edition",
         "buy_price": 9000000,
         "buy_currency": "gold",
-        "sell_price": 9000000
+        "sell_price": 9000000,
+        "faction_requirement": null
        }
       ]
      },
@@ -53798,7 +54957,12 @@
         "name": "Blackstone Coven Medallion",
         "buy_price": 1000000,
         "buy_currency": "gold",
-        "sell_price": 1000000
+        "sell_price": 1000000,
+        "faction_requirement": {
+         "faction": "Blackstone Coven",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 3192,
@@ -53806,7 +54970,12 @@
         "name": "Blackstone Coven's Legs",
         "buy_price": 2000000,
         "buy_currency": "gold",
-        "sell_price": 2000000
+        "sell_price": 2000000,
+        "faction_requirement": {
+         "faction": "Blackstone Coven",
+         "rank": "Friendly",
+         "points": 3000
+        }
        },
        {
         "item_id": 3193,
@@ -53814,7 +54983,12 @@
         "name": "Blackstone Coven's Body",
         "buy_price": 3000000,
         "buy_currency": "gold",
-        "sell_price": 3000000
+        "sell_price": 3000000,
+        "faction_requirement": {
+         "faction": "Blackstone Coven",
+         "rank": "Decorated",
+         "points": 10000
+        }
        },
        {
         "item_id": 3195,
@@ -53822,7 +54996,12 @@
         "name": "Blackstone Coven's Shield",
         "buy_price": 4000000,
         "buy_currency": "gold",
-        "sell_price": 4000000
+        "sell_price": 4000000,
+        "faction_requirement": {
+         "faction": "Blackstone Coven",
+         "rank": "Revered",
+         "points": 20000
+        }
        },
        {
         "item_id": 3239,
@@ -53830,7 +55009,12 @@
         "name": "Blackstone Coven Banner",
         "buy_price": 4000000,
         "buy_currency": "gold",
-        "sell_price": 4000000
+        "sell_price": 4000000,
+        "faction_requirement": {
+         "faction": "Blackstone Coven",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 3196,
@@ -53838,7 +55022,12 @@
         "name": "Blackstone Coven's Staff",
         "buy_price": 5000000,
         "buy_currency": "gold",
-        "sell_price": 5000000
+        "sell_price": 5000000,
+        "faction_requirement": {
+         "faction": "Blackstone Coven",
+         "rank": "Glorified",
+         "points": 35000
+        }
        },
        {
         "item_id": 3194,
@@ -53846,7 +55035,12 @@
         "name": "Blackstone Coven's Helm",
         "buy_price": 6000000,
         "buy_currency": "gold",
-        "sell_price": 6000000
+        "sell_price": 6000000,
+        "faction_requirement": {
+         "faction": "Blackstone Coven",
+         "rank": "Exalted",
+         "points": 70000
+        }
        },
        {
         "item_id": 3240,
@@ -53854,7 +55048,12 @@
         "name": "Blackstone Coven Crest",
         "buy_price": 7000000,
         "buy_currency": "gold",
-        "sell_price": 7000000
+        "sell_price": 7000000,
+        "faction_requirement": {
+         "faction": "Blackstone Coven",
+         "rank": "Venerated",
+         "points": 140000
+        }
        }
       ]
      },

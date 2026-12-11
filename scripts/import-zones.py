@@ -123,6 +123,39 @@ def parse_svg(svg):
     return mobs, npc_ids
 
 
+def faction_ranks():
+    """Faction id -> (name, [(points, rank name), ...]) from the faction achievements."""
+    data = json.loads((ROOT / "data" / "achievements.json").read_text())
+    ranks = {}
+    for achievement in data["achievements"]:
+        if achievement.get("category") != "factions" or achievement.get("faction_id") is None:
+            continue
+        name = achievement["faction"]
+        rank = achievement["name"][len(name):].strip() if achievement["name"].startswith(name) else achievement["name"]
+        entry = ranks.setdefault(achievement["faction_id"], (name, []))
+        entry[1].append((achievement["target"], rank))
+    for _, steps in ranks.values():
+        steps.sort()
+    return ranks
+
+
+FACTION_RANKS = None
+
+
+def faction_requirement(row):
+    """{"faction", "rank", "points"} for shop items gated on faction standing."""
+    global FACTION_RANKS
+    requirement = row.get("sr")
+    if not isinstance(requirement, dict) or requirement.get("fid") is None:
+        return None
+    if FACTION_RANKS is None:
+        FACTION_RANKS = faction_ranks()
+    name, steps = FACTION_RANKS.get(requirement["fid"], (None, []))
+    points = requirement.get("fxp") or 0
+    rank = next((title for target, title in steps if target == points), None)
+    return {"faction": name, "rank": rank, "points": points}
+
+
 def shop_entry(row, items):
     item = items.get(row["id"])
     return {
@@ -133,6 +166,7 @@ def shop_entry(row, items):
         "buy_price": row.get("vsp"),
         "buy_currency": "special" if row.get("vsc") else "gold",
         "sell_price": None if row.get("vbc") else row.get("vbp"),
+        "faction_requirement": faction_requirement(row),
     }
 
 

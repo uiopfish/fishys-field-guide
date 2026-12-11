@@ -114,6 +114,17 @@ pub struct ShopItem {
     pub buy_currency: String,
     /// What the shop pays for the item, when it buys it for gold.
     pub sell_price: Option<u64>,
+    /// Faction standing needed to buy the item, for faction shops.
+    #[serde(default)]
+    pub faction_requirement: Option<FactionRequirement>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct FactionRequirement {
+    pub faction: Option<String>,
+    /// The rank reached at `points`, e.g. "Friendly" at 3,000.
+    pub rank: Option<String>,
+    pub points: u64,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

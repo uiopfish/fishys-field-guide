@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-11-npc-crafting-v6";
+const EXPECTED_WEB_BUILD_ID = "2026-12-11-faction-ranks-v7";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -4336,7 +4336,8 @@ function npcDetailMarkup(npc, zone) {
   const sprite = npcSpriteUrl(npc);
   const shop = npc.shop ? `<section class="mob-detail-section">
       <header><h3>${escapeHtml(npc.shop.name || "Shop")}</h3><span class="mob-detail-coins">${formatValue(npc.shop.items.length)} items</span></header>
-      ${npc.shop.items.length ? `<div class="table-wrap"><table class="mob-drop-table npc-shop-table"><thead><tr><th>Item</th><th>Price</th></tr></thead><tbody>${npc.shop.items.map(item => `<tr><th>${zoneItemLabel(item.item_slug, item.name)}</th><td class="${item.buy_currency === "gold" ? "" : "special"}">${escapeHtml(shopPriceText(item))}</td></tr>`).join("")}</tbody></table></div>` : '<p class="mob-detail-note">This shop lists no items.</p>'}
+      ${(() => { const gated = npc.shop.items.find(item => item.faction_requirement); return gated ? `<p class="mob-detail-note">Items need a ${escapeHtml(gated.faction_requirement.faction || "faction")} rank: Friendly 3,000 · Decorated 10,000 · Revered 20,000 · Glorified 35,000 · Exalted 70,000 · Venerated 140,000 points.</p>` : ""; })()}
+      ${npc.shop.items.length ? shopTableMarkup(npc.shop.items) : '<p class="mob-detail-note">This shop lists no items.</p>'}
     </section>` : "";
   const questList = quests.length ? `<section class="mob-detail-section">
       <header><h3>Quests</h3><span class="mob-detail-coins">${formatValue(quests.length)}</span></header>
@@ -4362,6 +4363,19 @@ function npcDetailMarkup(npc, zone) {
     </div>
     ${shop}${crafting}${questList}
     ${shop || questList || crafting ? "" : '<section class="mob-detail-section"><p class="mob-detail-note">This NPC has no shop or quests; it offers a service in game.</p></section>'}`;
+}
+
+/** Shop stock; faction shops gain a rank column and are ordered by the rank required. */
+function shopTableMarkup(items) {
+  const faction = items.some(item => item.faction_requirement);
+  const rows = faction ? [...items].sort((a, b) => (a.faction_requirement?.points ?? 0) - (b.faction_requirement?.points ?? 0)) : items;
+  const rank = item => {
+    const requirement = item.faction_requirement;
+    if (!requirement) return '<span class="npc-rank none">Anyone</span>';
+    const label = requirement.rank || `${formatValue(requirement.points)} points`;
+    return `<span class="npc-rank" title="${escapeHtml(`${formatValue(requirement.points)} ${requirement.faction || "faction"} points`)}">${escapeHtml(label)}</span>`;
+  };
+  return `<div class="table-wrap"><table class="mob-drop-table npc-shop-table"><thead><tr><th>Item</th>${faction ? "<th>Requires</th>" : ""}<th>Price</th></tr></thead><tbody>${rows.map(item => `<tr><th>${zoneItemLabel(item.item_slug, item.name)}</th>${faction ? `<td class="npc-shop-rank">${rank(item)}</td>` : ""}<td class="${item.buy_currency === "gold" ? "" : "special"}">${escapeHtml(shopPriceText(item))}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
 function craftTimeText(minutes) {
