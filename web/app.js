@@ -4873,6 +4873,61 @@ function initAchievements() {
   });
 }
 
+// Suggestion box: posts to Web3Forms, which emails the maintainer without exposing the address.
+// The access key only lets someone send mail to that inbox; leave it empty to hide the button.
+const SUGGESTION_ACCESS_KEY = "";
+const SUGGESTION_ENDPOINT = "https://api.web3forms.com/submit";
+
+function initSuggestionBox() {
+  if (!SUGGESTION_ACCESS_KEY) return;
+  const dialog = $("#suggestion-dialog");
+  const form = $("#suggestion-form");
+  const error = $("#suggestion-error");
+  const submit = $("#suggestion-submit");
+  const opener = $("#open-suggestion");
+  const showError = message => { error.textContent = message; error.hidden = !message; };
+  opener.hidden = false;
+  opener.addEventListener("click", () => { showError(""); dialog.showModal(); $("#suggestion-message").focus(); });
+  $$("[data-close-suggestion]").forEach(button => button.addEventListener("click", () => dialog.close()));
+  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  $("#suggestion-message").addEventListener("input", () => showError(""));
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const message = $("#suggestion-message").value.trim();
+    if (message.length < 5) { showError("Please write a few words first."); return; }
+    const category = $("#suggestion-category").value;
+    const name = $("#suggestion-name").value.trim();
+    const tab = $(".nav-tab[aria-selected='true']")?.textContent.trim() || "unknown";
+    submit.disabled = true;
+    showError("");
+    try {
+      const response = await fetch(SUGGESTION_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: SUGGESTION_ACCESS_KEY,
+          subject: `[Field Guide] ${category}: ${message.slice(0, 60)}`,
+          from_name: name || "Anonymous visitor",
+          category,
+          message,
+          name: name || "(not given)",
+          "open tab": tab,
+          botcheck: $("#suggestion-botcheck").checked,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) throw new Error(result.message || `HTTP ${response.status}`);
+      form.reset();
+      dialog.close();
+      toast("Thanks! Your suggestion was sent.");
+    } catch (err) {
+      showError(`Could not send it right now (${err.message}). Please try again later.`);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+}
+
 async function init() {
   initThemeSwitcher();
   initFishing();
@@ -4886,6 +4941,7 @@ async function init() {
   initGrindingMode();
   initDialog();
   initGameTooltips();
+  initSuggestionBox();
   $("#refresh-summary").addEventListener("click", loadSummary);
   loadSummary();
 }

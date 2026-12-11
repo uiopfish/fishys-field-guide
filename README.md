@@ -12,6 +12,7 @@ The calculator can inspect and share character builds, derive confirmed combat s
 - [Web application](#web-application)
 - [Commands](#commands)
 - [Static GitHub Pages deployment](#static-github-pages-deployment)
+- [Suggestion box](#suggestion-box)
 - [Character build inspection](#character-build-inspection)
 - [Combat-cycle assumptions](#combat-cycle-assumptions)
 - [Grinding estimates](#grinding-estimates)
@@ -112,6 +113,12 @@ cargo run -- build-web-bundle
 ```
 
 The workflow in `.github/workflows/pages.yml` deploys `dist/` through GitHub Pages. See `docs/deployment.md` for one-time repository setup, local testing, update procedures, and the no-billing guarantees and limitations.
+
+## Suggestion box
+
+The header's **Suggest** button opens a form (topic, message, optional name) that visitors can use without any account. Submissions go through [Web3Forms](https://web3forms.com), a free form-to-email service, to a dedicated inbox; the address never appears in the site. Each email also records which tab the visitor had open, and a hidden honeypot field filters simple bots.
+
+The button stays hidden until an access key is set. To turn it on, request a key at web3forms.com with the dedicated inbox address, then paste it into `SUGGESTION_ACCESS_KEY` near the bottom of `web/app.js`. The key is public by design: it can only send mail to that one inbox. If the free tier's monthly limit is reached, or the key is rotated, the form shows an error and keeps the visitor's draft.
 
 ## Character build inspection
 

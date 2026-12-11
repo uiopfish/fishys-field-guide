@@ -666,6 +666,17 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .compare-pin-now { justify-self: start; margin: -2px 0 2px 32px; }
 .compare-side textarea { min-height: 76px; font: 11px/1.5 var(--font-mono); resize: vertical; }
 .compare-code-error { margin: 0; color: var(--red); font-size: 11px; }
+#suggestion-dialog { width: min(560px, calc(100% - 30px)); max-height: min(86vh, 900px); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--text); background: var(--base); box-shadow: 0 30px 100px rgba(var(--shadow-rgb), .7); }
+#suggestion-dialog::backdrop { background: rgba(var(--shadow-rgb), .7); backdrop-filter: blur(5px); }
+.suggestion-fields { display: grid; gap: 14px; }
+.suggestion-field { display: grid; gap: 6px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.suggestion-field small { font-weight: 500; color: var(--faint); }
+.suggestion-field input, .suggestion-field select, .suggestion-field textarea { font-weight: 500; }
+.suggestion-field textarea { min-height: 130px; padding: 10px 12px; font-family: inherit; font-size: 13px; line-height: 1.5; }
+.suggestion-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.suggest-button { display: inline-flex; align-items: center; gap: 6px; min-height: 35px; padding: 6px 12px; font-size: 11px; }
+.suggest-button[hidden] { display: none; }
+@media (max-width: 600px) { .suggest-label { display: none; } .suggest-button { padding: 6px 9px; } }
 .compare-dialog-actions { display: flex; justify-content: end; gap: 8px; padding: 14px 22px 20px; border-top: 1px solid var(--line); }
 .swap-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .swap-stat-grid .derived-stat { padding: 9px 11px; }

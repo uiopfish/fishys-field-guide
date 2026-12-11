@@ -47,6 +47,7 @@
     <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"/></symbol>
@@ -65,6 +66,7 @@
       </div>
     </div>
     <div class="header-actions">
+      <button class="button secondary suggest-button" type="button" id="open-suggestion" hidden><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg><span class="suggest-label">Suggest</span></button>
       <label class="yokou-toggle" for="yokou-mode"><input id="yokou-mode" type="checkbox"><span class="yokou-switch" aria-hidden="true"></span><span class="yokou-label">Yokou Mode</span></label>
       <label class="theme-picker" for="theme-select"><span>Color scheme</span><select id="theme-select" aria-label="Catppuccin color scheme"><option value="latte">Latte</option><option value="frappe">Frappé</option><option value="macchiato">Macchiato</option><option value="mocha">Mocha</option></select></label>
       <div class="api-status" id="api-status" role="status">
@@ -456,6 +458,32 @@
         </div>
       </div>
       <footer class="compare-dialog-actions"><button class="button secondary" type="button" id="compare-cancel">Cancel</button><button class="button primary" type="submit" id="compare-submit">Compare</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="suggestion-dialog" aria-labelledby="suggestion-title">
+    <form class="dialog-shell" id="suggestion-form" novalidate>
+      <header class="dialog-header"><div><p class="eyebrow">Suggestion box</p><h2 id="suggestion-title">Send a suggestion</h2></div><button class="close-button" type="button" data-close-suggestion aria-label="Close suggestion box"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></header>
+      <div class="dialog-content suggestion-fields">
+        <p class="compare-setup-intro">Spotted wrong data, a bug, or have an idea? It goes privately to the site's maintainer; no account needed.</p>
+        <label class="suggestion-field" for="suggestion-category"><span>Topic</span>
+          <select id="suggestion-category" name="category">
+            <option value="Idea">Idea or feature request</option>
+            <option value="Bug">Something is broken</option>
+            <option value="Data">Wrong or missing game data</option>
+            <option value="Other">Something else</option>
+          </select>
+        </label>
+        <label class="suggestion-field" for="suggestion-message"><span>Message</span>
+          <textarea id="suggestion-message" name="message" rows="6" maxlength="3000" required placeholder="What should change, and where?" aria-describedby="suggestion-error"></textarea>
+        </label>
+        <label class="suggestion-field" for="suggestion-name"><span>Name or in-game name <small>(optional)</small></span>
+          <input id="suggestion-name" name="name" type="text" maxlength="80" autocomplete="nickname">
+        </label>
+        <input class="suggestion-trap" type="checkbox" name="botcheck" id="suggestion-botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="compare-code-error" id="suggestion-error" role="alert" hidden></p>
+      </div>
+      <footer class="compare-dialog-actions"><button class="button secondary" type="button" data-close-suggestion>Cancel</button><button class="button primary" type="submit" id="suggestion-submit">Send</button></footer>
     </form>
   </dialog>
 
