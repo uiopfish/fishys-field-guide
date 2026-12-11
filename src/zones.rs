@@ -81,6 +81,7 @@ pub struct Recipe {
     pub name: String,
     pub results: Vec<RecipeItem>,
     pub icon_url: Option<String>,
+    /// How many of each result one craft makes.
     pub quantity: u32,
     pub cost: Option<u64>,
     pub minutes: Option<u64>,

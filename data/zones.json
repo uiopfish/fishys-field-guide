@@ -2957,7 +2957,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-crab-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 5000,
         "minutes": 5,
         "finish_gems": 1,
@@ -2992,7 +2992,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-crab-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 5000,
         "minutes": 5,
         "finish_gems": 1,
@@ -3027,7 +3027,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-crab-hat-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 5000,
         "minutes": 5,
         "finish_gems": 1,
@@ -8802,7 +8802,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-ps-cutlass-wood-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 25000,
         "minutes": 5,
         "finish_gems": 1,
@@ -8837,7 +8837,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-ps-flintlock-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 25000,
         "minutes": 5,
         "finish_gems": 1,
@@ -8872,7 +8872,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-ps-boarding-axe-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 25000,
         "minutes": 5,
         "finish_gems": 1,
@@ -8907,7 +8907,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-ps-shovel-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 25000,
         "minutes": 5,
         "finish_gems": 1,
@@ -8942,7 +8942,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-ps-cutlass-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 100000,
         "minutes": 5,
         "finish_gems": 1,
@@ -8977,7 +8977,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-ps-musket-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 100000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9012,7 +9012,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-ps-cannonball-wand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 100000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9047,7 +9047,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-ps-anchor-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 100000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9082,7 +9082,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-ps-cutlass-gold-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9117,7 +9117,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-ps-shark-tooth-dagger-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9152,7 +9152,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-ps-cannon-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9187,7 +9187,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-ps-blunderbuss-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9222,7 +9222,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-ps-jolly-staff-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9257,7 +9257,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/offhand-ps-jolly-roger-skull-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9448,7 +9448,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-clam-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 10000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9483,7 +9483,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-clam-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 10000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9518,7 +9518,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-clam-helmet-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 10000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9597,7 +9597,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-ps-pirate-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 25000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9632,7 +9632,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-ps-pirate-vest-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 25000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9667,7 +9667,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-ps-pirate-headband-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 25000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9702,7 +9702,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-ps-pirate-dress-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 25000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9737,7 +9737,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-ps-firstmate-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 100000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9772,7 +9772,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-ps-firstmate-shirt-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 100000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9807,7 +9807,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-ps-first-mate-cap-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 100000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9842,7 +9842,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-ps-naval-officer-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9877,7 +9877,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-ps-naval-officer-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9912,7 +9912,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-ps-naval-officer-hat-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9947,7 +9947,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-ps-naval-officer-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -9982,7 +9982,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-ps-naval-officer-shoulders-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -10100,7 +10100,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/trinket-ps-jewels-sea-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 1000000,
         "minutes": 480,
         "finish_gems": 8,
@@ -12900,7 +12900,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-magma-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 15000,
         "minutes": 5,
         "finish_gems": 1,
@@ -12935,7 +12935,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-magma-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 15000,
         "minutes": 5,
         "finish_gems": 1,
@@ -12970,7 +12970,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-magma-pauldrons-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 15000,
         "minutes": 5,
         "finish_gems": 1,
@@ -13005,7 +13005,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-helmet-bone-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 15000,
         "minutes": 5,
         "finish_gems": 1,
@@ -13040,7 +13040,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-helmet-bone-cracked-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 15000,
         "minutes": 5,
         "finish_gems": 1,
@@ -13075,7 +13075,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-cutlass-chaos-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -17229,7 +17229,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-robo-suit-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 30000,
         "minutes": 5,
         "finish_gems": 1,
@@ -17264,7 +17264,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-robo-suit-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 30000,
         "minutes": 5,
         "finish_gems": 1,
@@ -17299,7 +17299,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-robo-suit-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 30000,
         "minutes": 5,
         "finish_gems": 1,
@@ -17334,7 +17334,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-robo-suit-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 30000,
         "minutes": 5,
         "finish_gems": 1,
@@ -19849,7 +19849,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-alien-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -19884,7 +19884,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-alien-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -19919,7 +19919,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-alien-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -19954,7 +19954,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-alien-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -19989,7 +19989,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-alien-horn-pauldrons-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -20024,7 +20024,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-shield-alien-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 60000,
         "minutes": 5,
         "finish_gems": 1,
@@ -20059,7 +20059,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-alien-sword-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 70000,
         "minutes": 5,
         "finish_gems": 1,
@@ -21713,7 +21713,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-bearserker-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 100000,
         "minutes": 5,
         "finish_gems": 1,
@@ -21748,7 +21748,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-bearserker-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 100000,
         "minutes": 5,
         "finish_gems": 1,
@@ -21783,7 +21783,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-bearserker-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 100000,
         "minutes": 5,
         "finish_gems": 1,
@@ -21818,7 +21818,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-bearserker-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 100000,
         "minutes": 5,
         "finish_gems": 1,
@@ -21853,7 +21853,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-bearserker-axe-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 150000,
         "minutes": 5,
         "finish_gems": 1,
@@ -28849,7 +28849,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-scuba-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -28884,7 +28884,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-scuba-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -28919,7 +28919,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-scuba-head-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -28954,7 +28954,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-scuba-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -28989,7 +28989,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-scuba-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -33129,7 +33129,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-cardboard-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -33164,7 +33164,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-cardboard-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -33199,7 +33199,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-cardboard-helmet-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -33234,7 +33234,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-cardboard-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -33269,7 +33269,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-cardboard-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 250000,
         "minutes": 5,
         "finish_gems": 1,
@@ -33304,7 +33304,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-chaos-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 300000,
         "minutes": 5,
         "finish_gems": 1,
@@ -33339,7 +33339,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-chaos-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 300000,
         "minutes": 5,
         "finish_gems": 1,
@@ -33374,7 +33374,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-chaos-helmet-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 300000,
         "minutes": 5,
         "finish_gems": 1,
@@ -33409,7 +33409,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-chaos-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 300000,
         "minutes": 5,
         "finish_gems": 1,
@@ -33444,7 +33444,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-chaos-cape-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 300000,
         "minutes": 5,
         "finish_gems": 1,
@@ -36502,7 +36502,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-wooden-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 400000,
         "minutes": 5,
         "finish_gems": 1,
@@ -36537,7 +36537,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-wooden-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 400000,
         "minutes": 5,
         "finish_gems": 1,
@@ -36572,7 +36572,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-wooden-helmet-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 400000,
         "minutes": 5,
         "finish_gems": 1,
@@ -36607,7 +36607,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-wooden-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 400000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39268,7 +39268,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-agi-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39303,7 +39303,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-agi-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39338,7 +39338,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-agi-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39373,7 +39373,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-agi-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39408,7 +39408,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-agi-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39443,7 +39443,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-agi-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39478,7 +39478,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-agi-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39513,7 +39513,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-agi-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39548,7 +39548,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-agi-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39583,7 +39583,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-agi-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39618,7 +39618,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-agi-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39653,7 +39653,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-agi-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39688,7 +39688,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-agi-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39723,7 +39723,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-agi-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39758,7 +39758,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-agi-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39793,7 +39793,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-agi-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39828,7 +39828,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-agi-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39863,7 +39863,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-agi-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39898,7 +39898,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-agi-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39933,7 +39933,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-agi-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -39968,7 +39968,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-agi-helmet-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40003,7 +40003,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-agi-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40038,7 +40038,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-agi-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40087,7 +40087,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-int-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40122,7 +40122,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-int-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40157,7 +40157,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-int-hood-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40192,7 +40192,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-int-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40227,7 +40227,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-int-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40262,7 +40262,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-int-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40297,7 +40297,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-int-head-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40332,7 +40332,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-int-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40367,7 +40367,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-int-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40402,7 +40402,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-int-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40437,7 +40437,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-int-hood-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40472,7 +40472,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-int-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40507,7 +40507,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-int-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40542,7 +40542,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-int-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40577,7 +40577,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-int-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40612,7 +40612,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-int-hat-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40647,7 +40647,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-int-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40682,7 +40682,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-int-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40717,7 +40717,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-int-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40752,7 +40752,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-int-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40787,7 +40787,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-int-hat-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40822,7 +40822,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-int-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40857,7 +40857,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-int-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40906,7 +40906,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-stam-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40941,7 +40941,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-stam-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -40976,7 +40976,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-stam-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41011,7 +41011,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-stam-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41046,7 +41046,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-stam-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41081,7 +41081,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-stam-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41116,7 +41116,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-stam-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41151,7 +41151,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-stam-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41186,7 +41186,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-sta-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41221,7 +41221,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-sta-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41256,7 +41256,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-sta-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41291,7 +41291,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-sta-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41326,7 +41326,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-sta-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41361,7 +41361,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-sta-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41396,7 +41396,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-sta-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41431,7 +41431,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-sta-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41466,7 +41466,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-sta-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41501,7 +41501,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-sta-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41536,7 +41536,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-sta-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41571,7 +41571,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-sta-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41606,7 +41606,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-sta-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41641,7 +41641,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-sta-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41676,7 +41676,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-sta-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41725,7 +41725,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-str-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41760,7 +41760,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-str-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41795,7 +41795,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-str-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41830,7 +41830,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t1-str-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 20000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41865,7 +41865,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-str-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41900,7 +41900,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-str-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41935,7 +41935,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-str-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -41970,7 +41970,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t2-str-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 50000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42005,7 +42005,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-str-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42040,7 +42040,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-str-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42075,7 +42075,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-str-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42110,7 +42110,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-str-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42145,7 +42145,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t3-str-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42180,7 +42180,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-str-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42215,7 +42215,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-str-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42250,7 +42250,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-str-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42285,7 +42285,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-str-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42320,7 +42320,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t4-str-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 600000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42355,7 +42355,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-str-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42390,7 +42390,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-str-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42425,7 +42425,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-str-helmet-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42460,7 +42460,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-str-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -42495,7 +42495,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/armor-t5-str-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -44624,7 +44624,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t1-sta-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 40000,
         "minutes": 5,
         "finish_gems": 1,
@@ -44659,7 +44659,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t1-sta-hammer-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 40000,
         "minutes": 5,
         "finish_gems": 1,
@@ -44694,7 +44694,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t2-sta-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -44729,7 +44729,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t2-sta-hammer-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -44764,7 +44764,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t3-sta-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -44799,7 +44799,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t3-sta-axe-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -44834,7 +44834,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t4-sta-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -44869,7 +44869,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t4-sta-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -44904,7 +44904,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t5-sta-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 6000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -44939,7 +44939,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t5-sta-mace-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 6000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -44988,7 +44988,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t1-str-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 40000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45023,7 +45023,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t1-str-sword-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 40000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45058,7 +45058,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t2-str-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45093,7 +45093,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t2-str-sword-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45128,7 +45128,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t3-str-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45163,7 +45163,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t3-str-sword-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45198,7 +45198,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t4-str-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45233,7 +45233,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t4-str-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45268,7 +45268,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t5-str-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 6000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45303,7 +45303,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t5-str-sword-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 6000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45352,7 +45352,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t1-agi-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 40000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45387,7 +45387,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t1-agi-bow-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 40000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45422,7 +45422,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t2-agi-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45457,7 +45457,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t2-agi-bow-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45492,7 +45492,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t3-agi-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45527,7 +45527,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t3-agi-bow-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45562,7 +45562,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t4-agi-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45597,7 +45597,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t4-agi-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45632,7 +45632,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t5-agi-one-hand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 6000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45667,7 +45667,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t5-agi-bow-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 6000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45716,7 +45716,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t1-int-wand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 40000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45751,7 +45751,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t1-int-staff-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 40000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45786,7 +45786,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t2-int-wand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45821,7 +45821,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t2-int-staff-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 200000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45856,7 +45856,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t3-int-wand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45891,7 +45891,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t3-int-staff-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45926,7 +45926,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t4-int-wand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45961,7 +45961,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t4-int-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 2000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -45996,7 +45996,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t5-int-wand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 6000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -46031,7 +46031,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-t5-int-staff-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 6000000,
         "minutes": 5,
         "finish_gems": 1,
@@ -51238,7 +51238,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/ring-t5-agi-int-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51280,7 +51280,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/ring-t5-agi-str-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51322,7 +51322,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/ring-t5-str-int-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51364,7 +51364,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/ring-t5-str-sta-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51406,7 +51406,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/ring-t5-int-sta-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51448,7 +51448,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/ring-t5-sta-agi-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51490,7 +51490,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/ring-t5-agi-sta-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51532,7 +51532,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/ring-t5-sta-int-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51574,7 +51574,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/ring-t5-sta-str-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51616,7 +51616,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/ring-t5-int-str-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51658,7 +51658,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/ring-t5-str-agi-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51700,7 +51700,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/ring-t5-int-agi-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51756,7 +51756,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/trinket-t5-agi-book-int-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51798,7 +51798,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/trinket-t5-agi-book-str-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51840,7 +51840,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/trinket-t5-str-book-int-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51882,7 +51882,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/trinket-t5-str-book-sta-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51924,7 +51924,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/trinket-t5-int-book-sta-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -51966,7 +51966,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/trinket-t5-sta-book-agi-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -52008,7 +52008,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/trinket-t5-agi-book-sta-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -52050,7 +52050,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/trinket-t5-sta-book-int-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -52092,7 +52092,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/trinket-t5-sta-book-str-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -52134,7 +52134,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/trinket-t5-int-book-str-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -52176,7 +52176,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/trinket-t5-str-book-agi-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -52218,7 +52218,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/trinket-t5-int-book-agi-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -52532,7 +52532,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-agi-shadow-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -52574,7 +52574,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-agi-shadow-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -52616,7 +52616,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-agi-shadow-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -52658,7 +52658,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-agi-shadow-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -52700,7 +52700,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-agi-shadow-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -52742,7 +52742,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-weapon-t5-agi-shadow-1h-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -52784,7 +52784,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-weapon-t5-agi-shadow-2h-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -52826,7 +52826,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-int-shadow-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -52868,7 +52868,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-int-shadow-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -52910,7 +52910,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-int-shadow-hat-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -52952,7 +52952,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-int-shadow-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -52994,7 +52994,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-int-shadow-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53036,7 +53036,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-weapon-t5-int-shadow-1h-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53078,7 +53078,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-weapon-t5-int-shadow-2h-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53120,7 +53120,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-sta-shadow-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53162,7 +53162,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-sta-shadow-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53204,7 +53204,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-sta-shadow-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53246,7 +53246,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-sta-shadow-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53288,7 +53288,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-sta-shadow-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53330,7 +53330,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-weapon-t5-sta-shadow-1h-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53372,7 +53372,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-weapon-t5-sta-shadow-2h-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53414,7 +53414,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-str-shadow-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53456,7 +53456,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-str-shadow-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53498,7 +53498,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-str-shadow-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53540,7 +53540,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-str-shadow-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53582,7 +53582,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-armor-t5-str-shadow-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53624,7 +53624,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-weapon-t5-str-shadow-1h-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -53666,7 +53666,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-weapon-t5-str-shadow-2h-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 360,
         "finish_gems": 6,
@@ -54099,7 +54099,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-sewer-worker-helm-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -54134,7 +54134,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-face-mask-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -54169,7 +54169,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-human-tooth-pendant-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -54204,7 +54204,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-cheese-pauldrons-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -54239,7 +54239,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-skull-shoulder-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -54274,7 +54274,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-rat-king-cape-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -54309,7 +54309,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-warlock-cape-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -54344,7 +54344,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-slimy-stick-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -54379,7 +54379,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-clean-shovel-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -54414,7 +54414,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-crooked-dagger-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -54449,7 +54449,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-reanimated-knight-sword-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -55970,7 +55970,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-scindere-coral-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -56012,7 +56012,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-scindere-brined-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -56054,7 +56054,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-wand-lituus-coral-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -56096,7 +56096,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-wand-lituus-brined-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -56138,7 +56138,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-jewel-ocean-coral-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -56180,7 +56180,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/weapon-jewel-ocean-brined-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -56222,7 +56222,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/offhand-shield-aegis-coral-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -56264,7 +56264,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/offhand-shield-aegis-brined-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 999999,
         "minutes": 720,
         "finish_gems": 12,
@@ -56386,7 +56386,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-scindere-coral-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -56421,7 +56421,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-scindere-brined-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -56456,7 +56456,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-wand-lituus-coral-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -56491,7 +56491,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-wand-lituus-brined-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -56526,7 +56526,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-jewel-ocean-coral-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -56561,7 +56561,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-jewel-ocean-brined-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -56596,7 +56596,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-shield-aegis-coral-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -56631,7 +56631,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-shield-aegis-brined-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -56666,7 +56666,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-tortoise-shell-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -56701,7 +56701,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-gigantea-shell-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -56736,7 +56736,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-mer-axe-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -56771,7 +56771,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-sea-kings-blade-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -56806,7 +56806,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-sea-king-cape-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60253,7 +60253,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-obsidian-legs-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60288,7 +60288,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-obsidian-body-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60323,7 +60323,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-obsidian-head-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60358,7 +60358,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-obsidian-scorp-cap-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60393,7 +60393,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-molten-imp-head-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60428,7 +60428,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-nightspinner-head-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60463,7 +60463,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-larva-face-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60498,7 +60498,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-obsidian-shoulders-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60533,7 +60533,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-keepers-flame-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60568,7 +60568,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-keepers-scythe-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60603,7 +60603,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-obsidian-wand-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60638,7 +60638,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-obsidian-staff-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60673,7 +60673,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-obsidian-sword-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60708,7 +60708,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-obsidian-long-sword-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60743,7 +60743,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-obsidian-hammer-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60778,7 +60778,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-obsidian-axe-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60813,7 +60813,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-obsidian-dagger-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,
@@ -60848,7 +60848,7 @@
          }
         ],
         "icon_url": "https://art.fantasyonline2.com/textures/icons/items/outfit-obsidian-bow-icon.png",
-        "quantity": 2,
+        "quantity": 1,
         "cost": 500000,
         "minutes": 5,
         "finish_gems": 1,

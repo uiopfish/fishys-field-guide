@@ -1752,6 +1752,23 @@ mod tests {
         assert_eq!(fire["ingredients"][2]["quantity"], 30);
         assert_eq!(fire["ingredients"][0]["quantity"], 1);
 
+        // Conversion recipes make one of each result, not two.
+        let tailor = marsh["npcs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|npc| npc["name"] == "Wooden Tailor")
+            .unwrap();
+        let legs = tailor["crafting"]["recipes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|recipe| recipe["name"] == "Wooden Legs Outfit and Wooden Legs")
+            .unwrap();
+        assert_eq!(legs["results"].as_array().unwrap().len(), 2);
+        assert_eq!(legs["quantity"], 1);
+        assert_eq!(legs["cost"], 400_000);
+
         // Faction shop stock names the faction rank each item needs.
         let lumber = marsh["npcs"]
             .as_array()

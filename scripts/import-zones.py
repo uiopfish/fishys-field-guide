@@ -272,7 +272,8 @@ def recipe_entry(row, names, items_by_slug, candidates, stacks):
         "name": row["title"],
         "results": [{"name": part, "item_slug": names.get(tuple(words(part)))} for part in parts],
         "icon_url": row.get("iconUrl"),
-        "quantity": sort.get("outputQuantity") or 1,
+        # The index counts every created item; conversion recipes make one of each result.
+        "quantity": max(1, (sort.get("outputQuantity") or 1) // len(parts)),
         "cost": sort.get("cost"),
         "minutes": sort.get("time"),
         "finish_gems": sort.get("finishCost"),
