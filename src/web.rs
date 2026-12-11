@@ -37,7 +37,7 @@ pub const ACHIEVEMENTS_DATA_PATH: &str = "data/achievements.json";
 
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
-pub const WEB_BUILD_ID: &str = "2026-12-11-achievements-v5";
+pub const WEB_BUILD_ID: &str = "2026-12-11-npc-crafting-v6";
 const DEFAULT_PAGE_SIZE: usize = 30;
 const MAX_PAGE_SIZE: usize = 100;
 const MAX_BUILD_ITEM_IDS: usize = 64;
@@ -1712,6 +1712,40 @@ mod tests {
             );
         }
         assert!(dispatch_json(&data, "GET", "/api/zones/no-such-zone-0", &[]).is_err());
+
+        // Crafter NPCs carry their recipes, ingredients included.
+        let marsh: Value = serde_json::from_str(
+            &dispatch_json(&data, "GET", "/api/zones/dark-marsh-20", &[]).unwrap(),
+        )
+        .unwrap();
+        let enhancer = marsh["npcs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|npc| npc["name"].as_str().unwrap().trim() == "Metamorph Enhancer")
+            .unwrap();
+        assert_eq!(enhancer["crafting"]["type"], "Enhanced Metamorph");
+        let recipes = enhancer["crafting"]["recipes"].as_array().unwrap();
+        assert_eq!(recipes.len(), 4);
+        let fire = recipes
+            .iter()
+            .find(|recipe| recipe["name"] == "Fire Metamorph 2nd Edition")
+            .unwrap();
+        assert_eq!(fire["cost"], 1_000_000);
+        assert_eq!(
+            fire["results"][0]["item_slug"],
+            "fire-metamorph-2nd-edition-1750"
+        );
+        let ingredients: Vec<&str> = fire["ingredients"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|item| item["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            ingredients,
+            ["Fire Metamorph 1st Edition", "Core Crystal", "Fire Crystal"]
+        );
     }
 
     fn empty_skill(slug: &str) -> Skill {

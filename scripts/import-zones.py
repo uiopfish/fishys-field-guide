@@ -7,7 +7,10 @@ Sources (all cached under data/official-api/, which git ignores):
 - the player database: its /zones index, each zone's /map page (which names the
   zone's map image and marker SVG), and that SVG. The SVG holds the mob spawn
   areas (rectangles linked to /mobs/<slug>) and the NPC markers (linked to
-  /npcs/<slug>-<id>), which is how NPCs are placed in zones.
+  /npcs/<slug>-<id>), which is how NPCs are placed in zones,
+- the player database's recipe browser index (one JSON file listing all 735
+  reachable recipes with their crafting stations), which gives crafter NPCs
+  (those with a crafting table, `ct`) their recipes.
 
 Coordinates: the map image and SVG are zone-sized (e.g. 4096x3072) with y
 growing downwards; the API's NPC positions grow upwards, so y is flipped here.
@@ -161,7 +164,81 @@ def quest_entry(quest, items, mobs):
     }
 
 
-def npc_entry(npc, height, items, mobs):
+def words(text):
+    """Lower-case words, punctuation dropped, for matching recipe search text."""
+    return re.sub(r"[^a-z0-9]+", " ", (text or "").lower().replace("’", "").replace("'", "")).split()
+
+
+def name_index(items):
+    """Item word-tuple -> slug, or None when several items share the name."""
+    index = {}
+    for record in items.values():
+        key = tuple(words(record["name"]))
+        index[key] = None if key in index and index[key] != record["slug"] else record["slug"]
+    return index
+
+
+def parse_ingredients(row, names):
+    """Ingredient names from a recipe's search text.
+
+    The text is "<result> <crafting type> <stations> <zones> <ingredients> <types...>";
+    ingredients are matched greedily against item names. Returns None when the
+    expected number of ingredients cannot be matched.
+    """
+    tokens = words(row["search"])
+    facets = row["facets"]
+    prefix = words(" ".join([row["title"], facets["craft"], *facets["station"], *facets["stationZone"]]))
+    if tokens[:len(prefix)] != prefix:
+        return None
+    rest = tokens[len(prefix):]
+    wanted = int(re.match(r"\d+", facets["ingredientKinds"]).group(0))
+    longest = max(len(key) for key in names)
+    found = []
+    while len(found) < wanted and rest:
+        for size in range(min(longest, len(rest)), 0, -1):
+            key = tuple(rest[:size])
+            if key in names:
+                found.append({"name": None, "item_slug": names[key], "words": key})
+                rest = rest[size:]
+                break
+        else:
+            return None
+    return found if len(found) == wanted else None
+
+
+def recipe_entry(row, names, items_by_slug):
+    ingredients = parse_ingredients(row, names)
+    # Conversion recipes are titled "<item> and <item> Outfit" and yield both.
+    parts = [row["title"]] if tuple(words(row["title"])) in names else row["title"].split(" and ")
+    if not all(tuple(words(part)) in names for part in parts):
+        parts = [row["title"]]
+    sort = row["sort"]
+    return {
+        "name": row["title"],
+        "results": [{"name": part, "item_slug": names.get(tuple(words(part)))} for part in parts],
+        "icon_url": row.get("iconUrl"),
+        "quantity": sort.get("outputQuantity") or 1,
+        "cost": sort.get("cost"),
+        "minutes": sort.get("time"),
+        "finish_gems": sort.get("finishCost"),
+        "ingredients": None if ingredients is None else [
+            {"name": items_by_slug[i["item_slug"]]["name"] if i["item_slug"] else " ".join(i["words"]).title(), "item_slug": i["item_slug"]}
+            for i in ingredients
+        ],
+        "url": f"{DB}{row['href']}",
+    }
+
+
+def crafting_entry(npc, zone_name, recipes):
+    """The recipes crafted at this NPC: rows naming it as a station in this zone."""
+    if npc.get("ct") is None:
+        return None
+    name, zone = " ".join(words(english(npc, "n"))), " ".join(words(zone_name))
+    rows = [recipe for recipe, stations, zones in recipes if name in stations and zone in zones]
+    return {"type": rows[0]["craft_type"] if rows else None, "recipes": [{k: v for k, v in row.items() if k != "craft_type"} for row in rows]}
+
+
+def npc_entry(npc, height, items, mobs, zone_name, recipes):
     shop = npc.get("sd")
     return {
         "id": npc["id"],
@@ -174,6 +251,7 @@ def npc_entry(npc, height, items, mobs):
             "items": [shop_entry(row, items) for row in shop.get("ids") or []],
         } if shop else None,
         "quests": [quest_entry(quest, items, mobs) for quest in npc.get("qds") or []],
+        "crafting": crafting_entry(npc, zone_name, recipes),
     }
 
 
@@ -187,6 +265,18 @@ def main():
     zones = json.loads(cached(CACHE / "zones.json", lambda: get(f"{API}/zones?ids={zone_ids}"), refresh))
     present = ",".join(str(zone["id"]) for zone in zones)
     npcs = {npc["id"]: npc for npc in json.loads(cached(CACHE / "npcs.json", lambda: get(f"{API}/npcs?zoneIds={present}"), refresh))}
+    recipe_page = cached(CACHE / "db" / "recipes-index.html", lambda: get(f"{DB}/recipes", parse_json=False), refresh)
+    index_url = re.search(r'indexUrl\\?":\\?"(/directory-data/[^"\\]+)', recipe_page).group(1)
+    recipe_rows = json.loads(cached(CACHE / "db" / "recipes-directory.json", lambda: get(f"{DB}{index_url}"), refresh))["rows"]
+    names = name_index(items)
+    items_by_slug = {record["slug"]: record for record in items.values()}
+    recipes = []
+    for row in recipe_rows:
+        entry = recipe_entry(row, names, items_by_slug)
+        entry["craft_type"] = row["facets"]["craft"]
+        recipes.append((entry, {" ".join(words(x)) for x in row["facets"]["station"]}, {" ".join(words(x)) for x in row["facets"]["stationZone"]}))
+    parsed = sum(entry["ingredients"] is not None for entry, _, _ in recipes)
+    print(f"  {len(recipes)} recipes, ingredients parsed for {parsed}", flush=True)
     page_slugs = zone_page_slugs(cached(CACHE / "db" / "zones-index.html", lambda: get(f"{DB}/zones", parse_json=False), refresh))
 
     output, placed = [], set()
@@ -204,7 +294,7 @@ def main():
             if svg_path:
                 svg = cached(CACHE / "db" / f"zone-{zone['id']}.svg", lambda: get(f"{DB}{svg_path.group(0)}", parse_json=False), refresh)
                 spawns, npc_ids = parse_svg(svg)
-        zone_npcs = [npc_entry(npcs[i], height, items, mobs) for i in sorted(npc_ids) if i in npcs]
+        zone_npcs = [npc_entry(npcs[i], height, items, mobs, name, recipes) for i in sorted(npc_ids) if i in npcs]
         placed.update(npc["id"] for npc in zone_npcs)
         output.append({
             "id": zone["id"],
@@ -229,7 +319,7 @@ def main():
 
     unplaced = len(npcs) - len(placed)
     OUTPUT.write_text(json.dumps({
-        "source": f"{API} (zones, NPCs) and {DB}/zones (maps, spawn areas)",
+        "source": f"{API} (zones, NPCs) and {DB} (maps, spawn areas, recipes)",
         "coordinates": "map-image pixels, origin top-left",
         "zones": output,
     }, ensure_ascii=False, indent=1) + "\n")

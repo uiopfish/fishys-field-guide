@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-11-achievements-v5";
+const EXPECTED_WEB_BUILD_ID = "2026-12-11-npc-crafting-v6";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -4266,23 +4266,93 @@ function shopPriceText(item) {
   return item.buy_currency === "gold" ? `${formatValue(item.buy_price)} gold` : `${formatValue(item.buy_price)} special currency`;
 }
 
+function npcName(npc) {
+  return (npc.name || "").trim() || `NPC ${npc.id}`;
+}
+
+function npcSpriteUrl(npc) {
+  return npc.sprite ? `${NPC_TEXTURE_URL}${encodeURIComponent(npc.sprite)}.png` : null;
+}
+
+function zoneItemLabel(slug, name) {
+  return slug ? `<span class="zone-item" data-tooltip-kind="item" data-tooltip-slug="${escapeHtml(slug)}">${escapeHtml(name)}</span>` : escapeHtml(name || "Unknown item");
+}
+
+/** Every NPC in the zone as a tile; details open in the shared dialog. */
 function zoneNpcCards(zone) {
-  const npcs = [...zone.npcs].sort((a, b) => Number(Boolean(b.shop)) - Number(Boolean(a.shop)) || b.quests.length - a.quests.length || a.name.localeCompare(b.name));
-  const interesting = npcs.filter(npc => npc.shop || npc.quests.length);
-  const others = npcs.filter(npc => !npc.shop && !npc.quests.length);
-  const itemLabel = (slug, name) => slug ? `<span class="zone-item" data-tooltip-kind="item" data-tooltip-slug="${escapeHtml(slug)}">${escapeHtml(name)}</span>` : escapeHtml(name || "Unknown item");
-  const cards = interesting.map(npc => {
-    const shop = npc.shop ? `<details class="zone-npc-section"><summary>${escapeHtml(npc.shop.name || "Shop")} · ${formatValue(npc.shop.items.length)} items</summary><ul class="zone-shop">${npc.shop.items.map(item => `<li>${itemLabel(item.item_slug, item.name)}<strong class="${item.buy_currency === "gold" ? "" : "special"}">${escapeHtml(shopPriceText(item))}</strong></li>`).join("")}</ul></details>` : "";
-    const quests = npc.quests.length ? `<details class="zone-npc-section"><summary>${formatValue(npc.quests.length)} quest${npc.quests.length === 1 ? "" : "s"}</summary><ul class="zone-quests">${[...npc.quests].sort((a, b) => (a.level ?? 0) - (b.level ?? 0)).map(quest => {
-      const objective = quest.objective ? `${quest.objective.kind === "kill" ? "Kill" : "Collect"} ${formatValue(quest.objective.count)} × ${quest.objective.slug && quest.objective.kind === "kill" ? `<button type="button" class="zone-inline-link" data-zone-open-mob="${escapeHtml(quest.objective.slug)}">${escapeHtml(quest.objective.name)}</button>` : itemLabel(quest.objective.kind === "collect" ? quest.objective.slug : null, quest.objective.name || "target")}` : escapeHtml(quest.summary || "");
-      const rewards = [quest.xp ? `${formatValue(quest.xp)} XP` : "", quest.gold ? `${formatValue(quest.gold)} gold` : ""].filter(Boolean).join(" · ");
-      const items = quest.reward_items.filter(item => item.name).map(item => itemLabel(item.slug, item.name)).join(", ");
-      return `<li><div class="zone-quest-head"><strong>${escapeHtml(quest.title || `Quest ${quest.id}`)}</strong><span class="zone-tag level">Lv ${formatValue(quest.level ?? 0)}</span>${quest.repeatable ? '<span class="zone-tag instance">Repeatable</span>' : ""}</div><p>${objective}</p>${rewards || items ? `<small>Rewards: ${rewards}${rewards && items ? " · " : ""}${items}</small>` : ""}</li>`;
-    }).join("")}</ul></details>` : "";
-    return `<article class="zone-npc-card" id="zone-npc-${npc.id}" data-zone-npc-card="${npc.id}"><header>${npc.sprite ? spriteFaceMarkup(`${NPC_TEXTURE_URL}${encodeURIComponent(npc.sprite)}.png`) : ""}<strong>${escapeHtml(npc.name)}</strong></header>${shop}${quests}</article>`;
-  }).join("");
-  const rest = others.length ? `<p class="zone-other-npcs"><strong>Also here:</strong> ${others.map(npc => `<span data-zone-npc-card="${npc.id}">${escapeHtml(npc.name)}</span>`).join(", ")}</p>` : "";
-  return cards || rest ? `<div class="zone-npc-grid">${cards}</div>${rest}` : '<p class="sheet-empty">No NPCs are recorded in this zone.</p>';
+  if (!zone.npcs.length) return '<p class="sheet-empty">No NPCs are recorded in this zone.</p>';
+  const rank = npc => npc.shop ? 0 : npc.crafting ? 1 : npc.quests.length ? 2 : 3;
+  const npcs = [...zone.npcs].sort((a, b) => rank(a) - rank(b) || b.quests.length - a.quests.length || npcName(a).localeCompare(npcName(b)));
+  return `<div class="zone-npc-grid">${npcs.map(npc => {
+    const sprite = npcSpriteUrl(npc);
+    const tags = [
+      npc.shop ? `<span class="zone-tag level">Shop · ${formatValue(npc.shop.items.length)}</span>` : "",
+      npc.quests.length ? `<span class="zone-tag instance">${formatValue(npc.quests.length)} quest${npc.quests.length === 1 ? "" : "s"}</span>` : "",
+      npc.crafting ? `<span class="zone-tag craft">Crafts${npc.crafting.recipes.length ? ` · ${formatValue(npc.crafting.recipes.length)}` : ""}</span>` : "",
+      npc.x == null || npc.y == null ? '<small class="zone-unmapped">not on map</small>' : ""
+    ].join("");
+    return `<button type="button" class="zone-npc-card" id="zone-npc-${npc.id}" data-zone-npc-card="${npc.id}">${sprite ? spriteFaceMarkup(sprite) : '<span class="sprite-face"></span>'}<span class="zone-npc-text"><strong>${escapeHtml(npcName(npc))}</strong>${tags ? `<span class="zone-npc-tags">${tags}</span>` : ""}</span></button>`;
+  }).join("")}</div>`;
+}
+
+/** The NPC dialog: sprite, where it stands, its shop stock, and its quests. */
+function npcDetailMarkup(npc, zone) {
+  const quests = [...npc.quests].sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
+  const facts = [
+    ["Zone", zone.name],
+    ["Map position", npc.x != null && npc.y != null ? `${formatValue(npc.x)}, ${formatValue(npc.y)}` : "Not on map"],
+    ["Shop", npc.shop ? `${formatValue(npc.shop.items.length)} item${npc.shop.items.length === 1 ? "" : "s"}` : "None"],
+    ["Quests", quests.length ? formatValue(quests.length) : "None"],
+    ...(npc.crafting ? [["Crafting", `${npc.crafting.type || "Crafting station"}${npc.crafting.recipes.length ? ` · ${formatValue(npc.crafting.recipes.length)} recipes` : ""}`]] : [])
+  ];
+  const sprite = npcSpriteUrl(npc);
+  const shop = npc.shop ? `<section class="mob-detail-section">
+      <header><h3>${escapeHtml(npc.shop.name || "Shop")}</h3><span class="mob-detail-coins">${formatValue(npc.shop.items.length)} items</span></header>
+      ${npc.shop.items.length ? `<div class="table-wrap"><table class="mob-drop-table npc-shop-table"><thead><tr><th>Item</th><th>Price</th></tr></thead><tbody>${npc.shop.items.map(item => `<tr><th>${zoneItemLabel(item.item_slug, item.name)}</th><td class="${item.buy_currency === "gold" ? "" : "special"}">${escapeHtml(shopPriceText(item))}</td></tr>`).join("")}</tbody></table></div>` : '<p class="mob-detail-note">This shop lists no items.</p>'}
+    </section>` : "";
+  const questList = quests.length ? `<section class="mob-detail-section">
+      <header><h3>Quests</h3><span class="mob-detail-coins">${formatValue(quests.length)}</span></header>
+      <ul class="zone-quests">${quests.map(quest => {
+        const objective = quest.objective ? `${quest.objective.kind === "kill" ? "Kill" : "Collect"} ${formatValue(quest.objective.count)} × ${quest.objective.slug && quest.objective.kind === "kill" ? `<button type="button" class="zone-inline-link" data-detail-mob="${escapeHtml(quest.objective.slug)}">${escapeHtml(quest.objective.name)}</button>` : zoneItemLabel(quest.objective.kind === "collect" ? quest.objective.slug : null, quest.objective.name || "target")}` : escapeHtml(quest.summary || "");
+        const rewards = [quest.xp ? `${formatValue(quest.xp)} XP` : "", quest.gold ? `${formatValue(quest.gold)} gold` : ""].filter(Boolean).join(" · ");
+        const items = quest.reward_items.filter(item => item.name).map(item => zoneItemLabel(item.slug, item.name)).join(", ");
+        return `<li><div class="zone-quest-head"><strong>${escapeHtml(quest.title || `Quest ${quest.id}`)}</strong><span class="zone-tag level">Lv ${formatValue(quest.level ?? 0)}</span>${quest.repeatable ? '<span class="zone-tag instance">Repeatable</span>' : ""}</div><p>${objective}</p>${rewards || items ? `<small>Rewards: ${rewards}${rewards && items ? " · " : ""}${items}</small>` : ""}</li>`;
+      }).join("")}</ul>
+    </section>` : "";
+  const crafting = npc.crafting ? `<section class="mob-detail-section">
+      <header><h3>Crafting${npc.crafting.type ? ` · ${escapeHtml(npc.crafting.type)}` : ""}</h3>${npc.crafting.recipes.length ? `<span class="mob-detail-coins">${formatValue(npc.crafting.recipes.length)} recipes</span>` : ""}</header>
+      ${npc.crafting.recipes.length ? `<p class="mob-detail-note">Each ingredient is one item, or one full stack of a stackable item.</p>
+      <div class="table-wrap"><table class="mob-drop-table npc-recipe-table"><thead><tr><th>Makes</th><th>Ingredients</th><th>Cost</th><th>Time</th></tr></thead><tbody>${npc.crafting.recipes.map(recipe => {
+        const results = recipe.results.map(item => zoneItemLabel(item.item_slug, item.name)).join(" + ");
+        const ingredients = recipe.ingredients ? recipe.ingredients.map(item => zoneItemLabel(item.item_slug, item.name)).join("<br>") : `<a href="${escapeHtml(recipe.url)}" target="_blank" rel="noreferrer">See recipe</a>`;
+        return `<tr><th><span class="npc-recipe-result">${recipe.icon_url ? `<img src="${escapeHtml(recipe.icon_url)}" alt="" loading="lazy" width="24" height="24">` : ""}<span>${results}${recipe.quantity > 1 ? ` <small>×${formatValue(recipe.quantity)}</small>` : ""}</span></span></th><td>${ingredients}</td><td class="npc-recipe-cost">${recipe.cost != null ? `${formatValue(recipe.cost)}` : "—"}</td><td>${escapeHtml(craftTimeText(recipe.minutes))}</td></tr>`;
+      }).join("")}</tbody></table></div>` : '<p class="mob-detail-note">The player database lists no reachable recipes for this station right now (it may be seasonal).</p>'}
+    </section>` : "";
+  return `<div class="mob-detail-hero">
+      ${sprite ? `<span class="sprite-face mob-detail-sprite" style="background-image: url('${escapeHtml(sprite)}')" aria-hidden="true"></span>` : ""}
+      <div class="detail-facts mob-detail-facts">${facts.map(([label, value]) => `<div class="detail-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div>
+    </div>
+    ${shop}${crafting}${questList}
+    ${shop || questList || crafting ? "" : '<section class="mob-detail-section"><p class="mob-detail-note">This NPC has no shop or quests; it offers a service in game.</p></section>'}`;
+}
+
+function craftTimeText(minutes) {
+  if (minutes == null) return "—";
+  if (minutes < 60) return `${formatValue(minutes)} min`;
+  const hours = minutes / 60;
+  return `${Number.isInteger(hours) ? formatValue(hours) : Number(hours.toFixed(1))} hr`;
+}
+
+function openNpcDetail(zone, id) {
+  const npc = zone?.npcs.find(entry => String(entry.id) === String(id));
+  if (!npc) return;
+  const dialog = $("#detail-dialog");
+  $("#detail-kind").textContent = "NPC";
+  $("#detail-title").textContent = npcName(npc);
+  $("#detail-content").innerHTML = `${npcDetailMarkup(npc, zone)}
+    <details class="raw-result"><summary>Full record JSON</summary><pre>${escapeHtml(pretty(npc))}</pre></details>`;
+  if (!dialog.open) dialog.showModal();
+  $("#detail-content").scrollTop = 0;
 }
 
 function renderZoneDetail(zone) {
@@ -4299,7 +4369,7 @@ function renderZoneDetail(zone) {
       ${zoneMapMarkup(zone)}
     </section>
     <section class="card zone-card" aria-labelledby="zone-mobs-heading"><div class="card-heading"><div><h2 id="zone-mobs-heading">Mobs</h2><p>Click a mob for its stats and drops.</p></div></div>${zoneMobRows(zone)}</section>
-    <section class="card zone-card" aria-labelledby="zone-npcs-heading"><div class="card-heading"><div><h2 id="zone-npcs-heading">NPCs, shops, and quests</h2><p>Hover an item for its tooltip.</p></div></div>${zoneNpcCards(zone)}</section>`;
+    <section class="card zone-card" aria-labelledby="zone-npcs-heading"><div class="card-heading"><div><h2 id="zone-npcs-heading">NPCs, shops, and quests</h2><p>Click an NPC for its shop, crafting recipes, and quests.</p></div></div>${zoneNpcCards(zone)}</section>`;
   setupZoneMap(zone);
 }
 
@@ -4331,6 +4401,8 @@ function initZones() {
   initZoneMapControls(detail);
   // Zone chips in the mob dialog open that zone in the Zones tab.
   $("#detail-dialog").addEventListener("click", event => {
+    const mob = event.target.closest("[data-detail-mob]");
+    if (mob) { openDetail(mob.dataset.detailMob, "mobs"); return; }
     const zone = event.target.closest("[data-detail-zone]");
     if (!zone) return;
     $("#detail-dialog").close();
@@ -4341,15 +4413,8 @@ function initZones() {
     if (zoneMap.suppressClick) { zoneMap.suppressClick = false; return; }
     const mob = event.target.closest("[data-zone-open-mob], [data-zone-mob]");
     if (mob) { openDetail(mob.dataset.zoneOpenMob || mob.dataset.zoneMob, "mobs"); return; }
-    const npc = event.target.closest("[data-zone-npc]");
-    if (npc) {
-      const card = $(`#zone-npc-${CSS.escape(npc.dataset.zoneNpc)}`);
-      if (card) {
-        card.scrollIntoView({ behavior: "smooth", block: "center" });
-        card.classList.add("zone-flash");
-        setTimeout(() => card.classList.remove("zone-flash"), 1400);
-      }
-    }
+    const npc = event.target.closest("[data-zone-npc], [data-zone-npc-card]");
+    if (npc) openNpcDetail(zonesState.details.get(zonesState.selected), npc.dataset.zoneNpc || npc.dataset.zoneNpcCard);
   });
   detail.addEventListener("mouseover", event => {
     const mob = event.target.closest("[data-zone-mob-row]");

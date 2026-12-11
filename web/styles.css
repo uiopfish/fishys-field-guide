@@ -1228,25 +1228,29 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .sprite-face { display: inline-block; flex: 0 0 auto; width: 32px; height: 48px; margin: -8px 0; background: no-repeat 50% 66.667% / 300% 400%; image-rendering: pixelated; }
 .zone-inline-link { display: inline; color: var(--gold-pale); }
 .zone-unmapped { display: block; margin-top: 2px; color: var(--faint); font-size: 9px; font-weight: 500; }
-.zone-npc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; align-items: start; }
-.zone-npc-card { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 7px; background: rgba(var(--crust-rgb), .3); transition: border-color .3s, box-shadow .3s; }
-.zone-npc-card:hover { border-color: rgba(var(--blue-rgb), .5); }
-.zone-npc-card.zone-flash { border-color: var(--gold-pale); box-shadow: 0 0 0 3px rgba(var(--lavender-rgb), .25); }
-.zone-npc-card header { display: flex; align-items: center; gap: 8px; }
-.zone-npc-card header .sprite-face { width: 32px; height: 48px; margin: 0; border-radius: 6px; background-color: rgba(var(--crust-rgb), .45); }
-.zone-npc-card header strong { font: 500 15px var(--font-display); }
-.zone-npc-section summary { cursor: pointer; color: var(--subtext-1); font-size: 11px; font-weight: 650; }
-.zone-shop, .zone-quests { display: grid; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 11px; }
-.zone-shop li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--line); }
-.zone-shop li strong { color: var(--gold-pale); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.zone-shop li strong.special { color: var(--mauve); }
+.zone-npc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.zone-npc-card { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: rgba(var(--crust-rgb), .3); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.zone-npc-card:hover, .zone-npc-card:focus-visible { border-color: rgba(var(--blue-rgb), .55); box-shadow: 0 0 0 3px rgba(var(--lavender-rgb), .14); }
+.zone-npc-card .sprite-face { width: 32px; height: 48px; margin: 0; border-radius: 6px; background-color: rgba(var(--crust-rgb), .45); }
+.zone-npc-text { display: grid; gap: 4px; min-width: 0; }
+.zone-npc-text strong { font: 500 14px var(--font-display); overflow-wrap: anywhere; }
+.zone-npc-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.zone-npc-tags .zone-unmapped { margin: 0; }
+.zone-tag.craft { border-color: rgba(var(--green-rgb), .4); color: var(--green); }
+.npc-recipe-table td, .npc-recipe-table th { vertical-align: top; }
+.npc-recipe-result { display: inline-flex; align-items: center; gap: 8px; }
+.npc-recipe-result img { flex: 0 0 auto; image-rendering: pixelated; }
+.npc-recipe-table td { color: var(--subtext-1); line-height: 1.5; }
+.npc-recipe-table td:nth-child(2), .npc-recipe-table thead th:nth-child(2) { text-align: left; }
+.npc-recipe-table td.npc-recipe-cost { color: var(--gold-pale); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.npc-shop-table td { color: var(--gold-pale); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.npc-shop-table td.special { color: var(--mauve); }
+.zone-quests { display: grid; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 11px; }
 .zone-item { cursor: help; text-decoration: underline dotted rgba(var(--blue-rgb), .5); text-underline-offset: 3px; }
 .zone-quests li { padding: 6px 0; border-bottom: 1px solid var(--line); }
 .zone-quest-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .zone-quests p { margin: 3px 0; color: var(--subtext-1); }
 .zone-quests small { color: var(--muted); font-size: 10px; }
-.zone-other-npcs { margin: 12px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
-.zone-other-npcs strong { color: var(--subtext-1); }
 @media (max-width: 900px) {
   .zones-layout { grid-template-columns: 1fr; }
   .zone-list-card { position: static; max-height: 360px; }

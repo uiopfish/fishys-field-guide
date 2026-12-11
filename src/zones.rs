@@ -1,4 +1,4 @@
-//! Zones, their maps, mob spawn areas, NPCs, shops, and quests (`data/zones.json`,
+//! Zones, their maps, mob spawn areas, NPCs, shops, quests, and crafting recipes (`data/zones.json`,
 //! built by `scripts/import-zones.py`). Every coordinate is in map-image pixels
 //! with the origin at the top left.
 
@@ -63,6 +63,38 @@ pub struct Npc {
     pub y: Option<i64>,
     pub shop: Option<Shop>,
     pub quests: Vec<Quest>,
+    /// Set for NPCs with a crafting table; `recipes` is empty for stations the
+    /// player database lists no reachable recipes for (seasonal ones).
+    #[serde(default)]
+    pub crafting: Option<Crafting>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct Crafting {
+    #[serde(rename = "type")]
+    pub craft_type: Option<String>,
+    pub recipes: Vec<Recipe>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct Recipe {
+    pub name: String,
+    pub results: Vec<RecipeItem>,
+    pub icon_url: Option<String>,
+    pub quantity: u32,
+    pub cost: Option<u64>,
+    pub minutes: Option<u64>,
+    pub finish_gems: Option<u64>,
+    /// One item instance each (a full stack for stackable items); `None` when
+    /// the import could not read them.
+    pub ingredients: Option<Vec<RecipeItem>>,
+    pub url: String,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct RecipeItem {
+    pub name: String,
+    pub item_slug: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -137,7 +169,18 @@ pub fn validate(data: &ZoneData, items: &[Item], mobs: &[Mob]) -> Result<(), Str
                 .iter()
                 .flat_map(|quest| &quest.reward_items)
                 .filter_map(|reward| reward.slug.as_deref());
-            for slug in shop_slugs.chain(reward_slugs) {
+            let recipe_slugs = npc
+                .crafting
+                .iter()
+                .flat_map(|crafting| &crafting.recipes)
+                .flat_map(|recipe| {
+                    recipe
+                        .results
+                        .iter()
+                        .chain(recipe.ingredients.iter().flatten())
+                })
+                .filter_map(|item| item.item_slug.as_deref());
+            for slug in shop_slugs.chain(reward_slugs).chain(recipe_slugs) {
                 if !item_slugs.contains(slug) {
                     return Err(format!(
                         "{}: NPC {} links unknown item {slug}",
