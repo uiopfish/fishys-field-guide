@@ -33,6 +33,8 @@
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
     <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.11 5.53 9.89 3.42a2 2 0 0 0-1.79 0L3.55 5.7A1 1 0 0 0 3 6.59v13.79a.5.5 0 0 0 .72.45l4.38-2.19a2 2 0 0 1 1.79 0l4.22 2.11a2 2 0 0 0 1.79 0l4.55-2.28a1 1 0 0 0 .55-.89V3.59a.5.5 0 0 0-.72-.45l-4.38 2.19a2 2 0 0 1-1.79 0z"/><path d="M15 5.76v15M9 3.24v15"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
     <symbol id="i-fish" viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/><path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/></symbol>
     <symbol id="i-sword" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></symbol>
     <symbol id="i-skull" viewBox="0 0 24 24"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/></symbol>
@@ -80,6 +82,8 @@
 
       <button class="nav-tab" id="tab-grinding" role="tab" aria-selected="false" aria-controls="panel-grinding" tabindex="-1" data-tab="grinding"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-crosshair"/></svg>Grinding</button>
       <button class="nav-tab" id="tab-fishing" role="tab" aria-selected="false" aria-controls="panel-fishing" tabindex="-1" data-tab="fishing"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-fish"/></svg>Fishing</button>
+      <button class="nav-tab" id="tab-zones" role="tab" aria-selected="false" aria-controls="panel-zones" tabindex="-1" data-tab="zones"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-map"/></svg>Zones</button>
+      <button class="nav-tab" id="tab-achievements" role="tab" aria-selected="false" aria-controls="panel-achievements" tabindex="-1" data-tab="achievements"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-trophy"/></svg>Achievements</button>
     </div>
   </nav>
 
@@ -263,6 +267,52 @@
       </div>
     </section>
 
+    <section class="tab-panel" id="panel-zones" role="tabpanel" aria-labelledby="tab-zones" data-panel="zones" hidden>
+      <header class="page-heading"><div><p class="eyebrow">Atlas</p><h1>Zones</h1><p>Every zone’s map with mob spawn areas, NPCs, shop stock, and quests.</p></div><span class="shared-badge">Game data</span></header>
+      <div class="zones-layout">
+        <aside class="card zone-list-card" aria-labelledby="zone-list-heading">
+          <div class="card-heading"><div><h2 id="zone-list-heading">Zones</h2><p id="zone-list-count">Loading…</p></div></div>
+          <div class="field"><label class="sr-only" for="zone-search">Search zones</label><input id="zone-search" type="search" placeholder="Search zones, mobs, or NPCs…" autocomplete="off"></div>
+          <div id="zone-list" class="zone-list" role="listbox" aria-label="Zones"></div>
+        </aside>
+        <div class="result-column">
+          <div id="zones-error" class="notice error" role="alert" hidden></div>
+          <div id="zone-detail" aria-live="polite"><div class="result-loading"><div><div class="spinner"></div>Loading zones…</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-achievements" role="tabpanel" aria-labelledby="tab-achievements" data-panel="achievements" hidden>
+      <header class="page-heading"><div><p class="eyebrow">Trophy case</p><h1>Achievements</h1><p>Tick off what you have earned, and find where to hunt the bosses and mob tabs you still need.</p></div><span class="shared-badge">Saved in this browser</span></header>
+      <div class="achievements-layout">
+        <aside class="card achievement-progress-card" aria-labelledby="achievement-progress-heading">
+          <div class="card-heading"><div><h2 id="achievement-progress-heading">Progress</h2><p>Click a category to filter</p></div></div>
+          <div id="achievement-progress" aria-live="polite"></div>
+          <details class="achievement-backup">
+            <summary>Back up or move your progress</summary>
+            <p>Copy this code to keep your checklist, or paste one from another browser and load it.</p>
+            <label class="sr-only" for="achievement-backup-code">Progress code</label>
+            <textarea id="achievement-backup-code" rows="3" spellcheck="false"></textarea>
+            <div class="achievement-backup-actions"><button class="button secondary" type="button" id="achievement-backup-copy">Copy</button><button class="button secondary" type="button" id="achievement-backup-load">Load code</button></div>
+            <p id="achievement-backup-status" class="achievement-backup-status" role="status"></p>
+          </details>
+        </aside>
+        <div class="result-column">
+          <div id="achievements-error" class="notice error" role="alert" hidden></div>
+          <div class="card achievement-toolbar">
+            <div class="field"><label class="sr-only" for="achievement-search">Search achievements</label><input id="achievement-search" type="search" placeholder="Search achievements, mobs, factions, or zones…" autocomplete="off"></div>
+            <div class="segmented achievement-status" role="radiogroup" aria-label="Show">
+              <label><input type="radio" name="achievement-status" value="todo" checked><span>To do</span></label>
+              <label><input type="radio" name="achievement-status" value="done"><span>Done</span></label>
+              <label><input type="radio" name="achievement-status" value="all"><span>All</span></label>
+            </div>
+            <div class="achievement-collapse-actions"><button type="button" class="text-button" id="achievement-collapse-all">Collapse all</button><button type="button" class="text-button" id="achievement-expand-all">Expand all</button></div>
+          </div>
+          <div id="achievement-list" aria-live="polite"><div class="result-loading"><div><div class="spinner"></div>Loading achievements…</div></div></div>
+        </div>
+      </div>
+    </section>
+
     <section class="tab-panel" id="panel-fishing" role="tabpanel" aria-labelledby="tab-fishing" data-panel="fishing" hidden>
       <header class="page-heading"><div><p class="eyebrow">Angler’s log</p><h1>Fishing</h1><p>Choose your tackle to see which fish you can land at every mapped spot, and which bait each one takes.</p></div><span class="shared-badge">Game server data</span></header>
       <div class="lab-layout fishing-layout">
@@ -365,6 +415,16 @@
       <div class="dialog-content">
         <p id="reset-dialog-message" class="confirm-message">All <strong id="reset-dialog-points">0</strong> assigned points in <strong id="reset-dialog-build">build 1</strong> go back to unassigned.</p>
         <div class="attribute-actions"><button class="button danger" type="submit" value="reset">Reset points</button><button class="button secondary" type="button" data-close-reset autofocus>Cancel</button></div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="achievement-clear-dialog" aria-labelledby="achievement-clear-title" aria-describedby="achievement-clear-message">
+    <form method="dialog" class="dialog-shell">
+      <header class="dialog-header"><div><p class="eyebrow">Achievements</p><h2 id="achievement-clear-title">Untick this group?</h2></div><button class="close-button" type="button" data-close-achievement-clear aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></header>
+      <div class="dialog-content">
+        <p id="achievement-clear-message" class="confirm-message"><strong id="achievement-clear-count">0</strong> ticked achievements in <strong id="achievement-clear-group">this group</strong> go back to not done.</p>
+        <div class="attribute-actions"><button class="button danger" type="submit" value="clear">Untick all</button><button class="button secondary" type="button" data-close-achievement-clear autofocus>Cancel</button></div>
       </div>
     </form>
   </dialog>

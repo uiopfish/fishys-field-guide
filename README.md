@@ -19,6 +19,8 @@ The calculator can inspect and share character builds, derive confirmed combat s
 - [Mob snapshots](#mob-snapshots)
 - [Bulk collection](#bulk-collection)
 - [Coverage and limitations](#coverage-and-limitations)
+- [Zones](#zones)
+- [Achievements](#achievements)
 - [Fishing](#fishing)
 - [Dataset validation](#dataset-validation)
 - [SQLite query database](#sqlite-query-database)
@@ -284,6 +286,37 @@ The current 3,612-item snapshot includes the published item description and artw
 The current normalized snapshots retain one energy-transfer skill description as untyped data. Fishing is a separate activity with its own equipment: its 244 `Fishing Gear` items (115 fish, 31 baits, 31 rods, 7 lines, 30 hooks, 30 tackle) carry a typed `fishing` object (Fishing Power, Line Strength, Fishing Level, rod regions, and the `[REGION BAIT]` description tag). They never enter combat build calculations; the separate Fishing tab uses them instead (see [Fishing](#fishing)). Cosmetic rod/pole outfits remain ordinary Main hand outfits. Unknown effect fragments become explicit `Unknown` components rather than being silently discarded. Review `data/normalization-report.json` before using these records in damage calculations.
 
 The item parser uses the tooltip container and item-type line, the semantic description class prefix, and Open Graph artwork metadata. A clean unknown-line report is not proof that the site exposes all game mechanics. Skill/debuff effect semantics and game-wide damage rules still need calculator implementation.
+
+## Zones
+
+The Zones tab shows every zone's map with a marker for each mob spawn area and NPC, plus the zone entry point. The map zooms (scroll, double-click, the +/− buttons, or pinch) and pans by dragging; zoomed out, markers are coloured dots, and zoomed in they become the mob's or NPC's front-facing sprite (the standing frame of its 3×4 sprite sheet). Markers that would overlap on screen are spread side by side around their shared position, and sprites are only downloaded once someone zooms in far enough to see them. Below the map come the zone's mobs (level, HP, damage, behaviour; click one for its stats and drops) and every NPC in the zone, tagged with its shop, crafting, and quest counts. Clicking an NPC (in the list or on the map) opens its sprite, shop stock and prices, crafting recipes (result, ingredients, coin cost, craft time), and quests. Zones are listed in the order players reach them: by the median level of their mobs (level requirements are missing on several late zones, and most zones list a stray level-1 mob), instances by their level requirement, then side zones with fewer than three mobs, then zones without mobs. Clicking a mob opens its sprite, combat stats, zones, coin range, and item drops with chances. Hovering a mob or NPC highlights it on the map, the zone list can be searched by zone, mob, or NPC name, and the selected zone and map layers are remembered in the browser.
+
+`data/zones.json` is built by a stdlib-only script:
+
+```sh
+python3 -I scripts/import-zones.py            # build from cached responses (no requests when cached)
+python3 -I scripts/import-zones.py --refresh  # re-download everything
+```
+
+- Zones and NPCs come from the official data API (`/zones` and `/npcs`, one batched request each). Shop prices use the API's buy (`vsp`) and sell (`vbp`) values; the sell value matches `shop_price` in `data/items.json`. Items priced in a non-gold currency are shown as "special currency". Quests carry their level, XP, gold, objective (a kill or collect target linked to our mob or item data), and reward items.
+- Crafting recipes come from the player database's recipe browser index (one JSON file, found through `/recipes`, listing all 735 reachable recipes). An NPC is a crafter when its API record has a crafting table (`ct`); its recipes are the ones that name it as a station in its zone. Ingredient names are read from each recipe's search text and matched to our item data; each ingredient is one item, or one full stack of a stackable item. Conversion recipes titled "<item> and <item> Outfit" list both results. Seasonal stations (Holiday Isle) and the Isle of Coal crafter have no reachable recipes listed.
+- Map images and mob spawn areas come from the player database: its `/zones` index, each zone's `/map` page, and that page's marker SVG. The SVG's mob regions (rectangles linked to `/mobs/<slug>`) are the spawn/wander areas, and its NPC markers (linked to `/npcs/<slug>-<id>`) place each API NPC in its zone, since API NPC records carry no zone id.
+- Coordinates are stored in map-image pixels with the origin at the top left. The API counts NPC and entry-point y upwards, so the importer flips it (`height - y`).
+- Requests are spaced at least 3 seconds apart, retried at most three times, and every response is cached under `data/official-api/` (git-ignored), so rebuilding makes no requests. A full refresh is about 70 requests, almost all to the player database.
+- Five zones have no player-database page (Dino Playground, Ascension's Peak, Ascension's Forge, Guild Warfare Hub, Mirabella Meadows), so they have no map, spawn areas, or placed NPCs; 72 API NPCs are not on any zone map. Map images and portraits load from the game's art and database servers, not from this site.
+
+## Achievements
+
+The Achievements tab is a checklist of all 561 achievements (5,610 points), grouped by category, with factions and unique-fish waters in their own groups. Tick what you have earned; progress is saved in this browser only, and a short progress code (under "Back up or move your progress") copies it to another browser. Loading a code only adds ticks, so an old code never removes progress. Every group can be collapsed (remembered in the browser). Factions and fishing waters are in game-id order, which is the order players meet them. Boss and mob-tab achievements are grouped by the mob's zone (the zone with the most spawn areas for it, else the first zone that lists it), zones in the same order as the Zones tab, and sorted by mob level within each zone. Each zone group links to its map, and each mob links to its stats and drops and to any other zones it is found in.
+
+`data/achievements.json` comes from one request to the official data API's `/achievements`, cached under `data/official-api/`:
+
+```sh
+python3 -I scripts/import-achievements.py            # build from the cached response
+python3 -I scripts/import-achievements.py --refresh  # re-download it
+```
+
+Three mob achievements (McForgeGuy's boss kill and mob tab, and Angry Molten Slime's mob tab) target Ascension's Forge mobs that are live in game but that the player database lists as "historical" without locations or drops, so they are not in `data/mobs.json`. The importer fetches their official API records (one more cached request) and keeps their slug, level, Health, damage, attack speed, coins, sprite, zone id, and spawn drops (the API's `d` field is [item id, chance percent] pairs). They are grouped under Ascension's Forge, listed in that zone's mobs on the Zones tab (searchable, counted in its levels), and their mob dialog is built from that record; it notes that the API has no zone or global drops.
 
 ## Fishing
 

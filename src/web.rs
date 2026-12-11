@@ -1,6 +1,6 @@
 //! Dependency-free local web server for the read-only data explorer and calculators.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 #[cfg(not(target_arch = "wasm32"))]
 use std::io::{Read, Write};
 #[cfg(not(target_arch = "wasm32"))]
@@ -22,18 +22,22 @@ use crate::character::{
 use crate::db::load_skills;
 use crate::db::{Item, ItemSet, Skill};
 
+use crate::achievements::{self, AchievementData, FallbackMob};
 use crate::fishing::{self, FishingData, FishingLoadout, GearSlot};
 use crate::grinding::{
     GrindingAssumptions, GrindingComparison, GrindingRankingMetric, PriceModel,
     apply_build_to_grinding, compare_grinding, estimate_grinding, grinding_leaderboard_for_faction,
 };
 use crate::mobs::Mob;
+use crate::zones::{self, ZoneData};
 
 pub const FISHING_DATA_PATH: &str = "data/fishing.json";
+pub const ZONES_DATA_PATH: &str = "data/zones.json";
+pub const ACHIEVEMENTS_DATA_PATH: &str = "data/achievements.json";
 
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
-pub const WEB_BUILD_ID: &str = "2026-12-05-fishing-v3";
+pub const WEB_BUILD_ID: &str = "2026-12-11-npc-crafting-v6";
 const DEFAULT_PAGE_SIZE: usize = 30;
 const MAX_PAGE_SIZE: usize = 100;
 const MAX_BUILD_ITEM_IDS: usize = 64;
@@ -51,9 +55,11 @@ pub struct WebData {
     mobs: Vec<Mob>,
     item_types: Vec<String>,
     fishing: Option<FishingData>,
+    zones: Option<ZoneData>,
+    achievements: Option<AchievementData>,
 }
 
-pub const WEB_BUNDLE_SCHEMA_VERSION: u32 = 3;
+pub const WEB_BUNDLE_SCHEMA_VERSION: u32 = 5;
 
 #[derive(Debug, serde::Deserialize, serde::Serialize)]
 pub struct WebBundle {
@@ -64,6 +70,8 @@ pub struct WebBundle {
     pub skills: Vec<Skill>,
     pub mobs: Vec<Mob>,
     pub fishing: FishingData,
+    pub zones: ZoneData,
+    pub achievements: AchievementData,
 }
 
 impl WebData {
@@ -86,6 +94,8 @@ impl WebData {
             mobs,
             item_types,
             fishing: None,
+            zones: None,
+            achievements: None,
         }
     }
 
@@ -93,6 +103,23 @@ impl WebData {
     pub fn with_fishing(mut self, fishing: FishingData) -> std::result::Result<Self, String> {
         fishing::validate(&fishing, &self.items)?;
         self.fishing = Some(fishing);
+        Ok(self)
+    }
+
+    /// Attach the zone dataset after checking its mob and item links.
+    pub fn with_zones(mut self, zones: ZoneData) -> std::result::Result<Self, String> {
+        zones::validate(&zones, &self.items, &self.mobs)?;
+        self.zones = Some(zones);
+        Ok(self)
+    }
+
+    /// Attach the achievement list after checking its mob links.
+    pub fn with_achievements(
+        mut self,
+        achievements: AchievementData,
+    ) -> std::result::Result<Self, String> {
+        achievements::validate(&achievements, &self.mobs, &self.items)?;
+        self.achievements = Some(achievements);
         Ok(self)
     }
 
@@ -110,7 +137,9 @@ impl WebData {
             ));
         }
         Self::new(bundle.items, bundle.item_sets, bundle.skills, bundle.mobs)
-            .with_fishing(bundle.fishing)
+            .with_fishing(bundle.fishing)?
+            .with_zones(bundle.zones)?
+            .with_achievements(bundle.achievements)
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -120,9 +149,15 @@ impl WebData {
         let skills = load_skills()?;
         let mobs = crate::mobs::load_mobs_with_seasonal_data()?;
         let fishing = load_json(FISHING_DATA_PATH)?;
+        let zones = load_json(ZONES_DATA_PATH)?;
+        let achievements = load_json(ACHIEVEMENTS_DATA_PATH)?;
         Self::new(items, item_sets, skills, mobs)
             .with_fishing(fishing)
-            .map_err(|error| anyhow::anyhow!("{FISHING_DATA_PATH}: {error}"))
+            .map_err(|error| anyhow::anyhow!("{FISHING_DATA_PATH}: {error}"))?
+            .with_zones(zones)
+            .map_err(|error| anyhow::anyhow!("{ZONES_DATA_PATH}: {error}"))?
+            .with_achievements(achievements)
+            .map_err(|error| anyhow::anyhow!("{ACHIEVEMENTS_DATA_PATH}: {error}"))
     }
 }
 
@@ -333,6 +368,9 @@ fn route(data: &WebData, method: &str, target: &str, body: &[u8]) -> Response {
             "/api/skills" => list_skills(data, query),
             "/api/item-sets" => list_item_sets(data, query),
             "/api/fishing" => fishing_overview(data),
+            "/api/zones" => zones_overview(data),
+            "/api/achievements" => achievements_list(data),
+            _ if path.starts_with("/api/zones/") => zone_detail(data, &path[11..]),
             _ if path.starts_with("/api/items/") => item_detail(data, &path[11..]),
             _ if path.starts_with("/api/mobs/") => mob_detail(data, &path[10..]),
             _ if path.starts_with("/api/skills/") => skill_detail(data, &path[12..]),
@@ -380,7 +418,7 @@ fn summary(data: &WebData) -> Response {
             "item_types": data.item_types,
             "factions": factions,
             "web_build_id": WEB_BUILD_ID,
-            "capabilities": ["builds", "grinding", "comparisons", "fishing"]
+            "capabilities": ["builds", "grinding", "comparisons", "fishing", "zones", "achievements"]
         }),
     )
 }
@@ -706,6 +744,326 @@ fn fishing_item_summary(item: &Item) -> Value {
     })
 }
 
+/// Mobs in a zone: those with marked spawn areas plus those the mob data places there.
+fn zone_mobs<'a>(
+    data: &'a WebData,
+    zone: &'a zones::Zone,
+) -> Vec<(&'a Mob, Option<&'a zones::MobSpawn>)> {
+    let href = format!("/zones/{}", zone.slug);
+    data.mobs
+        .iter()
+        .filter_map(|mob| {
+            let spawn = zone
+                .mob_spawns
+                .iter()
+                .find(|spawn| spawn.mob_slug == mob.slug);
+            let listed = mob
+                .locations
+                .iter()
+                .any(|location| location.zone.href == href);
+            (spawn.is_some() || listed).then_some((mob, spawn))
+        })
+        .collect()
+}
+
+/// Mobs only the official API describes (kept on their achievements, e.g. the
+/// Ascension's Forge mobs) whose API zone id is this zone.
+fn zone_fallback_mobs<'a>(data: &'a WebData, zone: &zones::Zone) -> Vec<&'a FallbackMob> {
+    let mut mobs: Vec<&FallbackMob> = Vec::new();
+    for fallback in data
+        .achievements
+        .iter()
+        .flat_map(|achievements| &achievements.achievements)
+        .filter_map(|achievement| achievement.mob_fallback.as_ref())
+    {
+        if fallback.zone_id == Some(zone.id) && !mobs.iter().any(|mob| mob.slug == fallback.slug) {
+            mobs.push(fallback);
+        }
+    }
+    mobs
+}
+
+/// Levels of every mob in a zone, API-only mobs included.
+fn zone_mob_levels(data: &WebData, zone: &zones::Zone) -> Vec<u64> {
+    zone_mobs(data, zone)
+        .iter()
+        .filter_map(|(mob, _)| mob.level)
+        .chain(
+            zone_fallback_mobs(data, zone)
+                .iter()
+                .filter_map(|mob| mob.level),
+        )
+        .collect()
+}
+
+fn zones_overview(data: &WebData) -> Response {
+    let Some(zone_data) = &data.zones else {
+        return Response::json_error(404, "zone data is not loaded");
+    };
+    let order = zone_play_order(data);
+    let zones: Vec<Value> = zone_data
+        .zones
+        .iter()
+        .map(|zone| {
+            let mobs = zone_mobs(data, zone);
+            let api_only = zone_fallback_mobs(data, zone);
+            let levels = zone_mob_levels(data, zone);
+            json!({
+                "id": zone.id,
+                "slug": zone.slug,
+                "name": zone.name,
+                "level_requirement": zone.level_requirement,
+                "instanced": zone.instanced,
+                "map_url": zone.map_url,
+                "play_order": order.get(zone.slug.as_str()),
+                // Median mob level; instances list every difficulty's mobs, so none.
+                "typical_mob_level": (!zone.instanced)
+                    .then(|| zone_play_level(data, zone))
+                    .flatten()
+                    .map(|tenths| tenths as f64 / 10.0),
+                "mob_count": mobs.len() + api_only.len(),
+                "mob_level_min": levels.iter().min(),
+                "mob_level_max": levels.iter().max(),
+                "npc_count": zone.npcs.len(),
+                "shop_count": zone.npcs.iter().filter(|npc| npc.shop.is_some()).count(),
+                "quest_count": zone.npcs.iter().map(|npc| npc.quests.len()).sum::<usize>(),
+                // Lets the zone list search by mob or NPC name without loading every zone.
+                "mob_names": mobs
+                    .iter()
+                    .map(|(mob, _)| mob.name.as_str())
+                    .chain(api_only.iter().map(|mob| mob.name.as_str()))
+                    .collect::<Vec<_>>(),
+                "npc_names": zone.npcs.iter().map(|npc| npc.name.as_str()).collect::<Vec<_>>(),
+            })
+        })
+        .collect();
+    Response::json(200, json!({ "source": zone_data.source, "zones": zones }))
+}
+
+/// A zone's place in play order, in tenths of a level: the median level of its mobs,
+/// which tracks when players get there better than the level requirement (several
+/// late zones have none) or the lowest mob level (stray level-1 entries are common).
+/// Instances list the same mobs at every difficulty, so they use their requirement.
+/// `None` for zones without mobs (event areas and hubs).
+fn zone_play_level(data: &WebData, zone: &zones::Zone) -> Option<u64> {
+    if zone.instanced {
+        return Some(u64::from(zone.level_requirement) * 10);
+    }
+    let mut levels = zone_mob_levels(data, zone);
+    if levels.is_empty() {
+        return None;
+    }
+    levels.sort_unstable();
+    let middle = levels.len() / 2;
+    Some(if levels.len() % 2 == 0 {
+        (levels[middle - 1] + levels[middle]) * 5
+    } else {
+        levels[middle] * 10
+    })
+}
+
+/// Each zone's position in play order (see `zone_play_level`), ties broken by level
+/// requirement and then id. Side zones with fewer than `MAIN_ZONE_MIN_MOBS` mobs (shops,
+/// towns) follow the main zones, and zones without mobs come last. The Zones tab and the
+/// achievement zone groups both use it.
+fn zone_play_order(data: &WebData) -> HashMap<&str, usize> {
+    let Some(zone_data) = &data.zones else {
+        return HashMap::new();
+    };
+    const MAIN_ZONE_MIN_MOBS: usize = 3;
+    let mut keyed: Vec<(u8, u64, u32, u32, &str)> = zone_data
+        .zones
+        .iter()
+        .map(|zone| {
+            let level = zone_play_level(data, zone);
+            let tier = match level {
+                None => 2,
+                Some(_)
+                    if !zone.instanced
+                        && zone_mob_levels(data, zone).len() < MAIN_ZONE_MIN_MOBS =>
+                {
+                    1
+                }
+                Some(_) => 0,
+            };
+            (
+                tier,
+                level.unwrap_or(u64::MAX),
+                zone.level_requirement,
+                zone.id,
+                zone.slug.as_str(),
+            )
+        })
+        .collect();
+    keyed.sort();
+    keyed
+        .into_iter()
+        .enumerate()
+        .map(|(index, (_, _, _, _, slug))| (slug, index))
+        .collect()
+}
+
+/// Every achievement, with boss and mob-tab entries carrying the mob's level, the zones
+/// it is found in (in play order), and its primary zone: the zone with the most marked
+/// spawn areas for it (earliest on a tie), else the earliest zone that lists it.
+fn achievements_list(data: &WebData) -> Response {
+    let Some(achievement_data) = &data.achievements else {
+        return Response::json_error(404, "achievement data is not loaded");
+    };
+    let zone_list: &[zones::Zone] = data.zones.as_ref().map_or(&[], |z| z.zones.as_slice());
+    let order = zone_play_order(data);
+    let achievements: Vec<Value> = achievement_data
+        .achievements
+        .iter()
+        .map(|achievement| {
+            let mut value = serde_json::to_value(achievement).unwrap_or(Value::Null);
+            let mob = achievement
+                .mob_slug
+                .as_deref()
+                .and_then(|slug| data.mobs.iter().find(|mob| mob.slug == slug));
+            if let (Some(mob), Value::Object(map)) = (mob, &mut value) {
+                // (zone, number of marked spawn areas for this mob)
+                let mut found_in: Vec<(&zones::Zone, usize)> = zone_list
+                    .iter()
+                    .filter_map(|zone| {
+                        let href = format!("/zones/{}", zone.slug);
+                        let spawns = zone
+                            .mob_spawns
+                            .iter()
+                            .filter(|spawn| spawn.mob_slug == mob.slug)
+                            .map(|spawn| spawn.areas.len().max(1))
+                            .sum::<usize>();
+                        let listed = mob
+                            .locations
+                            .iter()
+                            .any(|location| location.zone.href == href);
+                        (spawns > 0 || listed).then_some((zone, spawns))
+                    })
+                    .collect();
+                let position = |zone: &zones::Zone| {
+                    order.get(zone.slug.as_str()).copied().unwrap_or(usize::MAX)
+                };
+                found_in.sort_by_key(|(zone, _)| position(zone));
+                // Where it is farmed: the most spawn areas, earliest zone on a tie.
+                let primary = found_in
+                    .iter()
+                    .filter(|(_, spawns)| *spawns > 0)
+                    .max_by_key(|(zone, spawns)| (*spawns, std::cmp::Reverse(position(zone))))
+                    .or_else(|| found_in.first())
+                    .map(|(zone, _)| {
+                        json!({ "slug": zone.slug, "name": zone.name, "order": position(zone) })
+                    });
+                let zones: Vec<Value> = found_in
+                    .iter()
+                    .map(|(zone, _)| json!({ "slug": zone.slug, "name": zone.name }))
+                    .collect();
+                map.insert(
+                    "mob".into(),
+                    json!({
+                        "slug": mob.slug,
+                        "name": mob.name,
+                        "level": mob.level,
+                        "season": mob.season,
+                        "zones": zones,
+                        "primary_zone": primary,
+                    }),
+                );
+            } else if let (Some(fallback), Value::Object(map)) =
+                (&achievement.mob_fallback, &mut value)
+            {
+                // A mob only the official API describes: it still names the zone.
+                let zone = fallback
+                    .zone_id
+                    .and_then(|id| zone_list.iter().find(|zone| zone.id == id));
+                map.insert(
+                    "mob".into(),
+                    json!({
+                        "slug": fallback.slug,
+                        "name": fallback.name,
+                        "level": fallback.level,
+                        "season": null,
+                        "image_url": fallback.image_url,
+                        "zones": zone.map(|zone| vec![json!({ "slug": zone.slug, "name": zone.name })]).unwrap_or_default(),
+                        "primary_zone": zone.map(|zone| json!({
+                            "slug": zone.slug,
+                            "name": zone.name,
+                            "order": order.get(zone.slug.as_str()).copied().unwrap_or(usize::MAX),
+                        })),
+                    }),
+                );
+            }
+            value
+        })
+        .collect();
+    Response::json(
+        200,
+        json!({ "source": achievement_data.source, "achievements": achievements }),
+    )
+}
+
+fn zone_detail(data: &WebData, slug: &str) -> Response {
+    let Some(zone_data) = &data.zones else {
+        return Response::json_error(404, "zone data is not loaded");
+    };
+    let Some(zone) = zone_data.zones.iter().find(|zone| zone.slug == slug) else {
+        return Response::json_error(404, "zone not found");
+    };
+    let href = format!("/zones/{}", zone.slug);
+    let mut mobs: Vec<Value> = zone_mobs(data, zone)
+        .into_iter()
+        .map(|(mob, spawn)| {
+            let map_locations = mob
+                .locations
+                .iter()
+                .find(|location| location.zone.href == href)
+                .and_then(|location| location.map_location_count);
+            json!({
+                "slug": mob.slug,
+                "name": mob.name,
+                "level": mob.level,
+                "health": mob.health,
+                "damage": mob.damage,
+                "aggressive": mob.aggressive,
+                "attacks": mob.attacks,
+                "boss_candidate": mob.boss_candidate,
+                "season": mob.season,
+                "map_location_count": map_locations,
+                "image_url": spawn.and_then(|spawn| spawn.image_url.as_deref()),
+                "areas": spawn.map(|spawn| spawn.areas.as_slice()).unwrap_or_default(),
+            })
+        })
+        .collect();
+    // API-only mobs: no spawn areas or map counts; their dialog comes from the API record.
+    mobs.extend(zone_fallback_mobs(data, zone).into_iter().map(|mob| {
+        json!({
+            "slug": mob.slug,
+            "name": mob.name,
+            "level": mob.level,
+            "health": mob.health,
+            "damage": mob.damage,
+            "aggressive": false,
+            "attacks": true,
+            "boss_candidate": false,
+            "season": null,
+            "map_location_count": null,
+            "image_url": mob.image_url,
+            "areas": [],
+        })
+    }));
+    mobs.sort_by_key(|mob| {
+        (
+            mob["level"].as_u64().unwrap_or(0),
+            mob["name"].as_str().unwrap_or("").to_owned(),
+        )
+    });
+    let mut value = serde_json::to_value(zone).unwrap();
+    value["mobs"] = json!(mobs);
+    if let Some(object) = value.as_object_mut() {
+        object.remove("mob_spawns");
+    }
+    Response::json(200, value)
+}
+
 fn fishing_overview(data: &WebData) -> Response {
     let Some(fishing) = &data.fishing else {
         return Response::json_error(404, "fishing data is not loaded");
@@ -826,11 +1184,104 @@ fn item_set_detail(data: &WebData, slug: &str) -> Response {
         .unwrap_or_else(|| Response::json_error(404, "item set not found"))
 }
 
+/// A mob dialog record, in `compact_mob`'s shape, for a mob only the official API
+/// describes (kept on its achievements as `mob_fallback`).
+fn fallback_mob_detail(data: &WebData, slug: &str) -> Option<Value> {
+    let fallback = data
+        .achievements
+        .as_ref()?
+        .achievements
+        .iter()
+        .filter_map(|achievement| achievement.mob_fallback.as_ref())
+        .find(|fallback| fallback.slug == slug)?;
+    let zone = fallback.zone_id.and_then(|id| {
+        data.zones
+            .as_ref()
+            .and_then(|zones| zones.zones.iter().find(|zone| zone.id == id))
+    });
+    Some(json!({
+        "slug": fallback.slug,
+        "name": fallback.name,
+        "source_url": format!("https://db.fantasyonline2.com/mobs/{}", fallback.slug),
+        "level": fallback.level,
+        "health": fallback.health,
+        "damage": fallback.damage,
+        "attack_speed_ms": fallback.attack_speed_ms,
+        "attacks": true,
+        "image_url": fallback.image_url,
+        "season": null,
+        "boss_candidate": false,
+        "debuffs": [],
+        "locations": zone.map(|zone| vec![json!({
+            "zone": zone.name, "zone_href": null, "zone_slug": zone.slug, "map_location_count": null
+        })]).unwrap_or_default(),
+        "drop_profiles": [{
+            "index": 0,
+            "summary": "Spawn drops",
+            "zone": zone.map(|zone| zone.name.as_str()),
+            "map_location_count": null,
+            "solo_coins": fallback.coins,
+            "notice": "From the official game API: spawn drops only (no zone or global drops), and the coin maximum may be one higher than what actually drops.",
+            "drops": fallback.drops.iter().map(|drop| json!({
+                "item": drop.item,
+                "item_slug": drop.item_slug,
+                "rolls": [{ "source": "Spawn", "chance_percent": drop.chance_percent }],
+                "solo_chance_at_least_one_percent": drop.chance_percent,
+                "maximum_quantity": 1,
+            })).collect::<Vec<_>>(),
+        }],
+    }))
+}
+
 fn mob_detail(data: &WebData, slug: &str) -> Response {
     let Some(mob) = data.mobs.iter().find(|mob| mob.slug == slug) else {
-        return Response::json_error(404, "mob not found");
+        return fallback_mob_detail(data, slug)
+            .map(|value| Response::json(200, value))
+            .unwrap_or_else(|| Response::json_error(404, "mob not found"));
     };
-    Response::json(200, compact_mob(mob))
+    let mut value = compact_mob(mob);
+    let zone_list: &[zones::Zone] = data.zones.as_ref().map_or(&[], |z| z.zones.as_slice());
+    // The sprite sheet comes from the zone maps' spawn markers.
+    let image_url = zone_list
+        .iter()
+        .flat_map(|zone| &zone.mob_spawns)
+        .find(|spawn| spawn.mob_slug == mob.slug)
+        .and_then(|spawn| spawn.image_url.clone());
+    value["image_url"] = json!(image_url);
+    value["season"] = json!(mob.season);
+    value["boss_candidate"] = json!(mob.boss_candidate);
+    for location in value["locations"].as_array_mut().into_iter().flatten() {
+        let slug = location["zone_href"]
+            .as_str()
+            .and_then(|href| href.strip_prefix("/zones/"))
+            .filter(|slug| zone_list.iter().any(|zone| zone.slug == *slug))
+            .map(str::to_owned);
+        location["zone_slug"] = json!(slug);
+    }
+    // Item slugs (from the drop's /items/<slug> link) give drops their item tooltips.
+    for (profile, source) in value["drop_profiles"]
+        .as_array_mut()
+        .into_iter()
+        .flatten()
+        .zip(&mob.drop_profiles)
+    {
+        profile["notice"] = json!(source.notice);
+        for (drop, source) in profile["drops"]
+            .as_array_mut()
+            .into_iter()
+            .flatten()
+            .zip(&source.drops)
+        {
+            let slug = source
+                .item
+                .links
+                .iter()
+                .filter_map(|link| link.href.strip_prefix("/items/"))
+                .find(|slug| data.items.iter().any(|item| item.slug == *slug));
+            drop["item_slug"] = json!(slug);
+        }
+    }
+    Response::json(200, value)
 }
 
 fn compact_mob(mob: &Mob) -> Value {
@@ -1130,7 +1581,171 @@ mod tests {
             mobs: Vec::new(),
             item_types: vec!["One-Hand Sword".into()],
             fishing: None,
+            zones: None,
+            achievements: None,
         }
+    }
+
+    #[test]
+    fn frontend_expects_the_current_web_build_id() {
+        // The page refuses a server whose build id differs, so a bump must touch both sides.
+        assert!(
+            APP_JS.contains(&format!(
+                "const EXPECTED_WEB_BUILD_ID = \"{WEB_BUILD_ID}\";"
+            )),
+            "web/app.js EXPECTED_WEB_BUILD_ID must equal WEB_BUILD_ID ({WEB_BUILD_ID})"
+        );
+    }
+
+    #[test]
+    fn achievement_route_serves_every_achievement_with_mob_zones() {
+        let data = WebData::load().unwrap();
+        let body: Value =
+            serde_json::from_str(&dispatch_json(&data, "GET", "/api/achievements", &[]).unwrap())
+                .unwrap();
+        let list = body["achievements"].as_array().unwrap();
+        assert_eq!(list.len(), 561);
+        let points: u64 = list.iter().map(|a| a["points"].as_u64().unwrap()).sum();
+        assert_eq!(points, 5610);
+        let crab_tab = list
+            .iter()
+            .find(|a| a["mob_slug"] == "soft-shelled-crab-1")
+            .unwrap();
+        assert_eq!(crab_tab["category"], "mob_tabs");
+        assert_eq!(crab_tab["mob"]["name"], "Soft Shelled Crab");
+        assert!(
+            crab_tab["mob"]["zones"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|zone| zone["slug"] == "noob-island-1")
+        );
+        assert_eq!(crab_tab["mob"]["primary_zone"]["slug"], "noob-island-1");
+        assert_eq!(crab_tab["mob"]["primary_zone"]["order"], 0);
+        // Historical Ascension's Forge mobs are placed by the API's zone id.
+        let forge = list
+            .iter()
+            .find(|a| a["name"] == "Kill McForgeGuy")
+            .unwrap();
+        assert_eq!(forge["mob"]["primary_zone"]["name"], "Ascension's Forge");
+        assert_eq!(forge["mob"]["slug"], "mcforgeguy-415");
+        let mcforgeguy: Value = serde_json::from_str(
+            &dispatch_json(&data, "GET", "/api/mobs/mcforgeguy-415", &[]).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(mcforgeguy["health"], 3_500_000);
+        assert_eq!(mcforgeguy["locations"][0]["zone_slug"], "zone-26");
+        assert_eq!(
+            mcforgeguy["drop_profiles"][0]["drops"]
+                .as_array()
+                .unwrap()
+                .len(),
+            6
+        );
+        let forge_zone: Value =
+            serde_json::from_str(&dispatch_json(&data, "GET", "/api/zones/zone-26", &[]).unwrap())
+                .unwrap();
+        let forge_mobs: Vec<&str> = forge_zone["mobs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|mob| mob["slug"].as_str().unwrap())
+            .collect();
+        assert_eq!(forge_mobs, ["angry-molten-slime-416", "mcforgeguy-415"]);
+        assert!(
+            list.iter()
+                .filter(|a| a["category"] == "bosses" || a["category"] == "mob_tabs")
+                .all(|a| a["mob"]["primary_zone"].is_object()),
+            "every boss and mob-tab achievement has a zone"
+        );
+        let factions: Vec<_> = list
+            .iter()
+            .filter(|a| a["category"] == "factions")
+            .collect();
+        assert_eq!(factions.len(), 150);
+        assert!(factions.iter().all(|a| a["faction"].is_string()));
+    }
+
+    #[test]
+    fn zone_routes_serve_the_shipped_zone_data() {
+        let data = WebData::load().unwrap();
+        let overview: Value =
+            serde_json::from_str(&dispatch_json(&data, "GET", "/api/zones", &[]).unwrap()).unwrap();
+        let zones = overview["zones"].as_array().unwrap();
+        assert_eq!(zones.len(), 40);
+        let noob = zones
+            .iter()
+            .find(|zone| zone["slug"] == "noob-island-1")
+            .unwrap();
+        assert!(noob["mob_count"].as_u64().unwrap() >= 16);
+        assert_eq!(noob["mob_level_min"], 1);
+
+        let detail: Value = serde_json::from_str(
+            &dispatch_json(&data, "GET", "/api/zones/noob-island-1", &[]).unwrap(),
+        )
+        .unwrap();
+        let (width, height) = (
+            detail["width"].as_i64().unwrap(),
+            detail["height"].as_i64().unwrap(),
+        );
+        let scarecrow = detail["mobs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|mob| mob["slug"] == "scarecrow-36")
+            .unwrap();
+        assert_eq!(scarecrow["level"], 1);
+        assert!(scarecrow["areas"].as_array().unwrap().len() >= 2);
+        let sal = detail["npcs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|npc| npc["name"] == "Shopkeep Sal")
+            .unwrap();
+        assert!(!sal["shop"]["items"].as_array().unwrap().is_empty());
+        for npc in detail["npcs"].as_array().unwrap() {
+            let (x, y) = (npc["x"].as_i64().unwrap(), npc["y"].as_i64().unwrap());
+            assert!(
+                (0..=width).contains(&x) && (0..=height).contains(&y),
+                "{} off the map",
+                npc["name"]
+            );
+        }
+        assert!(dispatch_json(&data, "GET", "/api/zones/no-such-zone-0", &[]).is_err());
+
+        // Crafter NPCs carry their recipes, ingredients included.
+        let marsh: Value = serde_json::from_str(
+            &dispatch_json(&data, "GET", "/api/zones/dark-marsh-20", &[]).unwrap(),
+        )
+        .unwrap();
+        let enhancer = marsh["npcs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|npc| npc["name"].as_str().unwrap().trim() == "Metamorph Enhancer")
+            .unwrap();
+        assert_eq!(enhancer["crafting"]["type"], "Enhanced Metamorph");
+        let recipes = enhancer["crafting"]["recipes"].as_array().unwrap();
+        assert_eq!(recipes.len(), 4);
+        let fire = recipes
+            .iter()
+            .find(|recipe| recipe["name"] == "Fire Metamorph 2nd Edition")
+            .unwrap();
+        assert_eq!(fire["cost"], 1_000_000);
+        assert_eq!(
+            fire["results"][0]["item_slug"],
+            "fire-metamorph-2nd-edition-1750"
+        );
+        let ingredients: Vec<&str> = fire["ingredients"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|item| item["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            ingredients,
+            ["Fire Metamorph 1st Edition", "Core Crystal", "Fire Crystal"]
+        );
     }
 
     fn empty_skill(slug: &str) -> Skill {
