@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-11-zone-sprites-v1";
+const EXPECTED_WEB_BUILD_ID = "2026-12-11-zone-sprites-v2";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -4050,7 +4050,7 @@ async function selectZone(slug) {
 // itself. Markers that would overlap are spread out side by side around their shared centre.
 const ZONE_SPRITE_WIDTH = 32;   // one frame of a 3x4 sprite sheet, in map pixels
 const ZONE_SPRITE_HEIGHT = 48;
-const ZONE_SPRITE_MIN_SIZE = 0.55; // smallest on-screen size, as a fraction of the native 32x48
+const ZONE_SPRITE_MIN_SIZE = 1;    // smallest on-screen size, as a fraction of the native 32x48
 const ZONE_MAX_SCALE = 4;
 const ZONE_DOT_RADIUS = 7;      // screen pixels
 const ZONE_CLUSTER_COLUMNS = 6;
@@ -4207,10 +4207,10 @@ function applyZoneView() {
   const svg = $(".zone-map-svg", element);
   svg.setAttribute("viewBox", `${x} ${y} ${w} ${w * zoneMap.height / zoneMap.width}`);
   // Sprites shrink with the map when zoomed out and grow with it when zoomed in, but more
-  // slowly than the map (zoom to the power 0.6): a little over native size at one screen
-  // pixel per map pixel, never too small to make out, and not huge at full zoom.
+  // slowly than the map (square root of the zoom): 1.6x native size at one screen
+  // pixel per map pixel, never below native size, and not huge at full zoom.
   const unit = 1 / scale;
-  const spriteScale = Math.max(ZONE_SPRITE_MIN_SIZE, 1.2 * scale ** 0.6) * unit;
+  const spriteScale = Math.max(ZONE_SPRITE_MIN_SIZE, 1.6 * Math.sqrt(scale)) * unit;
   const layoutKey = spriteScale.toFixed(4);
   if (zoneMap.lastLayout !== layoutKey) {
     zoneMap.lastLayout = layoutKey;
