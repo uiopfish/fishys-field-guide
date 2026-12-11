@@ -6,9 +6,11 @@ One request (it returns every achievement), cached under data/official-api/
 mob-tab achievements are linked to our mob data by the mob id in their slug.
 
 Mobs missing from data/mobs.json (the player database calls some "historical" and
-no longer publishes them, e.g. the Ascension's Forge mobs) get a `mob_fallback`
-from the API's /mobs record: name, level, zone id, and sprite. That is one more
-batched request, also cached.
+no longer publishes their pages' details, e.g. the Ascension's Forge mobs, which
+are live in game) get a `mob_fallback` from the API's /mobs record: name, slug,
+level, Health, damage, attack speed, coins, zone id, sprite, and spawn drops
+(`d` is [item id, chance percent] pairs). That is one more batched request,
+also cached.
 
 Usage: python3 -I scripts/import-achievements.py [--refresh]
 """
@@ -75,6 +77,18 @@ def load_api_mobs(ids, refresh):
     return {record["id"]: record for record in json.loads(body)}
 
 
+def item_index():
+    records = json.loads((ROOT / "data" / "items.json").read_text())
+    if isinstance(records, dict):
+        records = records["items"]
+    index = {}
+    for record in records:
+        match = re.search(r"-(\d+)$", record["slug"])
+        if match:
+            index[int(match.group(1))] = record
+    return index
+
+
 def mob_index():
     records = json.loads((ROOT / "data" / "mobs.json").read_text())
     if isinstance(records, dict):
@@ -130,15 +144,33 @@ def main():
         achievements.append({key: value for key, value in entry.items() if value is not None})
 
     api_mobs = load_api_mobs({a["_mid"] for a in achievements if "_mid" in a}, refresh)
+    items = item_index()
     for achievement in achievements:
         mid = achievement.pop("_mid", None)
         record = api_mobs.get(mid)
         if record:
+            name = ((record.get("t") or {}).get("en") or {}).get("n") or f"Mob {mid}"
+            pairs = record.get("d") or []
+            drops = []
+            for item_id, chance in zip(pairs[0::2], pairs[1::2]):
+                item = items.get(item_id)
+                drops.append({key: value for key, value in {
+                    "item": item["name"] if item else f"Item {item_id}",
+                    "item_slug": item["slug"] if item else None,
+                    "chance_percent": chance,
+                }.items() if value is not None})
             fallback = {
-                "name": ((record.get("t") or {}).get("en") or {}).get("n"),
+                "name": name,
+                # The player database's slug pattern, so links match its pages.
+                "slug": f"{re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')}-{mid}",
                 "level": record.get("l"),
+                "health": record.get("h"),
+                "damage": {"min": record["mnd"], "max": record["mxd"]} if record.get("mnd") is not None and record.get("mxd") is not None else None,
+                "attack_speed_ms": record.get("as"),
+                "coins": {"min": record["mic"], "max": record["mac"]} if record.get("mic") is not None and record.get("mac") is not None else None,
                 "zone_id": record.get("z"),
                 "image_url": ENEMY_SPRITE_URL.format(record["sfn"]) if record.get("sfn") else None,
+                "drops": drops,
             }
             achievement["mob_fallback"] = {key: value for key, value in fallback.items() if value is not None}
 

@@ -118,7 +118,7 @@ impl WebData {
         mut self,
         achievements: AchievementData,
     ) -> std::result::Result<Self, String> {
-        achievements::validate(&achievements, &self.mobs)?;
+        achievements::validate(&achievements, &self.mobs, &self.items)?;
         self.achievements = Some(achievements);
         Ok(self)
     }
@@ -934,18 +934,17 @@ fn achievements_list(data: &WebData) -> Response {
             } else if let (Some(fallback), Value::Object(map)) =
                 (&achievement.mob_fallback, &mut value)
             {
-                // Historical mob: no locations or drops, but the API still names its zone.
+                // A mob only the official API describes: it still names the zone.
                 let zone = fallback
                     .zone_id
                     .and_then(|id| zone_list.iter().find(|zone| zone.id == id));
                 map.insert(
                     "mob".into(),
                     json!({
-                        "slug": null,
+                        "slug": fallback.slug,
                         "name": fallback.name,
                         "level": fallback.level,
                         "season": null,
-                        "historical": true,
                         "image_url": fallback.image_url,
                         "zones": zone.map(|zone| vec![json!({ "slug": zone.slug, "name": zone.name })]).unwrap_or_default(),
                         "primary_zone": zone.map(|zone| json!({
@@ -1131,9 +1130,60 @@ fn item_set_detail(data: &WebData, slug: &str) -> Response {
         .unwrap_or_else(|| Response::json_error(404, "item set not found"))
 }
 
+/// A mob dialog record, in `compact_mob`'s shape, for a mob only the official API
+/// describes (kept on its achievements as `mob_fallback`).
+fn fallback_mob_detail(data: &WebData, slug: &str) -> Option<Value> {
+    let fallback = data
+        .achievements
+        .as_ref()?
+        .achievements
+        .iter()
+        .filter_map(|achievement| achievement.mob_fallback.as_ref())
+        .find(|fallback| fallback.slug == slug)?;
+    let zone = fallback.zone_id.and_then(|id| {
+        data.zones
+            .as_ref()
+            .and_then(|zones| zones.zones.iter().find(|zone| zone.id == id))
+    });
+    Some(json!({
+        "slug": fallback.slug,
+        "name": fallback.name,
+        "source_url": format!("https://db.fantasyonline2.com/mobs/{}", fallback.slug),
+        "level": fallback.level,
+        "health": fallback.health,
+        "damage": fallback.damage,
+        "attack_speed_ms": fallback.attack_speed_ms,
+        "attacks": true,
+        "image_url": fallback.image_url,
+        "season": null,
+        "boss_candidate": false,
+        "debuffs": [],
+        "locations": zone.map(|zone| vec![json!({
+            "zone": zone.name, "zone_href": null, "zone_slug": zone.slug, "map_location_count": null
+        })]).unwrap_or_default(),
+        "drop_profiles": [{
+            "index": 0,
+            "summary": "Spawn drops",
+            "zone": zone.map(|zone| zone.name.as_str()),
+            "map_location_count": null,
+            "solo_coins": fallback.coins,
+            "notice": "From the official game API: spawn drops only (no zone or global drops), and the coin maximum may be one higher than what actually drops.",
+            "drops": fallback.drops.iter().map(|drop| json!({
+                "item": drop.item,
+                "item_slug": drop.item_slug,
+                "rolls": [{ "source": "Spawn", "chance_percent": drop.chance_percent }],
+                "solo_chance_at_least_one_percent": drop.chance_percent,
+                "maximum_quantity": 1,
+            })).collect::<Vec<_>>(),
+        }],
+    }))
+}
+
 fn mob_detail(data: &WebData, slug: &str) -> Response {
     let Some(mob) = data.mobs.iter().find(|mob| mob.slug == slug) else {
-        return Response::json_error(404, "mob not found");
+        return fallback_mob_detail(data, slug)
+            .map(|value| Response::json(200, value))
+            .unwrap_or_else(|| Response::json_error(404, "mob not found"));
     };
     let mut value = compact_mob(mob);
     let zone_list: &[zones::Zone] = data.zones.as_ref().map_or(&[], |z| z.zones.as_slice());
@@ -1524,7 +1574,20 @@ mod tests {
             .find(|a| a["name"] == "Kill McForgeGuy")
             .unwrap();
         assert_eq!(forge["mob"]["primary_zone"]["name"], "Ascension's Forge");
-        assert_eq!(forge["mob"]["historical"], true);
+        assert_eq!(forge["mob"]["slug"], "mcforgeguy-415");
+        let mcforgeguy: Value = serde_json::from_str(
+            &dispatch_json(&data, "GET", "/api/mobs/mcforgeguy-415", &[]).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(mcforgeguy["health"], 3_500_000);
+        assert_eq!(mcforgeguy["locations"][0]["zone_slug"], "zone-26");
+        assert_eq!(
+            mcforgeguy["drop_profiles"][0]["drops"]
+                .as_array()
+                .unwrap()
+                .len(),
+            6
+        );
         assert!(
             list.iter()
                 .filter(|a| a["category"] == "bosses" || a["category"] == "mob_tabs")

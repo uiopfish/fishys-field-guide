@@ -887,7 +887,7 @@ function mobDetailMarkup(mob) {
     ["Health", mob.health != null ? formatValue(mob.health) : null],
     ["Damage", damage],
     ["Attack speed", seconds ? `${Number(seconds.toFixed(2))} s` : null],
-    ["Damage per second", dps != null ? `~${Number(dps.toFixed(1))}` : null],
+    ["Damage per second", dps != null ? `~${dps >= 100 ? formatValue(Math.round(dps)) : Number(dps.toFixed(1))}` : null],
     ["Behaviour", behaviour],
     ["Faction", mob.faction ? `${mob.faction}${mob.faction_xp ? ` · +${formatValue(mob.faction_xp)} XP` : ""}` : null],
     ["Required weapon", mob.required_weapon && !/^no enforced/i.test(mob.required_weapon) ? mob.required_weapon : null]
@@ -4531,9 +4531,7 @@ function achievementMobMarkup(item) {
   return `<span class="achievement-where">
     ${item.mob.slug
       ? `<button type="button" class="zone-inline-link" data-achievement-mob="${escapeHtml(item.mob.slug)}">${escapeHtml(item.mob.name)}</button>`
-      : `<strong class="achievement-mob-name">${escapeHtml(item.mob.name)}</strong>`}
-    ${item.mob.historical ? '<span class="zone-tag muted" title="The player database lists this as a historical mob: its locations and drops are no longer published, so it may not be obtainable right now.">Historical</span>' : ""}
-    ${item.mob.level != null ? `<span class="zone-tag level">Lv ${formatValue(item.mob.level)}</span>` : ""}
+      : `<strong class="achievement-mob-name">${escapeHtml(item.mob.name)}</strong>`}    ${item.mob.level != null ? `<span class="zone-tag level">Lv ${formatValue(item.mob.level)}</span>` : ""}
     ${item.mob.season ? `<span class="zone-tag instance">${escapeHtml(item.mob.season)}</span>` : ""}
     ${shown}${more}
   </span>`;
