@@ -313,7 +313,7 @@ python3 -I scripts/import-achievements.py            # build from the cached res
 python3 -I scripts/import-achievements.py --refresh  # re-download it
 ```
 
-Three mob achievements (McForgeGuy's boss kill and mob tab, and Angry Molten Slime's mob tab) target Ascension's Forge mobs that are live in game but that the player database lists as "historical" without locations or drops, so they are not in `data/mobs.json`. The importer fetches their official API records (one more cached request) and keeps their slug, level, Health, damage, attack speed, coins, sprite, zone id, and spawn drops (the API's `d` field is [item id, chance percent] pairs). They are grouped under Ascension's Forge, and their mob dialog is built from that record; it notes that the API has no zone or global drops.
+Three mob achievements (McForgeGuy's boss kill and mob tab, and Angry Molten Slime's mob tab) target Ascension's Forge mobs that are live in game but that the player database lists as "historical" without locations or drops, so they are not in `data/mobs.json`. The importer fetches their official API records (one more cached request) and keeps their slug, level, Health, damage, attack speed, coins, sprite, zone id, and spawn drops (the API's `d` field is [item id, chance percent] pairs). They are grouped under Ascension's Forge, listed in that zone's mobs on the Zones tab (searchable, counted in its levels), and their mob dialog is built from that record; it notes that the API has no zone or global drops.
 
 ## Fishing
 

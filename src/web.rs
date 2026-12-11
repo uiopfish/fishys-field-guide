@@ -22,7 +22,7 @@ use crate::character::{
 use crate::db::load_skills;
 use crate::db::{Item, ItemSet, Skill};
 
-use crate::achievements::{self, AchievementData};
+use crate::achievements::{self, AchievementData, FallbackMob};
 use crate::fishing::{self, FishingData, FishingLoadout, GearSlot};
 use crate::grinding::{
     GrindingAssumptions, GrindingComparison, GrindingRankingMetric, PriceModel,
@@ -766,6 +766,36 @@ fn zone_mobs<'a>(
         .collect()
 }
 
+/// Mobs only the official API describes (kept on their achievements, e.g. the
+/// Ascension's Forge mobs) whose API zone id is this zone.
+fn zone_fallback_mobs<'a>(data: &'a WebData, zone: &zones::Zone) -> Vec<&'a FallbackMob> {
+    let mut mobs: Vec<&FallbackMob> = Vec::new();
+    for fallback in data
+        .achievements
+        .iter()
+        .flat_map(|achievements| &achievements.achievements)
+        .filter_map(|achievement| achievement.mob_fallback.as_ref())
+    {
+        if fallback.zone_id == Some(zone.id) && !mobs.iter().any(|mob| mob.slug == fallback.slug) {
+            mobs.push(fallback);
+        }
+    }
+    mobs
+}
+
+/// Levels of every mob in a zone, API-only mobs included.
+fn zone_mob_levels(data: &WebData, zone: &zones::Zone) -> Vec<u64> {
+    zone_mobs(data, zone)
+        .iter()
+        .filter_map(|(mob, _)| mob.level)
+        .chain(
+            zone_fallback_mobs(data, zone)
+                .iter()
+                .filter_map(|mob| mob.level),
+        )
+        .collect()
+}
+
 fn zones_overview(data: &WebData) -> Response {
     let Some(zone_data) = &data.zones else {
         return Response::json_error(404, "zone data is not loaded");
@@ -776,7 +806,8 @@ fn zones_overview(data: &WebData) -> Response {
         .iter()
         .map(|zone| {
             let mobs = zone_mobs(data, zone);
-            let levels: Vec<u64> = mobs.iter().filter_map(|(mob, _)| mob.level).collect();
+            let api_only = zone_fallback_mobs(data, zone);
+            let levels = zone_mob_levels(data, zone);
             json!({
                 "id": zone.id,
                 "slug": zone.slug,
@@ -790,14 +821,18 @@ fn zones_overview(data: &WebData) -> Response {
                     .then(|| zone_play_level(data, zone))
                     .flatten()
                     .map(|tenths| tenths as f64 / 10.0),
-                "mob_count": mobs.len(),
+                "mob_count": mobs.len() + api_only.len(),
                 "mob_level_min": levels.iter().min(),
                 "mob_level_max": levels.iter().max(),
                 "npc_count": zone.npcs.len(),
                 "shop_count": zone.npcs.iter().filter(|npc| npc.shop.is_some()).count(),
                 "quest_count": zone.npcs.iter().map(|npc| npc.quests.len()).sum::<usize>(),
                 // Lets the zone list search by mob or NPC name without loading every zone.
-                "mob_names": mobs.iter().map(|(mob, _)| mob.name.as_str()).collect::<Vec<_>>(),
+                "mob_names": mobs
+                    .iter()
+                    .map(|(mob, _)| mob.name.as_str())
+                    .chain(api_only.iter().map(|mob| mob.name.as_str()))
+                    .collect::<Vec<_>>(),
                 "npc_names": zone.npcs.iter().map(|npc| npc.name.as_str()).collect::<Vec<_>>(),
             })
         })
@@ -814,10 +849,7 @@ fn zone_play_level(data: &WebData, zone: &zones::Zone) -> Option<u64> {
     if zone.instanced {
         return Some(u64::from(zone.level_requirement) * 10);
     }
-    let mut levels: Vec<u64> = zone_mobs(data, zone)
-        .iter()
-        .filter_map(|(mob, _)| mob.level)
-        .collect();
+    let mut levels = zone_mob_levels(data, zone);
     if levels.is_empty() {
         return None;
     }
@@ -846,7 +878,12 @@ fn zone_play_order(data: &WebData) -> HashMap<&str, usize> {
             let level = zone_play_level(data, zone);
             let tier = match level {
                 None => 2,
-                Some(_) if !zone.instanced && zone_mobs(data, zone).len() < MAIN_ZONE_MIN_MOBS => 1,
+                Some(_)
+                    if !zone.instanced
+                        && zone_mob_levels(data, zone).len() < MAIN_ZONE_MIN_MOBS =>
+                {
+                    1
+                }
                 Some(_) => 0,
             };
             (
@@ -996,6 +1033,23 @@ fn zone_detail(data: &WebData, slug: &str) -> Response {
             })
         })
         .collect();
+    // API-only mobs: no spawn areas or map counts; their dialog comes from the API record.
+    mobs.extend(zone_fallback_mobs(data, zone).into_iter().map(|mob| {
+        json!({
+            "slug": mob.slug,
+            "name": mob.name,
+            "level": mob.level,
+            "health": mob.health,
+            "damage": mob.damage,
+            "aggressive": false,
+            "attacks": true,
+            "boss_candidate": false,
+            "season": null,
+            "map_location_count": null,
+            "image_url": mob.image_url,
+            "areas": [],
+        })
+    }));
     mobs.sort_by_key(|mob| {
         (
             mob["level"].as_u64().unwrap_or(0),
@@ -1588,6 +1642,16 @@ mod tests {
                 .len(),
             6
         );
+        let forge_zone: Value =
+            serde_json::from_str(&dispatch_json(&data, "GET", "/api/zones/zone-26", &[]).unwrap())
+                .unwrap();
+        let forge_mobs: Vec<&str> = forge_zone["mobs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|mob| mob["slug"].as_str().unwrap())
+            .collect();
+        assert_eq!(forge_mobs, ["angry-molten-slime-416", "mcforgeguy-415"]);
         assert!(
             list.iter()
                 .filter(|a| a["category"] == "bosses" || a["category"] == "mob_tabs")
