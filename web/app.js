@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-05-fishing-v3";
+const EXPECTED_WEB_BUILD_ID = "2026-12-11-npc-crafting-v6";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -710,6 +710,8 @@ function setTab(name, { focus = false, updateHash = true } = {}) {
   if (updateHash) history.replaceState(null, "", `#${name}`);
   if (name === "explorer" && !state.explorer.records.length) loadEntities(true);
   if (name === "fishing") loadFishing();
+  if (name === "zones") loadZones();
+  if (name === "achievements") loadAchievements();
 }
 
 function initTabs() {
@@ -869,6 +871,59 @@ function objectFacts(data) {
   return Object.entries(data).filter(([, value]) => ["string", "number", "boolean"].includes(typeof value)).slice(0, 9);
 }
 
+function formatPercent(value) {
+  if (value == null) return "—";
+  return `${value >= 10 ? Math.round(value) : Number(value.toFixed(value >= 1 ? 1 : 2))}%`;
+}
+
+/** The mob dialog: sprite and combat stats, where it lives, and what it drops. */
+function mobDetailMarkup(mob) {
+  const damage = mob.damage ? (mob.damage.min === mob.damage.max ? formatValue(mob.damage.min) : `${formatValue(mob.damage.min)}–${formatValue(mob.damage.max)}`) : null;
+  const seconds = mob.attack_speed_ms ? mob.attack_speed_ms / 1000 : null;
+  const dps = mob.damage && seconds && mob.attacks !== false ? (mob.damage.min + mob.damage.max) / 2 / seconds : null;
+  const behaviour = mob.attacks === false ? "Doesn’t attack" : mob.aggressive ? "Aggressive" : "Passive";
+  const facts = [
+    ["Level", mob.level != null ? formatValue(mob.level) : null],
+    ["Health", mob.health != null ? formatValue(mob.health) : null],
+    ["Damage", damage],
+    ["Attack speed", seconds ? `${Number(seconds.toFixed(2))} s` : null],
+    ["Damage per second", dps != null ? `~${dps >= 100 ? formatValue(Math.round(dps)) : Number(dps.toFixed(1))}` : null],
+    ["Behaviour", behaviour],
+    ["Faction", mob.faction ? `${mob.faction}${mob.faction_xp ? ` · +${formatValue(mob.faction_xp)} XP` : ""}` : null],
+    ["Required weapon", mob.required_weapon && !/^no enforced/i.test(mob.required_weapon) ? mob.required_weapon : null]
+  ].filter(([, value]) => value != null);
+  const tags = [mob.boss_candidate ? '<span class="zone-tag instance">Boss</span>' : "", mob.season ? `<span class="zone-tag instance">${escapeHtml(mob.season)}</span>` : ""].join("");
+  const locations = (mob.locations || []).map(location => {
+    const count = location.map_location_count ? ` · ${formatValue(location.map_location_count)} spot${location.map_location_count === 1 ? "" : "s"}` : "";
+    return location.zone_slug
+      ? `<button type="button" class="achievement-zone" data-detail-zone="${escapeHtml(location.zone_slug)}" title="Open ${escapeHtml(location.zone)} in Zones">${escapeHtml(location.zone)}${count}</button>`
+      : `<span class="mob-detail-place">${escapeHtml(location.zone)}${count}</span>`;
+  }).join("");
+  const profiles = (mob.drop_profiles || []).map(profile => {
+    const coins = profile.solo_coins ? (profile.solo_coins.min === profile.solo_coins.max ? formatValue(profile.solo_coins.min) : `${formatValue(profile.solo_coins.min)}–${formatValue(profile.solo_coins.max)}`) : null;
+    const drops = [...(profile.drops || [])].sort((a, b) => (b.solo_chance_at_least_one_percent ?? 0) - (a.solo_chance_at_least_one_percent ?? 0));
+    const rows = drops.map(drop => {
+      const name = drop.item_slug ? `<span class="zone-item" data-tooltip-kind="item" data-tooltip-slug="${escapeHtml(drop.item_slug)}">${escapeHtml(drop.item)}</span>` : escapeHtml(drop.item);
+      const sources = [...new Set((drop.rolls || []).map(roll => roll.source).filter(Boolean))].join(", ");
+      return `<tr><th>${name}</th><td>${formatPercent(drop.solo_chance_at_least_one_percent)}</td><td>${escapeHtml(sources || "—")}</td><td>${drop.maximum_quantity > 1 ? `×${formatValue(drop.maximum_quantity)}` : ""}</td></tr>`;
+    }).join("");
+    const heading = (mob.drop_profiles.length > 1 ? profile.zone || profile.summary : null) || "Drops";
+    return `<section class="mob-detail-section">
+      <header><h3>${escapeHtml(heading)}</h3>${coins ? `<span class="mob-detail-coins">${coins} coins</span>` : ""}</header>
+      ${profile.notice ? `<p class="mob-detail-note">${escapeHtml(profile.notice)}</p>` : ""}
+      ${rows ? `<div class="table-wrap"><table class="mob-drop-table"><thead><tr><th>Item</th><th>Chance</th><th>Source</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="mob-detail-note">No item drops listed.</p>'}
+    </section>`;
+  }).join("");
+  return `<div class="mob-detail-hero">
+      ${mob.image_url ? `<span class="sprite-face mob-detail-sprite" style="background-image: url('${escapeHtml(mob.image_url)}')" aria-hidden="true"></span>` : ""}
+      <div class="detail-facts mob-detail-facts">${facts.map(([label, value]) => `<div class="detail-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div>
+    </div>
+    ${tags ? `<p class="mob-detail-tags">${tags}</p>` : ""}
+    ${locations ? `<section class="mob-detail-section"><header><h3>Found in</h3></header><p class="mob-detail-places">${locations}</p></section>` : ""}
+    ${mob.debuffs?.length ? `<section class="mob-detail-section"><header><h3>Debuffs</h3></header><ul class="mob-detail-debuffs">${mob.debuffs.map(text => `<li>${escapeHtml(text)}</li>`).join("")}</ul></section>` : ""}
+    ${profiles || '<section class="mob-detail-section"><p class="mob-detail-note">No drop information is recorded for this mob.</p></section>'}`;
+}
+
 async function openDetail(slug, explicitType = state.explorer.type) {
   if (!slug) return;
   const dialog = $("#detail-dialog");
@@ -881,9 +936,11 @@ async function openDetail(slug, explicitType = state.explorer.type) {
     const data = await api(`/api/${type}/${encodeURIComponent(slug)}`);
     $("#detail-title").textContent = data?.name || data?.label || slug;
     const facts = objectFacts(data);
-    $("#detail-content").innerHTML = `
-      ${facts.length ? `<div class="detail-facts">${facts.map(([key, value]) => `<div class="detail-fact"><span>${escapeHtml(humanize(key))}</span><strong>${escapeHtml(formatValue(value, key))}</strong></div>`).join("")}</div>` : ""}
-      <details class="raw-result" open><summary>Full record JSON</summary><pre>${escapeHtml(pretty(data))}</pre></details>`;
+    const summary = type === "mobs"
+      ? mobDetailMarkup(data)
+      : facts.length ? `<div class="detail-facts">${facts.map(([key, value]) => `<div class="detail-fact"><span>${escapeHtml(humanize(key))}</span><strong>${escapeHtml(formatValue(value, key))}</strong></div>`).join("")}</div>` : "";
+    $("#detail-content").innerHTML = `${summary}
+      <details class="raw-result"><summary>Full record JSON</summary><pre>${escapeHtml(pretty(data))}</pre></details>`;
   } catch (error) {
     $("#detail-content").innerHTML = errorMarkup(error, "Could not open record");
   }
@@ -3806,9 +3863,916 @@ function initFishing() {
   $("#fishing-catchable-only").addEventListener("change", event => { state.fishing.filter.catchableOnly = event.target.checked; renderFishTable(); });
 }
 
+// ---- Zones -------------------------------------------------------------------------------------
+// Zone list, map with mob spawn areas and NPC markers, and NPC shops/quests. Map coordinates are
+// map-image pixels (origin top left), so the overlay SVG shares the image's viewBox.
+
+const zonesState = { list: null, loading: false, selected: null, details: new Map(), search: "", layers: { mobs: true, npcs: true } };
+
+function zoneLevelText(zone) {
+  const min = zone.mob_level_min, max = zone.mob_level_max;
+  if (min == null) return "No mobs";
+  const range = min === max ? `Lv ${min}` : `Lv ${min}–${max}`;
+  const typical = zone.typical_mob_level;
+  return typical != null && min !== max ? `Mobs mostly ~Lv ${Math.round(typical)} (${range})` : `Mobs ${range}`;
+}
+
+async function loadZones() {
+  if (zonesState.list || zonesState.loading) return;
+  zonesState.loading = true;
+  const error = $("#zones-error");
+  try {
+    const data = await api("/api/zones");
+    zonesState.list = data.zones;
+    let stored = {};
+    try { stored = JSON.parse(readStored("zones", {})) || {}; } catch { stored = {}; }
+    if (stored.layers) zonesState.layers = { ...zonesState.layers, ...stored.layers };
+    const initial = data.zones.find(zone => zone.slug === stored.selected) || sortedZones(data.zones).find(zone => zone.map_url) || data.zones[0];
+    renderZoneList();
+    error.hidden = true;
+    if (initial) await selectZone(initial.slug);
+  } catch (failure) {
+    error.textContent = `Could not load zones: ${failure.message || failure}`;
+    error.hidden = false;
+    $("#zone-detail").innerHTML = "";
+  } finally {
+    zonesState.loading = false;
+  }
+}
+
+function sortedZones(zones) {
+  // Play order comes from the server: by the zone's typical (median) mob level, so zones
+  // appear roughly in the order players reach them; zones without mobs come last.
+  return [...zones].sort((a, b) => (a.play_order ?? Infinity) - (b.play_order ?? Infinity) || a.id - b.id);
+}
+
+function storeZones() {
+  store("zones", JSON.stringify({ selected: zonesState.selected, layers: zonesState.layers }));
+}
+
+function renderZoneList() {
+  const region = $("#zone-list");
+  if (!region || !zonesState.list) return;
+  const term = zonesState.search.trim().toLowerCase();
+  const matches = sortedZones(zonesState.list).map(zone => {
+    if (!term) return { zone, hit: null };
+    if (zone.name.toLowerCase().includes(term)) return { zone, hit: null };
+    const mob = zone.mob_names.find(name => name.toLowerCase().includes(term));
+    if (mob) return { zone, hit: `Mob: ${mob}` };
+    const npc = zone.npc_names.find(name => name.toLowerCase().includes(term));
+    return npc ? { zone, hit: `NPC: ${npc}` } : null;
+  }).filter(Boolean);
+  $("#zone-list-count").textContent = term ? `${matches.length} of ${zonesState.list.length} zones` : `${zonesState.list.length} zones, in the order you reach them`;
+  region.innerHTML = matches.length ? matches.map(({ zone, hit }) => {
+    const selected = zone.slug === zonesState.selected;
+    const tags = [
+      zone.level_requirement ? `<span class="zone-tag level">Req Lv ${zone.level_requirement}</span>` : '<span class="zone-tag">No level req</span>',
+      zone.instanced ? '<span class="zone-tag instance">Instance</span>' : "",
+      zone.map_url ? "" : '<span class="zone-tag muted">No map</span>'
+    ].join("");
+    return `<button type="button" class="zone-entry${selected ? " selected" : ""}" role="option" aria-selected="${selected}" data-zone="${escapeHtml(zone.slug)}">
+      <strong>${escapeHtml(zone.name)}</strong>
+      <span class="zone-entry-tags">${tags}</span>
+      <small>${escapeHtml(zoneLevelText(zone))} · ${formatValue(zone.npc_count)} NPCs${zone.shop_count ? ` · ${formatValue(zone.shop_count)} shops` : ""}${zone.quest_count ? ` · ${formatValue(zone.quest_count)} quests` : ""}</small>
+      ${hit ? `<em>${escapeHtml(hit)}</em>` : ""}
+    </button>`;
+  }).join("") : '<p class="sheet-empty">No zone, mob, or NPC matches that search.</p>';
+}
+
+async function selectZone(slug) {
+  zonesState.selected = slug;
+  storeZones();
+  renderZoneList();
+  const region = $("#zone-detail");
+  let zone = zonesState.details.get(slug);
+  if (!zone) {
+    region.innerHTML = '<div class="result-loading"><div><div class="spinner"></div>Opening zone…</div></div>';
+    try {
+      zone = await api(`/api/zones/${encodeURIComponent(slug)}`);
+      zonesState.details.set(slug, zone);
+    } catch (failure) {
+      region.innerHTML = errorMarkup(failure, "Could not open this zone");
+      return;
+    }
+    if (zonesState.selected !== slug) return;
+  }
+  renderZoneDetail(zone);
+}
+
+// Map markers: a coloured dot per mob spawn area and NPC while zoomed out, the mob's or
+// NPC's front-facing sprite once zoomed in. Markers that would overlap are spread out
+// side by side around their shared centre.
+const ZONE_SPRITE_WIDTH = 32;   // one frame of a 3x4 sprite sheet, in map pixels
+const ZONE_SPRITE_HEIGHT = 48;
+const ZONE_SPRITE_SCALE = 0.55; // screen pixels per map pixel at which sprites replace dots
+const ZONE_MAX_SCALE = 4;
+const ZONE_DOT_RADIUS = 7;      // screen pixels
+const ZONE_CLUSTER_COLUMNS = 6;
+const NPC_TEXTURE_URL = "https://art.fantasyonline2.com/textures/npcs/";
+
+function zoneMapMarkers(zone) {
+  const mobs = zone.mobs.flatMap(mob => (mob.areas || []).map(area => ({
+    kind: "mob",
+    key: mob.slug,
+    role: "mob",
+    x: area.x + area.width / 2,
+    y: area.y + area.height / 2,
+    sprite: mob.image_url || null,
+    label: `${mob.name} · Lv ${mob.level ?? "?"}`
+  })));
+  const npcs = zone.npcs.filter(npc => npc.x != null && npc.y != null).map(npc => ({
+    kind: "npc",
+    key: String(npc.id),
+    role: npc.shop ? "shop" : npc.quests.length ? "quest" : "npc",
+    x: npc.x,
+    y: npc.y,
+    sprite: npc.sprite ? `${NPC_TEXTURE_URL}${encodeURIComponent(npc.sprite)}.png` : null,
+    label: `${npc.name}${npc.shop ? ` · ${npc.shop.name || "Shop"}` : ""}${npc.quests.length ? ` · ${npc.quests.length} quest${npc.quests.length === 1 ? "" : "s"}` : ""}`
+  }));
+  return [...mobs, ...npcs];
+}
+
+/**
+ * Place markers of size width x height (map units) so none overlap: markers whose boxes
+ * touch are merged into a cluster laid out as a grid around the members' mean position,
+ * repeating until no cluster overlaps another. Returns positions in marker order.
+ */
+function layoutZoneMarkers(markers, width, height) {
+  let clusters = markers.map((marker, index) => ({ members: [index], cx: marker.x, cy: marker.y }));
+  const box = cluster => {
+    const columns = Math.min(cluster.members.length, ZONE_CLUSTER_COLUMNS);
+    const rows = Math.ceil(cluster.members.length / ZONE_CLUSTER_COLUMNS);
+    return { w: columns * width, h: rows * height, columns };
+  };
+  for (let pass = 0; pass < markers.length; pass += 1) {
+    let merged = false;
+    outer: for (let i = 0; i < clusters.length; i += 1) {
+      const a = clusters[i], boxA = box(a);
+      for (let j = i + 1; j < clusters.length; j += 1) {
+        const b = clusters[j], boxB = box(b);
+        if (Math.abs(a.cx - b.cx) < (boxA.w + boxB.w) / 2 && Math.abs(a.cy - b.cy) < (boxA.h + boxB.h) / 2) {
+          const members = [...a.members, ...b.members];
+          clusters[i] = {
+            members,
+            cx: members.reduce((sum, index) => sum + markers[index].x, 0) / members.length,
+            cy: members.reduce((sum, index) => sum + markers[index].y, 0) / members.length
+          };
+          clusters.splice(j, 1);
+          merged = true;
+          break outer;
+        }
+      }
+    }
+    if (!merged) break;
+  }
+  const positions = new Array(markers.length);
+  for (const cluster of clusters) {
+    const { columns } = box(cluster);
+    const rows = Math.ceil(cluster.members.length / columns);
+    // Keep left-to-right order close to where each marker really is.
+    const members = [...cluster.members].sort((a, b) => markers[a].y - markers[b].y || markers[a].x - markers[b].x);
+    const ordered = [];
+    for (let row = 0; row < rows; row += 1) {
+      ordered.push(...members.slice(row * columns, (row + 1) * columns).sort((a, b) => markers[a].x - markers[b].x));
+    }
+    ordered.forEach((index, slot) => {
+      const row = Math.floor(slot / columns);
+      const inRow = Math.min(columns, ordered.length - row * columns);
+      const column = slot % columns;
+      positions[index] = {
+        x: cluster.cx + (column - (inRow - 1) / 2) * width,
+        y: cluster.cy + (row - (rows - 1) / 2) * height
+      };
+    });
+  }
+  return positions;
+}
+
+function zoneSpriteMarkup(url) {
+  // viewBox 1 2 1 1 over a 3x4 image picks the middle column of the third row: the
+  // standing, front-facing frame, whatever the sheet's pixel size.
+  return `<svg class="zone-sprite" x="${-ZONE_SPRITE_WIDTH / 2}" y="${-ZONE_SPRITE_HEIGHT / 2}" width="${ZONE_SPRITE_WIDTH}" height="${ZONE_SPRITE_HEIGHT}" viewBox="1 2 1 1" preserveAspectRatio="none"><image href="${escapeHtml(url)}" width="3" height="4" preserveAspectRatio="none"/></svg>`;
+}
+
+function zoneMapMarkup(zone) {
+  if (!zone.map_url) {
+    return '<div class="zone-map-empty"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><p>No map is published for this zone.</p></div>';
+  }
+  const width = zone.width || 4096, height = zone.height || 3072;
+  const markers = zoneMapMarkers(zone);
+  const markerMarkup = kind => markers.map((marker, index) => marker.kind !== kind ? "" :
+    `<g class="zone-marker ${marker.role}" data-marker-index="${index}" ${kind === "mob" ? `data-zone-mob="${escapeHtml(marker.key)}"` : `data-zone-npc="${escapeHtml(marker.key)}"`}><title>${escapeHtml(marker.label)}</title><ellipse class="zone-ring" rx="${ZONE_SPRITE_WIDTH / 2 + 2}" ry="${ZONE_SPRITE_HEIGHT / 2 + 2}"/><circle class="zone-dot" r="${ZONE_DOT_RADIUS}"/></g>`).join("");
+  const spawn = zone.spawn?.x != null && zone.spawn?.y != null
+    ? `<g class="zone-entry-point" data-x="${zone.spawn.x}" data-y="${zone.spawn.y}"><title>Zone entry point</title><path d="M0 -10l8 10-8 10-8-10z"/></g>` : "";
+  const layerToggle = (key, label) => `<label class="zone-layer"><input type="checkbox" data-zone-layer="${key}" ${zonesState.layers[key] ? "checked" : ""}><span>${label}</span></label>`;
+  return `<div class="zone-map-tools">${layerToggle("mobs", "Mobs")}${layerToggle("npcs", "NPCs")}
+      <span class="zone-legend"><i class="mob"></i>Mob<i class="shop"></i>Shop<i class="quest"></i>Quests<i class="npc"></i>Other<i class="diamond"></i>Entry</span>
+      <span class="zone-zoom" role="group" aria-label="Map zoom"><button type="button" class="zone-zoom-button" data-zone-zoom="out" aria-label="Zoom out">−</button><output class="zone-zoom-level" aria-live="polite">1×</output><button type="button" class="zone-zoom-button" data-zone-zoom="in" aria-label="Zoom in">+</button><button type="button" class="zone-zoom-button fit" data-zone-zoom="fit">Fit</button></span></div>
+    <div class="zone-map${zonesState.layers.mobs ? "" : " hide-mobs"}${zonesState.layers.npcs ? "" : " hide-npcs"}" style="aspect-ratio: ${width} / ${height}" data-width="${width}" data-height="${height}">
+      <svg class="zone-map-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="${escapeHtml(`${zone.name} map`)}">
+        <image class="zone-map-image" href="${escapeHtml(zone.map_url)}" width="${width}" height="${height}" preserveAspectRatio="none"/>
+        <g class="zone-mobs">${markerMarkup("mob")}</g><g class="zone-npcs">${markerMarkup("npc")}</g>${spawn}
+      </svg>
+    </div>
+    <p class="zone-map-note">Map from the Fantasy Online 2 Database. Scroll, double-click, or use + to zoom in and see each mob and NPC; drag to move around. Markers that would overlap are spread side by side, and each mob marker sits at the middle of one of its spawn areas.</p>`;
+}
+
+/** Live state of the zone map on screen: its markers and the visible map region. */
+const zoneMap = { element: null, markers: [], width: 0, height: 0, view: null, spritesLoaded: false, resize: null, pointers: new Map(), drag: null, suppressClick: false };
+
+function setupZoneMap(zone) {
+  zoneMap.resize?.disconnect();
+  const element = $("#zone-detail .zone-map");
+  zoneMap.element = element;
+  if (!element) return;
+  zoneMap.markers = zoneMapMarkers(zone);
+  zoneMap.width = Number(element.dataset.width);
+  zoneMap.height = Number(element.dataset.height);
+  zoneMap.view = { x: 0, y: 0, w: zoneMap.width };
+  zoneMap.spritesLoaded = false;
+  zoneMap.lastLayout = null;
+  zoneMap.resize = new ResizeObserver(() => applyZoneView());
+  zoneMap.resize.observe(element);
+  applyZoneView();
+}
+
+function zoneMapScale() {
+  const width = zoneMap.element?.getBoundingClientRect().width || 0;
+  return width ? width / zoneMap.view.w : 0;
+}
+
+function clampZoneView(view) {
+  const screen = zoneMap.element.getBoundingClientRect().width || 1;
+  const w = Math.min(zoneMap.width, Math.max(screen / ZONE_MAX_SCALE, view.w));
+  const h = w * zoneMap.height / zoneMap.width;
+  return {
+    w,
+    x: Math.min(Math.max(0, view.x), zoneMap.width - w),
+    y: Math.min(Math.max(0, view.y), zoneMap.height - h)
+  };
+}
+
+function applyZoneView() {
+  const element = zoneMap.element;
+  if (!element?.isConnected) return;
+  const scale = zoneMapScale();
+  if (!scale) return;
+  zoneMap.view = clampZoneView(zoneMap.view);
+  const { x, y, w } = zoneMap.view;
+  const svg = $(".zone-map-svg", element);
+  svg.setAttribute("viewBox", `${x} ${y} ${w} ${w * zoneMap.height / zoneMap.width}`);
+  const sprites = scale >= ZONE_SPRITE_SCALE;
+  element.classList.toggle("sprite-mode", sprites);
+  if (sprites && !zoneMap.spritesLoaded) {
+    // Sprites are only requested the first time someone zooms in far enough to see them.
+    zoneMap.spritesLoaded = true;
+    $$(".zone-marker", svg).forEach(group => {
+      const marker = zoneMap.markers[Number(group.dataset.markerIndex)];
+      if (marker?.sprite) group.insertAdjacentHTML("beforeend", zoneSpriteMarkup(marker.sprite));
+      else group.classList.add("no-sprite");
+    });
+  }
+  // Dots stay the same size on screen. Sprites are drawn at the map's own pixel scale, but
+  // never smaller on screen than their native 32x48, so they are readable as soon as they appear.
+  const unit = 1 / scale;
+  const spriteScale = Math.max(1, unit);
+  const layoutKey = sprites ? `sprites:${spriteScale.toFixed(4)}` : `dots:${unit.toFixed(4)}`;
+  if (zoneMap.lastLayout !== layoutKey) {
+    zoneMap.lastLayout = layoutKey;
+    const size = sprites
+      ? [(ZONE_SPRITE_WIDTH + 4) * spriteScale, (ZONE_SPRITE_HEIGHT + 2) * spriteScale]
+      : [(ZONE_DOT_RADIUS * 2 + 3) * unit, (ZONE_DOT_RADIUS * 2 + 3) * unit];
+    const positions = layoutZoneMarkers(zoneMap.markers, size[0], size[1]);
+    $$(".zone-marker", svg).forEach(group => {
+      const position = positions[Number(group.dataset.markerIndex)];
+      if (position) group.setAttribute("transform", `translate(${position.x.toFixed(1)} ${position.y.toFixed(1)})${sprites ? ` scale(${spriteScale.toFixed(4)})` : ""}`);
+      // Markers without a sprite keep their dot in sprite mode.
+      const dot = $(".zone-dot", group);
+      if (dot) dot.setAttribute("r", (ZONE_DOT_RADIUS * unit / (sprites ? spriteScale : 1)).toFixed(2));
+    });
+  }
+  const entry = $(".zone-entry-point", svg);
+  if (entry) entry.setAttribute("transform", `translate(${entry.dataset.x} ${entry.dataset.y}) scale(${unit.toFixed(4)})`);
+  const level = $(".zone-zoom-level", element.parentElement);
+  if (level) level.textContent = `${(zoneMap.width / w).toFixed(zoneMap.width / w < 10 ? 1 : 0).replace(/\.0$/, "")}×`;
+}
+
+/** Zoom by factor keeping the map point under (clientX, clientY) in place. */
+function zoomZoneMap(factor, clientX, clientY) {
+  const rect = zoneMap.element?.getBoundingClientRect();
+  if (!rect?.width) return;
+  const px = clientX == null ? 0.5 : (clientX - rect.left) / rect.width;
+  const py = clientY == null ? 0.5 : (clientY - rect.top) / rect.height;
+  const { x, y, w } = zoneMap.view;
+  const h = w * zoneMap.height / zoneMap.width;
+  const next = clampZoneView({ x, y, w: w / factor });
+  const nextH = next.w * zoneMap.height / zoneMap.width;
+  zoneMap.view = clampZoneView({ w: next.w, x: x + px * w - px * next.w, y: y + py * h - py * nextH });
+  applyZoneView();
+}
+
+function initZoneMapControls(detail) {
+  const onMap = event => event.target.closest?.(".zone-map");
+  detail.addEventListener("wheel", event => {
+    if (!onMap(event) || !zoneMap.element) return;
+    event.preventDefault();
+    const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
+    zoomZoneMap(Math.exp(-delta * 0.0015), event.clientX, event.clientY);
+  }, { passive: false });
+  detail.addEventListener("dblclick", event => {
+    if (!onMap(event)) return;
+    event.preventDefault();
+    zoomZoneMap(event.shiftKey ? 1 / 2 : 2, event.clientX, event.clientY);
+  });
+  detail.addEventListener("pointerdown", event => {
+    const map = onMap(event);
+    if (!map || event.button !== 0) return;
+    zoneMap.suppressClick = false;
+    zoneMap.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    zoneMap.drag = { startX: event.clientX, startY: event.clientY, moved: false, view: { ...zoneMap.view }, pinch: null };
+    if (zoneMap.pointers.size === 2) {
+      const [a, b] = [...zoneMap.pointers.values()];
+      zoneMap.drag.pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y), w: zoneMap.view.w };
+    }
+  });
+  detail.addEventListener("pointermove", event => {
+    const drag = zoneMap.drag;
+    if (!drag || !zoneMap.pointers.has(event.pointerId)) return;
+    zoneMap.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const rect = zoneMap.element.getBoundingClientRect();
+    if (zoneMap.pointers.size === 2 && drag.pinch) {
+      const [a, b] = [...zoneMap.pointers.values()];
+      const factor = Math.hypot(a.x - b.x, a.y - b.y) / (drag.pinch.distance || 1);
+      const current = zoneMap.view.w;
+      zoomZoneMap(current / (drag.pinch.w / factor), (a.x + b.x) / 2, (a.y + b.y) / 2);
+      drag.moved = true;
+      return;
+    }
+    const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      zoneMap.element.classList.add("dragging");
+      zoneMap.element.setPointerCapture?.(event.pointerId);
+    }
+    const perPixel = drag.view.w / rect.width;
+    zoneMap.view = { ...drag.view, x: drag.view.x - dx * perPixel, y: drag.view.y - dy * perPixel };
+    applyZoneView();
+  });
+  const end = event => {
+    if (!zoneMap.pointers.delete(event.pointerId)) return;
+    if (zoneMap.drag?.moved) zoneMap.suppressClick = true;
+    if (!zoneMap.pointers.size) {
+      zoneMap.drag = null;
+      zoneMap.element?.classList.remove("dragging");
+    } else if (zoneMap.drag) {
+      // One finger left after a pinch: continue as a pan from here.
+      const [rest] = zoneMap.pointers.values();
+      zoneMap.drag = { startX: rest.x, startY: rest.y, moved: true, view: { ...zoneMap.view }, pinch: null };
+    }
+  };
+  detail.addEventListener("pointerup", end);
+  detail.addEventListener("pointercancel", end);
+  detail.addEventListener("click", event => {
+    const button = event.target.closest("[data-zone-zoom]");
+    if (!button || !zoneMap.element) return;
+    const action = button.dataset.zoneZoom;
+    if (action === "fit") {
+      zoneMap.view = { x: 0, y: 0, w: zoneMap.width };
+      applyZoneView();
+    } else {
+      zoomZoneMap(action === "in" ? 1.6 : 1 / 1.6);
+    }
+  });
+}
+
+/** The standing, front-facing frame (middle column, third row) of a 3x4 sprite sheet. */
+function spriteFaceMarkup(url) {
+  return `<span class="sprite-face" style="background-image: url('${escapeHtml(url)}')" aria-hidden="true"></span>`;
+}
+
+function zoneMobRows(zone) {
+  if (!zone.mobs.length) return '<p class="sheet-empty">No mobs are recorded in this zone.</p>';
+  return `<div class="table-wrap"><table class="zone-mob-table"><thead><tr><th>Mob</th><th>Level</th><th>HP</th><th>Damage</th><th>Behaviour</th><th>Spots</th></tr></thead><tbody>${zone.mobs.map(mob => {
+    const damage = mob.damage ? `${formatValue(mob.damage.min)}–${formatValue(mob.damage.max)}` : "—";
+    const behaviour = [mob.attacks === false ? "Doesn’t attack" : mob.aggressive ? "Aggressive" : "Passive", mob.boss_candidate ? "Boss" : "", mob.season ? mob.season : ""].filter(Boolean).join(" · ");
+    const spots = mob.map_location_count ?? (mob.areas?.length || null);
+    return `<tr data-zone-mob-row="${escapeHtml(mob.slug)}"><th><button type="button" class="zone-mob-link" data-zone-open-mob="${escapeHtml(mob.slug)}">${mob.image_url ? spriteFaceMarkup(mob.image_url) : ""}<span>${escapeHtml(mob.name)}</span></button>${mob.areas?.length ? "" : '<small class="zone-unmapped">not on map</small>'}</th><td>${formatValue(mob.level)}</td><td>${formatValue(mob.health)}</td><td>${damage}</td><td>${escapeHtml(behaviour)}</td><td>${spots == null ? "—" : formatValue(spots)}</td></tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+
+function shopPriceText(item) {
+  if (item.buy_price == null) return "—";
+  return item.buy_currency === "gold" ? `${formatValue(item.buy_price)} gold` : `${formatValue(item.buy_price)} special currency`;
+}
+
+function npcName(npc) {
+  return (npc.name || "").trim() || `NPC ${npc.id}`;
+}
+
+function npcSpriteUrl(npc) {
+  return npc.sprite ? `${NPC_TEXTURE_URL}${encodeURIComponent(npc.sprite)}.png` : null;
+}
+
+function zoneItemLabel(slug, name) {
+  return slug ? `<span class="zone-item" data-tooltip-kind="item" data-tooltip-slug="${escapeHtml(slug)}">${escapeHtml(name)}</span>` : escapeHtml(name || "Unknown item");
+}
+
+/** Every NPC in the zone as a tile; details open in the shared dialog. */
+function zoneNpcCards(zone) {
+  if (!zone.npcs.length) return '<p class="sheet-empty">No NPCs are recorded in this zone.</p>';
+  const rank = npc => npc.shop ? 0 : npc.crafting ? 1 : npc.quests.length ? 2 : 3;
+  const npcs = [...zone.npcs].sort((a, b) => rank(a) - rank(b) || b.quests.length - a.quests.length || npcName(a).localeCompare(npcName(b)));
+  return `<div class="zone-npc-grid">${npcs.map(npc => {
+    const sprite = npcSpriteUrl(npc);
+    const tags = [
+      npc.shop ? `<span class="zone-tag level">Shop · ${formatValue(npc.shop.items.length)}</span>` : "",
+      npc.quests.length ? `<span class="zone-tag instance">${formatValue(npc.quests.length)} quest${npc.quests.length === 1 ? "" : "s"}</span>` : "",
+      npc.crafting ? `<span class="zone-tag craft">Crafts${npc.crafting.recipes.length ? ` · ${formatValue(npc.crafting.recipes.length)}` : ""}</span>` : "",
+      npc.x == null || npc.y == null ? '<small class="zone-unmapped">not on map</small>' : ""
+    ].join("");
+    return `<button type="button" class="zone-npc-card" id="zone-npc-${npc.id}" data-zone-npc-card="${npc.id}">${sprite ? spriteFaceMarkup(sprite) : '<span class="sprite-face"></span>'}<span class="zone-npc-text"><strong>${escapeHtml(npcName(npc))}</strong>${tags ? `<span class="zone-npc-tags">${tags}</span>` : ""}</span></button>`;
+  }).join("")}</div>`;
+}
+
+/** The NPC dialog: sprite, where it stands, its shop stock, and its quests. */
+function npcDetailMarkup(npc, zone) {
+  const quests = [...npc.quests].sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
+  const facts = [
+    ["Zone", zone.name],
+    ["Map position", npc.x != null && npc.y != null ? `${formatValue(npc.x)}, ${formatValue(npc.y)}` : "Not on map"],
+    ["Shop", npc.shop ? `${formatValue(npc.shop.items.length)} item${npc.shop.items.length === 1 ? "" : "s"}` : "None"],
+    ["Quests", quests.length ? formatValue(quests.length) : "None"],
+    ...(npc.crafting ? [["Crafting", `${npc.crafting.type || "Crafting station"}${npc.crafting.recipes.length ? ` · ${formatValue(npc.crafting.recipes.length)} recipes` : ""}`]] : [])
+  ];
+  const sprite = npcSpriteUrl(npc);
+  const shop = npc.shop ? `<section class="mob-detail-section">
+      <header><h3>${escapeHtml(npc.shop.name || "Shop")}</h3><span class="mob-detail-coins">${formatValue(npc.shop.items.length)} items</span></header>
+      ${npc.shop.items.length ? `<div class="table-wrap"><table class="mob-drop-table npc-shop-table"><thead><tr><th>Item</th><th>Price</th></tr></thead><tbody>${npc.shop.items.map(item => `<tr><th>${zoneItemLabel(item.item_slug, item.name)}</th><td class="${item.buy_currency === "gold" ? "" : "special"}">${escapeHtml(shopPriceText(item))}</td></tr>`).join("")}</tbody></table></div>` : '<p class="mob-detail-note">This shop lists no items.</p>'}
+    </section>` : "";
+  const questList = quests.length ? `<section class="mob-detail-section">
+      <header><h3>Quests</h3><span class="mob-detail-coins">${formatValue(quests.length)}</span></header>
+      <ul class="zone-quests">${quests.map(quest => {
+        const objective = quest.objective ? `${quest.objective.kind === "kill" ? "Kill" : "Collect"} ${formatValue(quest.objective.count)} × ${quest.objective.slug && quest.objective.kind === "kill" ? `<button type="button" class="zone-inline-link" data-detail-mob="${escapeHtml(quest.objective.slug)}">${escapeHtml(quest.objective.name)}</button>` : zoneItemLabel(quest.objective.kind === "collect" ? quest.objective.slug : null, quest.objective.name || "target")}` : escapeHtml(quest.summary || "");
+        const rewards = [quest.xp ? `${formatValue(quest.xp)} XP` : "", quest.gold ? `${formatValue(quest.gold)} gold` : ""].filter(Boolean).join(" · ");
+        const items = quest.reward_items.filter(item => item.name).map(item => zoneItemLabel(item.slug, item.name)).join(", ");
+        return `<li><div class="zone-quest-head"><strong>${escapeHtml(quest.title || `Quest ${quest.id}`)}</strong><span class="zone-tag level">Lv ${formatValue(quest.level ?? 0)}</span>${quest.repeatable ? '<span class="zone-tag instance">Repeatable</span>' : ""}</div><p>${objective}</p>${rewards || items ? `<small>Rewards: ${rewards}${rewards && items ? " · " : ""}${items}</small>` : ""}</li>`;
+      }).join("")}</ul>
+    </section>` : "";
+  const crafting = npc.crafting ? `<section class="mob-detail-section">
+      <header><h3>Crafting${npc.crafting.type ? ` · ${escapeHtml(npc.crafting.type)}` : ""}</h3>${npc.crafting.recipes.length ? `<span class="mob-detail-coins">${formatValue(npc.crafting.recipes.length)} recipes</span>` : ""}</header>
+      ${npc.crafting.recipes.length ? `<p class="mob-detail-note">Each ingredient is one item, or one full stack of a stackable item.</p>
+      <div class="table-wrap"><table class="mob-drop-table npc-recipe-table"><thead><tr><th>Makes</th><th>Ingredients</th><th>Cost</th><th>Time</th></tr></thead><tbody>${npc.crafting.recipes.map(recipe => {
+        const results = recipe.results.map(item => zoneItemLabel(item.item_slug, item.name)).join(" + ");
+        const ingredients = recipe.ingredients ? recipe.ingredients.map(item => zoneItemLabel(item.item_slug, item.name)).join("<br>") : `<a href="${escapeHtml(recipe.url)}" target="_blank" rel="noreferrer">See recipe</a>`;
+        return `<tr><th><span class="npc-recipe-result">${recipe.icon_url ? `<img src="${escapeHtml(recipe.icon_url)}" alt="" loading="lazy" width="24" height="24">` : ""}<span>${results}${recipe.quantity > 1 ? ` <small>×${formatValue(recipe.quantity)}</small>` : ""}</span></span></th><td>${ingredients}</td><td class="npc-recipe-cost">${recipe.cost != null ? `${formatValue(recipe.cost)}` : "—"}</td><td>${escapeHtml(craftTimeText(recipe.minutes))}</td></tr>`;
+      }).join("")}</tbody></table></div>` : '<p class="mob-detail-note">The player database lists no reachable recipes for this station right now (it may be seasonal).</p>'}
+    </section>` : "";
+  return `<div class="mob-detail-hero">
+      ${sprite ? `<span class="sprite-face mob-detail-sprite" style="background-image: url('${escapeHtml(sprite)}')" aria-hidden="true"></span>` : ""}
+      <div class="detail-facts mob-detail-facts">${facts.map(([label, value]) => `<div class="detail-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div>
+    </div>
+    ${shop}${crafting}${questList}
+    ${shop || questList || crafting ? "" : '<section class="mob-detail-section"><p class="mob-detail-note">This NPC has no shop or quests; it offers a service in game.</p></section>'}`;
+}
+
+function craftTimeText(minutes) {
+  if (minutes == null) return "—";
+  if (minutes < 60) return `${formatValue(minutes)} min`;
+  const hours = minutes / 60;
+  return `${Number.isInteger(hours) ? formatValue(hours) : Number(hours.toFixed(1))} hr`;
+}
+
+function openNpcDetail(zone, id) {
+  const npc = zone?.npcs.find(entry => String(entry.id) === String(id));
+  if (!npc) return;
+  const dialog = $("#detail-dialog");
+  $("#detail-kind").textContent = "NPC";
+  $("#detail-title").textContent = npcName(npc);
+  $("#detail-content").innerHTML = `${npcDetailMarkup(npc, zone)}
+    <details class="raw-result"><summary>Full record JSON</summary><pre>${escapeHtml(pretty(npc))}</pre></details>`;
+  if (!dialog.open) dialog.showModal();
+  $("#detail-content").scrollTop = 0;
+}
+
+function renderZoneDetail(zone) {
+  const region = $("#zone-detail");
+  const summary = zonesState.list?.find(entry => entry.slug === zone.slug) || {};
+  const facts = [
+    zone.level_requirement ? `Requires level ${formatValue(zone.level_requirement)}` : "No level requirement",
+    zoneLevelText(summary),
+    zone.instanced ? "Instanced" : "",
+    `${formatValue(zone.npcs.length)} NPCs`
+  ].filter(Boolean).map(text => `<span>${escapeHtml(text)}</span>`).join("");
+  region.innerHTML = `<section class="card zone-card" aria-labelledby="zone-title">
+      <div class="card-heading"><div><h2 id="zone-title">${escapeHtml(zone.name)}</h2><p class="zone-facts">${facts}</p></div></div>
+      ${zoneMapMarkup(zone)}
+    </section>
+    <section class="card zone-card" aria-labelledby="zone-mobs-heading"><div class="card-heading"><div><h2 id="zone-mobs-heading">Mobs</h2><p>Click a mob for its stats and drops.</p></div></div>${zoneMobRows(zone)}</section>
+    <section class="card zone-card" aria-labelledby="zone-npcs-heading"><div class="card-heading"><div><h2 id="zone-npcs-heading">NPCs, shops, and quests</h2><p>Click an NPC for its shop, crafting recipes, and quests.</p></div></div>${zoneNpcCards(zone)}</section>`;
+  setupZoneMap(zone);
+}
+
+function highlightZoneMarker(kind, key) {
+  const map = $("#zone-detail .zone-map");
+  if (!map) return;
+  $$(".zone-highlight", map).forEach(element => element.classList.remove("zone-highlight"));
+  map.classList.toggle("has-highlight", Boolean(key));
+  if (!key) return;
+  const selector = kind === "mob" ? `[data-zone-mob="${CSS.escape(key)}"]` : `[data-zone-npc="${CSS.escape(key)}"]`;
+  $$(selector, map).forEach(element => element.classList.add("zone-highlight"));
+}
+
+function initZones() {
+  $("#zone-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-zone]");
+    if (button) selectZone(button.dataset.zone);
+  });
+  const refilter = debounce(renderZoneList, 120);
+  $("#zone-search").addEventListener("input", event => { zonesState.search = event.target.value; refilter(); });
+  const detail = $("#zone-detail");
+  detail.addEventListener("change", event => {
+    const toggle = event.target.closest("[data-zone-layer]");
+    if (!toggle) return;
+    zonesState.layers[toggle.dataset.zoneLayer] = toggle.checked;
+    storeZones();
+    $("#zone-detail .zone-map")?.classList.toggle(`hide-${toggle.dataset.zoneLayer}`, !toggle.checked);
+  });
+  initZoneMapControls(detail);
+  // Zone chips in the mob dialog open that zone in the Zones tab.
+  $("#detail-dialog").addEventListener("click", event => {
+    const mob = event.target.closest("[data-detail-mob]");
+    if (mob) { openDetail(mob.dataset.detailMob, "mobs"); return; }
+    const zone = event.target.closest("[data-detail-zone]");
+    if (!zone) return;
+    $("#detail-dialog").close();
+    openZone(zone.dataset.detailZone);
+  });
+  detail.addEventListener("click", event => {
+    // A drag that pans the map ends in a click; it should not open what it ended on.
+    if (zoneMap.suppressClick) { zoneMap.suppressClick = false; return; }
+    const mob = event.target.closest("[data-zone-open-mob], [data-zone-mob]");
+    if (mob) { openDetail(mob.dataset.zoneOpenMob || mob.dataset.zoneMob, "mobs"); return; }
+    const npc = event.target.closest("[data-zone-npc], [data-zone-npc-card]");
+    if (npc) openNpcDetail(zonesState.details.get(zonesState.selected), npc.dataset.zoneNpc || npc.dataset.zoneNpcCard);
+  });
+  detail.addEventListener("mouseover", event => {
+    const mob = event.target.closest("[data-zone-mob-row]");
+    const npc = event.target.closest("[data-zone-npc-card]");
+    if (mob) highlightZoneMarker("mob", mob.dataset.zoneMobRow);
+    else if (npc) highlightZoneMarker("npc", npc.dataset.zoneNpcCard);
+  });
+  detail.addEventListener("mouseout", event => {
+    if (event.target.closest("[data-zone-mob-row], [data-zone-npc-card]") && !event.relatedTarget?.closest?.("[data-zone-mob-row], [data-zone-npc-card]")) highlightZoneMarker(null, null);
+  });
+}
+
+// ---- Achievements ----
+
+const ACHIEVEMENT_CATEGORIES = [
+  ["level", "Levels"],
+  ["collector", "Collector"],
+  ["coins", "Looting coins"],
+  ["pets", "Pets"],
+  ["factions", "Factions"],
+  ["bosses", "Bosses"],
+  ["mob_tabs", "Mob tabs"],
+  ["fishing", "Fishing"],
+  ["fishing_unique", "Unique fish"]
+];
+const ACHIEVEMENT_CODE_PREFIX = "ach1:";
+const MOB_ACHIEVEMENT_CATEGORIES = new Set(["bosses", "mob_tabs"]);
+
+// `recent` holds rows ticked or unticked since the filters last changed: they stay listed so
+// a row does not vanish from under the pointer in the To do and Done views.
+const achievementsState = { list: null, loading: false, done: new Set(), recent: new Set(), collapsed: new Set(), search: "", status: "todo", category: "" };
+
+function readCollapsedAchievementGroups() {
+  try {
+    const keys = JSON.parse(readStored("achievements-collapsed", []));
+    return new Set(Array.isArray(keys) ? keys.filter(key => typeof key === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function setAchievementGroupsCollapsed(keys, collapsed) {
+  for (const key of keys) {
+    if (collapsed) achievementsState.collapsed.add(key);
+    else achievementsState.collapsed.delete(key);
+  }
+  store("achievements-collapsed", JSON.stringify([...achievementsState.collapsed]));
+  renderAchievementList();
+}
+
+function achievementCategoryLabel(key) {
+  return ACHIEVEMENT_CATEGORIES.find(([category]) => category === key)?.[1] || key;
+}
+
+function readAchievementProgress() {
+  try {
+    const ids = JSON.parse(readStored("achievements-done", []));
+    return new Set(Array.isArray(ids) ? ids.filter(Number.isSafeInteger) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function storeAchievementProgress() {
+  store("achievements-done", JSON.stringify([...achievementsState.done].sort((a, b) => a - b)));
+  const code = $("#achievement-backup-code");
+  if (code && document.activeElement !== code) code.value = achievementCode();
+}
+
+function achievementCode() {
+  return ACHIEVEMENT_CODE_PREFIX + [...achievementsState.done].sort((a, b) => a - b).map(id => id.toString(36)).join(".");
+}
+
+async function loadAchievements() {
+  if (achievementsState.list || achievementsState.loading) return;
+  achievementsState.loading = true;
+  const error = $("#achievements-error");
+  try {
+    const data = await api("/api/achievements");
+    const order = new Map(ACHIEVEMENT_CATEGORIES.map(([key], index) => [key, index]));
+    // Bosses and mob tabs are grouped by the mob's zone in play order, then by mob level.
+    const zoneOrder = item => (MOB_ACHIEVEMENT_CATEGORIES.has(item.category) ? item.mob?.primary_zone?.order ?? Infinity : 0);
+    achievementsState.list = [...data.achievements].sort((a, b) =>
+      (order.get(a.category) ?? 99) - (order.get(b.category) ?? 99)
+      || (a.faction_id ?? 0) - (b.faction_id ?? 0)
+      || (a.water_id ?? 0) - (b.water_id ?? 0)
+      || (zoneOrder(a) === zoneOrder(b) ? 0 : zoneOrder(a) < zoneOrder(b) ? -1 : 1)
+      || (a.mob?.level ?? Infinity) - (b.mob?.level ?? Infinity)
+      || (a.target ?? 0) - (b.target ?? 0)
+      || a.name.localeCompare(b.name));
+    const known = new Set(achievementsState.list.map(item => item.id));
+    achievementsState.done = new Set([...readAchievementProgress()].filter(id => known.has(id)));
+    achievementsState.collapsed = readCollapsedAchievementGroups();
+    $("#achievement-backup-code").value = achievementCode();
+    error.hidden = true;
+    renderAchievements();
+  } catch (failure) {
+    error.textContent = `Could not load achievements: ${failure.message || failure}`;
+    error.hidden = false;
+    $("#achievement-list").innerHTML = "";
+  } finally {
+    achievementsState.loading = false;
+  }
+}
+
+function achievementGroupKey(item) {
+  if (MOB_ACHIEVEMENT_CATEGORIES.has(item.category)) return `${item.category}|zone:${item.mob?.primary_zone?.slug || ""}`;
+  return `${item.category}|${item.faction || item.water || ""}`;
+}
+
+function achievementGroupLabel(item) {
+  if (MOB_ACHIEVEMENT_CATEGORIES.has(item.category)) return item.mob?.primary_zone?.name || "Zone unknown";
+  if (item.faction) return item.faction;
+  if (item.water) return `Unique ${item.water} fish`;
+  return achievementCategoryLabel(item.category);
+}
+
+function achievementMatches(item, term) {
+  if (!term) return true;
+  const haystack = [item.name, item.description, item.faction, item.water, achievementCategoryLabel(item.category), item.mob?.name, ...(item.mob?.zones || []).map(zone => zone.name)];
+  return haystack.some(text => text && text.toLowerCase().includes(term));
+}
+
+/** Achievements matching the search and category (not the done/to-do filter), grouped in display order. */
+function achievementGroups() {
+  const term = achievementsState.search.trim().toLowerCase();
+  const groups = new Map();
+  for (const item of achievementsState.list) {
+    if (achievementsState.category && item.category !== achievementsState.category) continue;
+    if (!achievementMatches(item, term)) continue;
+    const key = achievementGroupKey(item);
+    if (!groups.has(key)) {
+      const zone = MOB_ACHIEVEMENT_CATEGORIES.has(item.category) ? item.mob?.primary_zone?.slug || null : null;
+      groups.set(key, { key, label: achievementGroupLabel(item), category: item.category, zone, items: [] });
+    }
+    groups.get(key).items.push(item);
+  }
+  return [...groups.values()];
+}
+
+function renderAchievementProgress() {
+  const region = $("#achievement-progress");
+  const list = achievementsState.list;
+  if (!region || !list) return;
+  const done = achievementsState.done;
+  const bar = (value, total) => `<span class="achievement-bar" aria-hidden="true"><span style="width:${total ? (100 * value / total).toFixed(1) : 0}%"></span></span>`;
+  const doneItems = list.filter(item => done.has(item.id));
+  const points = doneItems.reduce((sum, item) => sum + item.points, 0);
+  const totalPoints = list.reduce((sum, item) => sum + item.points, 0);
+  const row = (key, label, items) => {
+    const count = items.filter(item => done.has(item.id)).length;
+    const selected = achievementsState.category === key;
+    return `<button type="button" class="achievement-category${selected ? " selected" : ""}" data-achievement-category="${escapeHtml(key)}" aria-pressed="${selected}">
+      <span class="achievement-category-name">${escapeHtml(label)}</span>
+      <span class="achievement-category-count">${formatValue(count)} / ${formatValue(items.length)}</span>
+      ${bar(count, items.length)}
+    </button>`;
+  };
+  region.innerHTML = `
+    <div class="achievement-total">
+      <div><strong>${formatValue(doneItems.length)}</strong><span>of ${formatValue(list.length)} done</span></div>
+      <div><strong>${formatValue(points)}</strong><span>of ${formatValue(totalPoints)} points</span></div>
+    </div>
+    ${bar(doneItems.length, list.length)}
+    <div class="achievement-categories">
+      ${row("", "All categories", list)}
+      ${ACHIEVEMENT_CATEGORIES.map(([key, label]) => row(key, label, list.filter(item => item.category === key))).join("")}
+    </div>`;
+}
+
+function achievementMobMarkup(item) {
+  if (!item.mob) {
+    return item.category === "bosses" || item.category === "mob_tabs" ? '<span class="achievement-where muted">Mob not in our data yet</span>' : "";
+  }
+  // The group heading already names the primary zone; chips list the other zones it is found in.
+  const zones = (item.mob.zones || []).filter(zone => zone.slug !== item.mob.primary_zone?.slug);
+  const shown = zones.slice(0, 3).map(zone => `<button type="button" class="achievement-zone" data-achievement-zone="${escapeHtml(zone.slug)}" title="Open ${escapeHtml(zone.name)} in Zones">${escapeHtml(zone.name)}</button>`).join("");
+  const more = zones.length > 3 ? `<span class="achievement-where muted">+${zones.length - 3} more</span>` : "";
+  return `<span class="achievement-where">
+    ${item.mob.slug
+      ? `<button type="button" class="zone-inline-link" data-achievement-mob="${escapeHtml(item.mob.slug)}">${escapeHtml(item.mob.name)}</button>`
+      : `<strong class="achievement-mob-name">${escapeHtml(item.mob.name)}</strong>`}    ${item.mob.level != null ? `<span class="zone-tag level">Lv ${formatValue(item.mob.level)}</span>` : ""}
+    ${item.mob.season ? `<span class="zone-tag instance">${escapeHtml(item.mob.season)}</span>` : ""}
+    ${shown}${more}
+  </span>`;
+}
+
+function renderAchievementList() {
+  const region = $("#achievement-list");
+  if (!region || !achievementsState.list) return;
+  const done = achievementsState.done;
+  const status = achievementsState.status;
+  const groups = achievementGroups();
+  const sections = groups.map(group => {
+    const doneCount = group.items.filter(item => done.has(item.id)).length;
+    const visible = group.items.filter(item => status === "all" || achievementsState.recent.has(item.id) || (status === "done") === done.has(item.id));
+    if (!visible.length) return "";
+    const rows = visible.map(item => {
+      const checked = done.has(item.id);
+      return `<li class="achievement-row${checked ? " done" : ""}">
+        <label class="achievement-check">
+          <input type="checkbox" data-achievement="${item.id}"${checked ? " checked" : ""}>
+          ${item.icon_url ? `<img src="${escapeHtml(item.icon_url)}" alt="" loading="lazy" width="32" height="32">` : '<span class="achievement-icon-blank"></span>'}
+          <span class="achievement-text"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.description)}</small></span>
+        </label>
+        <div class="achievement-meta">${achievementMobMarkup(item)}<span class="achievement-points">${formatValue(item.points)} pts</span></div>
+      </li>`;
+    }).join("");
+    const remaining = group.items.length - doneCount;
+    const collapsed = achievementsState.collapsed.has(group.key);
+    const rowsId = `achievement-rows-${group.key.replace(/[^a-z0-9]+/gi, "-")}`;
+    return `<section class="card achievement-group${collapsed ? " collapsed" : ""}" data-achievement-group="${escapeHtml(group.key)}">
+      <header class="achievement-group-head">
+        <div><h2><button type="button" class="achievement-group-toggle" data-achievement-toggle="${escapeHtml(group.key)}" aria-expanded="${!collapsed}" aria-controls="${rowsId}">${escapeHtml(group.label)}</button></h2><p>${formatValue(doneCount)} / ${formatValue(group.items.length)} done${group.label !== achievementCategoryLabel(group.category) ? ` · ${escapeHtml(achievementCategoryLabel(group.category))}` : ""}</p></div>
+        <div class="achievement-group-actions">
+          ${group.zone ? `<button type="button" class="text-button" data-achievement-zone="${escapeHtml(group.zone)}">Open map</button>` : ""}
+          ${remaining ? `<button type="button" class="text-button" data-achievement-mark="${escapeHtml(group.key)}">Tick all ${formatValue(remaining)}</button>` : ""}
+          ${doneCount ? `<button type="button" class="text-button" data-achievement-clear="${escapeHtml(group.key)}">Untick all</button>` : ""}
+        </div>
+      </header>
+      <ul class="achievement-rows" id="${rowsId}"${collapsed ? " hidden" : ""}>${rows}</ul>
+    </section>`;
+  }).filter(Boolean);
+  if (sections.length) {
+    region.innerHTML = sections.join("");
+    return;
+  }
+  const anyMatch = groups.length > 0;
+  region.innerHTML = `<div class="card achievement-empty"><p>${!anyMatch ? "No achievement matches that search." : status === "todo" ? "Everything here is done. Nice!" : "Nothing ticked here yet."}</p></div>`;
+}
+
+function renderAchievements() {
+  renderAchievementProgress();
+  renderAchievementList();
+}
+
+function setAchievements(ids, value) {
+  for (const id of ids) {
+    if (value) achievementsState.done.add(id);
+    else achievementsState.done.delete(id);
+  }
+  storeAchievementProgress();
+  renderAchievements();
+}
+
+function openZone(slug) {
+  if (zonesState.list) {
+    setTab("zones");
+    selectZone(slug);
+  } else {
+    // loadZones() opens the stored selection, so store the zone before switching tabs.
+    let stored = {};
+    try { stored = JSON.parse(readStored("zones", {})) || {}; } catch { stored = {}; }
+    store("zones", JSON.stringify({ ...stored, selected: slug }));
+    setTab("zones");
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function initAchievements() {
+  const list = $("#achievement-list");
+  if (!list) return;
+  let pendingClear = null;
+  const groupItems = key => achievementGroups().find(group => group.key === key)?.items || [];
+  list.addEventListener("change", event => {
+    const box = event.target.closest("[data-achievement]");
+    if (!box) return;
+    const id = Number(box.dataset.achievement);
+    achievementsState.recent.add(id);
+    setAchievements([id], box.checked);
+    $(`[data-achievement="${id}"]`)?.focus({ preventScroll: true });
+  });
+  list.addEventListener("click", event => {
+    const toggle = event.target.closest("[data-achievement-toggle]");
+    if (toggle) {
+      const key = toggle.dataset.achievementToggle;
+      setAchievementGroupsCollapsed([key], !achievementsState.collapsed.has(key));
+      $(`[data-achievement-toggle="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    const mob = event.target.closest("[data-achievement-mob]");
+    if (mob) return openDetail(mob.dataset.achievementMob, "mobs");
+    const zone = event.target.closest("[data-achievement-zone]");
+    if (zone) return openZone(zone.dataset.achievementZone);
+    const mark = event.target.closest("[data-achievement-mark]");
+    if (mark) return setAchievements(groupItems(mark.dataset.achievementMark).map(item => item.id), true);
+    const clear = event.target.closest("[data-achievement-clear]");
+    if (clear) {
+      const items = groupItems(clear.dataset.achievementClear).filter(item => achievementsState.done.has(item.id));
+      if (!items.length) return;
+      pendingClear = items.map(item => item.id);
+      $("#achievement-clear-count").textContent = formatValue(items.length);
+      $("#achievement-clear-group").textContent = clear.closest(".achievement-group")?.querySelector("h2")?.textContent || "this group";
+      $("#achievement-clear-dialog").showModal();
+    }
+  });
+  const dialog = $("#achievement-clear-dialog");
+  $$("[data-close-achievement-clear]").forEach(button => button.addEventListener("click", () => dialog.close("cancel")));
+  dialog.addEventListener("close", () => {
+    if (dialog.returnValue === "clear" && pendingClear) setAchievements(pendingClear, false);
+    pendingClear = null;
+    dialog.returnValue = "";
+  });
+  $("#achievement-progress").addEventListener("click", event => {
+    const button = event.target.closest("[data-achievement-category]");
+    if (!button) return;
+    const key = button.dataset.achievementCategory;
+    achievementsState.category = achievementsState.category === key ? "" : key;
+    achievementsState.recent.clear();
+    renderAchievements();
+  });
+  $("#achievement-search").addEventListener("input", debounce(event => {
+    achievementsState.search = event.target.value;
+    achievementsState.recent.clear();
+    renderAchievementList();
+  }, 150));
+  $("#achievement-collapse-all").addEventListener("click", () => setAchievementGroupsCollapsed(achievementGroups().map(group => group.key), true));
+  $("#achievement-expand-all").addEventListener("click", () => setAchievementGroupsCollapsed([...achievementsState.collapsed], false));
+  $$('input[name="achievement-status"]').forEach(radio => radio.addEventListener("change", () => {
+    if (!radio.checked) return;
+    achievementsState.status = radio.value;
+    achievementsState.recent.clear();
+    renderAchievementList();
+  }));
+  const status = $("#achievement-backup-status");
+  $("#achievement-backup-copy").addEventListener("click", async () => {
+    const code = achievementCode();
+    $("#achievement-backup-code").value = code;
+    try {
+      await navigator.clipboard.writeText(code);
+      status.textContent = "Copied to the clipboard.";
+    } catch {
+      $("#achievement-backup-code").select();
+      status.textContent = "Select the code above and copy it.";
+    }
+  });
+  $("#achievement-backup-load").addEventListener("click", () => {
+    if (!achievementsState.list) return;
+    const text = $("#achievement-backup-code").value.trim();
+    if (!text.startsWith(ACHIEVEMENT_CODE_PREFIX)) {
+      status.textContent = "That is not an achievement progress code.";
+      return;
+    }
+    const known = new Set(achievementsState.list.map(item => item.id));
+    const ids = text.slice(ACHIEVEMENT_CODE_PREFIX.length).split(".").filter(Boolean).map(part => parseInt(part, 36)).filter(id => known.has(id));
+    const added = ids.filter(id => !achievementsState.done.has(id)).length;
+    // Loading only adds ticks, so pasting an older code never loses progress.
+    setAchievements(ids, true);
+    $("#achievement-backup-code").value = achievementCode();
+    status.textContent = added ? `Ticked ${formatValue(added)} more achievements.` : "Nothing new in that code.";
+  });
+}
+
 async function init() {
   initThemeSwitcher();
   initFishing();
+  initZones();
+  initAchievements();
   initYokouMode();
   initTabs();
   initExplorer();

@@ -18,5 +18,7 @@ pub mod storage;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod validation;
 
+pub mod achievements;
 #[cfg(target_arch = "wasm32")]
 mod wasm;
+pub mod zones;
