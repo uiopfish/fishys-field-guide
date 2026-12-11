@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-11-recipe-amounts-v8";
+const EXPECTED_WEB_BUILD_ID = "2026-12-11-shop-build-cost-v9";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -1897,7 +1897,7 @@ function renderActiveSetSummary(sets = []) {
   }).join("") : '<p class="active-set-empty">No active set bonus from the current equipment.</p>';
 }
 
-// Gold to buy every equipped item, from player-market prices (median, else the last recorded sale).
+// Gold to buy every equipped item: player-market prices (median, else the last recorded sale), or NPC shop prices.
 function renderBuildCost(inspection, comparison = null) {
   const region = $("#build-cost-summary");
   if (!region) return;
@@ -1907,7 +1907,7 @@ function renderBuildCost(inspection, comparison = null) {
     region.innerHTML = '<p class="active-set-empty">Equip items to estimate what the build costs.</p>';
     return;
   }
-  const sourceLabel = { market_median: "Market median", recently_sold: "Last sale" };
+  const sourceLabel = { market_median: "Market median", recently_sold: "Last sale", shop: "Shop", guild_shop: "Guild Shop" };
   const rows = [...equipment]
     .sort((a, b) => (b.price ?? -1) - (a.price ?? -1))
     .map(item => `<li><span class="build-cost-name">${escapeHtml(item.name)}</span>${item.price == null
@@ -1916,9 +1916,9 @@ function renderBuildCost(inspection, comparison = null) {
     .join("");
   const unpriced = cost.unpriced_items.length;
   const coverage = unpriced
-    ? `${formatValue(cost.priced_items)} of ${formatValue(equipment.length)} items priced · ${formatValue(unpriced)} without a market price`
+    ? `${formatValue(cost.priced_items)} of ${formatValue(equipment.length)} items priced · ${formatValue(unpriced)} without a price`
     : `All ${formatValue(equipment.length)} items priced`;
-  region.innerHTML = `<article class="build-cost-card"><div class="build-cost-identity"><span>Estimated build cost</span><strong>${formatValue(cost.total)} <small>coins</small>${deltaChip(comparison?.get("build-cost"), { baseName: "Build A" })}</strong><em>${escapeHtml(coverage)}</em></div><details class="build-cost-details"><summary>Price per item</summary><ul>${rows}</ul><p>Player-market prices from the last data refresh; items without one (drops, quest rewards, untradeable gear) are not counted.</p></details></article>`;
+  region.innerHTML = `<article class="build-cost-card"><div class="build-cost-identity"><span>Estimated build cost</span><strong>${formatValue(cost.total)} <small>coins</small>${deltaChip(comparison?.get("build-cost"), { baseName: "Build A" })}</strong><em>${escapeHtml(coverage)}</em></div><details class="build-cost-details"><summary>Price per item</summary><ul>${rows}</ul><p>Player-market prices from the last data refresh, or an NPC shop's price when it is cheaper or the market has none (the Guild Shop only as a last resort; gem prices are not counted). Items with neither (drops, quest rewards, untradeable gear) are not counted.</p></details></article>`;
 }
 
 function renderActiveSkillBoard() {
@@ -4291,7 +4291,8 @@ function zoneMobRows(zone) {
 
 function shopPriceText(item) {
   if (item.buy_price == null) return "—";
-  return item.buy_currency === "gold" ? `${formatValue(item.buy_price)} gold` : `${formatValue(item.buy_price)} special currency`;
+  const unit = { gold: "gold", gems: "gems", guild: "gold (guild)" }[item.buy_currency] || "special currency";
+  return `${formatValue(item.buy_price)} ${unit}`;
 }
 
 function npcName(npc) {

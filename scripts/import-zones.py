@@ -158,15 +158,19 @@ def faction_requirement(row):
     return {"faction": name, "rank": rank, "points": points}
 
 
+# vsc: 0 coins, 1 gems (lockpicks, battle passes), 2 the Guild Shop's currency.
+SHOP_CURRENCIES = {0: "gold", 1: "gems", 2: "guild"}
+
+
 def shop_entry(row, items):
     item = items.get(row["id"])
     return {
         "item_id": row["id"],
         "item_slug": item["slug"] if item else None,
         "name": (item or {}).get("name") or english(row, "n") or row.get("sfn"),
-        # vsp is what the shop charges, vbp what it pays; vsc/vbc flag a non-gold currency.
+        # vsp is what the shop charges, vbp what it pays; vsc/vbc name a non-gold currency.
         "buy_price": row.get("vsp"),
-        "buy_currency": "special" if row.get("vsc") else "gold",
+        "buy_currency": SHOP_CURRENCIES.get(row.get("vsc") or 0, "special"),
         "sell_price": None if row.get("vbc") else row.get("vbp"),
         "faction_requirement": faction_requirement(row),
     }
