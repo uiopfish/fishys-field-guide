@@ -20,6 +20,7 @@ The calculator can inspect and share character builds, derive confirmed combat s
 - [Bulk collection](#bulk-collection)
 - [Coverage and limitations](#coverage-and-limitations)
 - [Zones](#zones)
+- [Achievements](#achievements)
 - [Fishing](#fishing)
 - [Dataset validation](#dataset-validation)
 - [SQLite query database](#sqlite-query-database)
@@ -300,6 +301,19 @@ python3 -I scripts/import-zones.py --refresh  # re-download everything
 - Coordinates are stored in map-image pixels with the origin at the top left. The API counts NPC and entry-point y upwards, so the importer flips it (`height - y`).
 - Requests are spaced at least 3 seconds apart, retried at most three times, and every response is cached under `data/official-api/` (git-ignored), so rebuilding makes no requests. A full refresh is about 70 requests, almost all to the player database.
 - Five zones have no player-database page (Dino Playground, Ascension's Peak, Ascension's Forge, Guild Warfare Hub, Mirabella Meadows), so they have no map, spawn areas, or placed NPCs; 72 API NPCs are not on any zone map. Map images and portraits load from the game's art and database servers, not from this site.
+
+## Achievements
+
+The Achievements tab is a checklist of all 561 achievements (5,610 points), grouped by category, with factions and unique-fish waters in their own groups. Tick what you have earned; progress is saved in this browser only, and a short progress code (under "Back up or move your progress") copies it to another browser. Loading a code only adds ticks, so an old code never removes progress. Boss and mob-tab achievements are sorted by mob level and link to the mob's stats and drops and to the zones where it is found (opening the Zones tab on that zone).
+
+`data/achievements.json` comes from one request to the official data API's `/achievements`, cached under `data/official-api/`:
+
+```sh
+python3 -I scripts/import-achievements.py            # build from the cached response
+python3 -I scripts/import-achievements.py --refresh  # re-download it
+```
+
+Three mob achievements (McForgeGuy's boss kill and mob tab, and Angry Molten Slime's mob tab) name mobs missing from `data/mobs.json`, so they have no mob link until the next database rescan.
 
 ## Fishing
 

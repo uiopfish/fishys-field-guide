@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-11-zones-v4";
+const EXPECTED_WEB_BUILD_ID = "2026-12-11-achievements-v5";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -711,6 +711,7 @@ function setTab(name, { focus = false, updateHash = true } = {}) {
   if (name === "explorer" && !state.explorer.records.length) loadEntities(true);
   if (name === "fishing") loadFishing();
   if (name === "zones") loadZones();
+  if (name === "achievements") loadAchievements();
 }
 
 function initTabs() {
@@ -4029,10 +4030,311 @@ function initZones() {
   });
 }
 
+// ---- Achievements ----
+
+const ACHIEVEMENT_CATEGORIES = [
+  ["level", "Levels"],
+  ["collector", "Collector"],
+  ["coins", "Looting coins"],
+  ["pets", "Pets"],
+  ["factions", "Factions"],
+  ["bosses", "Bosses"],
+  ["mob_tabs", "Mob tabs"],
+  ["fishing", "Fishing"],
+  ["fishing_unique", "Unique fish"]
+];
+const ACHIEVEMENT_CODE_PREFIX = "ach1:";
+
+// `recent` holds rows ticked or unticked since the filters last changed: they stay listed so
+// a row does not vanish from under the pointer in the To do and Done views.
+const achievementsState = { list: null, loading: false, done: new Set(), recent: new Set(), search: "", status: "todo", category: "" };
+
+function achievementCategoryLabel(key) {
+  return ACHIEVEMENT_CATEGORIES.find(([category]) => category === key)?.[1] || key;
+}
+
+function readAchievementProgress() {
+  try {
+    const ids = JSON.parse(readStored("achievements-done", []));
+    return new Set(Array.isArray(ids) ? ids.filter(Number.isSafeInteger) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function storeAchievementProgress() {
+  store("achievements-done", JSON.stringify([...achievementsState.done].sort((a, b) => a - b)));
+  const code = $("#achievement-backup-code");
+  if (code && document.activeElement !== code) code.value = achievementCode();
+}
+
+function achievementCode() {
+  return ACHIEVEMENT_CODE_PREFIX + [...achievementsState.done].sort((a, b) => a - b).map(id => id.toString(36)).join(".");
+}
+
+async function loadAchievements() {
+  if (achievementsState.list || achievementsState.loading) return;
+  achievementsState.loading = true;
+  const error = $("#achievements-error");
+  try {
+    const data = await api("/api/achievements");
+    const order = new Map(ACHIEVEMENT_CATEGORIES.map(([key], index) => [key, index]));
+    // Bosses and mob tabs read best in the order you meet the mobs.
+    achievementsState.list = [...data.achievements].sort((a, b) =>
+      (order.get(a.category) ?? 99) - (order.get(b.category) ?? 99)
+      || (a.faction || "").localeCompare(b.faction || "")
+      || (a.water || "").localeCompare(b.water || "")
+      || (a.mob?.level ?? Infinity) - (b.mob?.level ?? Infinity)
+      || (a.target ?? 0) - (b.target ?? 0)
+      || a.name.localeCompare(b.name));
+    const known = new Set(achievementsState.list.map(item => item.id));
+    achievementsState.done = new Set([...readAchievementProgress()].filter(id => known.has(id)));
+    $("#achievement-backup-code").value = achievementCode();
+    error.hidden = true;
+    renderAchievements();
+  } catch (failure) {
+    error.textContent = `Could not load achievements: ${failure.message || failure}`;
+    error.hidden = false;
+    $("#achievement-list").innerHTML = "";
+  } finally {
+    achievementsState.loading = false;
+  }
+}
+
+function achievementGroupKey(item) {
+  return `${item.category}|${item.faction || item.water || ""}`;
+}
+
+function achievementGroupLabel(item) {
+  if (item.faction) return item.faction;
+  if (item.water) return `Unique ${item.water} fish`;
+  return achievementCategoryLabel(item.category);
+}
+
+function achievementMatches(item, term) {
+  if (!term) return true;
+  const haystack = [item.name, item.description, item.faction, item.water, achievementCategoryLabel(item.category), item.mob?.name, ...(item.mob?.zones || []).map(zone => zone.name)];
+  return haystack.some(text => text && text.toLowerCase().includes(term));
+}
+
+/** Achievements matching the search and category (not the done/to-do filter), grouped in display order. */
+function achievementGroups() {
+  const term = achievementsState.search.trim().toLowerCase();
+  const groups = new Map();
+  for (const item of achievementsState.list) {
+    if (achievementsState.category && item.category !== achievementsState.category) continue;
+    if (!achievementMatches(item, term)) continue;
+    const key = achievementGroupKey(item);
+    if (!groups.has(key)) groups.set(key, { key, label: achievementGroupLabel(item), category: item.category, items: [] });
+    groups.get(key).items.push(item);
+  }
+  return [...groups.values()];
+}
+
+function renderAchievementProgress() {
+  const region = $("#achievement-progress");
+  const list = achievementsState.list;
+  if (!region || !list) return;
+  const done = achievementsState.done;
+  const bar = (value, total) => `<span class="achievement-bar" aria-hidden="true"><span style="width:${total ? (100 * value / total).toFixed(1) : 0}%"></span></span>`;
+  const doneItems = list.filter(item => done.has(item.id));
+  const points = doneItems.reduce((sum, item) => sum + item.points, 0);
+  const totalPoints = list.reduce((sum, item) => sum + item.points, 0);
+  const row = (key, label, items) => {
+    const count = items.filter(item => done.has(item.id)).length;
+    const selected = achievementsState.category === key;
+    return `<button type="button" class="achievement-category${selected ? " selected" : ""}" data-achievement-category="${escapeHtml(key)}" aria-pressed="${selected}">
+      <span class="achievement-category-name">${escapeHtml(label)}</span>
+      <span class="achievement-category-count">${formatValue(count)} / ${formatValue(items.length)}</span>
+      ${bar(count, items.length)}
+    </button>`;
+  };
+  region.innerHTML = `
+    <div class="achievement-total">
+      <div><strong>${formatValue(doneItems.length)}</strong><span>of ${formatValue(list.length)} done</span></div>
+      <div><strong>${formatValue(points)}</strong><span>of ${formatValue(totalPoints)} points</span></div>
+    </div>
+    ${bar(doneItems.length, list.length)}
+    <div class="achievement-categories">
+      ${row("", "All categories", list)}
+      ${ACHIEVEMENT_CATEGORIES.map(([key, label]) => row(key, label, list.filter(item => item.category === key))).join("")}
+    </div>`;
+}
+
+function achievementMobMarkup(item) {
+  if (!item.mob) {
+    return item.category === "bosses" || item.category === "mob_tabs" ? '<span class="achievement-where muted">Mob not in our data yet</span>' : "";
+  }
+  const zones = item.mob.zones || [];
+  const shown = zones.slice(0, 3).map(zone => `<button type="button" class="achievement-zone" data-achievement-zone="${escapeHtml(zone.slug)}" title="Open ${escapeHtml(zone.name)} in Zones">${escapeHtml(zone.name)}</button>`).join("");
+  const more = zones.length > 3 ? `<span class="achievement-where muted">+${zones.length - 3} more</span>` : "";
+  return `<span class="achievement-where">
+    <button type="button" class="zone-inline-link" data-achievement-mob="${escapeHtml(item.mob.slug)}">${escapeHtml(item.mob.name)}</button>
+    ${item.mob.level != null ? `<span class="zone-tag level">Lv ${formatValue(item.mob.level)}</span>` : ""}
+    ${item.mob.season ? `<span class="zone-tag instance">${escapeHtml(item.mob.season)}</span>` : ""}
+    ${shown}${more}
+  </span>`;
+}
+
+function renderAchievementList() {
+  const region = $("#achievement-list");
+  if (!region || !achievementsState.list) return;
+  const done = achievementsState.done;
+  const status = achievementsState.status;
+  const groups = achievementGroups();
+  const sections = groups.map(group => {
+    const doneCount = group.items.filter(item => done.has(item.id)).length;
+    const visible = group.items.filter(item => status === "all" || achievementsState.recent.has(item.id) || (status === "done") === done.has(item.id));
+    if (!visible.length) return "";
+    const rows = visible.map(item => {
+      const checked = done.has(item.id);
+      return `<li class="achievement-row${checked ? " done" : ""}">
+        <label class="achievement-check">
+          <input type="checkbox" data-achievement="${item.id}"${checked ? " checked" : ""}>
+          ${item.icon_url ? `<img src="${escapeHtml(item.icon_url)}" alt="" loading="lazy" width="32" height="32">` : '<span class="achievement-icon-blank"></span>'}
+          <span class="achievement-text"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.description)}</small></span>
+        </label>
+        <div class="achievement-meta">${achievementMobMarkup(item)}<span class="achievement-points">${formatValue(item.points)} pts</span></div>
+      </li>`;
+    }).join("");
+    const remaining = group.items.length - doneCount;
+    return `<section class="card achievement-group" data-achievement-group="${escapeHtml(group.key)}">
+      <header class="achievement-group-head">
+        <div><h2>${escapeHtml(group.label)}</h2><p>${formatValue(doneCount)} / ${formatValue(group.items.length)} done${group.label !== achievementCategoryLabel(group.category) ? ` · ${escapeHtml(achievementCategoryLabel(group.category))}` : ""}</p></div>
+        <div class="achievement-group-actions">
+          ${remaining ? `<button type="button" class="text-button" data-achievement-mark="${escapeHtml(group.key)}">Tick all ${formatValue(remaining)}</button>` : ""}
+          ${doneCount ? `<button type="button" class="text-button" data-achievement-clear="${escapeHtml(group.key)}">Untick all</button>` : ""}
+        </div>
+      </header>
+      <ul class="achievement-rows">${rows}</ul>
+    </section>`;
+  }).filter(Boolean);
+  if (sections.length) {
+    region.innerHTML = sections.join("");
+    return;
+  }
+  const anyMatch = groups.length > 0;
+  region.innerHTML = `<div class="card achievement-empty"><p>${!anyMatch ? "No achievement matches that search." : status === "todo" ? "Everything here is done. Nice!" : "Nothing ticked here yet."}</p></div>`;
+}
+
+function renderAchievements() {
+  renderAchievementProgress();
+  renderAchievementList();
+}
+
+function setAchievements(ids, value) {
+  for (const id of ids) {
+    if (value) achievementsState.done.add(id);
+    else achievementsState.done.delete(id);
+  }
+  storeAchievementProgress();
+  renderAchievements();
+}
+
+function openZone(slug) {
+  if (zonesState.list) {
+    setTab("zones");
+    selectZone(slug);
+  } else {
+    // loadZones() opens the stored selection, so store the zone before switching tabs.
+    let stored = {};
+    try { stored = JSON.parse(readStored("zones", {})) || {}; } catch { stored = {}; }
+    store("zones", JSON.stringify({ ...stored, selected: slug }));
+    setTab("zones");
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function initAchievements() {
+  const list = $("#achievement-list");
+  if (!list) return;
+  let pendingClear = null;
+  const groupItems = key => achievementGroups().find(group => group.key === key)?.items || [];
+  list.addEventListener("change", event => {
+    const box = event.target.closest("[data-achievement]");
+    if (!box) return;
+    const id = Number(box.dataset.achievement);
+    achievementsState.recent.add(id);
+    setAchievements([id], box.checked);
+    $(`[data-achievement="${id}"]`)?.focus({ preventScroll: true });
+  });
+  list.addEventListener("click", event => {
+    const mob = event.target.closest("[data-achievement-mob]");
+    if (mob) return openDetail(mob.dataset.achievementMob, "mobs");
+    const zone = event.target.closest("[data-achievement-zone]");
+    if (zone) return openZone(zone.dataset.achievementZone);
+    const mark = event.target.closest("[data-achievement-mark]");
+    if (mark) return setAchievements(groupItems(mark.dataset.achievementMark).map(item => item.id), true);
+    const clear = event.target.closest("[data-achievement-clear]");
+    if (clear) {
+      const items = groupItems(clear.dataset.achievementClear).filter(item => achievementsState.done.has(item.id));
+      if (!items.length) return;
+      pendingClear = items.map(item => item.id);
+      $("#achievement-clear-count").textContent = formatValue(items.length);
+      $("#achievement-clear-group").textContent = clear.closest(".achievement-group")?.querySelector("h2")?.textContent || "this group";
+      $("#achievement-clear-dialog").showModal();
+    }
+  });
+  const dialog = $("#achievement-clear-dialog");
+  $$("[data-close-achievement-clear]").forEach(button => button.addEventListener("click", () => dialog.close("cancel")));
+  dialog.addEventListener("close", () => {
+    if (dialog.returnValue === "clear" && pendingClear) setAchievements(pendingClear, false);
+    pendingClear = null;
+    dialog.returnValue = "";
+  });
+  $("#achievement-progress").addEventListener("click", event => {
+    const button = event.target.closest("[data-achievement-category]");
+    if (!button) return;
+    const key = button.dataset.achievementCategory;
+    achievementsState.category = achievementsState.category === key ? "" : key;
+    achievementsState.recent.clear();
+    renderAchievements();
+  });
+  $("#achievement-search").addEventListener("input", debounce(event => {
+    achievementsState.search = event.target.value;
+    achievementsState.recent.clear();
+    renderAchievementList();
+  }, 150));
+  $$('input[name="achievement-status"]').forEach(radio => radio.addEventListener("change", () => {
+    if (!radio.checked) return;
+    achievementsState.status = radio.value;
+    achievementsState.recent.clear();
+    renderAchievementList();
+  }));
+  const status = $("#achievement-backup-status");
+  $("#achievement-backup-copy").addEventListener("click", async () => {
+    const code = achievementCode();
+    $("#achievement-backup-code").value = code;
+    try {
+      await navigator.clipboard.writeText(code);
+      status.textContent = "Copied to the clipboard.";
+    } catch {
+      $("#achievement-backup-code").select();
+      status.textContent = "Select the code above and copy it.";
+    }
+  });
+  $("#achievement-backup-load").addEventListener("click", () => {
+    if (!achievementsState.list) return;
+    const text = $("#achievement-backup-code").value.trim();
+    if (!text.startsWith(ACHIEVEMENT_CODE_PREFIX)) {
+      status.textContent = "That is not an achievement progress code.";
+      return;
+    }
+    const known = new Set(achievementsState.list.map(item => item.id));
+    const ids = text.slice(ACHIEVEMENT_CODE_PREFIX.length).split(".").filter(Boolean).map(part => parseInt(part, 36)).filter(id => known.has(id));
+    const added = ids.filter(id => !achievementsState.done.has(id)).length;
+    // Loading only adds ticks, so pasting an older code never loses progress.
+    setAchievements(ids, true);
+    $("#achievement-backup-code").value = achievementCode();
+    status.textContent = added ? `Ticked ${formatValue(added)} more achievements.` : "Nothing new in that code.";
+  });
+}
+
 async function init() {
   initThemeSwitcher();
   initFishing();
   initZones();
+  initAchievements();
   initYokouMode();
   initTabs();
   initExplorer();

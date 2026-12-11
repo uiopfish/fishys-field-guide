@@ -22,6 +22,7 @@ use crate::character::{
 use crate::db::load_skills;
 use crate::db::{Item, ItemSet, Skill};
 
+use crate::achievements::{self, AchievementData};
 use crate::fishing::{self, FishingData, FishingLoadout, GearSlot};
 use crate::grinding::{
     GrindingAssumptions, GrindingComparison, GrindingRankingMetric, PriceModel,
@@ -32,10 +33,11 @@ use crate::zones::{self, ZoneData};
 
 pub const FISHING_DATA_PATH: &str = "data/fishing.json";
 pub const ZONES_DATA_PATH: &str = "data/zones.json";
+pub const ACHIEVEMENTS_DATA_PATH: &str = "data/achievements.json";
 
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
-pub const WEB_BUILD_ID: &str = "2026-12-11-zones-v4";
+pub const WEB_BUILD_ID: &str = "2026-12-11-achievements-v5";
 const DEFAULT_PAGE_SIZE: usize = 30;
 const MAX_PAGE_SIZE: usize = 100;
 const MAX_BUILD_ITEM_IDS: usize = 64;
@@ -54,9 +56,10 @@ pub struct WebData {
     item_types: Vec<String>,
     fishing: Option<FishingData>,
     zones: Option<ZoneData>,
+    achievements: Option<AchievementData>,
 }
 
-pub const WEB_BUNDLE_SCHEMA_VERSION: u32 = 4;
+pub const WEB_BUNDLE_SCHEMA_VERSION: u32 = 5;
 
 #[derive(Debug, serde::Deserialize, serde::Serialize)]
 pub struct WebBundle {
@@ -68,6 +71,7 @@ pub struct WebBundle {
     pub mobs: Vec<Mob>,
     pub fishing: FishingData,
     pub zones: ZoneData,
+    pub achievements: AchievementData,
 }
 
 impl WebData {
@@ -91,6 +95,7 @@ impl WebData {
             item_types,
             fishing: None,
             zones: None,
+            achievements: None,
         }
     }
 
@@ -105,6 +110,16 @@ impl WebData {
     pub fn with_zones(mut self, zones: ZoneData) -> std::result::Result<Self, String> {
         zones::validate(&zones, &self.items, &self.mobs)?;
         self.zones = Some(zones);
+        Ok(self)
+    }
+
+    /// Attach the achievement list after checking its mob links.
+    pub fn with_achievements(
+        mut self,
+        achievements: AchievementData,
+    ) -> std::result::Result<Self, String> {
+        achievements::validate(&achievements, &self.mobs)?;
+        self.achievements = Some(achievements);
         Ok(self)
     }
 
@@ -123,7 +138,8 @@ impl WebData {
         }
         Self::new(bundle.items, bundle.item_sets, bundle.skills, bundle.mobs)
             .with_fishing(bundle.fishing)?
-            .with_zones(bundle.zones)
+            .with_zones(bundle.zones)?
+            .with_achievements(bundle.achievements)
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -134,11 +150,14 @@ impl WebData {
         let mobs = crate::mobs::load_mobs_with_seasonal_data()?;
         let fishing = load_json(FISHING_DATA_PATH)?;
         let zones = load_json(ZONES_DATA_PATH)?;
+        let achievements = load_json(ACHIEVEMENTS_DATA_PATH)?;
         Self::new(items, item_sets, skills, mobs)
             .with_fishing(fishing)
             .map_err(|error| anyhow::anyhow!("{FISHING_DATA_PATH}: {error}"))?
             .with_zones(zones)
-            .map_err(|error| anyhow::anyhow!("{ZONES_DATA_PATH}: {error}"))
+            .map_err(|error| anyhow::anyhow!("{ZONES_DATA_PATH}: {error}"))?
+            .with_achievements(achievements)
+            .map_err(|error| anyhow::anyhow!("{ACHIEVEMENTS_DATA_PATH}: {error}"))
     }
 }
 
@@ -350,6 +369,7 @@ fn route(data: &WebData, method: &str, target: &str, body: &[u8]) -> Response {
             "/api/item-sets" => list_item_sets(data, query),
             "/api/fishing" => fishing_overview(data),
             "/api/zones" => zones_overview(data),
+            "/api/achievements" => achievements_list(data),
             _ if path.starts_with("/api/zones/") => zone_detail(data, &path[11..]),
             _ if path.starts_with("/api/items/") => item_detail(data, &path[11..]),
             _ if path.starts_with("/api/mobs/") => mob_detail(data, &path[10..]),
@@ -398,7 +418,7 @@ fn summary(data: &WebData) -> Response {
             "item_types": data.item_types,
             "factions": factions,
             "web_build_id": WEB_BUILD_ID,
-            "capabilities": ["builds", "grinding", "comparisons", "fishing", "zones"]
+            "capabilities": ["builds", "grinding", "comparisons", "fishing", "zones", "achievements"]
         }),
     )
 }
@@ -776,6 +796,57 @@ fn zones_overview(data: &WebData) -> Response {
         })
         .collect();
     Response::json(200, json!({ "source": zone_data.source, "zones": zones }))
+}
+
+/// Every achievement, with boss and mob-tab entries carrying the mob's level and the
+/// zones it is found in (spawn areas first, then the mob's own location list).
+fn achievements_list(data: &WebData) -> Response {
+    let Some(achievement_data) = &data.achievements else {
+        return Response::json_error(404, "achievement data is not loaded");
+    };
+    let zone_list: &[zones::Zone] = data.zones.as_ref().map_or(&[], |z| z.zones.as_slice());
+    let achievements: Vec<Value> = achievement_data
+        .achievements
+        .iter()
+        .map(|achievement| {
+            let mut value = serde_json::to_value(achievement).unwrap_or(Value::Null);
+            let mob = achievement
+                .mob_slug
+                .as_deref()
+                .and_then(|slug| data.mobs.iter().find(|mob| mob.slug == slug));
+            if let (Some(mob), Value::Object(map)) = (mob, &mut value) {
+                let found_in: Vec<Value> = zone_list
+                    .iter()
+                    .filter(|zone| {
+                        let href = format!("/zones/{}", zone.slug);
+                        zone.mob_spawns
+                            .iter()
+                            .any(|spawn| spawn.mob_slug == mob.slug)
+                            || mob
+                                .locations
+                                .iter()
+                                .any(|location| location.zone.href == href)
+                    })
+                    .map(|zone| json!({ "slug": zone.slug, "name": zone.name }))
+                    .collect();
+                map.insert(
+                    "mob".into(),
+                    json!({
+                        "slug": mob.slug,
+                        "name": mob.name,
+                        "level": mob.level,
+                        "season": mob.season,
+                        "zones": found_in,
+                    }),
+                );
+            }
+            value
+        })
+        .collect();
+    Response::json(
+        200,
+        json!({ "source": achievement_data.source, "achievements": achievements }),
+    )
 }
 
 fn zone_detail(data: &WebData, slug: &str) -> Response {
@@ -1249,6 +1320,7 @@ mod tests {
             item_types: vec!["One-Hand Sword".into()],
             fishing: None,
             zones: None,
+            achievements: None,
         }
     }
 
@@ -1261,6 +1333,37 @@ mod tests {
             )),
             "web/app.js EXPECTED_WEB_BUILD_ID must equal WEB_BUILD_ID ({WEB_BUILD_ID})"
         );
+    }
+
+    #[test]
+    fn achievement_route_serves_every_achievement_with_mob_zones() {
+        let data = WebData::load().unwrap();
+        let body: Value =
+            serde_json::from_str(&dispatch_json(&data, "GET", "/api/achievements", &[]).unwrap())
+                .unwrap();
+        let list = body["achievements"].as_array().unwrap();
+        assert_eq!(list.len(), 561);
+        let points: u64 = list.iter().map(|a| a["points"].as_u64().unwrap()).sum();
+        assert_eq!(points, 5610);
+        let crab_tab = list
+            .iter()
+            .find(|a| a["mob_slug"] == "soft-shelled-crab-1")
+            .unwrap();
+        assert_eq!(crab_tab["category"], "mob_tabs");
+        assert_eq!(crab_tab["mob"]["name"], "Soft Shelled Crab");
+        assert!(
+            crab_tab["mob"]["zones"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|zone| zone["slug"] == "noob-island-1")
+        );
+        let factions: Vec<_> = list
+            .iter()
+            .filter(|a| a["category"] == "factions")
+            .collect();
+        assert_eq!(factions.len(), 150);
+        assert!(factions.iter().all(|a| a["faction"].is_string()));
     }
 
     #[test]

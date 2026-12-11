@@ -3,12 +3,13 @@ use std::fs;
 use anyhow::{Context, Result, ensure};
 use sha2::{Digest, Sha256};
 
+use crate::achievements::AchievementData;
 use crate::db::{Item, ItemSet, Skill, load_skills};
 use crate::fishing::FishingData;
 use crate::mobs::Mob;
 use crate::web::{
-    FISHING_DATA_PATH, WEB_BUILD_ID, WEB_BUNDLE_SCHEMA_VERSION, WebBundle, WebData,
-    ZONES_DATA_PATH, dispatch_json,
+    ACHIEVEMENTS_DATA_PATH, FISHING_DATA_PATH, WEB_BUILD_ID, WEB_BUNDLE_SCHEMA_VERSION, WebBundle,
+    WebData, ZONES_DATA_PATH, dispatch_json,
 };
 use crate::zones::ZoneData;
 
@@ -23,6 +24,7 @@ pub fn build_web_bundle() -> Result<()> {
     let mobs: Vec<Mob> = crate::mobs::load_mobs_with_seasonal_data()?;
     let fishing: FishingData = load_json(FISHING_DATA_PATH)?;
     let zones: ZoneData = load_json(ZONES_DATA_PATH)?;
+    let achievements: AchievementData = load_json(ACHIEVEMENTS_DATA_PATH)?;
 
     let bundle = WebBundle {
         schema_version: WEB_BUNDLE_SCHEMA_VERSION,
@@ -33,6 +35,7 @@ pub fn build_web_bundle() -> Result<()> {
         mobs,
         fishing,
         zones,
+        achievements,
     };
     verify_bundle(&bundle)?;
 
@@ -198,6 +201,14 @@ fn verify_bundle(bundle: &WebBundle) -> Result<()> {
     ensure!(
         zones["zones"].as_array().map(Vec::len) == Some(bundle.zones.zones.len()),
         "bundle zone count mismatch"
+    );
+    let achievements =
+        dispatch_json(&data, "GET", "/api/achievements", &[]).map_err(anyhow::Error::msg)?;
+    let achievements: serde_json::Value = serde_json::from_str(&achievements)?;
+    ensure!(
+        achievements["achievements"].as_array().map(Vec::len)
+            == Some(bundle.achievements.achievements.len()),
+        "bundle achievement count mismatch"
     );
     Ok(())
 }
