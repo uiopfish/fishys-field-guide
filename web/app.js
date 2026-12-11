@@ -2510,7 +2510,6 @@ function openAttributeDialog(attribute) {
   input.max = total + unassigned;
   $("#attribute-dialog-title").textContent = `Add ${humanize(attribute)}`;
   $("#attribute-dialog-name").textContent = humanize(attribute);
-  $("#attribute-dialog-available").textContent = unassigned.toLocaleString();
   $("#attribute-dialog-current").textContent = total.toLocaleString();
   renderAttributeDialog();
   $("#attribute-dialog").showModal();
@@ -2527,6 +2526,8 @@ function setAttributeDialogDelta(delta) {
 function renderAttributeDialog({ keepInput = false } = {}) {
   const { total, delta } = state.attributeDialog;
   if (!keepInput) $("#attribute-dialog-input").value = total + delta;
+  // Available points preview what is left after this change, so lowering a stat frees points.
+  $("#attribute-dialog-available").textContent = (state.attributeDialog.unassigned - delta).toLocaleString();
   const apply = $("#attribute-dialog-apply");
   apply.disabled = delta === 0;
   apply.textContent = delta === 0 ? "Apply" : `Apply (${delta > 0 ? "+" : "−"}${Math.abs(delta).toLocaleString()})`;
