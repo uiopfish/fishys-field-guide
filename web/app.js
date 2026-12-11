@@ -1719,6 +1719,9 @@ function updatePointBudget(build, finalAttributes = null) {
     $(`#build-${attribute}`).max = Math.max(0, budget - (spent - values[attribute]));
     const fallback = 20 + values[attribute];
     $(`#build-total-${attribute}`).textContent = Number(finalAttributes?.[attribute] ?? fallback).toLocaleString();
+    const alloc = $(`#build-alloc-${attribute}`);
+    alloc.textContent = `+${values[attribute].toLocaleString()}`;
+    alloc.classList.toggle("has-points", values[attribute] > 0);
   }
 }
 
@@ -2491,7 +2494,7 @@ function renderGameStats(inspection) {
 
 // The "Add <stat>" dialog works like the in-game one: it changes the stat by a number of points
 // (delta), shown as current total » new total, and Apply names the change. Lowering is allowed down
-// to zero allocated points; raising is capped by the unassigned points.
+// to zero allocated points (−1/−5/−10/Min); raising is capped by the unassigned points (+1/+5/+10/Max).
 function openAttributeDialog(attribute) {
   const build = buildFromGuided();
   const allocated = Number(build.allocated?.[attribute]) || 0;
@@ -2533,6 +2536,7 @@ function renderAttributeDialog({ keepInput = false } = {}) {
     button.disabled = step > 0 ? delta >= state.attributeDialog.unassigned : delta <= -state.attributeDialog.allocated;
   });
   $("#attribute-dialog [data-attribute-max]").disabled = delta >= state.attributeDialog.unassigned;
+  $("#attribute-dialog [data-attribute-min]").disabled = delta <= -state.attributeDialog.allocated;
 }
 
 function applyAttributeDialog() {
@@ -3204,6 +3208,7 @@ async function initEditors() {
   $("#attribute-dialog-input").addEventListener("change", () => renderAttributeDialog());
   $$('[data-attribute-step]').forEach(button => button.addEventListener("click", () => setAttributeDialogDelta(state.attributeDialog.delta + Number(button.dataset.attributeStep))));
   $("[data-attribute-max]").addEventListener("click", () => setAttributeDialogDelta(state.attributeDialog.unassigned));
+  $("[data-attribute-min]").addEventListener("click", () => setAttributeDialogDelta(-state.attributeDialog.allocated));
   $$('[data-close-attribute]').forEach(button => button.addEventListener("click", () => $("#attribute-dialog").close("cancel")));
   $("#attribute-form").addEventListener("submit", () => applyAttributeDialog());
   renderStatIcons();

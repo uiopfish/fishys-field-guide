@@ -1028,7 +1028,10 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .attr-agility { --attr: var(--blue); }
 .attr-intellect { --attr: var(--mauve); }
 .game-attribute .game-stat-icon { color: var(--attr); }
-.game-attribute strong { margin-left: auto; color: var(--attr); font-variant-numeric: tabular-nums; font-weight: 750; }
+.game-attribute strong { margin-left: auto; min-width: 4ch; text-align: right; color: var(--attr); font-variant-numeric: tabular-nums; font-weight: 750; }
+.game-alloc { margin-left: auto; color: var(--subtext-1); font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; opacity: .7; }
+.game-alloc + strong { margin-left: 0; }
+.game-alloc.has-points { color: var(--text); opacity: 1; }
 .game-plus { width: 22px; height: 22px; flex: 0 0 auto; display: grid; place-items: center; padding: 0; border: 2px solid var(--line-strong); border-radius: 3px; background: rgba(var(--blue-rgb), .16); color: var(--text); font: 800 14px/1 var(--font-ui); cursor: pointer; }
 .game-plus:hover, .game-plus:focus-visible { border-color: var(--gold-pale); background: rgba(var(--blue-rgb), .3); }
 .game-points { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
@@ -1050,6 +1053,7 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .attribute-totals input { width: 7ch; min-width: 0; padding: 4px 6px; border: 1px solid var(--line-strong); border-radius: 5px; background: rgba(var(--crust-rgb), .5); color: var(--text); font: inherit; text-align: center; -moz-appearance: textfield; }
 .attribute-totals input::-webkit-inner-spin-button, .attribute-totals input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .attribute-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+.attribute-quick + .attribute-quick { margin-top: 6px; }
 .attribute-quick .button:disabled, .attribute-change .button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
 #attribute-dialog-apply:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 #attribute-dialog-apply.lowering { background: rgba(var(--red-rgb), .22); border-color: rgba(var(--red-rgb), .7); color: var(--text); box-shadow: none; }
