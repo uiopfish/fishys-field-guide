@@ -1674,6 +1674,13 @@ function numericValue(selector, fallback = 0) {
 }
 
 const ALLOCATED_ATTRIBUTES = ["stamina", "strength", "agility", "intellect"];
+// Character level cap per progression.
+const MAX_LEVEL = { spawn: 60, rebirth: 100, ascension: 120 };
+// Hidden bypass: clicking the Level label five times quickly toggles uncapped levels, for fun builds.
+const UNCAPPED_MAX_LEVEL = 99999;
+let uncappedLevels = (() => { try { return localStorage.getItem(storageKey("uncapped-levels")) === "1"; } catch { return false; } })();
+const levelCap = progression => uncappedLevels ? UNCAPPED_MAX_LEVEL : MAX_LEVEL[progression] ?? MAX_LEVEL.spawn;
+const clampLevel = (value, progression) => Math.min(levelCap(progression), Math.max(1, Math.trunc(Number(value)) || 1));
 
 function allocationBudget(level, progression) {
   const base = level * 2;
@@ -1683,7 +1690,7 @@ function allocationBudget(level, progression) {
 }
 
 function normalizeGuidedAllocations(changedAttribute = null) {
-  const level = Math.max(1, Math.trunc(numericValue("#build-level", 1)));
+  const level = clampLevel(numericValue("#build-level", 1), $("#build-progression").value);
   const budget = allocationBudget(level, $("#build-progression").value || "spawn");
   const values = Object.fromEntries(ALLOCATED_ATTRIBUTES.map(attribute => [
     attribute,
@@ -1702,7 +1709,8 @@ function normalizeGuidedAllocations(changedAttribute = null) {
 }
 
 function updatePointBudget(build, finalAttributes = null) {
-  const level = Math.max(1, Math.trunc(Number(build.level) || 1));
+  const level = clampLevel(build.level, build.progression);
+  $("#build-level").max = levelCap(build.progression);
   const allocated = build.allocated || {};
   const values = Object.fromEntries(ALLOCATED_ATTRIBUTES.map(attribute => [
     attribute,
@@ -1719,6 +1727,9 @@ function updatePointBudget(build, finalAttributes = null) {
     $(`#build-${attribute}`).max = Math.max(0, budget - (spent - values[attribute]));
     const fallback = 20 + values[attribute];
     $(`#build-total-${attribute}`).textContent = Number(finalAttributes?.[attribute] ?? fallback).toLocaleString();
+    const alloc = $(`#build-alloc-${attribute}`);
+    alloc.textContent = `+${values[attribute].toLocaleString()}`;
+    alloc.classList.toggle("has-points", values[attribute] > 0);
   }
 }
 
@@ -1851,8 +1862,8 @@ async function loadActiveSkillDetail(slug) {
 
 function applyBuildToGuided(build) {
   build = migrateBuild(build);
-  $("#build-level").value = build.level ?? 1;
   $("#build-progression").value = build.progression || "spawn";
+  $("#build-level").value = clampLevel(build.level ?? 1, $("#build-progression").value);
   for (const attribute of ALLOCATED_ATTRIBUTES) $(`#build-${attribute}`).value = build.allocated?.[attribute] ?? 0;
   const allocated = normalizeGuidedAllocations();
   const ascended = build.progression === "ascension";
@@ -1879,15 +1890,31 @@ function buildFromGuided(changedAttribute = null) {
   const skills = [...new Set([...state.activeSkills.buffs, state.activeSkills.pet].filter(Boolean))];
   return {
     ...previous,
-    level: Math.max(1, Math.trunc(numericValue("#build-level", 1))),
+    level: clampLevel(numericValue("#build-level", 1), $("#build-progression").value),
     progression: $("#build-progression").value,
     allocated,
     equipment,
     skills,
     active_skill_effects: activeEffects,
     faction_notoriety: previous.faction_notoriety ?? null,
-    guild_level: previous.guild_level ?? null
+    guild_level: previous.guild_level ?? null,
+    uncapped_level: uncappedLevels || undefined
   };
+}
+
+function renderUncappedLevels() {
+  const label = $('label[for="build-level"]');
+  label.textContent = uncappedLevels ? "Level ∞" : "Level";
+  label.title = uncappedLevels ? "Level cap lifted (click 5 times to restore it)" : "";
+  $("#build-level").classList.toggle("uncapped", uncappedLevels);
+}
+
+function toggleUncappedLevels() {
+  uncappedLevels = !uncappedLevels;
+  try { localStorage.setItem(storageKey("uncapped-levels"), uncappedLevels ? "1" : "0"); } catch { /* Storage can be disabled. */ }
+  renderUncappedLevels();
+  syncBuildFromGuided();
+  applyBuildToGuided(buildFromGuided());
 }
 
 function syncBuildFromGuided(changedAttribute = null) {
@@ -2491,7 +2518,7 @@ function renderGameStats(inspection) {
 
 // The "Add <stat>" dialog works like the in-game one: it changes the stat by a number of points
 // (delta), shown as current total » new total, and Apply names the change. Lowering is allowed down
-// to zero allocated points; raising is capped by the unassigned points.
+// to zero allocated points (−1/−5/−10/Min); raising is capped by the unassigned points (+1/+5/+10/Max).
 function openAttributeDialog(attribute) {
   const build = buildFromGuided();
   const allocated = Number(build.allocated?.[attribute]) || 0;
@@ -2507,7 +2534,6 @@ function openAttributeDialog(attribute) {
   input.max = total + unassigned;
   $("#attribute-dialog-title").textContent = `Add ${humanize(attribute)}`;
   $("#attribute-dialog-name").textContent = humanize(attribute);
-  $("#attribute-dialog-available").textContent = unassigned.toLocaleString();
   $("#attribute-dialog-current").textContent = total.toLocaleString();
   renderAttributeDialog();
   $("#attribute-dialog").showModal();
@@ -2524,6 +2550,8 @@ function setAttributeDialogDelta(delta) {
 function renderAttributeDialog({ keepInput = false } = {}) {
   const { total, delta } = state.attributeDialog;
   if (!keepInput) $("#attribute-dialog-input").value = total + delta;
+  // Available points preview what is left after this change, so lowering a stat frees points.
+  $("#attribute-dialog-available").textContent = (state.attributeDialog.unassigned - delta).toLocaleString();
   const apply = $("#attribute-dialog-apply");
   apply.disabled = delta === 0;
   apply.textContent = delta === 0 ? "Apply" : `Apply (${delta > 0 ? "+" : "−"}${Math.abs(delta).toLocaleString()})`;
@@ -2533,6 +2561,7 @@ function renderAttributeDialog({ keepInput = false } = {}) {
     button.disabled = step > 0 ? delta >= state.attributeDialog.unassigned : delta <= -state.attributeDialog.allocated;
   });
   $("#attribute-dialog [data-attribute-max]").disabled = delta >= state.attributeDialog.unassigned;
+  $("#attribute-dialog [data-attribute-min]").disabled = delta <= -state.attributeDialog.allocated;
 }
 
 function applyAttributeDialog() {
@@ -3184,7 +3213,15 @@ async function initEditors() {
   restoreGrindingPreferences();
   validateTextarea(...fields.build); validateTextarea(...fields.grind);
 
+  renderUncappedLevels();
+  let levelLabelClicks = [];
+  $('label[for="build-level"]').addEventListener("click", () => {
+    const now = Date.now();
+    levelLabelClicks = [...levelLabelClicks.filter(time => now - time < 2000), now];
+    if (levelLabelClicks.length >= 5) { levelLabelClicks = []; toggleUncappedLevels(); }
+  });
   $("#build-level").addEventListener("input", () => syncBuildFromGuided());
+  $("#build-level").addEventListener("change", event => { event.target.value = clampLevel(event.target.value, $("#build-progression").value); syncBuildFromGuided(); });
   for (const attribute of ALLOCATED_ATTRIBUTES) {
     $(`#build-${attribute}`).addEventListener("input", () => syncBuildFromGuided(attribute));
   }
@@ -3204,6 +3241,7 @@ async function initEditors() {
   $("#attribute-dialog-input").addEventListener("change", () => renderAttributeDialog());
   $$('[data-attribute-step]').forEach(button => button.addEventListener("click", () => setAttributeDialogDelta(state.attributeDialog.delta + Number(button.dataset.attributeStep))));
   $("[data-attribute-max]").addEventListener("click", () => setAttributeDialogDelta(state.attributeDialog.unassigned));
+  $("[data-attribute-min]").addEventListener("click", () => setAttributeDialogDelta(-state.attributeDialog.allocated));
   $$('[data-close-attribute]').forEach(button => button.addEventListener("click", () => $("#attribute-dialog").close("cancel")));
   $("#attribute-form").addEventListener("submit", () => applyAttributeDialog());
   renderStatIcons();

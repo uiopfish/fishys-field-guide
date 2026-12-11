@@ -426,6 +426,15 @@ pub fn attack_interval_with_strongest_buff(
     (interval > 0.0).then_some(interval)
 }
 
+/// Highest character level a build may use at each progression.
+pub fn max_character_level(progression: Progression) -> u32 {
+    match progression {
+        Progression::Spawn => 60,
+        Progression::Rebirth => 100,
+        Progression::Ascension => 120,
+    }
+}
+
 /// Published attribute-point allocation budget for a displayed level.
 ///
 /// Ascension follows the Rebirth rule and receives 20 extra points for every

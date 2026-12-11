@@ -140,7 +140,7 @@
         <form class="card editor-card" id="build-form" novalidate>
           <div class="card-heading"><div><h2>Character</h2><p>Configure progression, attributes, and loadout</p></div><button class="text-button" type="button" data-reset="build">Reset example</button></div>
           <div class="guided-grid two-columns">
-            <div class="field"><label for="build-level">Level</label><input id="build-level" type="number" min="1" step="1"></div>
+            <div class="field"><label for="build-level">Level</label><input id="build-level" type="number" min="1" max="60" step="1"></div>
             <div class="field"><label for="build-progression">Progression</label><select id="build-progression"><option value="spawn">Spawn</option><option value="rebirth">Rebirth</option><option value="ascension">Ascension</option></select></div>
           </div>
           <section class="loadout-editor" aria-labelledby="equipment-heading">
@@ -168,10 +168,10 @@
                 </dl>
                 <div class="game-attributes" role="group" aria-label="Attributes">
                   <div class="game-panel">
-                <div class="game-attribute attr-stamina"><span class="game-stat-icon" data-stat-icon="stamina" aria-hidden="true"></span><span class="game-stat-name">Stamina:</span><strong id="build-total-stamina">20</strong><button type="button" class="game-plus" data-attribute-edit="stamina" aria-label="Set Stamina points">+</button><input id="build-stamina" type="number" min="0" step="1" hidden></div>
-                <div class="game-attribute attr-strength"><span class="game-stat-icon" data-stat-icon="strength" aria-hidden="true"></span><span class="game-stat-name">Strength:</span><strong id="build-total-strength">20</strong><button type="button" class="game-plus" data-attribute-edit="strength" aria-label="Set Strength points">+</button><input id="build-strength" type="number" min="0" step="1" hidden></div>
-                <div class="game-attribute attr-agility"><span class="game-stat-icon" data-stat-icon="agility" aria-hidden="true"></span><span class="game-stat-name">Agility:</span><strong id="build-total-agility">20</strong><button type="button" class="game-plus" data-attribute-edit="agility" aria-label="Set Agility points">+</button><input id="build-agility" type="number" min="0" step="1" hidden></div>
-                <div class="game-attribute attr-intellect"><span class="game-stat-icon" data-stat-icon="intellect" aria-hidden="true"></span><span class="game-stat-name">Intellect:</span><strong id="build-total-intellect">20</strong><button type="button" class="game-plus" data-attribute-edit="intellect" aria-label="Set Intellect points">+</button><input id="build-intellect" type="number" min="0" step="1" hidden></div>
+                <div class="game-attribute attr-stamina"><span class="game-stat-icon" data-stat-icon="stamina" aria-hidden="true"></span><span class="game-stat-name">Stamina:</span><span class="game-alloc" id="build-alloc-stamina" title="Points you assigned">+0</span><strong id="build-total-stamina">20</strong><button type="button" class="game-plus" data-attribute-edit="stamina" aria-label="Set Stamina points">+</button><input id="build-stamina" type="number" min="0" step="1" hidden></div>
+                <div class="game-attribute attr-strength"><span class="game-stat-icon" data-stat-icon="strength" aria-hidden="true"></span><span class="game-stat-name">Strength:</span><span class="game-alloc" id="build-alloc-strength" title="Points you assigned">+0</span><strong id="build-total-strength">20</strong><button type="button" class="game-plus" data-attribute-edit="strength" aria-label="Set Strength points">+</button><input id="build-strength" type="number" min="0" step="1" hidden></div>
+                <div class="game-attribute attr-agility"><span class="game-stat-icon" data-stat-icon="agility" aria-hidden="true"></span><span class="game-stat-name">Agility:</span><span class="game-alloc" id="build-alloc-agility" title="Points you assigned">+0</span><strong id="build-total-agility">20</strong><button type="button" class="game-plus" data-attribute-edit="agility" aria-label="Set Agility points">+</button><input id="build-agility" type="number" min="0" step="1" hidden></div>
+                <div class="game-attribute attr-intellect"><span class="game-stat-icon" data-stat-icon="intellect" aria-hidden="true"></span><span class="game-stat-name">Intellect:</span><span class="game-alloc" id="build-alloc-intellect" title="Points you assigned">+0</span><strong id="build-total-intellect">20</strong><button type="button" class="game-plus" data-attribute-edit="intellect" aria-label="Set Intellect points">+</button><input id="build-intellect" type="number" min="0" step="1" hidden></div>
                   </div>
                   <div class="game-points" id="point-budget"><output id="points-unassigned" aria-label="Unassigned stat points">0</output><button type="button" class="game-reset" id="reset-attributes" aria-label="Reset all stat points" title="Reset all stat points"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 2 6.5 6 10V7.6h3.5a2.4 2.4 0 0 1 0 4.8H7V14h2.5a4 4 0 0 0 0-8H6z" fill="currentColor"/></svg></button></div>
                 </div>
@@ -332,6 +332,12 @@
           <button type="button" class="button mini secondary" data-attribute-step="5">+5</button>
           <button type="button" class="button mini secondary" data-attribute-step="10">+10</button>
           <button type="button" class="button mini secondary" data-attribute-max>Max</button>
+        </div>
+        <div class="attribute-quick">
+          <button type="button" class="button mini secondary" data-attribute-step="-1">−1</button>
+          <button type="button" class="button mini secondary" data-attribute-step="-5">−5</button>
+          <button type="button" class="button mini secondary" data-attribute-step="-10">−10</button>
+          <button type="button" class="button mini secondary" data-attribute-min>Min</button>
         </div>
         <div class="attribute-actions"><button class="button primary" type="submit" value="apply" id="attribute-dialog-apply">Apply</button><button class="button secondary" type="button" data-close-attribute>Cancel</button></div>
       </div>

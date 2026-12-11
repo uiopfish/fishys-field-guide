@@ -15,7 +15,8 @@ use crate::mechanics::{
     UNARMED_ATTACK_INTERVAL_SECONDS, active_set_tier, attack_interval_with_strongest_buff,
     attribute_allocation_budget, basic_attack_power_damage_contribution,
     displayed_crit_from_total_attributes, displayed_dodge_candidate, expected_crit_multiplier,
-    out_of_combat_energy_regen_candidate, out_of_combat_health_regen_candidate,
+    max_character_level, out_of_combat_energy_regen_candidate,
+    out_of_combat_health_regen_candidate,
 };
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
@@ -164,6 +165,9 @@ pub struct CharacterBuild {
     pub active_skill_effects: Vec<ActiveSkillEffect>,
     pub faction_notoriety: Option<u32>,
     pub guild_level: Option<u32>,
+    /// Hidden "for fun" switch that lifts the progression level cap.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub uncapped_level: bool,
 }
 
 #[derive(
@@ -404,6 +408,17 @@ pub fn inspect_build(
     let budget = attribute_allocation_budget(build.level, build.progression).unwrap_or(u32::MAX);
     let spent = build.allocated.spent().unwrap_or(u32::MAX);
     let mut issues = Vec::new();
+    let level_cap = max_character_level(build.progression);
+    if build.level > level_cap && !build.uncapped_level {
+        issues.push(BuildIssue {
+            kind: BuildIssueKind::Error,
+            source_slug: None,
+            message: format!(
+                "level {} is above the {:?} level cap of {level_cap}",
+                build.level, build.progression
+            ),
+        });
+    }
     if spent > budget {
         issues.push(BuildIssue {
             kind: BuildIssueKind::Error,
@@ -1440,6 +1455,7 @@ mod tests {
             active_skill_effects: Vec::new(),
             faction_notoriety: None,
             guild_level: None,
+            uncapped_level: false,
         }
     }
 
@@ -1584,6 +1600,7 @@ mod tests {
             active_skill_effects: Vec::new(),
             faction_notoriety: None,
             guild_level: None,
+            uncapped_level: false,
         };
 
         let inspection = inspect_build(
@@ -1761,6 +1778,30 @@ mod tests {
     }
 
     #[test]
+    fn levels_above_the_progression_cap_are_rejected() {
+        let has_cap_error = |build: &CharacterBuild| {
+            inspect_build(build, &[], &[], &[])
+                .issues
+                .iter()
+                .any(|issue| issue.message.contains("level cap"))
+        };
+        for (progression, cap) in [
+            (Progression::Spawn, 60),
+            (Progression::Rebirth, 100),
+            (Progression::Ascension, 120),
+        ] {
+            let mut capped = build(Vec::new());
+            capped.progression = progression;
+            capped.level = cap;
+            assert!(!has_cap_error(&capped), "{progression:?} at {cap}");
+            capped.level = cap + 1;
+            assert!(has_cap_error(&capped), "{progression:?} above {cap}");
+            capped.uncapped_level = true;
+            assert!(!has_cap_error(&capped), "{progression:?} uncapped");
+        }
+    }
+
+    #[test]
     fn morph_only_effects_can_use_buff_slots() {
         let skills = crate::db::load_skills().unwrap();
         let morph = skills
@@ -1792,6 +1833,7 @@ mod tests {
             }],
             faction_notoriety: None,
             guild_level: None,
+            uncapped_level: false,
         };
         let inspection = inspect_build(&build, &[], &[], &skills);
         // Gain 150-250 HP every 6 seconds: 200 / 6 expected Health per second.
@@ -1821,6 +1863,7 @@ mod tests {
             active_skill_effects: Vec::new(),
             faction_notoriety: None,
             guild_level: None,
+            uncapped_level: false,
         };
         build.skills.push("self-motivated-330".into());
         build.active_skill_effects.push(ActiveSkillEffect {
@@ -1952,6 +1995,7 @@ mod tests {
             active_skill_effects: Vec::new(),
             faction_notoriety: None,
             guild_level: None,
+            uncapped_level: false,
         };
         let inspection = inspect_build(&ascended, &[], &[], &[]);
         assert!(inspection.is_valid());
