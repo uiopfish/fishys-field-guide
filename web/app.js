@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-11-outfit-cost-v11";
+const EXPECTED_WEB_BUILD_ID = "2026-12-11-zone-sprites-v1";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -4045,12 +4045,12 @@ async function selectZone(slug) {
   renderZoneDetail(zone);
 }
 
-// Map markers: a coloured dot per mob spawn area and NPC while zoomed out, the mob's or
-// NPC's front-facing sprite once zoomed in. Markers that would overlap are spread out
-// side by side around their shared centre.
+// Map markers: the mob's or NPC's front-facing sprite at every zoom level (a coloured dot
+// for the few without one). Sprites grow as the map is zoomed in, more slowly than the map
+// itself. Markers that would overlap are spread out side by side around their shared centre.
 const ZONE_SPRITE_WIDTH = 32;   // one frame of a 3x4 sprite sheet, in map pixels
 const ZONE_SPRITE_HEIGHT = 48;
-const ZONE_SPRITE_SCALE = 0.55; // screen pixels per map pixel at which sprites replace dots
+const ZONE_SPRITE_MIN_SIZE = 0.55; // smallest on-screen size, as a fraction of the native 32x48
 const ZONE_MAX_SCALE = 4;
 const ZONE_DOT_RADIUS = 7;      // screen pixels
 const ZONE_CLUSTER_COLUMNS = 6;
@@ -4147,7 +4147,7 @@ function zoneMapMarkup(zone) {
   const width = zone.width || 4096, height = zone.height || 3072;
   const markers = zoneMapMarkers(zone);
   const markerMarkup = kind => markers.map((marker, index) => marker.kind !== kind ? "" :
-    `<g class="zone-marker ${marker.role}" data-marker-index="${index}" ${kind === "mob" ? `data-zone-mob="${escapeHtml(marker.key)}"` : `data-zone-npc="${escapeHtml(marker.key)}"`}><title>${escapeHtml(marker.label)}</title><ellipse class="zone-ring" rx="${ZONE_SPRITE_WIDTH / 2 + 2}" ry="${ZONE_SPRITE_HEIGHT / 2 + 2}"/><circle class="zone-dot" r="${ZONE_DOT_RADIUS}"/></g>`).join("");
+    `<g class="zone-marker ${marker.role}${marker.sprite ? "" : " no-sprite"}" data-marker-index="${index}" ${kind === "mob" ? `data-zone-mob="${escapeHtml(marker.key)}"` : `data-zone-npc="${escapeHtml(marker.key)}"`}><title>${escapeHtml(marker.label)}</title><ellipse class="zone-ring" rx="${ZONE_SPRITE_WIDTH / 2 + 2}" ry="${ZONE_SPRITE_HEIGHT / 2 + 2}"/><circle class="zone-dot" r="${ZONE_DOT_RADIUS}"/>${marker.sprite ? zoneSpriteMarkup(marker.sprite) : ""}</g>`).join("");
   const spawn = zone.spawn?.x != null && zone.spawn?.y != null
     ? `<g class="zone-entry-point" data-x="${zone.spawn.x}" data-y="${zone.spawn.y}"><title>Zone entry point</title><path d="M0 -10l8 10-8 10-8-10z"/></g>` : "";
   const layerToggle = (key, label) => `<label class="zone-layer"><input type="checkbox" data-zone-layer="${key}" ${zonesState.layers[key] ? "checked" : ""}><span>${label}</span></label>`;
@@ -4160,11 +4160,11 @@ function zoneMapMarkup(zone) {
         <g class="zone-mobs">${markerMarkup("mob")}</g><g class="zone-npcs">${markerMarkup("npc")}</g>${spawn}
       </svg>
     </div>
-    <p class="zone-map-note">Map from the Fantasy Online 2 Database. Scroll, double-click, or use + to zoom in and see each mob and NPC; drag to move around. Markers that would overlap are spread side by side, and each mob marker sits at the middle of one of its spawn areas.</p>`;
+    <p class="zone-map-note">Map from the Fantasy Online 2 Database. Scroll, double-click, or use + to zoom in for bigger sprites; drag to move around. Markers that would overlap are spread side by side, and each mob marker sits at the middle of one of its spawn areas.</p>`;
 }
 
 /** Live state of the zone map on screen: its markers and the visible map region. */
-const zoneMap = { element: null, markers: [], width: 0, height: 0, view: null, spritesLoaded: false, resize: null, pointers: new Map(), drag: null, suppressClick: false };
+const zoneMap = { element: null, markers: [], width: 0, height: 0, view: null, resize: null, pointers: new Map(), drag: null, suppressClick: false };
 
 function setupZoneMap(zone) {
   zoneMap.resize?.disconnect();
@@ -4175,7 +4175,6 @@ function setupZoneMap(zone) {
   zoneMap.width = Number(element.dataset.width);
   zoneMap.height = Number(element.dataset.height);
   zoneMap.view = { x: 0, y: 0, w: zoneMap.width };
-  zoneMap.spritesLoaded = false;
   zoneMap.lastLayout = null;
   zoneMap.resize = new ResizeObserver(() => applyZoneView());
   zoneMap.resize.observe(element);
@@ -4207,34 +4206,21 @@ function applyZoneView() {
   const { x, y, w } = zoneMap.view;
   const svg = $(".zone-map-svg", element);
   svg.setAttribute("viewBox", `${x} ${y} ${w} ${w * zoneMap.height / zoneMap.width}`);
-  const sprites = scale >= ZONE_SPRITE_SCALE;
-  element.classList.toggle("sprite-mode", sprites);
-  if (sprites && !zoneMap.spritesLoaded) {
-    // Sprites are only requested the first time someone zooms in far enough to see them.
-    zoneMap.spritesLoaded = true;
-    $$(".zone-marker", svg).forEach(group => {
-      const marker = zoneMap.markers[Number(group.dataset.markerIndex)];
-      if (marker?.sprite) group.insertAdjacentHTML("beforeend", zoneSpriteMarkup(marker.sprite));
-      else group.classList.add("no-sprite");
-    });
-  }
-  // Dots stay the same size on screen. Sprites are drawn at the map's own pixel scale, but
-  // never smaller on screen than their native 32x48, so they are readable as soon as they appear.
+  // Sprites shrink with the map when zoomed out and grow with it when zoomed in, but more
+  // slowly than the map (zoom to the power 0.6): a little over native size at one screen
+  // pixel per map pixel, never too small to make out, and not huge at full zoom.
   const unit = 1 / scale;
-  const spriteScale = Math.max(1, unit);
-  const layoutKey = sprites ? `sprites:${spriteScale.toFixed(4)}` : `dots:${unit.toFixed(4)}`;
+  const spriteScale = Math.max(ZONE_SPRITE_MIN_SIZE, 1.2 * scale ** 0.6) * unit;
+  const layoutKey = spriteScale.toFixed(4);
   if (zoneMap.lastLayout !== layoutKey) {
     zoneMap.lastLayout = layoutKey;
-    const size = sprites
-      ? [(ZONE_SPRITE_WIDTH + 4) * spriteScale, (ZONE_SPRITE_HEIGHT + 2) * spriteScale]
-      : [(ZONE_DOT_RADIUS * 2 + 3) * unit, (ZONE_DOT_RADIUS * 2 + 3) * unit];
-    const positions = layoutZoneMarkers(zoneMap.markers, size[0], size[1]);
+    const positions = layoutZoneMarkers(zoneMap.markers, (ZONE_SPRITE_WIDTH + 4) * spriteScale, (ZONE_SPRITE_HEIGHT + 2) * spriteScale);
     $$(".zone-marker", svg).forEach(group => {
       const position = positions[Number(group.dataset.markerIndex)];
-      if (position) group.setAttribute("transform", `translate(${position.x.toFixed(1)} ${position.y.toFixed(1)})${sprites ? ` scale(${spriteScale.toFixed(4)})` : ""}`);
-      // Markers without a sprite keep their dot in sprite mode.
+      if (position) group.setAttribute("transform", `translate(${position.x.toFixed(1)} ${position.y.toFixed(1)}) scale(${spriteScale.toFixed(4)})`);
+      // Markers without a sprite show a dot of constant on-screen size instead.
       const dot = $(".zone-dot", group);
-      if (dot) dot.setAttribute("r", (ZONE_DOT_RADIUS * unit / (sprites ? spriteScale : 1)).toFixed(2));
+      if (dot) dot.setAttribute("r", (ZONE_DOT_RADIUS * unit / spriteScale).toFixed(2));
     });
   }
   const entry = $(".zone-entry-point", svg);
