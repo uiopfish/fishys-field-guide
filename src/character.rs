@@ -357,6 +357,35 @@ fn item_price(item: &Item) -> (Option<u64>, Option<PriceSource>) {
     }
 }
 
+/// Item slug -> lowest NPC shop price and its source.
+pub type ShopPrices = BTreeMap<String, (u64, PriceSource)>;
+
+/// A market price (or none) improved by a shop: a gold shop wins when it is
+/// cheaper or the market has no price; the Guild Shop only when nothing else does.
+fn with_shop_price(
+    current: (Option<u64>, Option<PriceSource>),
+    slug: &str,
+    shop_prices: &ShopPrices,
+) -> (Option<u64>, Option<PriceSource>) {
+    let Some(&(price, source)) = shop_prices.get(slug) else {
+        return current;
+    };
+    let better = match source {
+        PriceSource::GuildShop => current.0.is_none(),
+        _ => current.0.is_none_or(|existing| price < existing),
+    };
+    if better {
+        (Some(price), Some(source))
+    } else {
+        current
+    }
+}
+
+/// The estimated price of one item, from the market and NPC shops.
+pub fn price_item(item: &Item, shop_prices: &ShopPrices) -> (Option<u64>, Option<PriceSource>) {
+    with_shop_price(item_price(item), &item.slug, shop_prices)
+}
+
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct ConfirmedDerivedStats {
     pub maximum_health: i64,
@@ -448,19 +477,13 @@ impl BuildInspection {
     /// Price equipped items from NPC shops (item slug -> lowest price and source):
     /// a gold shop wins when it is cheaper than the market, and the Guild Shop is
     /// used only for items nothing else prices. The build cost is recounted.
-    pub fn apply_shop_prices(&mut self, shop_prices: &BTreeMap<String, (u64, PriceSource)>) {
+    pub fn apply_shop_prices(&mut self, shop_prices: &ShopPrices) {
         for equipped in &mut self.equipment {
-            let Some(&(price, source)) = shop_prices.get(&equipped.item_slug) else {
-                continue;
-            };
-            let better = match source {
-                PriceSource::GuildShop => equipped.price.is_none(),
-                _ => equipped.price.is_none_or(|current| price < current),
-            };
-            if better {
-                equipped.price = Some(price);
-                equipped.price_source = Some(source);
-            }
+            (equipped.price, equipped.price_source) = with_shop_price(
+                (equipped.price, equipped.price_source),
+                &equipped.item_slug,
+                shop_prices,
+            );
         }
         self.build_cost = BuildCost::tally(&self.equipment);
     }

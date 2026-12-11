@@ -16,7 +16,8 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::character::{
-    ActiveSkillRole, CharacterBuild, EquipmentSlot, PriceSource, inspect_build, skill_supports_role,
+    ActiveSkillRole, CharacterBuild, EquipmentSlot, PriceSource, ShopPrices, inspect_build,
+    price_item, skill_supports_role,
 };
 #[cfg(not(target_arch = "wasm32"))]
 use crate::db::load_skills;
@@ -37,7 +38,7 @@ pub const ACHIEVEMENTS_DATA_PATH: &str = "data/achievements.json";
 
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
-pub const WEB_BUILD_ID: &str = "2026-12-11-shop-build-cost-v9";
+pub const WEB_BUILD_ID: &str = "2026-12-11-outfit-cost-v10";
 const DEFAULT_PAGE_SIZE: usize = 30;
 const MAX_PAGE_SIZE: usize = 100;
 const MAX_BUILD_ITEM_IDS: usize = 64;
@@ -58,7 +59,7 @@ pub struct WebData {
     zones: Option<ZoneData>,
     achievements: Option<AchievementData>,
     /// Item slug -> lowest NPC shop price, from the zone data.
-    shop_prices: BTreeMap<String, (u64, PriceSource)>,
+    shop_prices: ShopPrices,
 }
 
 pub const WEB_BUNDLE_SCHEMA_VERSION: u32 = 5;
@@ -386,6 +387,7 @@ fn route(data: &WebData, method: &str, target: &str, body: &[u8]) -> Response {
         return match path {
             "/api/build/inspect" => inspect_build_api(data, body),
             "/api/build/resolve-ids" => resolve_build_ids_api(data, body),
+            "/api/items/prices" => item_prices_api(data, body),
             "/api/grind/compare" => grind_compare_api(data, body),
             "/api/grind/leaderboard" => grind_leaderboard_api(data, body),
             "/api/fishing/evaluate" => fishing_evaluate_api(data, body),
@@ -1361,8 +1363,8 @@ fn parse_body<T: serde::de::DeserializeOwned>(body: &[u8]) -> Result<T, Response
 
 /// The lowest price each item sells for in an NPC shop, preferring gold shops
 /// over the Guild Shop; gem prices are not coins and are left out.
-fn shop_prices(zones: &ZoneData) -> BTreeMap<String, (u64, PriceSource)> {
-    let mut prices: BTreeMap<String, (u64, PriceSource)> = BTreeMap::new();
+fn shop_prices(zones: &ZoneData) -> ShopPrices {
+    let mut prices = ShopPrices::new();
     let stock = zones
         .zones
         .iter()
@@ -1446,6 +1448,38 @@ fn resolve_requested_ids<'a>(
         ));
     }
     Ok(resolved)
+}
+
+#[derive(Deserialize)]
+struct ItemPricesRequest {
+    slugs: Vec<String>,
+}
+
+/// Estimated prices for a list of items (the Build Lab uses it for outfits),
+/// priced like equipped items: market, else a cheaper gold shop, else the Guild Shop.
+fn item_prices_api(data: &WebData, body: &[u8]) -> Response {
+    let request: ItemPricesRequest = match parse_body(body) {
+        Ok(request) => request,
+        Err(response) => return response,
+    };
+    if request.slugs.len() > MAX_BUILD_ITEM_IDS {
+        return Response::json_error(
+            422,
+            &format!("at most {MAX_BUILD_ITEM_IDS} items may be priced at once"),
+        );
+    }
+    let items: Vec<Value> = request
+        .slugs
+        .iter()
+        .map(|slug| match data.items.iter().find(|item| &item.slug == slug) {
+            Some(item) => {
+                let (price, source) = price_item(item, &data.shop_prices);
+                json!({ "slug": slug, "name": item.name, "price": price, "price_source": source })
+            }
+            None => json!({ "slug": slug, "name": slug, "price": null, "price_source": null }),
+        })
+        .collect();
+    Response::json(200, json!({ "items": items }))
 }
 
 fn resolve_build_ids_api(data: &WebData, body: &[u8]) -> Response {
@@ -1717,6 +1751,18 @@ mod tests {
         assert_eq!(build["equipment"][0]["price_source"], "guild_shop");
         assert_eq!(build["build_cost"]["total"], 50_000_000);
         assert_eq!(build["build_cost"]["unpriced_items"], json!([]));
+
+        // Outfits are priced the same way through /api/items/prices.
+        let body =
+            br#"{"slugs": ["acorn-warrior-armor-523", "crown-of-ruin-3189", "no-such-item-0"]}"#;
+        let response: Value =
+            serde_json::from_slice(&route(&data, "POST", "/api/items/prices", body).body).unwrap();
+        let items = response["items"].as_array().unwrap();
+        assert_eq!(items[0]["price"], 100_000);
+        assert_eq!(items[0]["price_source"], "market_median");
+        assert_eq!(items[1]["price"], 50_000_000);
+        assert_eq!(items[1]["price_source"], "guild_shop");
+        assert_eq!(items[2]["price"], Value::Null);
     }
 
     #[test]
