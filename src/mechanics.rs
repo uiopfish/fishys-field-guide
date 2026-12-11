@@ -426,6 +426,9 @@ pub fn attack_interval_with_strongest_buff(
     (interval > 0.0).then_some(interval)
 }
 
+/// Highest character level a build may use (the game is at 104 and is heading to 120).
+pub const MAX_CHARACTER_LEVEL: u32 = 120;
+
 /// Published attribute-point allocation budget for a displayed level.
 ///
 /// Ascension follows the Rebirth rule and receives 20 extra points for every

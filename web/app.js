@@ -1674,6 +1674,9 @@ function numericValue(selector, fallback = 0) {
 }
 
 const ALLOCATED_ATTRIBUTES = ["stamina", "strength", "agility", "intellect"];
+// Character level cap (the game is at 104 today and is heading to 120).
+const MAX_LEVEL = 120;
+const clampLevel = value => Math.min(MAX_LEVEL, Math.max(1, Math.trunc(Number(value)) || 1));
 
 function allocationBudget(level, progression) {
   const base = level * 2;
@@ -1683,7 +1686,7 @@ function allocationBudget(level, progression) {
 }
 
 function normalizeGuidedAllocations(changedAttribute = null) {
-  const level = Math.max(1, Math.trunc(numericValue("#build-level", 1)));
+  const level = clampLevel(numericValue("#build-level", 1));
   const budget = allocationBudget(level, $("#build-progression").value || "spawn");
   const values = Object.fromEntries(ALLOCATED_ATTRIBUTES.map(attribute => [
     attribute,
@@ -1702,7 +1705,7 @@ function normalizeGuidedAllocations(changedAttribute = null) {
 }
 
 function updatePointBudget(build, finalAttributes = null) {
-  const level = Math.max(1, Math.trunc(Number(build.level) || 1));
+  const level = clampLevel(build.level);
   const allocated = build.allocated || {};
   const values = Object.fromEntries(ALLOCATED_ATTRIBUTES.map(attribute => [
     attribute,
@@ -1854,7 +1857,7 @@ async function loadActiveSkillDetail(slug) {
 
 function applyBuildToGuided(build) {
   build = migrateBuild(build);
-  $("#build-level").value = build.level ?? 1;
+  $("#build-level").value = clampLevel(build.level ?? 1);
   $("#build-progression").value = build.progression || "spawn";
   for (const attribute of ALLOCATED_ATTRIBUTES) $(`#build-${attribute}`).value = build.allocated?.[attribute] ?? 0;
   const allocated = normalizeGuidedAllocations();
@@ -1882,7 +1885,7 @@ function buildFromGuided(changedAttribute = null) {
   const skills = [...new Set([...state.activeSkills.buffs, state.activeSkills.pet].filter(Boolean))];
   return {
     ...previous,
-    level: Math.max(1, Math.trunc(numericValue("#build-level", 1))),
+    level: clampLevel(numericValue("#build-level", 1)),
     progression: $("#build-progression").value,
     allocated,
     equipment,
@@ -3190,6 +3193,7 @@ async function initEditors() {
   validateTextarea(...fields.build); validateTextarea(...fields.grind);
 
   $("#build-level").addEventListener("input", () => syncBuildFromGuided());
+  $("#build-level").addEventListener("change", event => { event.target.value = clampLevel(event.target.value); syncBuildFromGuided(); });
   for (const attribute of ALLOCATED_ATTRIBUTES) {
     $(`#build-${attribute}`).addEventListener("input", () => syncBuildFromGuided(attribute));
   }

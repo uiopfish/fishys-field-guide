@@ -11,11 +11,12 @@ use crate::db::{
     ItemStats, Skill, SkillCooldown, SkillEffectComponent,
 };
 use crate::mechanics::{
-    BASE_ATTACK_POWER, BASE_ATTRIBUTE_VALUE, OUT_OF_COMBAT_REGEN_TICK_SECONDS, Progression,
-    UNARMED_ATTACK_INTERVAL_SECONDS, active_set_tier, attack_interval_with_strongest_buff,
-    attribute_allocation_budget, basic_attack_power_damage_contribution,
-    displayed_crit_from_total_attributes, displayed_dodge_candidate, expected_crit_multiplier,
-    out_of_combat_energy_regen_candidate, out_of_combat_health_regen_candidate,
+    BASE_ATTACK_POWER, BASE_ATTRIBUTE_VALUE, MAX_CHARACTER_LEVEL, OUT_OF_COMBAT_REGEN_TICK_SECONDS,
+    Progression, UNARMED_ATTACK_INTERVAL_SECONDS, active_set_tier,
+    attack_interval_with_strongest_buff, attribute_allocation_budget,
+    basic_attack_power_damage_contribution, displayed_crit_from_total_attributes,
+    displayed_dodge_candidate, expected_crit_multiplier, out_of_combat_energy_regen_candidate,
+    out_of_combat_health_regen_candidate,
 };
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
@@ -404,6 +405,16 @@ pub fn inspect_build(
     let budget = attribute_allocation_budget(build.level, build.progression).unwrap_or(u32::MAX);
     let spent = build.allocated.spent().unwrap_or(u32::MAX);
     let mut issues = Vec::new();
+    if build.level > MAX_CHARACTER_LEVEL {
+        issues.push(BuildIssue {
+            kind: BuildIssueKind::Error,
+            source_slug: None,
+            message: format!(
+                "level {} is above the level cap of {MAX_CHARACTER_LEVEL}",
+                build.level
+            ),
+        });
+    }
     if spent > budget {
         issues.push(BuildIssue {
             kind: BuildIssueKind::Error,
@@ -1757,6 +1768,27 @@ mod tests {
                 .issues
                 .iter()
                 .any(|issue| issue.message.contains("Agility 100"))
+        );
+    }
+
+    #[test]
+    fn levels_above_the_cap_are_rejected() {
+        let mut capped = build(Vec::new());
+        capped.level = MAX_CHARACTER_LEVEL;
+        assert!(
+            !inspect_build(&capped, &[], &[], &[])
+                .issues
+                .iter()
+                .any(|issue| issue.message.contains("level cap"))
+        );
+        capped.level = MAX_CHARACTER_LEVEL + 1;
+        let inspection = inspect_build(&capped, &[], &[], &[]);
+        assert!(!inspection.is_valid());
+        assert!(
+            inspection
+                .issues
+                .iter()
+                .any(|issue| issue.message.contains("level cap of 120"))
         );
     }
 
