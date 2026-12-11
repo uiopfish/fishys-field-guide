@@ -5,6 +5,11 @@ One request (it returns every achievement), cached under data/official-api/
 (git-ignored); a rerun makes no requests unless --refresh is passed. Boss and
 mob-tab achievements are linked to our mob data by the mob id in their slug.
 
+Mobs missing from data/mobs.json (the player database calls some "historical" and
+no longer publishes them, e.g. the Ascension's Forge mobs) get a `mob_fallback`
+from the API's /mobs record: name, level, zone id, and sprite. That is one more
+batched request, also cached.
+
 Usage: python3 -I scripts/import-achievements.py [--refresh]
 """
 
@@ -21,6 +26,8 @@ USER_AGENT = "fo2-dps-data-import (batched, cached)"
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "data" / "official-api" / "achievements.json"
 OUTPUT = ROOT / "data" / "achievements.json"
+MOB_CACHE = ROOT / "data" / "official-api" / "achievement-mobs.json"
+ENEMY_SPRITE_URL = "https://art.fantasyonline2.com/textures/enemies/{}.png"
 
 # Achievement type (`ty`) -> category key. Order is the display order.
 CATEGORIES = {
@@ -48,6 +55,24 @@ def load_api(refresh):
     CACHE.write_bytes(body)
     print("fetched /achievements (1 request)")
     return json.loads(body)
+
+
+def load_api_mobs(ids, refresh):
+    """API /mobs records for the given ids, from the cache when it covers them all."""
+    if not ids:
+        return {}
+    if MOB_CACHE.exists() and not refresh:
+        cached = {record["id"]: record for record in json.loads(MOB_CACHE.read_text())}
+        if set(ids) <= set(cached):
+            return cached
+    time.sleep(1)
+    url = f"{API}/mobs?ids={','.join(str(i) for i in sorted(ids))}"
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        body = response.read()
+    MOB_CACHE.write_bytes(body)
+    print(f"fetched /mobs for {len(ids)} mobs missing from data/mobs.json (1 request)")
+    return {record["id"]: record for record in json.loads(body)}
 
 
 def mob_index():
@@ -101,7 +126,21 @@ def main():
             entry["mob_slug"] = mobs.get(detail["mid"])
             if entry["mob_slug"] is None:
                 unlinked.append(entry["name"])
+                entry["_mid"] = detail["mid"]
         achievements.append({key: value for key, value in entry.items() if value is not None})
+
+    api_mobs = load_api_mobs({a["_mid"] for a in achievements if "_mid" in a}, refresh)
+    for achievement in achievements:
+        mid = achievement.pop("_mid", None)
+        record = api_mobs.get(mid)
+        if record:
+            fallback = {
+                "name": ((record.get("t") or {}).get("en") or {}).get("n"),
+                "level": record.get("l"),
+                "zone_id": record.get("z"),
+                "image_url": ENEMY_SPRITE_URL.format(record["sfn"]) if record.get("sfn") else None,
+            }
+            achievement["mob_fallback"] = {key: value for key, value in fallback.items() if value is not None}
 
     order = list(CATEGORIES.values())
     achievements.sort(key=lambda a: (order.index(a["category"]), a.get("faction_id") or 0, a.get("water_id") or 0, a.get("target") or 0, a["id"]))
@@ -113,7 +152,7 @@ def main():
     if unknown_types:
         print(f"skipped unknown achievement types: {sorted(unknown_types)}")
     if unlinked:
-        print(f"{len(unlinked)} mob achievements without a matching mob: {', '.join(unlinked)}")
+        print(f"{len(unlinked)} mob achievements without a matching mob (using the API mob record): {', '.join(unlinked)}")
 
 
 if __name__ == "__main__":

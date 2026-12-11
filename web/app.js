@@ -4529,7 +4529,10 @@ function achievementMobMarkup(item) {
   const shown = zones.slice(0, 3).map(zone => `<button type="button" class="achievement-zone" data-achievement-zone="${escapeHtml(zone.slug)}" title="Open ${escapeHtml(zone.name)} in Zones">${escapeHtml(zone.name)}</button>`).join("");
   const more = zones.length > 3 ? `<span class="achievement-where muted">+${zones.length - 3} more</span>` : "";
   return `<span class="achievement-where">
-    <button type="button" class="zone-inline-link" data-achievement-mob="${escapeHtml(item.mob.slug)}">${escapeHtml(item.mob.name)}</button>
+    ${item.mob.slug
+      ? `<button type="button" class="zone-inline-link" data-achievement-mob="${escapeHtml(item.mob.slug)}">${escapeHtml(item.mob.name)}</button>`
+      : `<strong class="achievement-mob-name">${escapeHtml(item.mob.name)}</strong>`}
+    ${item.mob.historical ? '<span class="zone-tag muted" title="The player database lists this as a historical mob: its locations and drops are no longer published, so it may not be obtainable right now.">Historical</span>' : ""}
     ${item.mob.level != null ? `<span class="zone-tag level">Lv ${formatValue(item.mob.level)}</span>` : ""}
     ${item.mob.season ? `<span class="zone-tag instance">${escapeHtml(item.mob.season)}</span>` : ""}
     ${shown}${more}

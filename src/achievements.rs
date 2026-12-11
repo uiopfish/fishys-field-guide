@@ -39,6 +39,22 @@ pub struct Achievement {
     /// Boss and mob-tab achievements: the mob to defeat, when our mob data has it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mob_slug: Option<String>,
+    /// For a mob missing from our mob data (historical mobs the player database no
+    /// longer publishes): what the official API knows about it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mob_fallback: Option<FallbackMob>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct FallbackMob {
+    pub name: String,
+    #[serde(default)]
+    pub level: Option<u64>,
+    /// The official zone id (`Zone::id`).
+    #[serde(default)]
+    pub zone_id: Option<u32>,
+    #[serde(default)]
+    pub image_url: Option<String>,
 }
 
 pub const CATEGORIES: [&str; 9] = [

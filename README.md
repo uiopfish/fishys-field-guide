@@ -313,7 +313,7 @@ python3 -I scripts/import-achievements.py            # build from the cached res
 python3 -I scripts/import-achievements.py --refresh  # re-download it
 ```
 
-Three mob achievements (McForgeGuy's boss kill and mob tab, and Angry Molten Slime's mob tab) name mobs missing from `data/mobs.json`, so they have no mob link until the next database rescan.
+Three mob achievements (McForgeGuy's boss kill and mob tab, and Angry Molten Slime's mob tab) target Ascension's Forge mobs that the player database lists as historical (no published locations or drops), so they are not in `data/mobs.json`. The importer fetches their official API records (one more cached request) for their name, level, sprite, and zone id; they are grouped under Ascension's Forge and tagged Historical, without a mob link.
 
 ## Fishing
 

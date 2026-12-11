@@ -931,6 +931,30 @@ fn achievements_list(data: &WebData) -> Response {
                         "primary_zone": primary,
                     }),
                 );
+            } else if let (Some(fallback), Value::Object(map)) =
+                (&achievement.mob_fallback, &mut value)
+            {
+                // Historical mob: no locations or drops, but the API still names its zone.
+                let zone = fallback
+                    .zone_id
+                    .and_then(|id| zone_list.iter().find(|zone| zone.id == id));
+                map.insert(
+                    "mob".into(),
+                    json!({
+                        "slug": null,
+                        "name": fallback.name,
+                        "level": fallback.level,
+                        "season": null,
+                        "historical": true,
+                        "image_url": fallback.image_url,
+                        "zones": zone.map(|zone| vec![json!({ "slug": zone.slug, "name": zone.name })]).unwrap_or_default(),
+                        "primary_zone": zone.map(|zone| json!({
+                            "slug": zone.slug,
+                            "name": zone.name,
+                            "order": order.get(zone.slug.as_str()).copied().unwrap_or(usize::MAX),
+                        })),
+                    }),
+                );
             }
             value
         })
@@ -1494,6 +1518,19 @@ mod tests {
         );
         assert_eq!(crab_tab["mob"]["primary_zone"]["slug"], "noob-island-1");
         assert_eq!(crab_tab["mob"]["primary_zone"]["order"], 0);
+        // Historical Ascension's Forge mobs are placed by the API's zone id.
+        let forge = list
+            .iter()
+            .find(|a| a["name"] == "Kill McForgeGuy")
+            .unwrap();
+        assert_eq!(forge["mob"]["primary_zone"]["name"], "Ascension's Forge");
+        assert_eq!(forge["mob"]["historical"], true);
+        assert!(
+            list.iter()
+                .filter(|a| a["category"] == "bosses" || a["category"] == "mob_tabs")
+                .all(|a| a["mob"]["primary_zone"].is_object()),
+            "every boss and mob-tab achievement has a zone"
+        );
         let factions: Vec<_> = list
             .iter()
             .filter(|a| a["category"] == "factions")
