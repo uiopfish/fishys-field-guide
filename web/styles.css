@@ -1154,3 +1154,5 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
   .fishing-spots { grid-template-columns: 1fr; }
   .fishing-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+#build-level.uncapped { border-color: var(--gold-pale); color: var(--gold-pale); }

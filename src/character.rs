@@ -165,6 +165,9 @@ pub struct CharacterBuild {
     pub active_skill_effects: Vec<ActiveSkillEffect>,
     pub faction_notoriety: Option<u32>,
     pub guild_level: Option<u32>,
+    /// Hidden "for fun" switch that lifts the progression level cap.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub uncapped_level: bool,
 }
 
 #[derive(
@@ -406,7 +409,7 @@ pub fn inspect_build(
     let spent = build.allocated.spent().unwrap_or(u32::MAX);
     let mut issues = Vec::new();
     let level_cap = max_character_level(build.progression);
-    if build.level > level_cap {
+    if build.level > level_cap && !build.uncapped_level {
         issues.push(BuildIssue {
             kind: BuildIssueKind::Error,
             source_slug: None,
@@ -1452,6 +1455,7 @@ mod tests {
             active_skill_effects: Vec::new(),
             faction_notoriety: None,
             guild_level: None,
+            uncapped_level: false,
         }
     }
 
@@ -1596,6 +1600,7 @@ mod tests {
             active_skill_effects: Vec::new(),
             faction_notoriety: None,
             guild_level: None,
+            uncapped_level: false,
         };
 
         let inspection = inspect_build(
@@ -1791,6 +1796,8 @@ mod tests {
             assert!(!has_cap_error(&capped), "{progression:?} at {cap}");
             capped.level = cap + 1;
             assert!(has_cap_error(&capped), "{progression:?} above {cap}");
+            capped.uncapped_level = true;
+            assert!(!has_cap_error(&capped), "{progression:?} uncapped");
         }
     }
 
@@ -1826,6 +1833,7 @@ mod tests {
             }],
             faction_notoriety: None,
             guild_level: None,
+            uncapped_level: false,
         };
         let inspection = inspect_build(&build, &[], &[], &skills);
         // Gain 150-250 HP every 6 seconds: 200 / 6 expected Health per second.
@@ -1855,6 +1863,7 @@ mod tests {
             active_skill_effects: Vec::new(),
             faction_notoriety: None,
             guild_level: None,
+            uncapped_level: false,
         };
         build.skills.push("self-motivated-330".into());
         build.active_skill_effects.push(ActiveSkillEffect {
@@ -1986,6 +1995,7 @@ mod tests {
             active_skill_effects: Vec::new(),
             faction_notoriety: None,
             guild_level: None,
+            uncapped_level: false,
         };
         let inspection = inspect_build(&ascended, &[], &[], &[]);
         assert!(inspection.is_valid());

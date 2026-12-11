@@ -1676,7 +1676,10 @@ function numericValue(selector, fallback = 0) {
 const ALLOCATED_ATTRIBUTES = ["stamina", "strength", "agility", "intellect"];
 // Character level cap per progression.
 const MAX_LEVEL = { spawn: 60, rebirth: 100, ascension: 120 };
-const levelCap = progression => MAX_LEVEL[progression] ?? MAX_LEVEL.spawn;
+// Hidden bypass: clicking the Level label five times quickly toggles uncapped levels, for fun builds.
+const UNCAPPED_MAX_LEVEL = 99999;
+let uncappedLevels = (() => { try { return localStorage.getItem(storageKey("uncapped-levels")) === "1"; } catch { return false; } })();
+const levelCap = progression => uncappedLevels ? UNCAPPED_MAX_LEVEL : MAX_LEVEL[progression] ?? MAX_LEVEL.spawn;
 const clampLevel = (value, progression) => Math.min(levelCap(progression), Math.max(1, Math.trunc(Number(value)) || 1));
 
 function allocationBudget(level, progression) {
@@ -1894,8 +1897,24 @@ function buildFromGuided(changedAttribute = null) {
     skills,
     active_skill_effects: activeEffects,
     faction_notoriety: previous.faction_notoriety ?? null,
-    guild_level: previous.guild_level ?? null
+    guild_level: previous.guild_level ?? null,
+    uncapped_level: uncappedLevels || undefined
   };
+}
+
+function renderUncappedLevels() {
+  const label = $('label[for="build-level"]');
+  label.textContent = uncappedLevels ? "Level ∞" : "Level";
+  label.title = uncappedLevels ? "Level cap lifted (click 5 times to restore it)" : "";
+  $("#build-level").classList.toggle("uncapped", uncappedLevels);
+}
+
+function toggleUncappedLevels() {
+  uncappedLevels = !uncappedLevels;
+  try { localStorage.setItem(storageKey("uncapped-levels"), uncappedLevels ? "1" : "0"); } catch { /* Storage can be disabled. */ }
+  renderUncappedLevels();
+  syncBuildFromGuided();
+  applyBuildToGuided(buildFromGuided());
 }
 
 function syncBuildFromGuided(changedAttribute = null) {
@@ -3194,6 +3213,13 @@ async function initEditors() {
   restoreGrindingPreferences();
   validateTextarea(...fields.build); validateTextarea(...fields.grind);
 
+  renderUncappedLevels();
+  let levelLabelClicks = [];
+  $('label[for="build-level"]').addEventListener("click", () => {
+    const now = Date.now();
+    levelLabelClicks = [...levelLabelClicks.filter(time => now - time < 2000), now];
+    if (levelLabelClicks.length >= 5) { levelLabelClicks = []; toggleUncappedLevels(); }
+  });
   $("#build-level").addEventListener("input", () => syncBuildFromGuided());
   $("#build-level").addEventListener("change", event => { event.target.value = clampLevel(event.target.value, $("#build-progression").value); syncBuildFromGuided(); });
   for (const attribute of ALLOCATED_ATTRIBUTES) {
