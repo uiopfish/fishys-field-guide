@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-11-npc-crafting-v6";
+const EXPECTED_WEB_BUILD_ID = "2026-12-11-recipe-amounts-v8";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -1258,6 +1258,8 @@ function comparisonEntries(inspection, build) {
     add(`skill-${index}-burst`, `#${index + 1} burst DPS`, skill ? skill.standalone_expected_dps : null, { better: HIGHER, missing: "None" });
   }
 
+  add("build-cost", "Build cost", inspection.build_cost?.total ?? null, { better: LOWER, unit: " coins" });
+
   const issues = inspection.issues || [];
   add("errors", "Validation errors", issues.filter(issue => issue.kind === "error").length, { better: LOWER });
   add("unresolved", "Unresolved rules", issues.filter(issue => issue.kind === "unresolved").length);
@@ -1357,6 +1359,7 @@ function renderBuildView() {
     return;
   }
   const comparison = active && aSide?.inspection ? diffComparison(comparisonEntries(aSide.inspection, aSide.build), comparisonEntries(bSide.inspection, bSide.build)) : null;
+  renderBuildCost(bSide.inspection, comparison);
   renderBuildSheet(container, { build: bSide.inspection }, bSide.build, {
     active,
     comparison,
@@ -1698,6 +1701,7 @@ async function inspectBuildLive() {
     status.textContent = errors.length ? `${errors.length} validation ${errors.length === 1 ? "error" : "errors"}` : unresolved.length ? `Valid · ${unresolved.length} unresolved` : "Build valid · Live";
     status.parentElement.classList.toggle("invalid", errors.length > 0);
     renderActiveSetSummary(inspection.active_set_tiers || []);
+    renderBuildCost(inspection);
     renderGameStats(inspection);
     renderBuildView();
   } catch (error) {
@@ -1891,6 +1895,30 @@ function renderActiveSetSummary(sets = []) {
     const effects = (set.effects || []).map(effect => `<span><strong>${escapeHtml(effect.value)}</strong>${escapeHtml(effect.stat)}</span>`).join("");
     return `<article class="active-set-card"><div class="active-set-identity"><span>Active Set</span><strong>${escapeHtml(name)}</strong><em>${formatValue(set.equipped_pieces)} pieces</em></div><div class="active-set-tier"><small>${formatValue(set.required_pieces)}-piece bonus active</small><div class="active-set-effects">${effects}</div></div></article>`;
   }).join("") : '<p class="active-set-empty">No active set bonus from the current equipment.</p>';
+}
+
+// Gold to buy every equipped item, from player-market prices (median, else the last recorded sale).
+function renderBuildCost(inspection, comparison = null) {
+  const region = $("#build-cost-summary");
+  if (!region) return;
+  const equipment = inspection.equipment || [];
+  const cost = inspection.build_cost || { total: 0, priced_items: 0, unpriced_items: [] };
+  if (!equipment.length) {
+    region.innerHTML = '<p class="active-set-empty">Equip items to estimate what the build costs.</p>';
+    return;
+  }
+  const sourceLabel = { market_median: "Market median", recently_sold: "Last sale" };
+  const rows = [...equipment]
+    .sort((a, b) => (b.price ?? -1) - (a.price ?? -1))
+    .map(item => `<li><span class="build-cost-name">${escapeHtml(item.name)}</span>${item.price == null
+      ? '<em class="build-cost-source none">No price</em><strong>—</strong>'
+      : `<em class="build-cost-source">${sourceLabel[item.price_source] || "Price"}</em><strong>${formatValue(item.price)}</strong>`}</li>`)
+    .join("");
+  const unpriced = cost.unpriced_items.length;
+  const coverage = unpriced
+    ? `${formatValue(cost.priced_items)} of ${formatValue(equipment.length)} items priced · ${formatValue(unpriced)} without a market price`
+    : `All ${formatValue(equipment.length)} items priced`;
+  region.innerHTML = `<article class="build-cost-card"><div class="build-cost-identity"><span>Estimated build cost</span><strong>${formatValue(cost.total)} <small>coins</small>${deltaChip(comparison?.get("build-cost"), { baseName: "Build A" })}</strong><em>${escapeHtml(coverage)}</em></div><details class="build-cost-details"><summary>Price per item</summary><ul>${rows}</ul><p>Player-market prices from the last data refresh; items without one (drops, quest rewards, untradeable gear) are not counted.</p></details></article>`;
 }
 
 function renderActiveSkillBoard() {
@@ -4308,7 +4336,8 @@ function npcDetailMarkup(npc, zone) {
   const sprite = npcSpriteUrl(npc);
   const shop = npc.shop ? `<section class="mob-detail-section">
       <header><h3>${escapeHtml(npc.shop.name || "Shop")}</h3><span class="mob-detail-coins">${formatValue(npc.shop.items.length)} items</span></header>
-      ${npc.shop.items.length ? `<div class="table-wrap"><table class="mob-drop-table npc-shop-table"><thead><tr><th>Item</th><th>Price</th></tr></thead><tbody>${npc.shop.items.map(item => `<tr><th>${zoneItemLabel(item.item_slug, item.name)}</th><td class="${item.buy_currency === "gold" ? "" : "special"}">${escapeHtml(shopPriceText(item))}</td></tr>`).join("")}</tbody></table></div>` : '<p class="mob-detail-note">This shop lists no items.</p>'}
+      ${(() => { const gated = npc.shop.items.find(item => item.faction_requirement); return gated ? `<p class="mob-detail-note">Items need a ${escapeHtml(gated.faction_requirement.faction || "faction")} rank: Friendly 3,000 · Decorated 10,000 · Revered 20,000 · Glorified 35,000 · Exalted 70,000 · Venerated 140,000 points.</p>` : ""; })()}
+      ${npc.shop.items.length ? shopTableMarkup(npc.shop.items) : '<p class="mob-detail-note">This shop lists no items.</p>'}
     </section>` : "";
   const questList = quests.length ? `<section class="mob-detail-section">
       <header><h3>Quests</h3><span class="mob-detail-coins">${formatValue(quests.length)}</span></header>
@@ -4321,10 +4350,14 @@ function npcDetailMarkup(npc, zone) {
     </section>` : "";
   const crafting = npc.crafting ? `<section class="mob-detail-section">
       <header><h3>Crafting${npc.crafting.type ? ` · ${escapeHtml(npc.crafting.type)}` : ""}</h3>${npc.crafting.recipes.length ? `<span class="mob-detail-coins">${formatValue(npc.crafting.recipes.length)} recipes</span>` : ""}</header>
-      ${npc.crafting.recipes.length ? `<p class="mob-detail-note">Each ingredient is one item, or one full stack of a stackable item.</p>
+      ${npc.crafting.recipes.length ? `<p class="mob-detail-note">Stackable ingredients are used in full stacks.</p>
       <div class="table-wrap"><table class="mob-drop-table npc-recipe-table"><thead><tr><th>Makes</th><th>Ingredients</th><th>Cost</th><th>Time</th></tr></thead><tbody>${npc.crafting.recipes.map(recipe => {
         const results = recipe.results.map(item => zoneItemLabel(item.item_slug, item.name)).join(" + ");
-        const ingredients = recipe.ingredients ? recipe.ingredients.map(item => zoneItemLabel(item.item_slug, item.name)).join("<br>") : `<a href="${escapeHtml(recipe.url)}" target="_blank" rel="noreferrer">See recipe</a>`;
+        const ingredients = recipe.ingredients ? recipe.ingredients.map(item => {
+          const amount = item.quantity != null ? `<strong class="npc-amount">${formatValue(item.quantity)} ×</strong> ` : "";
+          const stacks = item.stack_size ? ` <small class="npc-stacks">${formatValue(item.instances)} stack${item.instances === 1 ? "" : "s"} of ${formatValue(item.stack_size)}</small>` : "";
+          return `<span class="npc-ingredient">${amount}${zoneItemLabel(item.item_slug, item.name)}${stacks}</span>`;
+        }).join("") : `<a href="${escapeHtml(recipe.url)}" target="_blank" rel="noreferrer">See recipe</a>`;
         return `<tr><th><span class="npc-recipe-result">${recipe.icon_url ? `<img src="${escapeHtml(recipe.icon_url)}" alt="" loading="lazy" width="24" height="24">` : ""}<span>${results}${recipe.quantity > 1 ? ` <small>×${formatValue(recipe.quantity)}</small>` : ""}</span></span></th><td>${ingredients}</td><td class="npc-recipe-cost">${recipe.cost != null ? `${formatValue(recipe.cost)}` : "—"}</td><td>${escapeHtml(craftTimeText(recipe.minutes))}</td></tr>`;
       }).join("")}</tbody></table></div>` : '<p class="mob-detail-note">The player database lists no reachable recipes for this station right now (it may be seasonal).</p>'}
     </section>` : "";
@@ -4334,6 +4367,19 @@ function npcDetailMarkup(npc, zone) {
     </div>
     ${shop}${crafting}${questList}
     ${shop || questList || crafting ? "" : '<section class="mob-detail-section"><p class="mob-detail-note">This NPC has no shop or quests; it offers a service in game.</p></section>'}`;
+}
+
+/** Shop stock; faction shops gain a rank column and are ordered by the rank required. */
+function shopTableMarkup(items) {
+  const faction = items.some(item => item.faction_requirement);
+  const rows = faction ? [...items].sort((a, b) => (a.faction_requirement?.points ?? 0) - (b.faction_requirement?.points ?? 0)) : items;
+  const rank = item => {
+    const requirement = item.faction_requirement;
+    if (!requirement) return '<span class="npc-rank none">Anyone</span>';
+    const label = requirement.rank || `${formatValue(requirement.points)} points`;
+    return `<span class="npc-rank" title="${escapeHtml(`${formatValue(requirement.points)} ${requirement.faction || "faction"} points`)}">${escapeHtml(label)}</span>`;
+  };
+  return `<div class="table-wrap"><table class="mob-drop-table npc-shop-table"><thead><tr><th>Item</th>${faction ? "<th>Requires</th>" : ""}<th>Price</th></tr></thead><tbody>${rows.map(item => `<tr><th>${zoneItemLabel(item.item_slug, item.name)}</th>${faction ? `<td class="npc-shop-rank">${rank(item)}</td>` : ""}<td class="${item.buy_currency === "gold" ? "" : "special"}">${escapeHtml(shopPriceText(item))}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
 function craftTimeText(minutes) {

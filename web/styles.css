@@ -414,6 +414,21 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .active-set-tier > small { display: block; margin-bottom: 7px; color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .07em; }
 .active-set-effects { display: flex; flex-wrap: wrap; gap: 6px; }
 .active-set-effects span { display: inline-flex; align-items: baseline; gap: 4px; padding: 5px 7px; border: 1px solid rgba(var(--blue-rgb), .25); border-radius: 4px; background: rgba(var(--crust-rgb), .36); color: var(--subtext-1); font-size: 10px; }
+.build-cost-summary { display: grid; gap: 8px; }
+.build-cost-card { display: grid; gap: 10px; padding: 13px 14px; border: 1px solid rgba(var(--yellow-rgb, 249, 226, 175), .3); border-radius: 7px; background: linear-gradient(120deg, rgba(var(--yellow-rgb, 249, 226, 175), .07), rgba(var(--blue-rgb), .06)); }
+.build-cost-identity { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; }
+.build-cost-identity > span { grid-column: 1/-1; color: var(--muted); font-size: 9px; font-weight: 750; text-transform: uppercase; letter-spacing: .09em; }
+.build-cost-identity > strong { color: var(--gold-pale); font: 500 21px var(--font-display); font-variant-numeric: tabular-nums; }
+.build-cost-identity > strong small { color: var(--muted); font: 600 11px var(--font-ui); }
+.build-cost-identity > em { color: var(--subtext-1); font-size: 10px; font-style: normal; text-align: right; }
+.build-cost-details summary { cursor: pointer; color: var(--subtext-1); font-size: 11px; font-weight: 650; }
+.build-cost-details ul { display: grid; gap: 3px; margin: 8px 0 0; padding: 0; list-style: none; }
+.build-cost-details li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 11px; }
+.build-cost-name { min-width: 0; overflow: hidden; color: var(--text); text-overflow: ellipsis; white-space: nowrap; }
+.build-cost-source { color: var(--muted); font-size: 9px; font-style: normal; text-transform: uppercase; letter-spacing: .06em; }
+.build-cost-source.none { color: var(--red); }
+.build-cost-details li strong { min-width: 9ch; color: var(--gold-pale); font-variant-numeric: tabular-nums; text-align: right; }
+.build-cost-details p { margin: 8px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
 .active-set-effects strong { color: var(--gold-pale); font-size: 12px; }
 .active-set-empty { margin: 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 7px; color: var(--faint); font-size: 11px; }
 .button.mini { min-height: 33px; padding: 6px 10px; font-size: 11px; }
@@ -1242,7 +1257,13 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .npc-recipe-result img { flex: 0 0 auto; image-rendering: pixelated; }
 .npc-recipe-table td { color: var(--subtext-1); line-height: 1.5; }
 .npc-recipe-table td:nth-child(2), .npc-recipe-table thead th:nth-child(2) { text-align: left; }
+.npc-ingredient { display: block; white-space: nowrap; }
+.npc-amount { color: var(--text); font-variant-numeric: tabular-nums; }
+.npc-stacks { color: var(--faint); font-size: 10px; }
 .npc-recipe-table td.npc-recipe-cost { color: var(--gold-pale); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.npc-shop-table td.npc-shop-rank, .npc-shop-table thead th:nth-child(2):not(:last-child) { text-align: left; }
+.npc-rank { padding: 2px 7px; border: 1px solid rgba(var(--green-rgb), .4); border-radius: 99px; color: var(--green); font-size: 10px; white-space: nowrap; }
+.npc-rank.none { border-color: var(--line); color: var(--faint); }
 .npc-shop-table td { color: var(--gold-pale); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .npc-shop-table td.special { color: var(--mauve); }
 .zone-quests { display: grid; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 11px; }

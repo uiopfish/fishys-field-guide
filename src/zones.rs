@@ -81,14 +81,25 @@ pub struct Recipe {
     pub name: String,
     pub results: Vec<RecipeItem>,
     pub icon_url: Option<String>,
+    /// How many of each result one craft makes.
     pub quantity: u32,
     pub cost: Option<u64>,
     pub minutes: Option<u64>,
     pub finish_gems: Option<u64>,
-    /// One item instance each (a full stack for stackable items); `None` when
-    /// the import could not read them.
-    pub ingredients: Option<Vec<RecipeItem>>,
+    /// `None` when the import could not read them.
+    pub ingredients: Option<Vec<Ingredient>>,
     pub url: String,
+}
+
+/// A recipe ingredient: `instances` items, each a full stack of `stack_size`
+/// for stackable items, so `quantity` units in all.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct Ingredient {
+    pub name: String,
+    pub item_slug: Option<String>,
+    pub instances: u32,
+    pub stack_size: Option<u32>,
+    pub quantity: Option<u32>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -114,6 +125,17 @@ pub struct ShopItem {
     pub buy_currency: String,
     /// What the shop pays for the item, when it buys it for gold.
     pub sell_price: Option<u64>,
+    /// Faction standing needed to buy the item, for faction shops.
+    #[serde(default)]
+    pub faction_requirement: Option<FactionRequirement>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct FactionRequirement {
+    pub faction: Option<String>,
+    /// The rank reached at `points`, e.g. "Friendly" at 3,000.
+    pub rank: Option<String>,
+    pub points: u64,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -177,9 +199,15 @@ pub fn validate(data: &ZoneData, items: &[Item], mobs: &[Mob]) -> Result<(), Str
                     recipe
                         .results
                         .iter()
-                        .chain(recipe.ingredients.iter().flatten())
-                })
-                .filter_map(|item| item.item_slug.as_deref());
+                        .filter_map(|item| item.item_slug.as_deref())
+                        .chain(
+                            recipe
+                                .ingredients
+                                .iter()
+                                .flatten()
+                                .filter_map(|item| item.item_slug.as_deref()),
+                        )
+                });
             for slug in shop_slugs.chain(reward_slugs).chain(recipe_slugs) {
                 if !item_slugs.contains(slug) {
                     return Err(format!(
