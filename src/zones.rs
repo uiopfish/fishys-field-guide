@@ -122,6 +122,7 @@ pub struct ShopItem {
     /// What the shop charges.
     pub buy_price: Option<u64>,
     /// "gold", or "special" for a non-gold currency.
+    /// "gold", "gems", or "guild" (the Guild Shop\'s currency).
     pub buy_currency: String,
     /// What the shop pays for the item, when it buys it for gold.
     pub sell_price: Option<u64>,

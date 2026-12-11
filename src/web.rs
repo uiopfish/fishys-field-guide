@@ -16,7 +16,8 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::character::{
-    ActiveSkillRole, CharacterBuild, EquipmentSlot, inspect_build, skill_supports_role,
+    ActiveSkillRole, CharacterBuild, EquipmentSlot, PriceSource, ShopPrices, inspect_build,
+    price_item, skill_supports_role,
 };
 #[cfg(not(target_arch = "wasm32"))]
 use crate::db::load_skills;
@@ -37,7 +38,7 @@ pub const ACHIEVEMENTS_DATA_PATH: &str = "data/achievements.json";
 
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
-pub const WEB_BUILD_ID: &str = "2026-12-11-recipe-amounts-v8";
+pub const WEB_BUILD_ID: &str = "2026-12-11-outfit-cost-v10";
 const DEFAULT_PAGE_SIZE: usize = 30;
 const MAX_PAGE_SIZE: usize = 100;
 const MAX_BUILD_ITEM_IDS: usize = 64;
@@ -57,6 +58,8 @@ pub struct WebData {
     fishing: Option<FishingData>,
     zones: Option<ZoneData>,
     achievements: Option<AchievementData>,
+    /// Item slug -> lowest NPC shop price, from the zone data.
+    shop_prices: ShopPrices,
 }
 
 pub const WEB_BUNDLE_SCHEMA_VERSION: u32 = 5;
@@ -96,6 +99,7 @@ impl WebData {
             fishing: None,
             zones: None,
             achievements: None,
+            shop_prices: BTreeMap::new(),
         }
     }
 
@@ -109,6 +113,7 @@ impl WebData {
     /// Attach the zone dataset after checking its mob and item links.
     pub fn with_zones(mut self, zones: ZoneData) -> std::result::Result<Self, String> {
         zones::validate(&zones, &self.items, &self.mobs)?;
+        self.shop_prices = shop_prices(&zones);
         self.zones = Some(zones);
         Ok(self)
     }
@@ -382,6 +387,7 @@ fn route(data: &WebData, method: &str, target: &str, body: &[u8]) -> Response {
         return match path {
             "/api/build/inspect" => inspect_build_api(data, body),
             "/api/build/resolve-ids" => resolve_build_ids_api(data, body),
+            "/api/items/prices" => item_prices_api(data, body),
             "/api/grind/compare" => grind_compare_api(data, body),
             "/api/grind/leaderboard" => grind_leaderboard_api(data, body),
             "/api/fishing/evaluate" => fishing_evaluate_api(data, body),
@@ -1355,6 +1361,38 @@ fn parse_body<T: serde::de::DeserializeOwned>(body: &[u8]) -> Result<T, Response
         .map_err(|error| Response::json_error(400, &format!("invalid JSON request: {error}")))
 }
 
+/// The lowest price each item sells for in an NPC shop, preferring gold shops
+/// over the Guild Shop; gem prices are not coins and are left out.
+fn shop_prices(zones: &ZoneData) -> ShopPrices {
+    let mut prices = ShopPrices::new();
+    let stock = zones
+        .zones
+        .iter()
+        .flat_map(|zone| &zone.npcs)
+        .filter_map(|npc| npc.shop.as_ref())
+        .flat_map(|shop| &shop.items);
+    for item in stock {
+        let (Some(slug), Some(price)) = (item.item_slug.as_ref(), item.buy_price) else {
+            continue;
+        };
+        let source = match item.buy_currency.as_str() {
+            "gold" => PriceSource::Shop,
+            "guild" => PriceSource::GuildShop,
+            _ => continue,
+        };
+        let rank = |source: PriceSource| u8::from(source == PriceSource::GuildShop);
+        prices
+            .entry(slug.clone())
+            .and_modify(|current| {
+                if (rank(source), price) < (rank(current.1), current.0) {
+                    *current = (price, source);
+                }
+            })
+            .or_insert((price, source));
+    }
+    prices
+}
+
 fn inspect_build_api(data: &WebData, body: &[u8]) -> Response {
     let build = match serde_json::from_slice::<CharacterBuild>(body) {
         Ok(build) => build,
@@ -1363,7 +1401,8 @@ fn inspect_build_api(data: &WebData, body: &[u8]) -> Response {
             Err(response) => return response,
         },
     };
-    let inspection = inspect_build(&build, &data.items, &data.item_sets, &data.skills);
+    let mut inspection = inspect_build(&build, &data.items, &data.item_sets, &data.skills);
+    inspection.apply_shop_prices(&data.shop_prices);
     Response::json(200, json!({ "build": inspection }))
 }
 
@@ -1409,6 +1448,38 @@ fn resolve_requested_ids<'a>(
         ));
     }
     Ok(resolved)
+}
+
+#[derive(Deserialize)]
+struct ItemPricesRequest {
+    slugs: Vec<String>,
+}
+
+/// Estimated prices for a list of items (the Build Lab uses it for outfits),
+/// priced like equipped items: market, else a cheaper gold shop, else the Guild Shop.
+fn item_prices_api(data: &WebData, body: &[u8]) -> Response {
+    let request: ItemPricesRequest = match parse_body(body) {
+        Ok(request) => request,
+        Err(response) => return response,
+    };
+    if request.slugs.len() > MAX_BUILD_ITEM_IDS {
+        return Response::json_error(
+            422,
+            &format!("at most {MAX_BUILD_ITEM_IDS} items may be priced at once"),
+        );
+    }
+    let items: Vec<Value> = request
+        .slugs
+        .iter()
+        .map(|slug| match data.items.iter().find(|item| &item.slug == slug) {
+            Some(item) => {
+                let (price, source) = price_item(item, &data.shop_prices);
+                json!({ "slug": slug, "name": item.name, "price": price, "price_source": source })
+            }
+            None => json!({ "slug": slug, "name": slug, "price": null, "price_source": null }),
+        })
+        .collect();
+    Response::json(200, json!({ "items": items }))
 }
 
 fn resolve_build_ids_api(data: &WebData, body: &[u8]) -> Response {
@@ -1583,6 +1654,7 @@ mod tests {
             fishing: None,
             zones: None,
             achievements: None,
+            shop_prices: BTreeMap::new(),
         }
     }
 
@@ -1664,6 +1736,33 @@ mod tests {
             .collect();
         assert_eq!(factions.len(), 150);
         assert!(factions.iter().all(|a| a["faction"].is_string()));
+    }
+
+    #[test]
+    fn build_cost_uses_shop_prices_from_the_zone_data() {
+        let data = WebData::load().unwrap();
+        // No player-market price; the Guild Shop sells it for 50m.
+        let body = br#"{"level": 104, "progression": "spawn", "guild_level": 800,
+            "equipment": [{"slot": "guild", "slot_index": 0, "item_slug": "crown-of-ruin-3189"}]}"#;
+        let response: Value =
+            serde_json::from_slice(&route(&data, "POST", "/api/build/inspect", body).body).unwrap();
+        let build = &response["build"];
+        assert_eq!(build["equipment"][0]["price"], 50_000_000);
+        assert_eq!(build["equipment"][0]["price_source"], "guild_shop");
+        assert_eq!(build["build_cost"]["total"], 50_000_000);
+        assert_eq!(build["build_cost"]["unpriced_items"], json!([]));
+
+        // Outfits are priced the same way through /api/items/prices.
+        let body =
+            br#"{"slugs": ["acorn-warrior-armor-523", "crown-of-ruin-3189", "no-such-item-0"]}"#;
+        let response: Value =
+            serde_json::from_slice(&route(&data, "POST", "/api/items/prices", body).body).unwrap();
+        let items = response["items"].as_array().unwrap();
+        assert_eq!(items[0]["price"], 100_000);
+        assert_eq!(items[0]["price_source"], "market_median");
+        assert_eq!(items[1]["price"], 50_000_000);
+        assert_eq!(items[1]["price_source"], "guild_shop");
+        assert_eq!(items[2]["price"], Value::Null);
     }
 
     #[test]

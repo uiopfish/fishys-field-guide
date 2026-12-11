@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-11-recipe-amounts-v8";
+const EXPECTED_WEB_BUILD_ID = "2026-12-11-outfit-cost-v10";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -1359,7 +1359,7 @@ function renderBuildView() {
     return;
   }
   const comparison = active && aSide?.inspection ? diffComparison(comparisonEntries(aSide.inspection, aSide.build), comparisonEntries(bSide.inspection, bSide.build)) : null;
-  renderBuildCost(bSide.inspection, comparison);
+  renderBuildCost(bSide.inspection, comparison, { includeOutfit: b.source === "current" });
   renderBuildSheet(container, { build: bSide.inspection }, bSide.build, {
     active,
     comparison,
@@ -1849,6 +1849,7 @@ function renderSlotBoard(equipment = []) {
   $("#equipment-count").textContent = `${equipment.filter(entry => !entry.slot.startsWith("implant-")).length}/16`;
   $("#implant-count").textContent = `${equipment.filter(entry => entry.slot.startsWith("implant-")).length}/6`;
   $("#outfit-count").textContent = `${Object.keys(state.outfit).length}/10`;
+  refreshOutfitCost();
   $$('[data-slot][data-category]').forEach(button => button.addEventListener("click", () => openItemPicker({
     slot: button.dataset.slot, index: Number(button.dataset.index), label: button.dataset.label, category: button.dataset.category
   })));
@@ -1897,28 +1898,85 @@ function renderActiveSetSummary(sets = []) {
   }).join("") : '<p class="active-set-empty">No active set bonus from the current equipment.</p>';
 }
 
-// Gold to buy every equipped item, from player-market prices (median, else the last recorded sale).
-function renderBuildCost(inspection, comparison = null) {
-  const region = $("#build-cost-summary");
-  if (!region) return;
-  const equipment = inspection.equipment || [];
-  const cost = inspection.build_cost || { total: 0, priced_items: 0, unpriced_items: [] };
-  if (!equipment.length) {
-    region.innerHTML = '<p class="active-set-empty">Equip items to estimate what the build costs.</p>';
-    return;
+// Outfit prices come from /api/items/prices, fetched once per outfit.
+const outfitPrices = { key: null, items: [], request: null };
+let buildCostView = { inspection: null, comparison: null, includeOutfit: true };
+
+function outfitSlugs() {
+  return Object.values(state.outfit || {}).map(item => item?.slug).filter(Boolean);
+}
+
+function refreshOutfitCost() {
+  const slugs = outfitSlugs();
+  const key = [...slugs].sort().join("|");
+  if (key === outfitPrices.key) return;
+  outfitPrices.key = key;
+  outfitPrices.items = slugs.length ? null : [];
+  if (slugs.length) {
+    const request = api("/api/items/prices", { method: "POST", body: JSON.stringify({ slugs }) });
+    outfitPrices.request = request;
+    request
+      .then(data => { if (outfitPrices.request === request) outfitPrices.items = data.items || []; })
+      .catch(() => { if (outfitPrices.request === request) outfitPrices.items = slugs.map(slug => ({ slug, name: state.itemNames.get(slug) || slug, price: null })); })
+      .finally(() => { if (outfitPrices.request === request) renderBuildCost(buildCostView.inspection, buildCostView.comparison, { includeOutfit: buildCostView.includeOutfit }); });
   }
-  const sourceLabel = { market_median: "Market median", recently_sold: "Last sale" };
-  const rows = [...equipment]
+  renderBuildCost(buildCostView.inspection, buildCostView.comparison, { includeOutfit: buildCostView.includeOutfit });
+}
+
+const BUILD_COST_SOURCES = { market_median: "Market median", recently_sold: "Last sale", shop: "Shop", guild_shop: "Guild Shop" };
+
+function buildCostRows(items) {
+  return [...items]
     .sort((a, b) => (b.price ?? -1) - (a.price ?? -1))
     .map(item => `<li><span class="build-cost-name">${escapeHtml(item.name)}</span>${item.price == null
       ? '<em class="build-cost-source none">No price</em><strong>—</strong>'
-      : `<em class="build-cost-source">${sourceLabel[item.price_source] || "Price"}</em><strong>${formatValue(item.price)}</strong>`}</li>`)
+      : `<em class="build-cost-source">${BUILD_COST_SOURCES[item.price_source] || "Price"}</em><strong>${formatValue(item.price)}</strong>`}</li>`)
     .join("");
-  const unpriced = cost.unpriced_items.length;
-  const coverage = unpriced
-    ? `${formatValue(cost.priced_items)} of ${formatValue(equipment.length)} items priced · ${formatValue(unpriced)} without a market price`
-    : `All ${formatValue(equipment.length)} items priced`;
-  region.innerHTML = `<article class="build-cost-card"><div class="build-cost-identity"><span>Estimated build cost</span><strong>${formatValue(cost.total)} <small>coins</small>${deltaChip(comparison?.get("build-cost"), { baseName: "Build A" })}</strong><em>${escapeHtml(coverage)}</em></div><details class="build-cost-details"><summary>Price per item</summary><ul>${rows}</ul><p>Player-market prices from the last data refresh; items without one (drops, quest rewards, untradeable gear) are not counted.</p></details></article>`;
+}
+
+function costCoverage(items, priced) {
+  const missing = items.length - priced;
+  return missing ? `${formatValue(priced)} of ${formatValue(items.length)} priced` : `All ${formatValue(items.length)} priced`;
+}
+
+// Gold to buy the build: gear (stat items) and outfit separately, and both together.
+// Prices: player market (median, else the last recorded sale), or NPC shops.
+function renderBuildCost(inspection, comparison = null, { includeOutfit = true } = {}) {
+  buildCostView = { inspection, comparison, includeOutfit };
+  const region = $("#build-cost-summary");
+  if (!region || !inspection) return;
+  const equipment = inspection.equipment || [];
+  const cost = inspection.build_cost || { total: 0, priced_items: 0, unpriced_items: [] };
+  const outfitCount = includeOutfit ? outfitSlugs().length : 0;
+  if (!equipment.length && !outfitCount) {
+    region.innerHTML = '<p class="active-set-empty">Equip items or an outfit to estimate what the build costs.</p>';
+    return;
+  }
+  const chip = deltaChip(comparison?.get("build-cost"), { baseName: "Build A" });
+  const note = "<p>Player-market prices from the last data refresh, or an NPC shop's price when it is cheaper or the market has none (the Guild Shop only as a last resort; gem prices are not counted). Items with neither (drops, quest rewards, untradeable gear) are not counted.</p>";
+  if (!includeOutfit) {
+    region.innerHTML = `<article class="build-cost-card"><div class="build-cost-identity"><span>Estimated gear cost</span><strong>${formatValue(cost.total)} <small>coins</small>${chip}</strong><em>${escapeHtml(costCoverage(equipment, cost.priced_items))}</em></div><details class="build-cost-details"><summary>Price per item</summary><ul>${buildCostRows(equipment)}</ul>${note}</details></article>`;
+    return;
+  }
+  const outfit = outfitPrices.items;
+  const outfitLoading = outfit == null;
+  const outfitTotal = (outfit || []).reduce((sum, item) => sum + (item.price || 0), 0);
+  const outfitPriced = (outfit || []).filter(item => item.price != null).length;
+  const total = cost.total + outfitTotal;
+  const outfitText = !outfitCount ? "No outfit equipped" : outfitLoading ? "Pricing…" : costCoverage(outfit, outfitPriced);
+  const part = (label, value, detail, extra = "") => `<div class="build-cost-part"><span>${label}</span><strong>${value}${extra}</strong><em>${escapeHtml(detail)}</em></div>`;
+  region.innerHTML = `<article class="build-cost-card">
+      <div class="build-cost-identity"><span>Estimated total cost</span><strong>${outfitLoading ? "…" : formatValue(total)} <small>coins</small></strong><em>Gear + outfit</em></div>
+      <div class="build-cost-split">
+        ${part("Gear (stat items)", formatValue(cost.total), equipment.length ? costCoverage(equipment, cost.priced_items) : "No gear equipped", chip)}
+        ${part("Outfit", outfitLoading ? "…" : formatValue(outfitTotal), outfitText)}
+      </div>
+      <details class="build-cost-details"><summary>Price per item</summary>
+        ${equipment.length ? `<h4>Gear</h4><ul>${buildCostRows(equipment)}</ul>` : ""}
+        ${outfitCount && !outfitLoading ? `<h4>Outfit</h4><ul>${buildCostRows(outfit)}</ul>` : ""}
+        ${note}
+      </details>
+    </article>`;
 }
 
 function renderActiveSkillBoard() {
@@ -4291,7 +4349,8 @@ function zoneMobRows(zone) {
 
 function shopPriceText(item) {
   if (item.buy_price == null) return "—";
-  return item.buy_currency === "gold" ? `${formatValue(item.buy_price)} gold` : `${formatValue(item.buy_price)} special currency`;
+  const unit = { gold: "gold", gems: "gems", guild: "gold (guild)" }[item.buy_currency] || "special currency";
+  return `${formatValue(item.buy_price)} ${unit}`;
 }
 
 function npcName(npc) {

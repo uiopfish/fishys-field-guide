@@ -307,7 +307,8 @@ pub struct EquippedItemInspection {
     pub damage_max: Option<u32>,
     pub attack_speed: Option<f32>,
     pub stats: AggregatedItemStats,
-    /// Estimated gold to buy this item: the market median, else the last recorded sale.
+    /// Estimated gold to buy this item: the market median, else the last recorded
+    /// sale; a cheaper gold shop, or the Guild Shop when nothing else prices it.
     pub price: Option<u64>,
     pub price_source: Option<PriceSource>,
 }
@@ -317,15 +318,35 @@ pub struct EquippedItemInspection {
 pub enum PriceSource {
     MarketMedian,
     RecentlySold,
+    /// An NPC shop selling the item for gold.
+    Shop,
+    /// The Guild Shop.
+    GuildShop,
 }
 
-/// Estimated gold to buy every equipped item, from player-market prices.
+/// Estimated gold to buy every equipped item, from player-market and shop prices.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
 pub struct BuildCost {
     pub total: u64,
     pub priced_items: u32,
-    /// Names of equipped items with no market price (drops, quest rewards, untradeable).
+    /// Names of equipped items with no price (drops, quest rewards, untradeable).
     pub unpriced_items: Vec<String>,
+}
+
+impl BuildCost {
+    fn tally(equipment: &[EquippedItemInspection]) -> Self {
+        let mut cost = Self::default();
+        for equipped in equipment {
+            match equipped.price {
+                Some(price) => {
+                    cost.total = cost.total.saturating_add(price);
+                    cost.priced_items += 1;
+                }
+                None => cost.unpriced_items.push(equipped.name.clone()),
+            }
+        }
+        cost
+    }
 }
 
 fn item_price(item: &Item) -> (Option<u64>, Option<PriceSource>) {
@@ -334,6 +355,35 @@ fn item_price(item: &Item) -> (Option<u64>, Option<PriceSource>) {
         (None, Some(price)) => (Some(price), Some(PriceSource::RecentlySold)),
         (None, None) => (None, None),
     }
+}
+
+/// Item slug -> lowest NPC shop price and its source.
+pub type ShopPrices = BTreeMap<String, (u64, PriceSource)>;
+
+/// A market price (or none) improved by a shop: a gold shop wins when it is
+/// cheaper or the market has no price; the Guild Shop only when nothing else does.
+fn with_shop_price(
+    current: (Option<u64>, Option<PriceSource>),
+    slug: &str,
+    shop_prices: &ShopPrices,
+) -> (Option<u64>, Option<PriceSource>) {
+    let Some(&(price, source)) = shop_prices.get(slug) else {
+        return current;
+    };
+    let better = match source {
+        PriceSource::GuildShop => current.0.is_none(),
+        _ => current.0.is_none_or(|existing| price < existing),
+    };
+    if better {
+        (Some(price), Some(source))
+    } else {
+        current
+    }
+}
+
+/// The estimated price of one item, from the market and NPC shops.
+pub fn price_item(item: &Item, shop_prices: &ShopPrices) -> (Option<u64>, Option<PriceSource>) {
+    with_shop_price(item_price(item), &item.slug, shop_prices)
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
@@ -420,6 +470,22 @@ impl BuildInspection {
             .issues
             .iter()
             .any(|issue| issue.kind == BuildIssueKind::Error)
+    }
+}
+
+impl BuildInspection {
+    /// Price equipped items from NPC shops (item slug -> lowest price and source):
+    /// a gold shop wins when it is cheaper than the market, and the Guild Shop is
+    /// used only for items nothing else prices. The build cost is recounted.
+    pub fn apply_shop_prices(&mut self, shop_prices: &ShopPrices) {
+        for equipped in &mut self.equipment {
+            (equipped.price, equipped.price_source) = with_shop_price(
+                (equipped.price, equipped.price_source),
+                &equipped.item_slug,
+                shop_prices,
+            );
+        }
+        self.build_cost = BuildCost::tally(&self.equipment);
     }
 }
 
@@ -627,16 +693,7 @@ pub fn inspect_build(
         active_energy_regen.expected_per_second,
     );
 
-    let mut build_cost = BuildCost::default();
-    for equipped in &equipment_inspection {
-        match equipped.price {
-            Some(price) => {
-                build_cost.total = build_cost.total.saturating_add(price);
-                build_cost.priced_items += 1;
-            }
-            None => build_cost.unpriced_items.push(equipped.name.clone()),
-        }
-    }
+    let build_cost = BuildCost::tally(&equipment_inspection);
 
     BuildInspection {
         level: build.level,
@@ -2185,6 +2242,35 @@ mod tests {
                 None
             ]
         );
+
+        // Shops: a cheaper gold shop beats the market, a dearer one does not,
+        // and the Guild Shop only prices what nothing else does.
+        let mut inspection = inspection;
+        let shops = BTreeMap::from([
+            ("market-ring".to_owned(), (800, PriceSource::Shop)),
+            ("sold-ring".to_owned(), (300, PriceSource::Shop)),
+            (
+                "quest-trinket".to_owned(),
+                (50_000_000, PriceSource::GuildShop),
+            ),
+        ]);
+        inspection.apply_shop_prices(&shops);
+        let priced: Vec<_> = inspection
+            .equipment
+            .iter()
+            .map(|item| (item.price, item.price_source))
+            .collect();
+        assert_eq!(
+            priced,
+            vec![
+                (Some(800), Some(PriceSource::Shop)),
+                (Some(250), Some(PriceSource::RecentlySold)),
+                (Some(50_000_000), Some(PriceSource::GuildShop)),
+            ]
+        );
+        assert_eq!(inspection.build_cost.total, 50_001_050);
+        assert_eq!(inspection.build_cost.priced_items, 3);
+        assert!(inspection.build_cost.unpriced_items.is_empty());
     }
 
     #[test]
