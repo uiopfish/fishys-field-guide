@@ -764,15 +764,17 @@ fn confirmed_derived_stats(
         attack_interval_seconds,
         displayed_crit_percent,
         displayed_dodge_percent,
+        // Flat Health/Energy Regen bonuses (currently only implants carry them) add to the
+        // per-tick out-of-combat panel value.
         out_of_combat_health_regen_per_tick_candidate: out_of_combat_health_regen_candidate(
             build.level,
             build.allocated.stamina,
             build.allocated.strength,
-        ),
+        ) + (item_stats.health_regen + set_stats.health_regen) as f64,
         out_of_combat_energy_regen_per_tick_candidate: out_of_combat_energy_regen_candidate(
             build.level,
             build.allocated.intellect,
-        ),
+        ) + (item_stats.energy_regen + set_stats.energy_regen) as f64,
         out_of_combat_regen_tick_seconds: OUT_OF_COMBAT_REGEN_TICK_SECONDS,
         out_of_combat_regen_note: "The two-second timer continues during combat, but ready ticks are suppressed; if it reaches zero during combat, regeneration procs immediately when combat ends".into(),
         periodic_active_regen_note: "Skill, buff, and pet regeneration uses each effect's published amount and interval and remains active while that effect is active".into(),
@@ -2047,6 +2049,42 @@ mod tests {
                 .confirmed_derived_stats
                 .out_of_combat_regen_tick_seconds,
             2
+        );
+    }
+
+    #[test]
+    fn gear_regen_adds_to_out_of_combat_regen() {
+        let items = vec![item(
+            "regen-gear",
+            "Ring",
+            ItemStats {
+                health_regen: Some(60),
+                energy_regen: Some(35),
+                ..ItemStats::default()
+            },
+            ItemRequirements::default(),
+        )];
+        let bare = inspect_build(&build(Vec::new()), &items, &[], &[]).confirmed_derived_stats;
+        let geared = inspect_build(
+            &build(vec![EquippedItem {
+                slot: EquipmentSlot::Ring,
+                slot_index: 0,
+                item_slug: "regen-gear".into(),
+            }]),
+            &items,
+            &[],
+            &[],
+        )
+        .confirmed_derived_stats;
+        assert_eq!(
+            geared.out_of_combat_health_regen_per_tick_candidate
+                - bare.out_of_combat_health_regen_per_tick_candidate,
+            60.0
+        );
+        assert_eq!(
+            geared.out_of_combat_energy_regen_per_tick_candidate
+                - bare.out_of_combat_energy_regen_per_tick_candidate,
+            35.0
         );
     }
 
