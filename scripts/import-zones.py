@@ -10,7 +10,9 @@ Sources (all cached under data/official-api/, which git ignores):
   /npcs/<slug>-<id>), which is how NPCs are placed in zones,
 - the player database's recipe browser index (one JSON file listing all 735
   reachable recipes with their crafting stations), which gives crafter NPCs
-  (those with a crafting table, `ct`) their recipes.
+  (those with a crafting table, `ct`) their recipes,
+- the official API's /items?ids=... for the recipe ingredients (one batched
+  request), for their stack sizes: a stackable ingredient is consumed in full stacks.
 
 Coordinates: the map image and SVG are zone-sized (e.g. 4096x3072) with y
 growing downwards; the API's NPC positions grow upwards, so y is flipped here.
@@ -212,12 +214,18 @@ def name_index(items):
     return index
 
 
-def parse_ingredients(row, names):
-    """Ingredient names from a recipe's search text.
+# (recipe href, ingredient words) -> item slug, for names several items share.
+RESOLVED = {}
 
-    The text is "<result> <crafting type> <stations> <zones> <ingredients> <types...>";
-    ingredients are matched greedily against item names. Returns None when the
-    expected number of ingredients cannot be matched.
+
+def parse_ingredients(row, names):
+    """Ingredients, and how many item instances of each, from a recipe's search text.
+
+    The text is "<result> <crafting type> <stations> <zones> <ingredients> <types...>",
+    where each ingredient is named once per item instance the recipe consumes
+    (Dragon Book: "blank page blank page sapphire" is 2 Blank Page + 1 Sapphire).
+    Names are matched greedily against item names. Returns None when the
+    expected number of ingredient types cannot be matched.
     """
     tokens = words(row["search"])
     facets = row["facets"]
@@ -227,20 +235,33 @@ def parse_ingredients(row, names):
     rest = tokens[len(prefix):]
     wanted = int(re.match(r"\d+", facets["ingredientKinds"]).group(0))
     longest = max(len(key) for key in names)
-    found = []
-    while len(found) < wanted and rest:
-        for size in range(min(longest, len(rest)), 0, -1):
-            key = tuple(rest[:size])
-            if key in names:
-                found.append({"name": None, "item_slug": names[key], "words": key})
-                rest = rest[size:]
-                break
-        else:
-            return None
-    return found if len(found) == wanted else None
+    found = {}
+    while rest:
+        key = next((tuple(rest[:size]) for size in range(min(longest, len(rest)), 0, -1) if tuple(rest[:size]) in names), None)
+        if key is None or (key not in found and len(found) == wanted):
+            break
+        entry = found.setdefault(key, {"item_slug": names[key] or RESOLVED.get((row["href"], key)), "words": key, "instances": 0})
+        entry["instances"] += 1
+        rest = rest[len(key):]
+    return list(found.values()) if len(found) == wanted else None
 
 
-def recipe_entry(row, names, items_by_slug):
+def ingredient_entry(ingredient, items_by_slug, candidates, stacks):
+    """Name, link, and amount: one item per instance, or a full stack of a stackable item."""
+    slugs = [ingredient["item_slug"]] if ingredient["item_slug"] else candidates.get(ingredient["words"], [])
+    sizes = {stacks.get(int(slug.rsplit("-", 1)[1])) for slug in slugs}
+    stack = sizes.pop() if len(sizes) == 1 else None
+    instances = ingredient["instances"]
+    return {
+        "name": items_by_slug[slugs[0]]["name"] if slugs else " ".join(ingredient["words"]).title(),
+        "item_slug": ingredient["item_slug"],
+        "instances": instances,
+        "stack_size": stack if stack and stack > 1 else None,
+        "quantity": instances * stack if stack and stack > 1 else (instances if stack is not None else None),
+    }
+
+
+def recipe_entry(row, names, items_by_slug, candidates, stacks):
     ingredients = parse_ingredients(row, names)
     # Conversion recipes are titled "<item> and <item> Outfit" and yield both.
     parts = [row["title"]] if tuple(words(row["title"])) in names else row["title"].split(" and ")
@@ -255,10 +276,7 @@ def recipe_entry(row, names, items_by_slug):
         "cost": sort.get("cost"),
         "minutes": sort.get("time"),
         "finish_gems": sort.get("finishCost"),
-        "ingredients": None if ingredients is None else [
-            {"name": items_by_slug[i["item_slug"]]["name"] if i["item_slug"] else " ".join(i["words"]).title(), "item_slug": i["item_slug"]}
-            for i in ingredients
-        ],
+        "ingredients": None if ingredients is None else [ingredient_entry(i, items_by_slug, candidates, stacks) for i in ingredients],
         "url": f"{DB}{row['href']}",
     }
 
@@ -304,9 +322,36 @@ def main():
     recipe_rows = json.loads(cached(CACHE / "db" / "recipes-directory.json", lambda: get(f"{DB}{index_url}"), refresh))["rows"]
     names = name_index(items)
     items_by_slug = {record["slug"]: record for record in items.values()}
+    candidates, resolved = {}, RESOLVED
+    for record in items.values():
+        candidates.setdefault(tuple(words(record["name"])), []).append(record["slug"])
+    # Stack sizes (API `ss`, 0 when an item does not stack) for every ingredient,
+    # in one batched request.
+    ingredient_ids = sorted({
+        int(slug.rsplit("-", 1)[1])
+        for row in recipe_rows
+        for ingredient in parse_ingredients(row, names) or []
+        for slug in ([ingredient["item_slug"]] if ingredient["item_slug"] else candidates.get(ingredient["words"], []))
+    })
+    # Where an ingredient's name is shared by several items, the recipe's own page
+    # links the right one; only those few pages are fetched (and cached).
+    for row in recipe_rows:
+        ingredients = parse_ingredients(row, names) or []
+        if all(ingredient["item_slug"] for ingredient in ingredients):
+            continue
+        page = cached(CACHE / "db" / "recipes" / f"{row['href'].rsplit('/', 1)[1]}.html", lambda: get(f"{DB}{row['href']}", parse_json=False), refresh)
+        linked = set(re.findall(r'href="/items/([a-z0-9-]+)["#?]', page))
+        for ingredient in ingredients:
+            if not ingredient["item_slug"]:
+                matches = [slug for slug in candidates.get(ingredient["words"], []) if slug in linked]
+                if len(matches) == 1:
+                    resolved[(row["href"], ingredient["words"])] = matches[0]
+    stack_records = json.loads(cached(CACHE / "recipe-ingredient-items.json", lambda: get(f"{API}/items?ids={','.join(map(str, ingredient_ids))}"), refresh))
+    stacks = {record["id"]: record.get("ss") or 0 for record in stack_records}
+    print(f"  stack sizes for {len(stacks)} of {len(ingredient_ids)} ingredient items", flush=True)
     recipes = []
     for row in recipe_rows:
-        entry = recipe_entry(row, names, items_by_slug)
+        entry = recipe_entry(row, names, items_by_slug, candidates, stacks)
         entry["craft_type"] = row["facets"]["craft"]
         recipes.append((entry, {" ".join(words(x)) for x in row["facets"]["station"]}, {" ".join(words(x)) for x in row["facets"]["stationZone"]}))
     parsed = sum(entry["ingredients"] is not None for entry, _, _ in recipes)

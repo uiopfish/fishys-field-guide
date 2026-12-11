@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-11-faction-ranks-v7";
+const EXPECTED_WEB_BUILD_ID = "2026-12-11-recipe-amounts-v8";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -4350,10 +4350,14 @@ function npcDetailMarkup(npc, zone) {
     </section>` : "";
   const crafting = npc.crafting ? `<section class="mob-detail-section">
       <header><h3>Crafting${npc.crafting.type ? ` · ${escapeHtml(npc.crafting.type)}` : ""}</h3>${npc.crafting.recipes.length ? `<span class="mob-detail-coins">${formatValue(npc.crafting.recipes.length)} recipes</span>` : ""}</header>
-      ${npc.crafting.recipes.length ? `<p class="mob-detail-note">Each ingredient is one item, or one full stack of a stackable item.</p>
+      ${npc.crafting.recipes.length ? `<p class="mob-detail-note">Stackable ingredients are used in full stacks.</p>
       <div class="table-wrap"><table class="mob-drop-table npc-recipe-table"><thead><tr><th>Makes</th><th>Ingredients</th><th>Cost</th><th>Time</th></tr></thead><tbody>${npc.crafting.recipes.map(recipe => {
         const results = recipe.results.map(item => zoneItemLabel(item.item_slug, item.name)).join(" + ");
-        const ingredients = recipe.ingredients ? recipe.ingredients.map(item => zoneItemLabel(item.item_slug, item.name)).join("<br>") : `<a href="${escapeHtml(recipe.url)}" target="_blank" rel="noreferrer">See recipe</a>`;
+        const ingredients = recipe.ingredients ? recipe.ingredients.map(item => {
+          const amount = item.quantity != null ? `<strong class="npc-amount">${formatValue(item.quantity)} ×</strong> ` : "";
+          const stacks = item.stack_size ? ` <small class="npc-stacks">${formatValue(item.instances)} stack${item.instances === 1 ? "" : "s"} of ${formatValue(item.stack_size)}</small>` : "";
+          return `<span class="npc-ingredient">${amount}${zoneItemLabel(item.item_slug, item.name)}${stacks}</span>`;
+        }).join("") : `<a href="${escapeHtml(recipe.url)}" target="_blank" rel="noreferrer">See recipe</a>`;
         return `<tr><th><span class="npc-recipe-result">${recipe.icon_url ? `<img src="${escapeHtml(recipe.icon_url)}" alt="" loading="lazy" width="24" height="24">` : ""}<span>${results}${recipe.quantity > 1 ? ` <small>×${formatValue(recipe.quantity)}</small>` : ""}</span></span></th><td>${ingredients}</td><td class="npc-recipe-cost">${recipe.cost != null ? `${formatValue(recipe.cost)}` : "—"}</td><td>${escapeHtml(craftTimeText(recipe.minutes))}</td></tr>`;
       }).join("")}</tbody></table></div>` : '<p class="mob-detail-note">The player database lists no reachable recipes for this station right now (it may be seasonal).</p>'}
     </section>` : "";

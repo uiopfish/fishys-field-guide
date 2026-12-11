@@ -37,7 +37,7 @@ pub const ACHIEVEMENTS_DATA_PATH: &str = "data/achievements.json";
 
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
-pub const WEB_BUILD_ID: &str = "2026-12-11-faction-ranks-v7";
+pub const WEB_BUILD_ID: &str = "2026-12-11-recipe-amounts-v8";
 const DEFAULT_PAGE_SIZE: usize = 30;
 const MAX_PAGE_SIZE: usize = 100;
 const MAX_BUILD_ITEM_IDS: usize = 64;
@@ -1746,6 +1746,11 @@ mod tests {
             ingredients,
             ["Fire Metamorph 1st Edition", "Core Crystal", "Fire Crystal"]
         );
+        // Stackable ingredients are consumed in full stacks: 1 stack of 30.
+        assert_eq!(fire["ingredients"][2]["instances"], 1);
+        assert_eq!(fire["ingredients"][2]["stack_size"], 30);
+        assert_eq!(fire["ingredients"][2]["quantity"], 30);
+        assert_eq!(fire["ingredients"][0]["quantity"], 1);
 
         // Faction shop stock names the faction rank each item needs.
         let lumber = marsh["npcs"]

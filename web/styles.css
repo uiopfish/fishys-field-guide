@@ -1257,6 +1257,9 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .npc-recipe-result img { flex: 0 0 auto; image-rendering: pixelated; }
 .npc-recipe-table td { color: var(--subtext-1); line-height: 1.5; }
 .npc-recipe-table td:nth-child(2), .npc-recipe-table thead th:nth-child(2) { text-align: left; }
+.npc-ingredient { display: block; white-space: nowrap; }
+.npc-amount { color: var(--text); font-variant-numeric: tabular-nums; }
+.npc-stacks { color: var(--faint); font-size: 10px; }
 .npc-recipe-table td.npc-recipe-cost { color: var(--gold-pale); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .npc-shop-table td.npc-shop-rank, .npc-shop-table thead th:nth-child(2):not(:last-child) { text-align: left; }
 .npc-rank { padding: 2px 7px; border: 1px solid rgba(var(--green-rgb), .4); border-radius: 99px; color: var(--green); font-size: 10px; white-space: nowrap; }

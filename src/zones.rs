@@ -85,10 +85,20 @@ pub struct Recipe {
     pub cost: Option<u64>,
     pub minutes: Option<u64>,
     pub finish_gems: Option<u64>,
-    /// One item instance each (a full stack for stackable items); `None` when
-    /// the import could not read them.
-    pub ingredients: Option<Vec<RecipeItem>>,
+    /// `None` when the import could not read them.
+    pub ingredients: Option<Vec<Ingredient>>,
     pub url: String,
+}
+
+/// A recipe ingredient: `instances` items, each a full stack of `stack_size`
+/// for stackable items, so `quantity` units in all.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct Ingredient {
+    pub name: String,
+    pub item_slug: Option<String>,
+    pub instances: u32,
+    pub stack_size: Option<u32>,
+    pub quantity: Option<u32>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -188,9 +198,15 @@ pub fn validate(data: &ZoneData, items: &[Item], mobs: &[Mob]) -> Result<(), Str
                     recipe
                         .results
                         .iter()
-                        .chain(recipe.ingredients.iter().flatten())
-                })
-                .filter_map(|item| item.item_slug.as_deref());
+                        .filter_map(|item| item.item_slug.as_deref())
+                        .chain(
+                            recipe
+                                .ingredients
+                                .iter()
+                                .flatten()
+                                .filter_map(|item| item.item_slug.as_deref()),
+                        )
+                });
             for slug in shop_slugs.chain(reward_slugs).chain(recipe_slugs) {
                 if !item_slugs.contains(slug) {
                     return Err(format!(
