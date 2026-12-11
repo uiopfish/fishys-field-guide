@@ -307,6 +307,33 @@ pub struct EquippedItemInspection {
     pub damage_max: Option<u32>,
     pub attack_speed: Option<f32>,
     pub stats: AggregatedItemStats,
+    /// Estimated gold to buy this item: the market median, else the last recorded sale.
+    pub price: Option<u64>,
+    pub price_source: Option<PriceSource>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PriceSource {
+    MarketMedian,
+    RecentlySold,
+}
+
+/// Estimated gold to buy every equipped item, from player-market prices.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
+pub struct BuildCost {
+    pub total: u64,
+    pub priced_items: u32,
+    /// Names of equipped items with no market price (drops, quest rewards, untradeable).
+    pub unpriced_items: Vec<String>,
+}
+
+fn item_price(item: &Item) -> (Option<u64>, Option<PriceSource>) {
+    match (item.market_price, item.recently_sold_price) {
+        (Some(price), _) => (Some(price), Some(PriceSource::MarketMedian)),
+        (None, Some(price)) => (Some(price), Some(PriceSource::RecentlySold)),
+        (None, None) => (None, None),
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
@@ -377,6 +404,7 @@ pub struct BuildInspection {
     /// Requirement attributes plus the active highest set-tier attributes.
     pub final_attributes: AttributeTotals,
     pub equipment: Vec<EquippedItemInspection>,
+    pub build_cost: BuildCost,
     pub active_set_tiers: Vec<ActiveSetTier>,
     pub skills: Vec<SkillSelectionInspection>,
     pub active_energy_regen: ActiveRegenSummary,
@@ -471,6 +499,8 @@ pub fn inspect_build(
             damage_max: item.damage_max,
             attack_speed: item.attack_speed,
             stats: AggregatedItemStats::from_item_stats(&item.stats),
+            price: item_price(item).0,
+            price_source: item_price(item).1,
         });
         equipped_items.push(item);
     }
@@ -597,6 +627,17 @@ pub fn inspect_build(
         active_energy_regen.expected_per_second,
     );
 
+    let mut build_cost = BuildCost::default();
+    for equipped in &equipment_inspection {
+        match equipped.price {
+            Some(price) => {
+                build_cost.total = build_cost.total.saturating_add(price);
+                build_cost.priced_items += 1;
+            }
+            None => build_cost.unpriced_items.push(equipped.name.clone()),
+        }
+    }
+
     BuildInspection {
         level: build.level,
         progression: build.progression,
@@ -610,6 +651,7 @@ pub fn inspect_build(
         self_cast_attributes,
         final_attributes,
         equipment: equipment_inspection,
+        build_cost,
         active_set_tiers,
         skills: selected_skills,
         active_energy_regen,
@@ -2085,6 +2127,63 @@ mod tests {
             geared.out_of_combat_energy_regen_per_tick_candidate
                 - bare.out_of_combat_energy_regen_per_tick_candidate,
             35.0
+        );
+    }
+
+    #[test]
+    fn build_cost_sums_market_prices_and_lists_unpriced_items() {
+        let mut market = item(
+            "market-ring",
+            "Ring",
+            ItemStats::default(),
+            ItemRequirements::default(),
+        );
+        market.market_price = Some(1_000);
+        market.recently_sold_price = Some(900);
+        let mut sold = item(
+            "sold-ring",
+            "Ring",
+            ItemStats::default(),
+            ItemRequirements::default(),
+        );
+        sold.recently_sold_price = Some(250);
+        let unpriced = item(
+            "quest-trinket",
+            "Trinket",
+            ItemStats::default(),
+            ItemRequirements::default(),
+        );
+        let items = vec![market, sold, unpriced];
+        let equip = |slot, slot_index, slug: &str| EquippedItem {
+            slot,
+            slot_index,
+            item_slug: slug.into(),
+        };
+        let inspection = inspect_build(
+            &build(vec![
+                equip(EquipmentSlot::Ring, 0, "market-ring"),
+                equip(EquipmentSlot::Ring, 1, "sold-ring"),
+                equip(EquipmentSlot::Trinket, 0, "quest-trinket"),
+            ]),
+            &items,
+            &[],
+            &[],
+        );
+        assert_eq!(inspection.build_cost.total, 1_250);
+        assert_eq!(inspection.build_cost.priced_items, 2);
+        assert_eq!(inspection.build_cost.unpriced_items, vec!["quest-trinket"]);
+        let sources: Vec<_> = inspection
+            .equipment
+            .iter()
+            .map(|item| item.price_source)
+            .collect();
+        assert_eq!(
+            sources,
+            vec![
+                Some(PriceSource::MarketMedian),
+                Some(PriceSource::RecentlySold),
+                None
+            ]
         );
     }
 

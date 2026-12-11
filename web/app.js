@@ -1201,6 +1201,8 @@ function comparisonEntries(inspection, build) {
     add(`skill-${index}-burst`, `#${index + 1} burst DPS`, skill ? skill.standalone_expected_dps : null, { better: HIGHER, missing: "None" });
   }
 
+  add("build-cost", "Build cost", inspection.build_cost?.total ?? null, { better: LOWER, unit: " coins" });
+
   const issues = inspection.issues || [];
   add("errors", "Validation errors", issues.filter(issue => issue.kind === "error").length, { better: LOWER });
   add("unresolved", "Unresolved rules", issues.filter(issue => issue.kind === "unresolved").length);
@@ -1300,6 +1302,7 @@ function renderBuildView() {
     return;
   }
   const comparison = active && aSide?.inspection ? diffComparison(comparisonEntries(aSide.inspection, aSide.build), comparisonEntries(bSide.inspection, bSide.build)) : null;
+  renderBuildCost(bSide.inspection, comparison);
   renderBuildSheet(container, { build: bSide.inspection }, bSide.build, {
     active,
     comparison,
@@ -1641,6 +1644,7 @@ async function inspectBuildLive() {
     status.textContent = errors.length ? `${errors.length} validation ${errors.length === 1 ? "error" : "errors"}` : unresolved.length ? `Valid · ${unresolved.length} unresolved` : "Build valid · Live";
     status.parentElement.classList.toggle("invalid", errors.length > 0);
     renderActiveSetSummary(inspection.active_set_tiers || []);
+    renderBuildCost(inspection);
     renderGameStats(inspection);
     renderBuildView();
   } catch (error) {
@@ -1834,6 +1838,30 @@ function renderActiveSetSummary(sets = []) {
     const effects = (set.effects || []).map(effect => `<span><strong>${escapeHtml(effect.value)}</strong>${escapeHtml(effect.stat)}</span>`).join("");
     return `<article class="active-set-card"><div class="active-set-identity"><span>Active Set</span><strong>${escapeHtml(name)}</strong><em>${formatValue(set.equipped_pieces)} pieces</em></div><div class="active-set-tier"><small>${formatValue(set.required_pieces)}-piece bonus active</small><div class="active-set-effects">${effects}</div></div></article>`;
   }).join("") : '<p class="active-set-empty">No active set bonus from the current equipment.</p>';
+}
+
+// Gold to buy every equipped item, from player-market prices (median, else the last recorded sale).
+function renderBuildCost(inspection, comparison = null) {
+  const region = $("#build-cost-summary");
+  if (!region) return;
+  const equipment = inspection.equipment || [];
+  const cost = inspection.build_cost || { total: 0, priced_items: 0, unpriced_items: [] };
+  if (!equipment.length) {
+    region.innerHTML = '<p class="active-set-empty">Equip items to estimate what the build costs.</p>';
+    return;
+  }
+  const sourceLabel = { market_median: "Market median", recently_sold: "Last sale" };
+  const rows = [...equipment]
+    .sort((a, b) => (b.price ?? -1) - (a.price ?? -1))
+    .map(item => `<li><span class="build-cost-name">${escapeHtml(item.name)}</span>${item.price == null
+      ? '<em class="build-cost-source none">No price</em><strong>—</strong>'
+      : `<em class="build-cost-source">${sourceLabel[item.price_source] || "Price"}</em><strong>${formatValue(item.price)}</strong>`}</li>`)
+    .join("");
+  const unpriced = cost.unpriced_items.length;
+  const coverage = unpriced
+    ? `${formatValue(cost.priced_items)} of ${formatValue(equipment.length)} items priced · ${formatValue(unpriced)} without a market price`
+    : `All ${formatValue(equipment.length)} items priced`;
+  region.innerHTML = `<article class="build-cost-card"><div class="build-cost-identity"><span>Estimated build cost</span><strong>${formatValue(cost.total)} <small>coins</small>${deltaChip(comparison?.get("build-cost"), { baseName: "Build A" })}</strong><em>${escapeHtml(coverage)}</em></div><details class="build-cost-details"><summary>Price per item</summary><ul>${rows}</ul><p>Player-market prices from the last data refresh; items without one (drops, quest rewards, untradeable gear) are not counted.</p></details></article>`;
 }
 
 function renderActiveSkillBoard() {
