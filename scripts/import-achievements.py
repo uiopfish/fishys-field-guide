@@ -92,8 +92,11 @@ def main():
         }
         if category == "factions":
             entry["faction"] = faction_name(entry["description"])
+            # Faction ids follow the order players meet the factions in.
+            entry["faction_id"] = detail.get("id")
         if category == "fishing_unique":
             entry["water"] = FISH_WATERS.get(detail.get("r"))
+            entry["water_id"] = detail.get("r")
         if "mid" in detail:
             entry["mob_slug"] = mobs.get(detail["mid"])
             if entry["mob_slug"] is None:
@@ -101,7 +104,7 @@ def main():
         achievements.append({key: value for key, value in entry.items() if value is not None})
 
     order = list(CATEGORIES.values())
-    achievements.sort(key=lambda a: (order.index(a["category"]), a.get("faction") or "", a.get("water") or "", a.get("target") or 0, a["id"]))
+    achievements.sort(key=lambda a: (order.index(a["category"]), a.get("faction_id") or 0, a.get("water_id") or 0, a.get("target") or 0, a["id"]))
     OUTPUT.write_text(json.dumps({
         "source": "Fantasy Online 2 official data API (/achievements)",
         "achievements": achievements,

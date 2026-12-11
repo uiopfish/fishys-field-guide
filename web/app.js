@@ -871,6 +871,59 @@ function objectFacts(data) {
   return Object.entries(data).filter(([, value]) => ["string", "number", "boolean"].includes(typeof value)).slice(0, 9);
 }
 
+function formatPercent(value) {
+  if (value == null) return "—";
+  return `${value >= 10 ? Math.round(value) : Number(value.toFixed(value >= 1 ? 1 : 2))}%`;
+}
+
+/** The mob dialog: sprite and combat stats, where it lives, and what it drops. */
+function mobDetailMarkup(mob) {
+  const damage = mob.damage ? (mob.damage.min === mob.damage.max ? formatValue(mob.damage.min) : `${formatValue(mob.damage.min)}–${formatValue(mob.damage.max)}`) : null;
+  const seconds = mob.attack_speed_ms ? mob.attack_speed_ms / 1000 : null;
+  const dps = mob.damage && seconds && mob.attacks !== false ? (mob.damage.min + mob.damage.max) / 2 / seconds : null;
+  const behaviour = mob.attacks === false ? "Doesn’t attack" : mob.aggressive ? "Aggressive" : "Passive";
+  const facts = [
+    ["Level", mob.level != null ? formatValue(mob.level) : null],
+    ["Health", mob.health != null ? formatValue(mob.health) : null],
+    ["Damage", damage],
+    ["Attack speed", seconds ? `${Number(seconds.toFixed(2))} s` : null],
+    ["Damage per second", dps != null ? `~${Number(dps.toFixed(1))}` : null],
+    ["Behaviour", behaviour],
+    ["Faction", mob.faction ? `${mob.faction}${mob.faction_xp ? ` · +${formatValue(mob.faction_xp)} XP` : ""}` : null],
+    ["Required weapon", mob.required_weapon && !/^no enforced/i.test(mob.required_weapon) ? mob.required_weapon : null]
+  ].filter(([, value]) => value != null);
+  const tags = [mob.boss_candidate ? '<span class="zone-tag instance">Boss</span>' : "", mob.season ? `<span class="zone-tag instance">${escapeHtml(mob.season)}</span>` : ""].join("");
+  const locations = (mob.locations || []).map(location => {
+    const count = location.map_location_count ? ` · ${formatValue(location.map_location_count)} spot${location.map_location_count === 1 ? "" : "s"}` : "";
+    return location.zone_slug
+      ? `<button type="button" class="achievement-zone" data-detail-zone="${escapeHtml(location.zone_slug)}" title="Open ${escapeHtml(location.zone)} in Zones">${escapeHtml(location.zone)}${count}</button>`
+      : `<span class="mob-detail-place">${escapeHtml(location.zone)}${count}</span>`;
+  }).join("");
+  const profiles = (mob.drop_profiles || []).map(profile => {
+    const coins = profile.solo_coins ? (profile.solo_coins.min === profile.solo_coins.max ? formatValue(profile.solo_coins.min) : `${formatValue(profile.solo_coins.min)}–${formatValue(profile.solo_coins.max)}`) : null;
+    const drops = [...(profile.drops || [])].sort((a, b) => (b.solo_chance_at_least_one_percent ?? 0) - (a.solo_chance_at_least_one_percent ?? 0));
+    const rows = drops.map(drop => {
+      const name = drop.item_slug ? `<span class="zone-item" data-tooltip-kind="item" data-tooltip-slug="${escapeHtml(drop.item_slug)}">${escapeHtml(drop.item)}</span>` : escapeHtml(drop.item);
+      const sources = [...new Set((drop.rolls || []).map(roll => roll.source).filter(Boolean))].join(", ");
+      return `<tr><th>${name}</th><td>${formatPercent(drop.solo_chance_at_least_one_percent)}</td><td>${escapeHtml(sources || "—")}</td><td>${drop.maximum_quantity > 1 ? `×${formatValue(drop.maximum_quantity)}` : ""}</td></tr>`;
+    }).join("");
+    const heading = (mob.drop_profiles.length > 1 ? profile.zone || profile.summary : null) || "Drops";
+    return `<section class="mob-detail-section">
+      <header><h3>${escapeHtml(heading)}</h3>${coins ? `<span class="mob-detail-coins">${coins} coins</span>` : ""}</header>
+      ${profile.notice ? `<p class="mob-detail-note">${escapeHtml(profile.notice)}</p>` : ""}
+      ${rows ? `<div class="table-wrap"><table class="mob-drop-table"><thead><tr><th>Item</th><th>Chance</th><th>Source</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="mob-detail-note">No item drops listed.</p>'}
+    </section>`;
+  }).join("");
+  return `<div class="mob-detail-hero">
+      ${mob.image_url ? `<span class="sprite-face mob-detail-sprite" style="background-image: url('${escapeHtml(mob.image_url)}')" aria-hidden="true"></span>` : ""}
+      <div class="detail-facts mob-detail-facts">${facts.map(([label, value]) => `<div class="detail-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div>
+    </div>
+    ${tags ? `<p class="mob-detail-tags">${tags}</p>` : ""}
+    ${locations ? `<section class="mob-detail-section"><header><h3>Found in</h3></header><p class="mob-detail-places">${locations}</p></section>` : ""}
+    ${mob.debuffs?.length ? `<section class="mob-detail-section"><header><h3>Debuffs</h3></header><ul class="mob-detail-debuffs">${mob.debuffs.map(text => `<li>${escapeHtml(text)}</li>`).join("")}</ul></section>` : ""}
+    ${profiles || '<section class="mob-detail-section"><p class="mob-detail-note">No drop information is recorded for this mob.</p></section>'}`;
+}
+
 async function openDetail(slug, explicitType = state.explorer.type) {
   if (!slug) return;
   const dialog = $("#detail-dialog");
@@ -883,9 +936,11 @@ async function openDetail(slug, explicitType = state.explorer.type) {
     const data = await api(`/api/${type}/${encodeURIComponent(slug)}`);
     $("#detail-title").textContent = data?.name || data?.label || slug;
     const facts = objectFacts(data);
-    $("#detail-content").innerHTML = `
-      ${facts.length ? `<div class="detail-facts">${facts.map(([key, value]) => `<div class="detail-fact"><span>${escapeHtml(humanize(key))}</span><strong>${escapeHtml(formatValue(value, key))}</strong></div>`).join("")}</div>` : ""}
-      <details class="raw-result" open><summary>Full record JSON</summary><pre>${escapeHtml(pretty(data))}</pre></details>`;
+    const summary = type === "mobs"
+      ? mobDetailMarkup(data)
+      : facts.length ? `<div class="detail-facts">${facts.map(([key, value]) => `<div class="detail-fact"><span>${escapeHtml(humanize(key))}</span><strong>${escapeHtml(formatValue(value, key))}</strong></div>`).join("")}</div>` : "";
+    $("#detail-content").innerHTML = `${summary}
+      <details class="raw-result"><summary>Full record JSON</summary><pre>${escapeHtml(pretty(data))}</pre></details>`;
   } catch (error) {
     $("#detail-content").innerHTML = errorMarkup(error, "Could not open record");
   }
@@ -3817,7 +3872,9 @@ const zonesState = { list: null, loading: false, selected: null, details: new Ma
 function zoneLevelText(zone) {
   const min = zone.mob_level_min, max = zone.mob_level_max;
   if (min == null) return "No mobs";
-  return min === max ? `Mobs Lv ${min}` : `Mobs Lv ${min}–${max}`;
+  const range = min === max ? `Lv ${min}` : `Lv ${min}–${max}`;
+  const typical = zone.typical_mob_level;
+  return typical != null && min !== max ? `Mobs mostly ~Lv ${Math.round(typical)} (${range})` : `Mobs ${range}`;
 }
 
 async function loadZones() {
@@ -3844,8 +3901,9 @@ async function loadZones() {
 }
 
 function sortedZones(zones) {
-  // Zones without mobs (event holding areas, hubs) sort after the playable zones of their level.
-  return [...zones].sort((a, b) => a.level_requirement - b.level_requirement || (a.mob_level_min ?? Infinity) - (b.mob_level_min ?? Infinity) || a.id - b.id);
+  // Play order comes from the server: by the zone's typical (median) mob level, so zones
+  // appear roughly in the order players reach them; zones without mobs come last.
+  return [...zones].sort((a, b) => (a.play_order ?? Infinity) - (b.play_order ?? Infinity) || a.id - b.id);
 }
 
 function storeZones() {
@@ -3864,7 +3922,7 @@ function renderZoneList() {
     const npc = zone.npc_names.find(name => name.toLowerCase().includes(term));
     return npc ? { zone, hit: `NPC: ${npc}` } : null;
   }).filter(Boolean);
-  $("#zone-list-count").textContent = term ? `${matches.length} of ${zonesState.list.length} zones` : `${zonesState.list.length} zones, by level requirement`;
+  $("#zone-list-count").textContent = term ? `${matches.length} of ${zonesState.list.length} zones` : `${zonesState.list.length} zones, in the order you reach them`;
   region.innerHTML = matches.length ? matches.map(({ zone, hit }) => {
     const selected = zone.slug === zonesState.selected;
     const tags = [
@@ -4271,6 +4329,13 @@ function initZones() {
     $("#zone-detail .zone-map")?.classList.toggle(`hide-${toggle.dataset.zoneLayer}`, !toggle.checked);
   });
   initZoneMapControls(detail);
+  // Zone chips in the mob dialog open that zone in the Zones tab.
+  $("#detail-dialog").addEventListener("click", event => {
+    const zone = event.target.closest("[data-detail-zone]");
+    if (!zone) return;
+    $("#detail-dialog").close();
+    openZone(zone.dataset.detailZone);
+  });
   detail.addEventListener("click", event => {
     // A drag that pans the map ends in a click; it should not open what it ended on.
     if (zoneMap.suppressClick) { zoneMap.suppressClick = false; return; }
@@ -4315,7 +4380,25 @@ const MOB_ACHIEVEMENT_CATEGORIES = new Set(["bosses", "mob_tabs"]);
 
 // `recent` holds rows ticked or unticked since the filters last changed: they stay listed so
 // a row does not vanish from under the pointer in the To do and Done views.
-const achievementsState = { list: null, loading: false, done: new Set(), recent: new Set(), search: "", status: "todo", category: "" };
+const achievementsState = { list: null, loading: false, done: new Set(), recent: new Set(), collapsed: new Set(), search: "", status: "todo", category: "" };
+
+function readCollapsedAchievementGroups() {
+  try {
+    const keys = JSON.parse(readStored("achievements-collapsed", []));
+    return new Set(Array.isArray(keys) ? keys.filter(key => typeof key === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function setAchievementGroupsCollapsed(keys, collapsed) {
+  for (const key of keys) {
+    if (collapsed) achievementsState.collapsed.add(key);
+    else achievementsState.collapsed.delete(key);
+  }
+  store("achievements-collapsed", JSON.stringify([...achievementsState.collapsed]));
+  renderAchievementList();
+}
 
 function achievementCategoryLabel(key) {
   return ACHIEVEMENT_CATEGORIES.find(([category]) => category === key)?.[1] || key;
@@ -4351,14 +4434,15 @@ async function loadAchievements() {
     const zoneOrder = item => (MOB_ACHIEVEMENT_CATEGORIES.has(item.category) ? item.mob?.primary_zone?.order ?? Infinity : 0);
     achievementsState.list = [...data.achievements].sort((a, b) =>
       (order.get(a.category) ?? 99) - (order.get(b.category) ?? 99)
-      || (a.faction || "").localeCompare(b.faction || "")
-      || (a.water || "").localeCompare(b.water || "")
+      || (a.faction_id ?? 0) - (b.faction_id ?? 0)
+      || (a.water_id ?? 0) - (b.water_id ?? 0)
       || (zoneOrder(a) === zoneOrder(b) ? 0 : zoneOrder(a) < zoneOrder(b) ? -1 : 1)
       || (a.mob?.level ?? Infinity) - (b.mob?.level ?? Infinity)
       || (a.target ?? 0) - (b.target ?? 0)
       || a.name.localeCompare(b.name));
     const known = new Set(achievementsState.list.map(item => item.id));
     achievementsState.done = new Set([...readAchievementProgress()].filter(id => known.has(id)));
+    achievementsState.collapsed = readCollapsedAchievementGroups();
     $("#achievement-backup-code").value = achievementCode();
     error.hidden = true;
     renderAchievements();
@@ -4474,16 +4558,18 @@ function renderAchievementList() {
       </li>`;
     }).join("");
     const remaining = group.items.length - doneCount;
-    return `<section class="card achievement-group" data-achievement-group="${escapeHtml(group.key)}">
+    const collapsed = achievementsState.collapsed.has(group.key);
+    const rowsId = `achievement-rows-${group.key.replace(/[^a-z0-9]+/gi, "-")}`;
+    return `<section class="card achievement-group${collapsed ? " collapsed" : ""}" data-achievement-group="${escapeHtml(group.key)}">
       <header class="achievement-group-head">
-        <div><h2>${escapeHtml(group.label)}</h2><p>${formatValue(doneCount)} / ${formatValue(group.items.length)} done${group.label !== achievementCategoryLabel(group.category) ? ` · ${escapeHtml(achievementCategoryLabel(group.category))}` : ""}</p></div>
+        <div><h2><button type="button" class="achievement-group-toggle" data-achievement-toggle="${escapeHtml(group.key)}" aria-expanded="${!collapsed}" aria-controls="${rowsId}">${escapeHtml(group.label)}</button></h2><p>${formatValue(doneCount)} / ${formatValue(group.items.length)} done${group.label !== achievementCategoryLabel(group.category) ? ` · ${escapeHtml(achievementCategoryLabel(group.category))}` : ""}</p></div>
         <div class="achievement-group-actions">
           ${group.zone ? `<button type="button" class="text-button" data-achievement-zone="${escapeHtml(group.zone)}">Open map</button>` : ""}
           ${remaining ? `<button type="button" class="text-button" data-achievement-mark="${escapeHtml(group.key)}">Tick all ${formatValue(remaining)}</button>` : ""}
           ${doneCount ? `<button type="button" class="text-button" data-achievement-clear="${escapeHtml(group.key)}">Untick all</button>` : ""}
         </div>
       </header>
-      <ul class="achievement-rows">${rows}</ul>
+      <ul class="achievement-rows" id="${rowsId}"${collapsed ? " hidden" : ""}>${rows}</ul>
     </section>`;
   }).filter(Boolean);
   if (sections.length) {
@@ -4536,6 +4622,13 @@ function initAchievements() {
     $(`[data-achievement="${id}"]`)?.focus({ preventScroll: true });
   });
   list.addEventListener("click", event => {
+    const toggle = event.target.closest("[data-achievement-toggle]");
+    if (toggle) {
+      const key = toggle.dataset.achievementToggle;
+      setAchievementGroupsCollapsed([key], !achievementsState.collapsed.has(key));
+      $(`[data-achievement-toggle="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+      return;
+    }
     const mob = event.target.closest("[data-achievement-mob]");
     if (mob) return openDetail(mob.dataset.achievementMob, "mobs");
     const zone = event.target.closest("[data-achievement-zone]");
@@ -4572,6 +4665,8 @@ function initAchievements() {
     achievementsState.recent.clear();
     renderAchievementList();
   }, 150));
+  $("#achievement-collapse-all").addEventListener("click", () => setAchievementGroupsCollapsed(achievementGroups().map(group => group.key), true));
+  $("#achievement-expand-all").addEventListener("click", () => setAchievementGroupsCollapsed([...achievementsState.collapsed], false));
   $$('input[name="achievement-status"]').forEach(radio => radio.addEventListener("change", () => {
     if (!radio.checked) return;
     achievementsState.status = radio.value;

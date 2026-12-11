@@ -28,8 +28,14 @@ pub struct Achievement {
     pub target: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub faction: Option<String>,
+    /// The game's faction id; ids follow the order players meet the factions in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub faction_id: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub water: Option<String>,
+    /// The game's fishing-water flag (1 Freshwater, 2 Ocean, 4 Deep Sea, ...).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub water_id: Option<u32>,
     /// Boss and mob-tab achievements: the mob to defeat, when our mob data has it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mob_slug: Option<String>,

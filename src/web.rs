@@ -770,6 +770,7 @@ fn zones_overview(data: &WebData) -> Response {
     let Some(zone_data) = &data.zones else {
         return Response::json_error(404, "zone data is not loaded");
     };
+    let order = zone_play_order(data);
     let zones: Vec<Value> = zone_data
         .zones
         .iter()
@@ -783,6 +784,12 @@ fn zones_overview(data: &WebData) -> Response {
                 "level_requirement": zone.level_requirement,
                 "instanced": zone.instanced,
                 "map_url": zone.map_url,
+                "play_order": order.get(zone.slug.as_str()),
+                // Median mob level; instances list every difficulty's mobs, so none.
+                "typical_mob_level": (!zone.instanced)
+                    .then(|| zone_play_level(data, zone))
+                    .flatten()
+                    .map(|tenths| tenths as f64 / 10.0),
                 "mob_count": mobs.len(),
                 "mob_level_min": levels.iter().min(),
                 "mob_level_max": levels.iter().max(),
@@ -798,24 +805,54 @@ fn zones_overview(data: &WebData) -> Response {
     Response::json(200, json!({ "source": zone_data.source, "zones": zones }))
 }
 
-/// Zones in the order the Zones tab lists them: level requirement, then the lowest mob
-/// level (zones without mobs last), then id. Returns each zone's position in that order.
+/// A zone's place in play order, in tenths of a level: the median level of its mobs,
+/// which tracks when players get there better than the level requirement (several
+/// late zones have none) or the lowest mob level (stray level-1 entries are common).
+/// Instances list the same mobs at every difficulty, so they use their requirement.
+/// `None` for zones without mobs (event areas and hubs).
+fn zone_play_level(data: &WebData, zone: &zones::Zone) -> Option<u64> {
+    if zone.instanced {
+        return Some(u64::from(zone.level_requirement) * 10);
+    }
+    let mut levels: Vec<u64> = zone_mobs(data, zone)
+        .iter()
+        .filter_map(|(mob, _)| mob.level)
+        .collect();
+    if levels.is_empty() {
+        return None;
+    }
+    levels.sort_unstable();
+    let middle = levels.len() / 2;
+    Some(if levels.len() % 2 == 0 {
+        (levels[middle - 1] + levels[middle]) * 5
+    } else {
+        levels[middle] * 10
+    })
+}
+
+/// Each zone's position in play order (see `zone_play_level`), ties broken by level
+/// requirement and then id. Side zones with fewer than `MAIN_ZONE_MIN_MOBS` mobs (shops,
+/// towns) follow the main zones, and zones without mobs come last. The Zones tab and the
+/// achievement zone groups both use it.
 fn zone_play_order(data: &WebData) -> HashMap<&str, usize> {
     let Some(zone_data) = &data.zones else {
         return HashMap::new();
     };
-    let mut keyed: Vec<(u32, u64, u32, &str)> = zone_data
+    const MAIN_ZONE_MIN_MOBS: usize = 3;
+    let mut keyed: Vec<(u8, u64, u32, u32, &str)> = zone_data
         .zones
         .iter()
         .map(|zone| {
-            let min_level = zone_mobs(data, zone)
-                .iter()
-                .filter_map(|(mob, _)| mob.level)
-                .min()
-                .unwrap_or(u64::MAX);
+            let level = zone_play_level(data, zone);
+            let tier = match level {
+                None => 2,
+                Some(_) if !zone.instanced && zone_mobs(data, zone).len() < MAIN_ZONE_MIN_MOBS => 1,
+                Some(_) => 0,
+            };
             (
+                tier,
+                level.unwrap_or(u64::MAX),
                 zone.level_requirement,
-                min_level,
                 zone.id,
                 zone.slug.as_str(),
             )
@@ -825,13 +862,13 @@ fn zone_play_order(data: &WebData) -> HashMap<&str, usize> {
     keyed
         .into_iter()
         .enumerate()
-        .map(|(index, (_, _, _, slug))| (slug, index))
+        .map(|(index, (_, _, _, _, slug))| (slug, index))
         .collect()
 }
 
 /// Every achievement, with boss and mob-tab entries carrying the mob's level, the zones
-/// it is found in (in play order), and its primary zone: the earliest zone with a marked
-/// spawn area for it, else the earliest zone that lists it.
+/// it is found in (in play order), and its primary zone: the zone with the most marked
+/// spawn areas for it (earliest on a tie), else the earliest zone that lists it.
 fn achievements_list(data: &WebData) -> Response {
     let Some(achievement_data) = &data.achievements else {
         return Response::json_error(404, "achievement data is not loaded");
@@ -848,29 +885,33 @@ fn achievements_list(data: &WebData) -> Response {
                 .as_deref()
                 .and_then(|slug| data.mobs.iter().find(|mob| mob.slug == slug));
             if let (Some(mob), Value::Object(map)) = (mob, &mut value) {
-                // (zone, has a marked spawn area for this mob)
-                let mut found_in: Vec<(&zones::Zone, bool)> = zone_list
+                // (zone, number of marked spawn areas for this mob)
+                let mut found_in: Vec<(&zones::Zone, usize)> = zone_list
                     .iter()
                     .filter_map(|zone| {
                         let href = format!("/zones/{}", zone.slug);
                         let spawns = zone
                             .mob_spawns
                             .iter()
-                            .any(|spawn| spawn.mob_slug == mob.slug);
+                            .filter(|spawn| spawn.mob_slug == mob.slug)
+                            .map(|spawn| spawn.areas.len().max(1))
+                            .sum::<usize>();
                         let listed = mob
                             .locations
                             .iter()
                             .any(|location| location.zone.href == href);
-                        (spawns || listed).then_some((zone, spawns))
+                        (spawns > 0 || listed).then_some((zone, spawns))
                     })
                     .collect();
                 let position = |zone: &zones::Zone| {
                     order.get(zone.slug.as_str()).copied().unwrap_or(usize::MAX)
                 };
                 found_in.sort_by_key(|(zone, _)| position(zone));
+                // Where it is farmed: the most spawn areas, earliest zone on a tie.
                 let primary = found_in
                     .iter()
-                    .find(|(_, spawns)| *spawns)
+                    .filter(|(_, spawns)| *spawns > 0)
+                    .max_by_key(|(zone, spawns)| (*spawns, std::cmp::Reverse(position(zone))))
                     .or_else(|| found_in.first())
                     .map(|(zone, _)| {
                         json!({ "slug": zone.slug, "name": zone.name, "order": position(zone) })
@@ -1070,7 +1111,49 @@ fn mob_detail(data: &WebData, slug: &str) -> Response {
     let Some(mob) = data.mobs.iter().find(|mob| mob.slug == slug) else {
         return Response::json_error(404, "mob not found");
     };
-    Response::json(200, compact_mob(mob))
+    let mut value = compact_mob(mob);
+    let zone_list: &[zones::Zone] = data.zones.as_ref().map_or(&[], |z| z.zones.as_slice());
+    // The sprite sheet comes from the zone maps' spawn markers.
+    let image_url = zone_list
+        .iter()
+        .flat_map(|zone| &zone.mob_spawns)
+        .find(|spawn| spawn.mob_slug == mob.slug)
+        .and_then(|spawn| spawn.image_url.clone());
+    value["image_url"] = json!(image_url);
+    value["season"] = json!(mob.season);
+    value["boss_candidate"] = json!(mob.boss_candidate);
+    for location in value["locations"].as_array_mut().into_iter().flatten() {
+        let slug = location["zone_href"]
+            .as_str()
+            .and_then(|href| href.strip_prefix("/zones/"))
+            .filter(|slug| zone_list.iter().any(|zone| zone.slug == *slug))
+            .map(str::to_owned);
+        location["zone_slug"] = json!(slug);
+    }
+    // Item slugs (from the drop's /items/<slug> link) give drops their item tooltips.
+    for (profile, source) in value["drop_profiles"]
+        .as_array_mut()
+        .into_iter()
+        .flatten()
+        .zip(&mob.drop_profiles)
+    {
+        profile["notice"] = json!(source.notice);
+        for (drop, source) in profile["drops"]
+            .as_array_mut()
+            .into_iter()
+            .flatten()
+            .zip(&source.drops)
+        {
+            let slug = source
+                .item
+                .links
+                .iter()
+                .filter_map(|link| link.href.strip_prefix("/items/"))
+                .find(|slug| data.items.iter().any(|item| item.slug == *slug));
+            drop["item_slug"] = json!(slug);
+        }
+    }
+    Response::json(200, value)
 }
 
 fn compact_mob(mob: &Mob) -> Value {

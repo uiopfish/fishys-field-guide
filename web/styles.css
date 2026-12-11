@@ -1314,3 +1314,35 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
   .achievements-layout { grid-template-columns: 1fr; }
   .achievement-progress-card { position: static; max-height: none; }
 }
+
+/* Collapsible achievement groups */
+.achievement-group-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.achievement-group-toggle::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s; }
+.achievement-group.collapsed .achievement-group-toggle::before { transform: rotate(-45deg); }
+.achievement-group-toggle:hover, .achievement-group-toggle:focus-visible { color: var(--gold-pale); }
+.achievement-group.collapsed .achievement-group-head { margin-bottom: 0; }
+.achievement-collapse-actions { display: flex; gap: 12px; }
+
+/* Mob dialog */
+.mob-detail-hero { display: flex; align-items: flex-start; gap: 16px; }
+.mob-detail-sprite { width: 96px; height: 144px; margin: -12px -8px -16px; flex: 0 0 auto; border-radius: 10px; }
+.mob-detail-facts { flex: 1 1 auto; min-width: 0; }
+.mob-detail-tags { display: flex; gap: 6px; margin: 10px 0 0; }
+.mob-detail-section { margin-top: 16px; }
+.mob-detail-section > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.mob-detail-section h3 { margin: 0; font: 500 17px var(--font-display); }
+.mob-detail-coins { color: var(--gold-pale); font-size: 12px; font-weight: 650; }
+.mob-detail-note { margin: 4px 0; color: var(--muted); font-size: 11px; }
+.mob-detail-places { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.mob-detail-place { padding: 2px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--subtext-1); font-size: 10px; }
+.mob-detail-debuffs { margin: 0; padding-left: 18px; color: var(--subtext-1); font-size: 12px; }
+.mob-drop-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.mob-drop-table th, .mob-drop-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.mob-drop-table th:first-child { text-align: left; font-weight: 600; white-space: normal; }
+.mob-drop-table thead th { color: var(--faint); font-size: 8px; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; }
+.mob-drop-table td { color: var(--muted); font-variant-numeric: tabular-nums; }
+.mob-drop-table td:nth-child(2) { color: var(--text); }
+.raw-result { margin-top: 16px; }
+@media (max-width: 600px) {
+  .mob-detail-hero { flex-direction: column; align-items: center; }
+}
