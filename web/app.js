@@ -4875,7 +4875,7 @@ function initAchievements() {
 
 // Suggestion box: posts to Web3Forms, which emails the maintainer without exposing the address.
 // The access key only lets someone send mail to that inbox; leave it empty to hide the button.
-const SUGGESTION_ACCESS_KEY = "";
+const SUGGESTION_ACCESS_KEY = "a99520b7-ab67-404d-9665-27029906ec4a";
 const SUGGESTION_ENDPOINT = "https://api.web3forms.com/submit";
 
 function initSuggestionBox() {
@@ -4901,20 +4901,17 @@ function initSuggestionBox() {
     submit.disabled = true;
     showError("");
     try {
-      const response = await fetch(SUGGESTION_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: SUGGESTION_ACCESS_KEY,
-          subject: `[Field Guide] ${category}: ${message.slice(0, 60)}`,
-          from_name: name || "Anonymous visitor",
-          category,
-          message,
-          name: name || "(not given)",
-          "open tab": tab,
-          botcheck: $("#suggestion-botcheck").checked,
-        }),
-      });
+      // Plain form data keeps this a CORS "simple request", so browsers skip the preflight.
+      const body = new FormData();
+      body.append("access_key", SUGGESTION_ACCESS_KEY);
+      body.append("subject", `[Field Guide] ${category}: ${message.slice(0, 60)}`);
+      body.append("from_name", name || "Anonymous visitor");
+      body.append("category", category);
+      body.append("message", message);
+      body.append("name", name || "(not given)");
+      body.append("open tab", tab);
+      if ($("#suggestion-botcheck").checked) body.append("botcheck", "on");
+      const response = await fetch(SUGGESTION_ENDPOINT, { method: "POST", body });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.success) throw new Error(result.message || `HTTP ${response.status}`);
       form.reset();

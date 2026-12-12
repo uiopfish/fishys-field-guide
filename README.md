@@ -2,7 +2,7 @@
 
 A data-backed character-build, combat, and farming calculator for [Fantasy Online 2](https://fantasyonline2.com/). The application combines a Rust calculation engine, a responsive browser interface, WebAssembly support for static hosting, and a resumable collection pipeline for data from the [Fantasy Online 2 Player Database](https://db.fantasyonline2.com/).
 
-**Web app:** https://uiopfish.github.io/fo2-dps/
+**Web app:** https://uiopfish.github.io/fishys-field-guide/
 
 The calculator can inspect and share character builds, derive confirmed combat stats, compare grinding routes, and explore the underlying item, skill, set, mob, drop, and economy data. Unknown mechanics remain explicit instead of being replaced with guessed formulas.
 
@@ -41,7 +41,7 @@ The calculator can inspect and share character builds, derive confirmed combat s
 
 ## Web application
 
-Use the hosted calculator at https://uiopfish.github.io/fo2-dps/ or start the native local application with:
+Use the hosted calculator at https://uiopfish.github.io/fishys-field-guide/ or start the native local application with:
 
 ```sh
 cargo run -- serve
