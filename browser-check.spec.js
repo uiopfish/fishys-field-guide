@@ -659,3 +659,43 @@ test("zone and fishing maps load under the Content-Security-Policy", async ({ pa
   await page.waitForLoadState("networkidle");
   expect(violations).toEqual([]);
 });
+
+test("data explorer lists NPCs, quests, recipes, zones, and achievements", async ({ page }) => {
+  const consoleErrors = [];
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  await page.goto("http://127.0.0.1:4173/#explorer", { waitUntil: "networkidle" });
+  await expect(page.locator("#api-status")).toHaveClass(/online/, { timeout: 30000 });
+  const open = async (type, search, text) => {
+    await page.locator("#entity-type").selectOption(type);
+    await page.locator("#entity-search").fill(search);
+    await page.locator("#entity-list .entity-card", { hasText: text }).first().click();
+  };
+
+  await open("npcs", "Shopkeep Sal", "Shopkeep Sal");
+  await expect(page.locator("#detail-content")).toContainText("Sal's Wears");
+  await page.locator("[data-close-dialog]").click();
+
+  await open("quests", "Welcome", "Welcome to Fantasy Online 2");
+  await expect(page.locator("#detail-content")).toContainText("Kill 1 × Scarecrow");
+  await page.locator('#detail-content [data-detail-type="npcs"]').first().click();
+  await expect(page.locator("#detail-kind")).toHaveText("NPC");
+  await page.locator("[data-close-dialog]").click();
+
+  await open("recipes", "Iron Slab", "Iron Slab");
+  await expect(page.locator("#detail-content")).toContainText("Crafted at");
+  await page.locator("[data-close-dialog]").click();
+
+  await open("items", "Small Health Potion", "Small Health Potion");
+  await expect(page.locator("#detail-content")).toContainText("Sold by");
+  await expect(page.locator("#detail-content")).toContainText("Dropped by");
+  await page.locator("[data-close-dialog]").click();
+
+  await open("zones", "Noob", "Noob Island");
+  await expect(page.locator("#tab-zones")).toHaveAttribute("aria-selected", "true");
+
+  await page.locator("#tab-explorer").click();
+  await open("achievements", "Level 10", "Level 10");
+  await expect(page.locator("#tab-achievements")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#achievement-search")).toHaveValue("Level 10");
+  expect(consoleErrors).toEqual([]);
+});

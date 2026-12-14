@@ -34,7 +34,7 @@ The calculator can inspect and share character builds, derive confirmed combat s
 - Expected-event combat-cycle estimates used by Grinding
 - Grinding leaderboards and route comparisons for gold, pure coin drops, and faction XP per hour
 - Fishing tab: rod/line/hook/tackle/bait loadouts, total Fishing Power, zone maps with numbered spots, per-spot catch lists, best-bait hints, and a searchable fish index (community-sourced spot data)
-- Searchable item, mob, skill, and item-set explorer
+- Searchable explorer for items, mobs, skills, item sets, NPCs, quests, crafting recipes, zones, and achievements
 - Portable build import/export, compact numeric-ID build codes/share URLs, Fantasy Online 2 Database v4 interoperability, legacy-code compatibility, and browser-local workspace persistence
 - Serverless WebAssembly deployment with no hosted API or database
 - Native Rust CLI, local HTTP application, data validation, scraping, and SQLite export tools
@@ -52,7 +52,7 @@ Then open http://127.0.0.1:8787. A custom bind address can be supplied with `car
 The same dependency-free frontend runs through WebAssembly on GitHub Pages or is embedded into the native Rust server. It provides:
 
 - Archive dashboard with live dataset counts
-- Searchable, paginated item, mob, skill, and item-set explorer
+- Searchable, paginated explorer for items, mobs, skills, item sets, NPCs, quests, crafting recipes, zones, and achievements. NPC, quest, and recipe dialogs link to each other, to mobs, and to items; item dialogs list where the item is sold, dropped, crafted, given as a quest reward, used as an ingredient, or collected for a quest. Zones and achievements open their own tabs
 - Mob details backed by the tracked normalized dataset; raw source evidence remains outside the web application
 - Shared, browser-persisted character build workspace
 - Build inspection and validation
@@ -72,7 +72,7 @@ The Build Lab can compare builds and equipment directly on the character sheet. 
 
 The Build Lab keeps five loadouts (builds 1–5, like the game) plus a **Shared** slot. Opening a share link, or pressing **Load build code**, always opens the build in the Shared slot, so your five loadouts are never replaced. **Save to loadout…** copies the shared build, its outfit, and its grinding skill picks into a build you choose (replacing a used one only after a warning) and clears the Shared slot; the same dialog can discard it. The Shared slot is hidden while empty.
 
-Read-only/list APIs include `/api/summary`, `/api/items`, `/api/mobs`, `/api/skills`, and `/api/item-sets`, with `search`, `offset`, and `limit` query parameters. Calculator APIs are `/api/build/inspect`, `/api/grind/{mob-slug}`, `/api/grind/compare`, and `/api/grind/leaderboard`. Requests are limited to 2 MiB. Native startup reads the tracked normalized snapshots, including `data/mobs.json`; it does not load the separate raw mob archive.
+Read-only/list APIs include `/api/summary`, `/api/items`, `/api/mobs`, `/api/skills`, `/api/item-sets`, `/api/npcs`, `/api/quests`, and `/api/recipes`, with `search`, `offset`, and `limit` query parameters. Calculator APIs are `/api/build/inspect`, `/api/grind/{mob-slug}`, `/api/grind/compare`, and `/api/grind/leaderboard`. Requests are limited to 2 MiB. Native startup reads the tracked normalized snapshots, including `data/mobs.json`; it does not load the separate raw mob archive.
 
 ## Commands
 

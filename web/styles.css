@@ -1386,6 +1386,10 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .mob-detail-coins { color: var(--gold-pale); font-size: 12px; font-weight: 650; }
 .mob-detail-note { margin: 4px 0; color: var(--muted); font-size: 11px; }
 .mob-detail-places { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.detail-link-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.detail-link-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.recipe-detail-icon { width: 48px; height: 48px; image-rendering: pixelated; flex: none; }
+.detail-open-zone { margin-top: 12px; }
 .mob-detail-place { padding: 2px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--subtext-1); font-size: 10px; }
 .mob-detail-debuffs { margin: 0; padding-left: 18px; color: var(--subtext-1); font-size: 12px; }
 .mob-drop-table { width: 100%; border-collapse: collapse; font-size: 12px; }

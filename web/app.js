@@ -774,7 +774,32 @@ async function loadSummary() {
   }
 }
 
+const EXPLORER_KINDS = { items: "Item", mobs: "Mob", skills: "Skill", "item-sets": "Item set", npcs: "NPC", quests: "Quest", recipes: "Recipe", zones: "Zone", achievements: "Achievement" };
+
+// Zones and achievements come from their tabs' full lists, filtered and paged here.
+const explorerLocalLists = new Map();
+async function localExplorerPage(type, search, offset, limit, signal) {
+  if (!explorerLocalLists.has(type)) {
+    const data = await api(type === "zones" ? "/api/zones" : "/api/achievements", { signal });
+    const records = type === "zones"
+      ? [...data.zones].sort((a, b) => (a.play_order ?? Infinity) - (b.play_order ?? Infinity))
+      : data.achievements.map(item => ({ ...item, slug: `achievement-${item.id}` }));
+    explorerLocalLists.set(type, records);
+  }
+  const term = search.toLowerCase();
+  const fields = record => type === "zones"
+    ? [record.name, record.slug, ...(record.mob_names || []), ...(record.npc_names || [])]
+    : [record.name, record.description, record.category, record.faction, record.water];
+  const matches = explorerLocalLists.get(type).filter(record => !term || fields(record).some(value => value && String(value).toLowerCase().includes(term)));
+  return { records: matches.slice(offset, offset + limit), total: matches.length, offset, limit };
+}
+
 function entityFacts(record, type) {
+  if (type === "npcs") return [["Zone", record.zone], ["Shop", record.shop_items == null ? null : `${record.shop_items} items`], ["Quests", record.quests || null], ["Recipes", record.recipes || null]].filter(([, value]) => value != null).slice(0, 3);
+  if (type === "quests") return [["Level", record.level ?? 0], ["Giver", record.givers?.[0]?.npc_name], ["Repeatable", record.repeatable ? "Yes" : null]].filter(([, value]) => value != null);
+  if (type === "recipes") return [["Cost", record.cost == null ? null : formatValue(record.cost)], ["Time", record.minutes == null ? null : craftTimeText(record.minutes)], ["Stations", record.stations?.length || null]].filter(([, value]) => value != null);
+  if (type === "zones") return [["Level", record.level_requirement || null], ["Mobs", record.mob_count], ["NPCs", record.npc_count]].filter(([, value]) => value != null);
+  if (type === "achievements") return [["Category", humanize(record.category)], ["Points", record.points]].filter(([, value]) => value != null);
   const candidates = type === "items"
     ? [["Type", record.item_type], ["Level", record.requirements?.level ?? record.level], ["Damage", record.damage_min != null ? `${record.damage_min}–${record.damage_max ?? record.damage_min}` : null]]
     : type === "mobs"
@@ -792,14 +817,18 @@ function renderEntities(append = false) {
     const name = record.name || record.label || record.title || record.slug || "Unnamed record";
     const facts = entityFacts(record, type);
     return `<button class="entity-card" type="button" data-slug="${escapeHtml(record.slug || "")}">
-      <span class="entity-kind">${escapeHtml(type === "item-sets" ? "Item set" : type.replace(/s$/, ""))}</span>
+      <span class="entity-kind">${escapeHtml(EXPLORER_KINDS[type] || type)}</span>
       <h2>${escapeHtml(name)}</h2>
       <span class="entity-slug">${escapeHtml(record.slug || "No slug")}</span>
       <span class="entity-facts">${facts.map(([label, value]) => `<span class="pill">${escapeHtml(label)} · ${escapeHtml(value)}</span>`).join("")}</span>
     </button>`;
   }).join("");
   region.innerHTML = cards || '<div class="empty-state"><strong>No records found.</strong><br>Try a broader search or another entity type.</div>';
-  $$(".entity-card", region).forEach(card => card.addEventListener("click", () => openDetail(card.dataset.slug)));
+  $$(".entity-card", region).forEach(card => card.addEventListener("click", () => {
+    if (type === "zones") openZone(card.dataset.slug);
+    else if (type === "achievements") openAchievement(state.explorer.records.find(record => record.slug === card.dataset.slug));
+    else openDetail(card.dataset.slug, type);
+  }));
   $("#explorer-count").textContent = `${state.explorer.total.toLocaleString()} ${state.explorer.total === 1 ? "record" : "records"}`;
   const more = $("#load-more");
   more.hidden = state.explorer.records.length >= state.explorer.total;
@@ -821,7 +850,9 @@ async function loadEntities(reset = false) {
   const params = new URLSearchParams({ search: explorer.search, limit: explorer.limit, offset: explorer.offset });
   if (explorer.type === "items" && explorer.itemType) params.set("type", explorer.itemType);
   try {
-    const data = await api(`/api/${explorer.type}?${params}`, { signal: explorer.controller.signal });
+    const data = ["zones", "achievements"].includes(explorer.type)
+      ? await localExplorerPage(explorer.type, explorer.search, explorer.offset, explorer.limit, explorer.controller.signal)
+      : await api(`/api/${explorer.type}?${params}`, { signal: explorer.controller.signal });
     const records = Array.isArray(data?.records) ? data.records : [];
     explorer.records = reset ? records : explorer.records.concat(records);
     explorer.total = Number(data?.total ?? explorer.records.length);
@@ -955,23 +986,120 @@ async function openDetail(slug, explicitType = state.explorer.type) {
   const requestId = ++detailRequestId;
   const dialog = $("#detail-dialog");
   const type = explicitType;
-  $("#detail-kind").textContent = humanize(type === "item-sets" ? "Item set" : type.replace(/s$/, ""));
+  $("#detail-kind").textContent = EXPLORER_KINDS[type] || humanize(type);
   $("#detail-title").textContent = slug;
   $("#detail-content").innerHTML = '<div class="result-loading"><div><div class="spinner"></div>Opening archive record…</div></div>';
   if (!dialog.open) dialog.showModal();
   try {
     const data = await api(`/api/${type}/${encodeURIComponent(slug)}`);
-    $("#detail-title").textContent = data?.name || data?.label || slug;
-    const facts = objectFacts(data);
-    const summary = type === "mobs"
-      ? mobDetailMarkup(data)
-      : facts.length ? `<div class="detail-facts">${facts.map(([key, value]) => `<div class="detail-fact"><span>${escapeHtml(humanize(key))}</span><strong>${escapeHtml(formatValue(value, key))}</strong></div>`).join("")}</div>` : "";
+    if (requestId !== detailRequestId) return;
+    const record = type === "npcs" ? data.npc : data;
+    $("#detail-title").textContent = type === "npcs" ? npcName(data.npc) : data?.name || data?.label || slug;
+    const facts = objectFacts(type === "items" ? { ...data, sources: undefined } : data);
+    const factsMarkup = facts.length ? `<div class="detail-facts">${facts.map(([key, value]) => `<div class="detail-fact"><span>${escapeHtml(humanize(key))}</span><strong>${escapeHtml(formatValue(value, key))}</strong></div>`).join("")}</div>` : "";
+    const summary = type === "mobs" ? mobDetailMarkup(data)
+      : type === "npcs" ? `${npcDetailMarkup(data.npc, data.zone)}<p class="mob-detail-places detail-open-zone"><button type="button" class="achievement-zone" data-detail-zone="${escapeHtml(data.zone.slug)}">Open ${escapeHtml(data.zone.name)} in Zones</button></p>`
+      : type === "quests" ? questDetailMarkup(data)
+      : type === "recipes" ? recipeDetailMarkup(data)
+      : type === "items" ? `${factsMarkup}${itemSourcesMarkup(data.sources)}`
+      : factsMarkup;
     $("#detail-content").innerHTML = `${summary}
-      <details class="raw-result"><summary>Full record JSON</summary><pre>${escapeHtml(pretty(data))}</pre></details>`;
+      <details class="raw-result"><summary>Full record JSON</summary><pre>${escapeHtml(pretty(type === "items" ? { ...data, sources: undefined } : record))}</pre></details>`;
+    $("#detail-content").scrollTop = 0;
     if (type === "mobs") loadMobGold(data, requestId);
   } catch (error) {
     $("#detail-content").innerHTML = errorMarkup(error, "Could not open record");
   }
+}
+
+/** A link inside the detail dialog that opens another record in it. */
+function detailLink(type, slug, label, { tooltip = false } = {}) {
+  if (!slug) return escapeHtml(label || "Unknown");
+  const tip = tooltip && type === "items" ? ` data-tooltip-kind="item" data-tooltip-slug="${escapeHtml(slug)}"` : "";
+  return `<button type="button" class="zone-inline-link" data-detail-open="${escapeHtml(slug)}" data-detail-type="${escapeHtml(type)}"${tip}>${escapeHtml(label || slug)}</button>`;
+}
+
+const itemLink = (slug, name) => detailLink("items", slug, name, { tooltip: true });
+const npcPlace = reference => `${detailLink("npcs", reference.npc_slug, reference.npc_name)} <button type="button" class="achievement-zone" data-detail-zone="${escapeHtml(reference.zone_slug)}">${escapeHtml(reference.zone_name)}</button>`;
+
+function detailFactsMarkup(facts) {
+  const shown = facts.filter(([, value]) => value != null && value !== "");
+  return shown.length ? `<div class="detail-facts mob-detail-facts">${shown.map(([label, value]) => `<div class="detail-fact"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join("")}</div>` : "";
+}
+
+function detailSection(title, body, count) {
+  return `<section class="mob-detail-section"><header><h3>${escapeHtml(title)}</h3>${count == null ? "" : `<span class="mob-detail-coins">${formatValue(count)}</span>`}</header>${body}</section>`;
+}
+
+function questObjectiveMarkup(quest) {
+  const objective = quest.objective;
+  if (!objective) return escapeHtml(quest.summary || "No objective recorded.");
+  const target = objective.kind === "kill" ? detailLink("mobs", objective.slug, objective.name) : itemLink(objective.slug, objective.name);
+  return `${objective.kind === "kill" ? "Kill" : "Collect"} ${formatValue(objective.count)} × ${target}`;
+}
+
+function questDetailMarkup(quest) {
+  const rewards = quest.reward_items.filter(item => item.name);
+  return `${detailFactsMarkup([
+      ["Level", formatValue(quest.level ?? 0)],
+      ["Repeatable", quest.repeatable ? "Yes" : "No"],
+      ["XP", quest.xp ? formatValue(quest.xp) : null],
+      ["Gold", quest.gold ? formatValue(quest.gold) : null]
+    ])}
+    ${detailSection("Objective", `<p class="mob-detail-places">${questObjectiveMarkup(quest)}</p>${quest.summary ? `<p class="mob-detail-note">${escapeHtml(quest.summary)}</p>` : ""}`)}
+    ${detailSection(quest.givers.length === 1 ? "Given by" : "Given by any of", `<ul class="detail-link-list">${quest.givers.map(giver => `<li>${npcPlace(giver)}</li>`).join("")}</ul>`)}
+    ${rewards.length ? detailSection("Item rewards", `<ul class="detail-link-list">${rewards.map(item => `<li>${itemLink(item.slug, item.name)}</li>`).join("")}</ul>`, rewards.length) : ""}`;
+}
+
+function recipeDetailMarkup(recipe) {
+  const results = recipe.results.map(item => itemLink(item.item_slug, item.name)).join(" + ");
+  const ingredients = recipe.ingredients
+    ? `<div class="table-wrap"><table class="mob-drop-table"><thead><tr><th>Ingredient</th><th>Amount</th></tr></thead><tbody>${recipe.ingredients.map(item => `<tr><th>${itemLink(item.item_slug, item.name)}</th><td>${item.quantity != null ? `${formatValue(item.quantity)}` : formatValue(item.instances)}${item.stack_size ? ` <small class="npc-stacks">${formatValue(item.instances)} stack${item.instances === 1 ? "" : "s"} of ${formatValue(item.stack_size)}</small>` : ""}</td></tr>`).join("")}</tbody></table></div><p class="mob-detail-note">Stackable ingredients are used in full stacks.</p>`
+    : `<p class="mob-detail-note">Ingredients weren't recorded; <a href="${escapeHtml(recipe.url)}" target="_blank" rel="noreferrer">see the recipe on the player database</a>.</p>`;
+  return `<div class="mob-detail-hero">
+      ${recipe.icon_url ? `<img class="recipe-detail-icon" src="${escapeHtml(recipe.icon_url)}" alt="" width="48" height="48">` : ""}
+      ${detailFactsMarkup([
+        ["Cost", recipe.cost != null ? `${formatValue(recipe.cost)} gold` : null],
+        ["Craft time", recipe.minutes != null ? craftTimeText(recipe.minutes) : null],
+        ["Gems to finish now", recipe.finish_gems != null ? formatValue(recipe.finish_gems) : null],
+        ["Makes", recipe.quantity > 1 ? `${formatValue(recipe.quantity)} per craft` : "1 per craft"]
+      ])}
+    </div>
+    ${detailSection("Makes", `<p class="mob-detail-places">${results}</p>`)}
+    ${detailSection("Ingredients", ingredients)}
+    ${detailSection("Crafted at", `<ul class="detail-link-list">${recipe.stations.map(station => `<li>${npcPlace(station)}${station.craft_type ? ` <small class="mob-detail-note">${escapeHtml(station.craft_type)}</small>` : ""}</li>`).join("")}</ul>`, recipe.stations.length)}`;
+}
+
+/** The item dialog's "where to get it / used in" sections. */
+function itemSourcesMarkup(sources) {
+  if (!sources) return "";
+  const list = rows => `<ul class="detail-link-list">${rows.join("")}</ul>`;
+  const questRow = quest => `<li>${detailLink("quests", quest.slug, quest.name)} <span class="zone-tag level">Lv ${formatValue(quest.level ?? 0)}</span>${quest.givers[0] ? ` · ${npcPlace(quest.givers[0])}` : ""}</li>`;
+  const recipeRow = (recipe, amount) => `<li>${detailLink("recipes", recipe.slug, recipe.name)}${amount ? ` <small class="mob-detail-note">${amount}</small>` : ""}${recipe.stations[0] ? ` · ${npcPlace(recipe.stations[0])}${recipe.stations.length > 1 ? ` <small class="mob-detail-note">+${recipe.stations.length - 1} more</small>` : ""}` : ""}</li>`;
+  const drops = sources.dropped_by.slice(0, 25);
+  const sections = [
+    sources.sold_by.length && detailSection("Sold by", `<div class="table-wrap"><table class="mob-drop-table"><thead><tr><th>NPC</th><th>Price</th></tr></thead><tbody>${sources.sold_by.map(seller => `<tr><th>${npcPlace(seller)}</th><td>${escapeHtml(shopPriceText(seller))}${seller.faction_requirement ? ` <small class="npc-stacks">${escapeHtml(seller.faction_requirement.rank || `${formatValue(seller.faction_requirement.points)} points`)} ${escapeHtml(seller.faction_requirement.faction || "")}</small>` : ""}</td></tr>`).join("")}</tbody></table></div>`, sources.sold_by.length),
+    sources.dropped_by.length && detailSection("Dropped by", `<div class="table-wrap"><table class="mob-drop-table"><thead><tr><th>Mob</th><th>Level</th><th>Best chance</th></tr></thead><tbody>${drops.map(mob => `<tr><th>${detailLink("mobs", mob.mob_slug, mob.mob_name)}</th><td>${formatValue(mob.level)}</td><td>${formatPercent(mob.best_chance_percent)}</td></tr>`).join("")}</tbody></table></div>${sources.dropped_by.length > drops.length ? `<p class="mob-detail-note">Showing the ${drops.length} best of ${formatValue(sources.dropped_by.length)} mobs.</p>` : ""}`, sources.dropped_by.length),
+    sources.crafted_by.length && detailSection("Crafted from", list(sources.crafted_by.map(recipe => recipeRow(recipe, recipe.quantity > 1 ? `makes ${formatValue(recipe.quantity)}` : "")))),
+    sources.quest_reward.length && detailSection("Quest reward from", list(sources.quest_reward.map(questRow)), sources.quest_reward.length),
+    sources.ingredient_in.length && detailSection("Ingredient in", list(sources.ingredient_in.map(recipe => recipeRow(recipe, `needs ${formatValue(recipe.ingredient_quantity)}`))), sources.ingredient_in.length),
+    sources.quest_objective.length && detailSection("Collected for quests", list(sources.quest_objective.map(questRow)), sources.quest_objective.length)
+  ].filter(Boolean);
+  return sections.join("") || '<section class="mob-detail-section"><p class="mob-detail-note">No shop, mob drop, quest, or crafting source is recorded for this item.</p></section>';
+}
+
+function openAchievement(record) {
+  if (!record) return;
+  const search = $("#achievement-search");
+  search.value = record.name;
+  achievementsState.search = record.name;
+  achievementsState.category = "";
+  achievementsState.status = "all";
+  const all = $('input[name="achievement-status"][value="all"]');
+  if (all) all.checked = true;
+  setTab("achievements");
+  if (achievementsState.list) renderAchievements();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function dropHandling(drop) {
@@ -5014,6 +5142,8 @@ function initZones() {
   $("#detail-dialog").addEventListener("click", event => {
     const mob = event.target.closest("[data-detail-mob]");
     if (mob) { openDetail(mob.dataset.detailMob, "mobs"); return; }
+    const link = event.target.closest("[data-detail-open]");
+    if (link) { openDetail(link.dataset.detailOpen, link.dataset.detailType); return; }
     const zone = event.target.closest("[data-detail-zone]");
     if (!zone) return;
     $("#detail-dialog").close();

@@ -373,6 +373,9 @@ fn route(data: &WebData, method: &str, target: &str, body: &[u8]) -> Response {
             "/api/mobs" => list_mobs(data, query),
             "/api/skills" => list_skills(data, query),
             "/api/item-sets" => list_item_sets(data, query),
+            "/api/npcs" => list_npcs(data, query),
+            "/api/quests" => list_quests(data, query),
+            "/api/recipes" => list_recipes(data, query),
             "/api/fishing" => fishing_overview(data),
             "/api/zones" => zones_overview(data),
             "/api/achievements" => achievements_list(data),
@@ -381,6 +384,9 @@ fn route(data: &WebData, method: &str, target: &str, body: &[u8]) -> Response {
             _ if path.starts_with("/api/mobs/") => mob_detail(data, &path[10..]),
             _ if path.starts_with("/api/skills/") => skill_detail(data, &path[12..]),
             _ if path.starts_with("/api/item-sets/") => item_set_detail(data, &path[15..]),
+            _ if path.starts_with("/api/npcs/") => npc_detail(data, &path[10..]),
+            _ if path.starts_with("/api/quests/") => quest_detail(data, &path[12..]),
+            _ if path.starts_with("/api/recipes/") => recipe_detail(data, &path[13..]),
             _ => Response::json_error(404, "route not found"),
         };
     }
@@ -1166,6 +1172,7 @@ fn item_detail(data: &WebData, slug: &str) -> Response {
                     .filter(|set| set.pieces.iter().any(|piece| piece.slug == item.slug))
                     .collect::<Vec<_>>()
             );
+            value["sources"] = item_sources(data, &item.slug);
             Response::json(200, value)
         })
         .unwrap_or_else(|| Response::json_error(404, "item not found"))
@@ -1630,6 +1637,372 @@ fn grind_compare_api(data: &WebData, body: &[u8]) -> Response {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Data Explorer records drawn from the zone data: NPCs, quests, and crafting
+// recipes. Each gets a stable slug: `<name>-<id>` for NPCs and quests, and the
+// player database's recipe slug (the last segment of its URL) for recipes.
+
+fn slug_text(value: &str) -> String {
+    let mut slug = String::new();
+    for character in value.chars().flat_map(char::to_lowercase) {
+        if character.is_ascii_alphanumeric() {
+            slug.push(character);
+        } else if !slug.is_empty() && !slug.ends_with('-') {
+            slug.push('-');
+        }
+    }
+    slug.trim_end_matches('-').to_owned()
+}
+
+fn npc_slug(npc: &zones::Npc) -> String {
+    let name = slug_text(&npc.name);
+    if name.is_empty() {
+        format!("npc-{}", npc.id)
+    } else {
+        format!("{name}-{}", npc.id)
+    }
+}
+
+fn quest_slug(quest: &zones::Quest) -> String {
+    let title = quest.title.as_deref().map(slug_text).unwrap_or_default();
+    if title.is_empty() {
+        format!("quest-{}", quest.id)
+    } else {
+        format!("{title}-{}", quest.id)
+    }
+}
+
+fn recipe_slug(recipe: &zones::Recipe) -> String {
+    recipe
+        .url
+        .trim_end_matches('/')
+        .rsplit('/')
+        .next()
+        .filter(|slug| !slug.is_empty())
+        .map(str::to_owned)
+        .unwrap_or_else(|| slug_text(&recipe.name))
+}
+
+fn zone_npcs(data: &WebData) -> impl Iterator<Item = (&zones::Zone, &zones::Npc)> {
+    data.zones
+        .iter()
+        .flat_map(|zones| &zones.zones)
+        .flat_map(|zone| zone.npcs.iter().map(move |npc| (zone, npc)))
+}
+
+fn npc_reference(zone: &zones::Zone, npc: &zones::Npc) -> Value {
+    json!({ "npc_slug": npc_slug(npc), "npc_name": npc.name, "zone_slug": zone.slug, "zone_name": zone.name })
+}
+
+/// Quests with every NPC that gives them (a few quests have more than one giver).
+fn quest_entries(data: &WebData) -> Vec<(&zones::Quest, Vec<(&zones::Zone, &zones::Npc)>)> {
+    let mut entries: Vec<(&zones::Quest, Vec<(&zones::Zone, &zones::Npc)>)> = Vec::new();
+    let mut index: HashMap<u32, usize> = HashMap::new();
+    for (zone, npc) in zone_npcs(data) {
+        for quest in &npc.quests {
+            match index.get(&quest.id) {
+                Some(&position) => entries[position].1.push((zone, npc)),
+                None => {
+                    index.insert(quest.id, entries.len());
+                    entries.push((quest, vec![(zone, npc)]));
+                }
+            }
+        }
+    }
+    entries
+}
+
+/// Recipes with every crafting station that makes them.
+fn recipe_entries(data: &WebData) -> Vec<(&zones::Recipe, Vec<(&zones::Zone, &zones::Npc)>)> {
+    let mut entries: Vec<(&zones::Recipe, Vec<(&zones::Zone, &zones::Npc)>)> = Vec::new();
+    let mut index: HashMap<String, usize> = HashMap::new();
+    for (zone, npc) in zone_npcs(data) {
+        for recipe in npc.crafting.iter().flat_map(|crafting| &crafting.recipes) {
+            let slug = recipe_slug(recipe);
+            match index.get(&slug) {
+                Some(&position) => entries[position].1.push((zone, npc)),
+                None => {
+                    index.insert(slug, entries.len());
+                    entries.push((recipe, vec![(zone, npc)]));
+                }
+            }
+        }
+    }
+    entries
+}
+
+fn search_param(params: &BTreeMap<String, String>) -> String {
+    params
+        .get("search")
+        .map(|value| value.trim().to_ascii_lowercase())
+        .unwrap_or_default()
+}
+
+fn contains_search(search: &str, values: &[&str]) -> bool {
+    search.is_empty()
+        || values
+            .iter()
+            .any(|value| value.to_ascii_lowercase().contains(search))
+}
+
+fn list_npcs(data: &WebData, query: &str) -> Response {
+    let params = query_params(query);
+    let search = search_param(&params);
+    let (offset, limit) = paging(&params);
+    let filtered: Vec<_> = zone_npcs(data)
+        .filter(|(zone, npc)| contains_search(&search, &[&npc.name, &zone.name, &npc_slug(npc)]))
+        .collect();
+    let records = filtered
+        .iter()
+        .skip(offset)
+        .take(limit)
+        .map(|(zone, npc)| {
+            json!({
+                "slug": npc_slug(npc), "name": npc.name, "zone": zone.name, "zone_slug": zone.slug,
+                "sprite": npc.sprite, "shop_items": npc.shop.as_ref().map(|shop| shop.items.len()),
+                "quests": npc.quests.len(),
+                "recipes": npc.crafting.as_ref().map(|crafting| crafting.recipes.len()),
+            })
+        })
+        .collect();
+    page_response(records, filtered.len(), offset, limit)
+}
+
+fn npc_detail(data: &WebData, slug: &str) -> Response {
+    zone_npcs(data)
+        .find(|(_, npc)| npc_slug(npc) == slug)
+        .map(|(zone, npc)| {
+            let mut value = serde_json::to_value(npc).unwrap_or(Value::Null);
+            value["slug"] = json!(slug);
+            Response::json(
+                200,
+                json!({ "npc": value, "zone": { "slug": zone.slug, "name": zone.name } }),
+            )
+        })
+        .unwrap_or_else(|| Response::json_error(404, "NPC not found"))
+}
+
+fn quest_record(quest: &zones::Quest, givers: &[(&zones::Zone, &zones::Npc)]) -> Value {
+    let mut value = serde_json::to_value(quest).unwrap_or(Value::Null);
+    value["slug"] = json!(quest_slug(quest));
+    value["name"] = json!(quest.title);
+    value["givers"] = givers
+        .iter()
+        .map(|(zone, npc)| npc_reference(zone, npc))
+        .collect();
+    value
+}
+
+fn list_quests(data: &WebData, query: &str) -> Response {
+    let params = query_params(query);
+    let search = search_param(&params);
+    let (offset, limit) = paging(&params);
+    let mut filtered: Vec<_> = quest_entries(data)
+        .into_iter()
+        .filter(|(quest, givers)| {
+            let mut fields = vec![
+                quest.title.as_deref().unwrap_or(""),
+                quest.summary.as_deref().unwrap_or(""),
+                quest
+                    .objective
+                    .as_ref()
+                    .and_then(|objective| objective.name.as_deref())
+                    .unwrap_or(""),
+            ];
+            fields.extend(
+                givers
+                    .iter()
+                    .flat_map(|(zone, npc)| [npc.name.as_str(), zone.name.as_str()]),
+            );
+            fields.extend(
+                quest
+                    .reward_items
+                    .iter()
+                    .filter_map(|item| item.name.as_deref()),
+            );
+            contains_search(&search, &fields)
+        })
+        .collect();
+    filtered.sort_by_key(|(quest, _)| (quest.level.unwrap_or(0), quest.id));
+    let records = filtered
+        .iter()
+        .skip(offset)
+        .take(limit)
+        .map(|(quest, givers)| quest_record(quest, givers))
+        .collect();
+    page_response(records, filtered.len(), offset, limit)
+}
+
+fn quest_detail(data: &WebData, slug: &str) -> Response {
+    quest_entries(data)
+        .into_iter()
+        .find(|(quest, _)| quest_slug(quest) == slug)
+        .map(|(quest, givers)| Response::json(200, quest_record(quest, &givers)))
+        .unwrap_or_else(|| Response::json_error(404, "quest not found"))
+}
+
+fn recipe_record(recipe: &zones::Recipe, stations: &[(&zones::Zone, &zones::Npc)]) -> Value {
+    let mut value = serde_json::to_value(recipe).unwrap_or(Value::Null);
+    value["slug"] = json!(recipe_slug(recipe));
+    value["stations"] = stations
+        .iter()
+        .map(|(zone, npc)| {
+            let mut reference = npc_reference(zone, npc);
+            reference["craft_type"] = json!(
+                npc.crafting
+                    .as_ref()
+                    .and_then(|crafting| crafting.craft_type.as_deref())
+            );
+            reference
+        })
+        .collect();
+    value
+}
+
+fn list_recipes(data: &WebData, query: &str) -> Response {
+    let params = query_params(query);
+    let search = search_param(&params);
+    let (offset, limit) = paging(&params);
+    let mut filtered: Vec<_> = recipe_entries(data)
+        .into_iter()
+        .filter(|(recipe, stations)| {
+            let mut fields = vec![recipe.name.as_str()];
+            fields.extend(recipe.results.iter().map(|item| item.name.as_str()));
+            fields.extend(
+                recipe
+                    .ingredients
+                    .iter()
+                    .flatten()
+                    .map(|item| item.name.as_str()),
+            );
+            fields.extend(stations.iter().map(|(_, npc)| npc.name.as_str()));
+            contains_search(&search, &fields)
+        })
+        .collect();
+    filtered.sort_by(|left, right| {
+        left.0
+            .name
+            .to_ascii_lowercase()
+            .cmp(&right.0.name.to_ascii_lowercase())
+    });
+    let records = filtered
+        .iter()
+        .skip(offset)
+        .take(limit)
+        .map(|(recipe, stations)| recipe_record(recipe, stations))
+        .collect();
+    page_response(records, filtered.len(), offset, limit)
+}
+
+fn recipe_detail(data: &WebData, slug: &str) -> Response {
+    recipe_entries(data)
+        .into_iter()
+        .find(|(recipe, _)| recipe_slug(recipe) == slug)
+        .map(|(recipe, stations)| Response::json(200, recipe_record(recipe, &stations)))
+        .unwrap_or_else(|| Response::json_error(404, "recipe not found"))
+}
+
+/// Where an item comes from and where it is used: shops, quest rewards and
+/// objectives, recipes that make or consume it, and mobs that drop it.
+fn item_sources(data: &WebData, slug: &str) -> Value {
+    let sold_by: Vec<Value> = zone_npcs(data)
+        .flat_map(|(zone, npc)| {
+            npc.shop
+                .iter()
+                .flat_map(|shop| &shop.items)
+                .filter(|item| item.item_slug.as_deref() == Some(slug))
+                .map(move |item| {
+                    let mut reference = npc_reference(zone, npc);
+                    reference["buy_price"] = json!(item.buy_price);
+                    reference["buy_currency"] = json!(item.buy_currency);
+                    reference["faction_requirement"] = json!(item.faction_requirement);
+                    reference
+                })
+        })
+        .collect();
+    let quests = quest_entries(data);
+    let quest_reward: Vec<Value> = quests
+        .iter()
+        .filter(|(quest, _)| {
+            quest
+                .reward_items
+                .iter()
+                .any(|item| item.slug.as_deref() == Some(slug))
+        })
+        .map(|(quest, givers)| quest_record(quest, givers))
+        .collect();
+    let quest_objective: Vec<Value> = quests
+        .iter()
+        .filter(|(quest, _)| {
+            quest.objective.as_ref().is_some_and(|objective| {
+                objective.kind == "collect" && objective.slug.as_deref() == Some(slug)
+            })
+        })
+        .map(|(quest, givers)| quest_record(quest, givers))
+        .collect();
+    let recipes = recipe_entries(data);
+    let recipe_summary = |recipe: &zones::Recipe, stations: &[(&zones::Zone, &zones::Npc)]| {
+        json!({
+            "slug": recipe_slug(recipe), "name": recipe.name, "quantity": recipe.quantity,
+            "stations": stations.iter().map(|(zone, npc)| npc_reference(zone, npc)).collect::<Vec<_>>(),
+        })
+    };
+    let crafted_by: Vec<Value> = recipes
+        .iter()
+        .filter(|(recipe, _)| {
+            recipe
+                .results
+                .iter()
+                .any(|item| item.item_slug.as_deref() == Some(slug))
+        })
+        .map(|(recipe, stations)| recipe_summary(recipe, stations))
+        .collect();
+    let ingredient_in: Vec<Value> = recipes
+        .iter()
+        .filter_map(|(recipe, stations)| {
+            let ingredient = recipe
+                .ingredients
+                .iter()
+                .flatten()
+                .find(|item| item.item_slug.as_deref() == Some(slug))?;
+            let mut summary = recipe_summary(recipe, stations);
+            summary["ingredient_quantity"] =
+                json!(ingredient.quantity.unwrap_or(ingredient.instances));
+            Some(summary)
+        })
+        .collect();
+    let href = format!("/items/{slug}");
+    let mut dropped_by: Vec<Value> = data
+        .mobs
+        .iter()
+        .filter_map(|mob| {
+            let chances: Vec<f64> = mob
+                .drop_profiles
+                .iter()
+                .flat_map(|profile| &profile.drops)
+                .filter(|drop| drop.item.links.iter().any(|link| link.href == href))
+                .map(|drop| drop.solo_chance_at_least_one_percent.unwrap_or(0.0))
+                .collect();
+            (!chances.is_empty()).then(|| {
+                json!({
+                    "mob_slug": mob.slug, "mob_name": mob.name, "level": mob.level,
+                    "best_chance_percent": chances.iter().copied().fold(0.0, f64::max),
+                })
+            })
+        })
+        .collect();
+    dropped_by.sort_by(|left, right| {
+        right["best_chance_percent"]
+            .as_f64()
+            .unwrap_or(0.0)
+            .total_cmp(&left["best_chance_percent"].as_f64().unwrap_or(0.0))
+    });
+    json!({
+        "sold_by": sold_by, "quest_reward": quest_reward, "quest_objective": quest_objective,
+        "crafted_by": crafted_by, "ingredient_in": ingredient_in, "dropped_by": dropped_by,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1774,6 +2147,57 @@ mod tests {
         assert_eq!(items[1]["price"], 50_000_000);
         assert_eq!(items[1]["price_source"], "guild_shop");
         assert_eq!(items[2]["price"], Value::Null);
+    }
+
+    #[test]
+    fn explorer_serves_npcs_quests_recipes_and_item_sources() {
+        let data = WebData::load().unwrap();
+        let get = |path: &str| -> Value {
+            serde_json::from_str(&dispatch_json(&data, "GET", path, &[]).unwrap()).unwrap()
+        };
+
+        let npcs = get("/api/npcs?search=shopkeep+sal");
+        assert_eq!(npcs["records"][0]["slug"], "shopkeep-sal-1");
+        let npc = get("/api/npcs/shopkeep-sal-1");
+        assert_eq!(npc["zone"]["slug"], "noob-island-1");
+        assert!(
+            npc["npc"]["shop"]["items"]
+                .as_array()
+                .is_some_and(|items| !items.is_empty())
+        );
+
+        let quests = get("/api/quests?search=welcome+to+fantasy");
+        assert_eq!(quests["total"], 1);
+        let quest = get("/api/quests/welcome-to-fantasy-online-2-2");
+        assert_eq!(quest["objective"]["slug"], "scarecrow-36");
+        assert_eq!(quest["givers"][0]["zone_slug"], "noob-island-1");
+
+        // The same recipe at several stations is one record listing every station.
+        let recipe = get("/api/recipes/iron-slab-2");
+        assert_eq!(recipe["stations"].as_array().unwrap().len(), 2);
+        let all = get("/api/recipes?limit=1");
+        assert!(all["total"].as_u64().unwrap() < 811);
+
+        let potion = get("/api/items/small-health-potion-18");
+        assert!(!potion["sources"]["sold_by"].as_array().unwrap().is_empty());
+        assert!(
+            !potion["sources"]["dropped_by"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+        let fanny = get("/api/items/fanny-pack-1");
+        assert!(
+            fanny["sources"]["ingredient_in"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|recipe| recipe["slug"] == "satchel-8")
+        );
+
+        assert!(dispatch_json(&data, "GET", "/api/npcs/nobody-0", &[]).is_err());
+        assert!(dispatch_json(&data, "GET", "/api/quests/nothing-0", &[]).is_err());
+        assert!(dispatch_json(&data, "GET", "/api/recipes/nothing-0", &[]).is_err());
     }
 
     #[test]
