@@ -50,7 +50,7 @@ Combined Discord, guildmate, and panel evidence supports these effects per alloc
 - Agility: +2 Attack Power when highest allocated; `1 ÷ 14` percentage points of raw Crit before the soft cap; a separately described Dodge rule.
 - Intellect: +2 Attack Power when highest allocated; +15 energy; `1 ÷ 14` percentage points of raw Crit before the soft cap.
 
-The original Discord summary described the Crit increment as `0.075`; the exact numerator formula and observed panels instead give `1 ÷ 14 = 0.07142857`. Attack Power does not affect skills. Whether multiple attributes tied for highest all receive their highest bonus is not yet confirmed. The recorded level-103 equipped build confirms that item- and set-granted Stamina, Strength, and Agility participate in maximum Health, Armor, Attack Power, and Dodge calculations; these formulas use total attributes above the base 20 rather than allocated points alone. In-game observations confirm the linear Dodge contribution through 24.50%; the project owner has confirmed the piecewise high-Dodge rule documented below as the active calculator rule.
+The original Discord summary described the Crit increment as `0.075`; the exact numerator formula and observed panels instead give `1 ÷ 14 = 0.07142857`. Attack Power does not affect skills. When several attributes tie for highest, the project owner has confirmed that only one of them receives the highest bonus; because Strength always contributes +1 per point, the resulting Attack Power is the same whichever tied attribute is chosen. The recorded level-103 equipped build confirms that item- and set-granted Stamina, Strength, and Agility participate in maximum Health, Armor, Attack Power, and Dodge calculations; these formulas use total attributes above the base 20 rather than allocated points alone. In-game observations confirm the linear Dodge contribution through 24.50%; the project owner has confirmed the piecewise high-Dodge rule documented below as the active calculator rule.
 
 ### Item-set activation
 
@@ -343,7 +343,6 @@ The most valuable remaining measurements are:
 - Record individual incoming hits from the same mob at two or more known Armor totals, ideally including zero and negative Armor, to verify range distribution, rounding, and any floor/cap around the confirmed mitigation formula. Use the explicit survival assumption only when intentionally bypassing incoming damage.
 - Capture Crit before/after one known direct-Crit item on the level-103 build to verify the shared soft cap independently; the configured numerator formula predicts exactly 108.50%.
 - Remove one known Agility item from the level-103 build and record final Agility and Dodge as regression evidence for the active piecewise rule.
-- Create a build where two final attributes tie for highest and record Attack Power, then move one attribute ahead by one point.
 - For regeneration, record the panel before/after one Stamina, Strength, or Intellect change separately for allocated and equipment-granted attributes.
 - For attack-speed limits, record one weapon with increasingly strong speed effects and exact observed intervals.
 
