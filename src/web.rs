@@ -28,6 +28,7 @@ use crate::fishing::{self, FishingData, FishingLoadout, GearSlot};
 use crate::grinding::{
     GrindingAssumptions, GrindingComparison, GrindingRankingMetric, PriceModel,
     apply_build_to_grinding, compare_grinding, estimate_grinding, grinding_leaderboard_for_faction,
+    known_gold_per_hour,
 };
 use crate::mobs::Mob;
 use crate::zones::{self, ZoneData};
@@ -1345,6 +1346,8 @@ struct LeaderboardRequest {
     ranking_metric: GrindingRankingMetric,
     limit: usize,
     #[serde(default)]
+    offset: usize,
+    #[serde(default)]
     maximum_loot_clicks_per_hour: Option<f64>,
     #[serde(default)]
     faction: Option<String>,
@@ -1539,7 +1542,14 @@ fn grind_api(data: &WebData, mob_slug: &str, body: &[u8]) -> Response {
     }
     apply_build_to_grinding(&mut request.assumptions, &inspection);
     match estimate_grinding(mob, &data.items, request.assumptions) {
-        Ok(estimate) => Response::json(200, json!({ "build": inspection, "grinding": estimate })),
+        Ok(estimate) => Response::json(
+            200,
+            json!({
+                "build": inspection,
+                "known_gold_per_hour": known_gold_per_hour(&estimate),
+                "grinding": estimate
+            }),
+        ),
         Err(error) => Response::json_error(422, &error),
     }
 }
@@ -1582,6 +1592,7 @@ fn grind_leaderboard_api(data: &WebData, body: &[u8]) -> Response {
         &data.items,
         request.assumptions,
         request.ranking_metric,
+        request.offset,
         limit,
         request.maximum_loot_clicks_per_hour,
         faction,

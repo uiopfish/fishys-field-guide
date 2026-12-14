@@ -595,6 +595,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .grinding-table { min-width: 920px; font-size: 11px; }
 .grinding-table th, .grinding-table td { text-align: right; vertical-align: middle; }
 .grinding-table th:nth-child(2), .grinding-table td:nth-child(2), .grinding-table th:nth-child(4), .grinding-table td:nth-child(4), .grinding-table th:nth-child(6), .grinding-table td:nth-child(6) { text-align: left; }
+.grind-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0; color: var(--muted); font-size: 12px; }
+.grind-pager span { text-align: center; }
 .grinding-table thead button { padding: 0; border: 0; background: transparent; color: var(--gold-pale); font: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .grinding-table tbody th { color: var(--text); }
 .grinding-table tbody th small { display: block; margin-top: 2px; color: var(--faint); font-size: 8px; font-weight: 400; }

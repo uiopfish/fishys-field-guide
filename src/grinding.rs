@@ -339,6 +339,9 @@ pub struct GrindingLeaderboardRow {
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct GrindingLeaderboardResult {
     pub ranking_metric: GrindingRankingMetric,
+    /// Ranked rows skipped before `rows` starts (zero-based).
+    pub offset: usize,
+    pub limit: usize,
     pub faction_filter: Option<String>,
     pub total_mob_count: usize,
     pub evaluated_mob_count: usize,
@@ -453,7 +456,7 @@ fn is_daily_dungeon_target(mob: &Mob) -> bool {
     })
 }
 
-fn known_gold_per_hour(estimate: &GrindingEstimate) -> Option<f64> {
+pub fn known_gold_per_hour(estimate: &GrindingEstimate) -> Option<f64> {
     let known_coin_value = estimate.coins.as_ref().map(|coins| coins.expected_per_hour);
     let known_drop_values: Vec<_> = estimate
         .drops
@@ -484,6 +487,7 @@ pub fn grinding_leaderboard(
         items,
         base_assumptions,
         ranking_metric,
+        0,
         limit,
         maximum_loot_clicks_per_hour,
         None,
@@ -497,6 +501,7 @@ pub fn grinding_leaderboard_for_faction(
     items: &[Item],
     base_assumptions: GrindingAssumptions,
     ranking_metric: GrindingRankingMetric,
+    offset: usize,
     limit: usize,
     maximum_loot_clicks_per_hour: Option<f64>,
     faction_filter: Option<&str>,
@@ -631,10 +636,10 @@ pub fn grinding_leaderboard_for_faction(
     });
     let ranked_mob_count = rows.len();
     let skipped_mob_count = evaluated_mob_count.saturating_sub(ranked_mob_count);
-    rows.truncate(limit);
     for (index, row) in rows.iter_mut().enumerate() {
         row.rank = index + 1;
     }
+    let rows: Vec<_> = rows.into_iter().skip(offset).take(limit).collect();
     notes.insert(
         0,
         match faction_filter {
@@ -685,14 +690,20 @@ pub fn grinding_leaderboard_for_faction(
         ));
     }
     if ranked_mob_count > rows.len() {
-        notes.push(format!(
-            "Returned the top {} of {ranked_mob_count} ranked mobs due to the requested limit.",
-            rows.len()
-        ));
+        notes.push(match rows.first() {
+            Some(first) => format!(
+                "Returned ranks {}–{} of {ranked_mob_count} ranked mobs.",
+                first.rank,
+                first.rank + rows.len() - 1
+            ),
+            None => format!("No ranked mobs at offset {offset} of {ranked_mob_count}."),
+        });
     }
 
     Ok(GrindingLeaderboardResult {
         ranking_metric,
+        offset,
+        limit,
         faction_filter: faction_filter.map(str::to_owned),
         total_mob_count,
         evaluated_mob_count,
@@ -1452,6 +1463,37 @@ mod tests {
     }
 
     #[test]
+    fn leaderboard_offset_pages_through_global_ranks() {
+        let (first, items) = fixture();
+        let mut mobs = Vec::new();
+        for (index, coins) in [10u64, 30, 20].into_iter().enumerate() {
+            let mut mob = first.clone();
+            mob.slug = format!("mob-{index}");
+            mob.drop_profiles.truncate(1);
+            mob.drop_profiles[0].solo_coins = Some(MobRange { min: coins, max: coins });
+            mobs.push(mob);
+        }
+        let page = grinding_leaderboard_for_faction(
+            &mobs,
+            &items,
+            assumptions(),
+            GrindingRankingMetric::ExpectedCoinsPerHour,
+            1,
+            1,
+            None,
+            None,
+            true,
+        )
+        .unwrap();
+
+        assert_eq!(page.ranked_mob_count, 3);
+        assert_eq!(page.offset, 1);
+        assert_eq!(page.rows.len(), 1);
+        assert_eq!(page.rows[0].rank, 2);
+        assert_eq!(page.rows[0].mob_slug, "mob-2");
+    }
+
+    #[test]
     fn leaderboard_can_rank_only_mobs_from_the_selected_faction() {
         let (mut rangers, items) = fixture();
         rangers.slug = "rangers-mob".into();
@@ -1470,6 +1512,7 @@ mod tests {
             &items,
             assumptions(),
             GrindingRankingMetric::FactionXpPerHour,
+            0,
             50,
             None,
             Some("rangers"),
@@ -1894,6 +1937,7 @@ mod tests {
                 &items,
                 assumptions(),
                 GrindingRankingMetric::ExpectedCoinsPerHour,
+                0,
                 10,
                 None,
                 None,
