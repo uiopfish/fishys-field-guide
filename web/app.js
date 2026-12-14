@@ -91,7 +91,7 @@ const state = {
   tooltipEvent: null,
   tooltipTarget: null,
   tooltipRequestId: 0,
-  sharedBuilds: { builds: [], next: null, query: "", minLevel: null, maxLevel: null, loading: false, loaded: false, error: null, controller: null, decoded: new Map(), share: { widgetId: null, token: null, submitting: false } }
+  sharedBuilds: { builds: [], next: null, sort: "new", liked: null, query: "", minLevel: null, maxLevel: null, loading: false, loaded: false, error: null, controller: null, decoded: new Map(), share: { widgetId: null, token: null, submitting: false } }
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -3588,6 +3588,8 @@ const SHARED_BUILDS_API = (document.querySelector('meta[name="shared-builds-api"
 const TURNSTILE_SITE_KEY = (document.querySelector('meta[name="turnstile-site-key"]')?.content || "").trim();
 const TURNSTILE_SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const SHARED_BUILD_AUTHOR_KEY = "shared-build-author";
+// The server allows one like per IP per build; this remembers which hearts to fill on this device.
+const SHARED_BUILD_LIKES_KEY = "shared-build-likes";
 let turnstilePromise = null;
 
 function sharedBuildsEnabled() {
@@ -3821,9 +3823,49 @@ function sharedBuildCardMarkup(build) {
       <div class="shared-build-actions">
         <button class="button mini primary" type="button" data-open-shared="${escapeHtml(build.id)}">Open in Build Lab</button>
         <button class="button mini secondary" type="button" data-copy-shared="${escapeHtml(build.id)}">Copy link</button>
+        ${sharedBuildLikeMarkup(build)}
       </div>
     </div>
   </article>`;
+}
+
+function sharedBuildLikeMarkup(build) {
+  const liked = likedSharedBuilds().has(build.id);
+  const likes = Number(build.likes) || 0;
+  const label = `${liked ? "Unlike" : "Like"} this build (${likes} ${likes === 1 ? "like" : "likes"})`;
+  return `<button class="button mini secondary shared-build-like" type="button" data-like-shared="${escapeHtml(build.id)}" aria-pressed="${liked}" aria-label="${escapeHtml(label)}" title="${liked ? "Unlike" : "Like"}"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg> ${escapeHtml(likes)}</button>`;
+}
+
+// Read lazily: the list can render during start-up, before initSharedBuilds runs.
+function likedSharedBuilds() {
+  if (!state.sharedBuilds.liked) {
+    try {
+      const ids = JSON.parse(localStorage.getItem(storageKey(SHARED_BUILD_LIKES_KEY)) || "[]");
+      state.sharedBuilds.liked = new Set(Array.isArray(ids) ? ids.filter(Number.isSafeInteger) : []);
+    } catch { state.sharedBuilds.liked = new Set(); }
+  }
+  return state.sharedBuilds.liked;
+}
+
+function saveLikedSharedBuilds() {
+  try { localStorage.setItem(storageKey(SHARED_BUILD_LIKES_KEY), JSON.stringify([...likedSharedBuilds()].slice(-2000))); } catch { /* Private mode: likes still count, hearts just won't stay filled. */ }
+}
+
+async function toggleSharedBuildLike(id, button) {
+  const build = findSharedBuild(id);
+  if (!build || button.disabled) return;
+  const liked = !likedSharedBuilds().has(build.id);
+  button.disabled = true;
+  try {
+    const result = await sharedBuildsRequest(`/builds/${encodeURIComponent(build.id)}/like`, { method: "POST", body: JSON.stringify({ liked }) });
+    build.likes = Number(result.likes) || 0;
+    if (result.liked) likedSharedBuilds().add(build.id); else likedSharedBuilds().delete(build.id);
+    saveLikedSharedBuilds();
+    button.outerHTML = sharedBuildLikeMarkup(build);
+  } catch (error) {
+    toast(`Could not ${liked ? "like" : "unlike"} this build: ${error.message}`);
+    button.disabled = false;
+  }
 }
 
 function renderSharedBuilds() {
@@ -3858,6 +3900,7 @@ async function loadSharedBuilds({ reset = false } = {}) {
   shared.error = null;
   renderSharedBuilds();
   const params = new URLSearchParams();
+  if (shared.sort === "likes") params.set("sort", "likes");
   if (shared.query) params.set("q", shared.query);
   if (shared.minLevel != null) params.set("minLevel", shared.minLevel);
   if (shared.maxLevel != null) params.set("maxLevel", shared.maxLevel);
@@ -3957,7 +4000,13 @@ function initSharedBuilds() {
     const open = event.target.closest("[data-open-shared]");
     if (open) return openSharedBuild(open.dataset.openShared, open);
     const copy = event.target.closest("[data-copy-shared]");
-    if (copy) copySharedBuildLink(copy.dataset.copyShared);
+    if (copy) return copySharedBuildLink(copy.dataset.copyShared);
+    const like = event.target.closest("[data-like-shared]");
+    if (like) toggleSharedBuildLike(like.dataset.likeShared, like);
+  });
+  $("#shared-builds-sort").addEventListener("change", event => {
+    state.sharedBuilds.sort = event.target.value === "likes" ? "likes" : "new";
+    loadSharedBuilds({ reset: true });
   });
   $("#shared-builds-search").addEventListener("input", debounce(event => {
     state.sharedBuilds.query = event.target.value.trim().slice(0, 40);

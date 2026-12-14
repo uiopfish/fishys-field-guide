@@ -1401,6 +1401,7 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .shared-builds-toolbar { display: flex; align-items: end; gap: 10px; margin-bottom: 16px; }
 .shared-builds-search { flex: 1 1 auto; max-width: 420px; }
 .shared-builds-levels { flex: 0 1 260px; min-width: 200px; }
+.shared-builds-sort { flex: 0 0 auto; }
 .level-range-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .shared-builds-level-label { color: var(--subtext-1); font-size: 12px; font-weight: 700; letter-spacing: .025em; }
 .level-range-heading output { color: var(--text); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -1427,6 +1428,10 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .shared-build-author, .shared-build-meta { margin: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .shared-build-author strong { color: var(--subtext-1); }
 .shared-build-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+.shared-build-like { margin-left: auto; gap: 5px; font-variant-numeric: tabular-nums; }
+.shared-build-like .icon { fill: none; transition: fill .15s ease, color .15s ease; }
+.shared-build-like[aria-pressed="true"] { color: var(--red); border-color: rgba(var(--red-rgb), .55); }
+.shared-build-like[aria-pressed="true"] .icon { fill: currentColor; }
 .shared-builds-more { display: flex; justify-content: center; margin-top: 16px; }
 #share-build-dialog { width: min(560px, calc(100% - 30px)); }
 .share-build-fields { margin-top: 12px; }
