@@ -45,10 +45,10 @@ Source: https://db.fantasyonline2.com/guides/builds-and-progression
 
 Combined Discord, guildmate, and panel evidence supports these effects per allocated point:
 
-- Stamina: +2 Attack Power when it is the highest allocated attribute; +20 health; +0.1 health regeneration.
-- Strength: +3 Attack Power when highest allocated, otherwise +1; +5 armor; +0.1 health regeneration.
+- Stamina: +2 Attack Power when it is the highest allocated attribute; +20 health; +0.25 Health Regen (rounded down; see Regeneration).
+- Strength: +3 Attack Power when highest allocated, otherwise +1; +5 armor; no Health Regen (the older +0.1 claim is contradicted by geared panels).
 - Agility: +2 Attack Power when highest allocated; `1 ÷ 14` percentage points of raw Crit before the soft cap; a separately described Dodge rule.
-- Intellect: +2 Attack Power when highest allocated; +15 energy; `1 ÷ 14` percentage points of raw Crit before the soft cap.
+- Intellect: +2 Attack Power when highest allocated; +15 energy; +0.5 Energy Regen (rounded down; see Regeneration); `1 ÷ 14` percentage points of raw Crit before the soft cap.
 
 The original Discord summary described the Crit increment as `0.075`; the exact numerator formula and observed panels instead give `1 ÷ 14 = 0.07142857`. Attack Power does not affect skills. When several attributes tie for highest, the project owner has confirmed that only one of them receives the highest bonus; because Strength always contributes +1 per point, the resulting Attack Power is the same whichever tied attribute is chosen. The recorded level-103 equipped build confirms that item- and set-granted Stamina, Strength, and Agility participate in maximum Health, Armor, Attack Power, and Dodge calculations; these formulas use total attributes above the base 20 rather than allocated points alone. In-game observations confirm the linear Dodge contribution through 24.50%; the project owner has confirmed the piecewise high-Dodge rule documented below as the active calculator rule.
 
@@ -127,16 +127,24 @@ Regeneration has two distinct systems:
 1. **Active effect regeneration:** Skills, buffs, and pets use the amount and tick interval published in their own descriptions. Their periodic regeneration remains active for the full duration that the pet or buff is active, including during combat. These effects must be scheduled independently rather than merged into passive regeneration.
 2. **Out-of-combat regeneration:** The character panel's Health Regen and Energy Regen values proc every two seconds only while out of combat. The two-second timer continues counting down during combat, but a ready tick is suppressed rather than consumed. If combat lasts at least until the timer reaches zero, the pending regeneration procs immediately when the mob is killed and combat ends.
 
-Allocated Stamina and Strength each add +0.1 Health Regen per point. The owner recalls an analogous Intellect contribution to Energy Regen, but its exact per-point value still needs a controlled allocation panel test. Each point of total Intellect above the base 20 adds the confirmed +15 maximum Energy, including equipment- and set-granted Intellect.
-
-The nude level-38 and level-39 panels both show 24 Health Regen and 29 Energy Regen. The level-104 all-Agility playground panel shows 57 and 62, with no Stamina/Strength/Intellect allocation. All three observations exactly fit these **Bounded** base candidates per two-second out-of-combat tick:
+Out-of-combat regeneration per two-second tick depends on level and **total** Stamina and Intellect from every source: allocated points, gear, sets, and morph stat changes. Strength and Agility add nothing. Each point of total Intellect above the base 20 also adds the confirmed +15 maximum Energy. Buffs never change these panel values directly; morphs change them only through the attributes they modify (owner-confirmed). Flat Health Regen and Energy Regen on items, such as an implant's +500 Energy Regen, add directly to the panel value.
 
 ```text
-Base Health Regen = floor(level / 2) + 5
-Base Energy Regen = floor(level / 2) + 10
+Health Regen = floor(level / 2) + 5  + floor(0.25 × (total Stamina − 20))   + item Health Regen
+Energy Regen = floor(level / 2) + 10 + floor(0.5  × (total Intellect − 20)) + item Energy Regen
 ```
 
-Equipment regeneration units and their interaction with out-of-combat regeneration remain unknown.
+Evidence (all panels unbuffed):
+
+| Panel | Level | Total Stamina | Total Strength | Total Intellect | Item Energy Regen | Health Regen | Energy Regen |
+|---|---|---|---|---|---|---|---|
+| Nude | 38 | 20 | 20 | 20 | 0 | 24 | 29 |
+| Nude | 39 | 20 | 20 | 20 | 0 | 24 | 29 |
+| All-Agility playground | 104 | 20 | 20 | 20 | 0 | 57 | 62 |
+| Geared Ascension Agility build | 104 | 334 | 154 | 396 | 500 | 135 | 750 |
+| Same build without both Usurper's Idols | 104 | 158 | 138 | 380 | 500 | 91 | 742 |
+
+The geared pair rules out a Strength term: removing the Idols took away 176 Stamina and 16 Strength and lowered Health Regen by exactly `floor(78.5) − floor(34.5) = 44`, whereas a combined Stamina + Strength rate fitting 135 predicts 101. The Intellect term fits both geared panels exactly (`376 × 0.5 = 188`, `360 × 0.5 = 180`). This status is **Bounded**: all five panels fit exactly, but no allocation-only test or authoritative source has confirmed the rounding for an odd Intellect share or for totals below 20 (the calculator rounds down and treats totals below 20 as contributing nothing).
 
 ### Mobs
 
@@ -239,7 +247,7 @@ These screenshots establish the current nude, unallocated Spawn baseline:
 
 The level-60 allocation independently confirms `120 × 5 = 600` Armor and baseline `40 + 120 × 3 = 400` Attack Power from highest-allocated Strength. Crit and Dodge remain unchanged because Agility and Intellect remain 20.
 
-The regeneration observations produce `floor(38 / 2) + 5 = 24`, `floor(38 / 2) + 10 = 29`, and the same results at level 39. The level-104 playground values independently produce `floor(104 / 2) + 5 = 57` and `floor(104 / 2) + 10 = 62`. This is a strong exact fit across three panels, but remains Bounded until another controlled level or authoritative formula confirms it.
+The regeneration observations produce `floor(38 / 2) + 5 = 24`, `floor(38 / 2) + 10 = 29`, and the same results at level 39. The level-104 playground values independently produce `floor(104 / 2) + 5 = 57` and `floor(104 / 2) + 10 = 62`. Two geared level-104 panels later fixed the Stamina and Intellect terms; see Regeneration.
 
 The level-39 allocation confirms baseline `40 + 78 × 2 = 196` Attack Power from highest-allocated Agility and the linear Dodge result `5.00% + 78 × 0.25% = 24.50%`. The linear Dodge rule is therefore confirmed through 24.50%; behavior near and above the stated 40% transition remains unknown. Its 12.00% Crit display exactly matches `(50 + 98 Agility + 20 Intellect) ÷ 14 = 12.00%`, rather than the nominal Discord description based on `0.075` percentage points per attribute point.
 
@@ -328,7 +336,7 @@ Halving at 80% instead would make the final rate 0.03125 and predict 87.28%, so 
 
 ## Core unknown formulas blocking authoritative DPS/survivability
 
-1. Confirmation of the bounded out-of-combat base-regeneration formulas, the exact allocated-Intellect Energy Regen contribution, and equipment-regeneration interaction. The two-second out-of-combat timer and pending post-combat tick behavior are confirmed.
+1. Rounding of the out-of-combat regeneration formulas for odd Intellect shares and attribute totals below 20. The formulas themselves fit every recorded panel; the two-second out-of-combat timer and pending post-combat tick behavior are confirmed.
 2. Armor rounding on individual hits, any cap/floor beyond the positive-denominator domain, and ordering with absorption. The mitigation formula itself is active; `assume_player_survives` remains an explicit fallback that skips incoming damage.
 3. Minimum player attack interval and detailed event ordering after the confirmed opening player hit.
 4. Mob debuff trigger/cadence/stacking behavior.
@@ -343,7 +351,7 @@ The most valuable remaining measurements are:
 - Record individual incoming hits from the same mob at two or more known Armor totals, ideally including zero and negative Armor, to verify range distribution, rounding, and any floor/cap around the confirmed mitigation formula. Use the explicit survival assumption only when intentionally bypassing incoming damage.
 - Capture Crit before/after one known direct-Crit item on the level-103 build to verify the shared soft cap independently; the configured numerator formula predicts exactly 108.50%.
 - Remove one known Agility item from the level-103 build and record final Agility and Dodge as regression evidence for the active piecewise rule.
-- For regeneration, record the panel before/after one Stamina, Strength, or Intellect change separately for allocated and equipment-granted attributes.
+- For regeneration, record a panel with an odd number of Intellect points above 20 (does Energy Regen round down?) and one with a gear-lowered Stamina or Intellect total below 20.
 - For attack-speed limits, record one weapon with increasingly strong speed effects and exact observed intervals.
 
 Record exact equipment, active buffs/set bonuses, attributes, target, and at least 20–50 hit samples for random ranges. Do not use averages alone when endpoint and flooring behavior are under investigation.

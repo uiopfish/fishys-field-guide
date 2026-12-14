@@ -824,10 +824,7 @@ fn confirmed_derived_stats(
     let mut unresolved = Vec::new();
 
     unresolved.push(
-        "Out-of-combat base regeneration formulas fit all current observations but remain bounded candidates; the Intellect Energy Regen contribution still needs a controlled allocation test".into(),
-    );
-    unresolved.push(
-        "Equipment regeneration units and interaction with out-of-combat regeneration remain unknown".into(),
+        "Out-of-combat regeneration (level base + floor(0.25 × Stamina above 20) Health, + floor(0.5 × Intellect above 20) Energy, + item regen) fits every recorded panel; rounding of odd Intellect shares and totals below 20 is unconfirmed".into(),
     );
 
     ConfirmedDerivedStats {
@@ -844,14 +841,15 @@ fn confirmed_derived_stats(
         displayed_dodge_percent,
         // Flat Health/Energy Regen bonuses (currently only implants carry them) add to the
         // per-tick out-of-combat panel value.
+        // Attribute shares use total Stamina/Intellect from every source; buffs only
+        // matter through the attributes they change.
         out_of_combat_health_regen_per_tick_candidate: out_of_combat_health_regen_candidate(
             build.level,
-            build.allocated.stamina,
-            build.allocated.strength,
+            final_attributes.stamina,
         ) + (item_stats.health_regen + set_stats.health_regen) as f64,
         out_of_combat_energy_regen_per_tick_candidate: out_of_combat_energy_regen_candidate(
             build.level,
-            build.allocated.intellect,
+            final_attributes.intellect,
         ) + (item_stats.energy_regen + set_stats.energy_regen) as f64,
         out_of_combat_regen_tick_seconds: OUT_OF_COMBAT_REGEN_TICK_SECONDS,
         out_of_combat_regen_note: "The two-second timer continues during combat, but ready ticks are suppressed; if it reaches zero during combat, regeneration procs immediately when combat ends".into(),

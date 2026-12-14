@@ -122,20 +122,30 @@ pub fn base_out_of_combat_energy_regen_candidate(level: u32) -> u32 {
     level / 2 + 10
 }
 
-pub fn out_of_combat_health_regen_candidate(
-    level: u32,
-    allocated_stamina: u32,
-    allocated_strength: u32,
-) -> f64 {
+/// Health Regen per two-second out-of-combat tick: the level base plus
+/// floor(0.25 × total Stamina above the base 20). Total Stamina counts every
+/// source (allocated, gear, sets, morph stat changes); Strength adds nothing.
+/// Fits the nude level-38/39/104 panels and two geared level-104 panels
+/// (Stamina 334 → 135, Stamina 158 → 91).
+pub fn out_of_combat_health_regen_candidate(level: u32, total_stamina: i64) -> f64 {
     f64::from(base_out_of_combat_health_regen_candidate(level))
-        + (f64::from(allocated_stamina) + f64::from(allocated_strength)) * 0.1
+        + attribute_regen(total_stamina, 0.25)
 }
 
-/// The +0.1 Energy Regen per allocated Intellect term is currently based on
-/// owner recollection and remains bounded until a controlled panel comparison.
-pub fn out_of_combat_energy_regen_candidate(level: u32, allocated_intellect: u32) -> f64 {
+/// Energy Regen per two-second out-of-combat tick: the level base plus
+/// floor(0.5 × total Intellect above the base 20), counting every source.
+/// Fits the nude panels and two geared level-104 panels (Intellect 396 → 188
+/// extra, Intellect 380 → 180 extra, each beside a +500 Energy Regen implant).
+pub fn out_of_combat_energy_regen_candidate(level: u32, total_intellect: i64) -> f64 {
     f64::from(base_out_of_combat_energy_regen_candidate(level))
-        + f64::from(allocated_intellect) * 0.1
+        + attribute_regen(total_intellect, 0.5)
+}
+
+/// Panel values are whole numbers, so the attribute share is rounded down.
+/// Totals below the base 20 are unobserved and treated as contributing nothing.
+fn attribute_regen(total: i64, per_point: f64) -> f64 {
+    let above_base = (total - i64::from(BASE_ATTRIBUTE_VALUE)).max(0);
+    (above_base as f64 * per_point).floor()
 }
 
 pub fn base_health(level: u32) -> Option<u32> {
@@ -327,6 +337,7 @@ pub struct PerPointEffect {
     pub attack_power: u32,
     pub max_health: u32,
     pub health_regen: f64,
+    pub energy_regen: f64,
     pub armor: u32,
     pub crit_chance_percentage_points: f64,
     pub max_energy: u32,
@@ -341,6 +352,7 @@ pub fn per_allocated_point(attribute: Attribute, is_highest_allocated: bool) -> 
         attack_power: 0,
         max_health: 0,
         health_regen: 0.0,
+        energy_regen: 0.0,
         armor: 0,
         crit_chance_percentage_points: 0.0,
         max_energy: 0,
@@ -349,12 +361,11 @@ pub fn per_allocated_point(attribute: Attribute, is_highest_allocated: bool) -> 
         Attribute::Stamina => {
             effect.attack_power = u32::from(is_highest_allocated) * 2;
             effect.max_health = 20;
-            effect.health_regen = 0.1;
+            effect.health_regen = 0.25;
         }
         Attribute::Strength => {
             effect.attack_power = if is_highest_allocated { 3 } else { 1 };
             effect.armor = 5;
-            effect.health_regen = 0.1;
         }
         Attribute::Agility => {
             effect.attack_power = u32::from(is_highest_allocated) * 2;
@@ -364,6 +375,7 @@ pub fn per_allocated_point(attribute: Attribute, is_highest_allocated: bool) -> 
             effect.attack_power = u32::from(is_highest_allocated) * 2;
             effect.crit_chance_percentage_points = 1.0 / CRIT_ATTRIBUTE_POINTS_PER_PERCENT;
             effect.max_energy = 15;
+            effect.energy_regen = 0.5;
         }
     }
     effect
@@ -596,8 +608,22 @@ mod tests {
         assert_eq!(base_out_of_combat_energy_regen_candidate(39), 29);
         assert_eq!(base_out_of_combat_health_regen_candidate(104), 57);
         assert_eq!(base_out_of_combat_energy_regen_candidate(104), 62);
-        assert_eq!(out_of_combat_health_regen_candidate(104, 10, 20), 60.0);
-        assert_eq!(out_of_combat_energy_regen_candidate(104, 30), 65.0);
+        assert_eq!(out_of_combat_health_regen_candidate(104, 20), 57.0);
+        assert_eq!(out_of_combat_energy_regen_candidate(104, 20), 62.0);
+    }
+
+    #[test]
+    fn out_of_combat_regen_counts_total_stamina_and_intellect() {
+        // Level-104 Ascension panels, unbuffed, beside a +500 Energy Regen implant.
+        assert_eq!(out_of_combat_health_regen_candidate(104, 334), 135.0);
+        assert_eq!(out_of_combat_energy_regen_candidate(104, 396) + 500.0, 750.0);
+        // The same build without both Usurper's Idols (-176 Stamina, -16 Intellect).
+        assert_eq!(out_of_combat_health_regen_candidate(104, 158), 91.0);
+        assert_eq!(out_of_combat_energy_regen_candidate(104, 380) + 500.0, 742.0);
+        // Odd attribute shares round down; totals below base add nothing.
+        assert_eq!(out_of_combat_health_regen_candidate(104, 23), 57.0);
+        assert_eq!(out_of_combat_energy_regen_candidate(104, 23), 63.0);
+        assert_eq!(out_of_combat_health_regen_candidate(104, 10), 57.0);
     }
 
     #[test]
