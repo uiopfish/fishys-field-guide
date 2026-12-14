@@ -1470,7 +1470,10 @@ mod tests {
             let mut mob = first.clone();
             mob.slug = format!("mob-{index}");
             mob.drop_profiles.truncate(1);
-            mob.drop_profiles[0].solo_coins = Some(MobRange { min: coins, max: coins });
+            mob.drop_profiles[0].solo_coins = Some(MobRange {
+                min: coins,
+                max: coins,
+            });
             mobs.push(mob);
         }
         let page = grinding_leaderboard_for_faction(

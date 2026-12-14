@@ -616,10 +616,16 @@ mod tests {
     fn out_of_combat_regen_counts_total_stamina_and_intellect() {
         // Level-104 Ascension panels, unbuffed, beside a +500 Energy Regen implant.
         assert_eq!(out_of_combat_health_regen_candidate(104, 334), 135.0);
-        assert_eq!(out_of_combat_energy_regen_candidate(104, 396) + 500.0, 750.0);
+        assert_eq!(
+            out_of_combat_energy_regen_candidate(104, 396) + 500.0,
+            750.0
+        );
         // The same build without both Usurper's Idols (-176 Stamina, -16 Intellect).
         assert_eq!(out_of_combat_health_regen_candidate(104, 158), 91.0);
-        assert_eq!(out_of_combat_energy_regen_candidate(104, 380) + 500.0, 742.0);
+        assert_eq!(
+            out_of_combat_energy_regen_candidate(104, 380) + 500.0,
+            742.0
+        );
         // Odd attribute shares round down; totals below base add nothing.
         assert_eq!(out_of_combat_health_regen_candidate(104, 23), 57.0);
         assert_eq!(out_of_combat_energy_regen_candidate(104, 23), 63.0);
