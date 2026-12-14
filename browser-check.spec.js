@@ -498,8 +498,9 @@ test("share a loadout, list it, and open it in the Shared slot", async ({ page }
   page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
   const API = "https://shared.test";
   const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
-  const stored = [{ id: 1, code: encode([2, 10, 0, 0, 0, 0, 0, [], [], []]), outfit: [], name: "<img src=x onerror=alert(1)>", author: null, level: 10, progression: "spawn", itemCount: 0, createdAt: 1765000000 }];
+  const stored = [{ id: 1, code: encode([2, 10, 0, 0, 0, 0, 0, [], [], []]), outfit: [], name: "<img src=x onerror=alert(1)>", author: null, level: 10, progression: "spawn", itemCount: 0, createdAt: 1765000000, likes: 4 }];
   const posts = [];
+  const likes = [];
   const listQueries = [];
   await page.route("http://127.0.0.1:4173/", async route => {
     const response = await route.fetch();
@@ -522,12 +523,22 @@ test("share a loadout, list it, and open it in the Shared slot", async ({ page }
       listQueries.push(params.toString());
       const min = Number(params.get("minLevel") || 1);
       const max = Number(params.get("maxLevel") || 120);
-      return route.fulfill({ headers, json: { builds: [...stored].reverse().filter(build => build.level >= min && build.level <= max), next: null } });
+      const builds = [...stored].reverse().filter(build => build.level >= min && build.level <= max);
+      if (params.get("sort") === "likes") builds.sort((a, b) => b.likes - a.likes || b.id - a.id);
+      return route.fulfill({ headers, json: { builds, next: null } });
+    }
+    const likeMatch = /\/builds\/(\d+)\/like$/.exec(new URL(request.url()).pathname);
+    if (request.method() === "POST" && likeMatch) {
+      const { liked } = request.postDataJSON();
+      likes.push(liked);
+      const build = stored.find(entry => entry.id === Number(likeMatch[1]));
+      build.likes += liked ? 1 : -1;
+      return route.fulfill({ headers, json: { id: build.id, liked, likes: build.likes } });
     }
     if (request.method() === "POST") {
       const body = request.postDataJSON();
       posts.push(body);
-      const build = { id: 2, code: body.code, outfit: body.outfit, name: body.name, author: body.author, level: 42, progression: "rebirth", itemCount: 3, createdAt: 1765100000 };
+      const build = { id: 2, code: body.code, outfit: body.outfit, name: body.name, author: body.author, level: 42, progression: "rebirth", itemCount: 3, createdAt: 1765100000, likes: 0 };
       stored.push(build);
       return route.fulfill({ status: 201, headers, json: { build } });
     }
@@ -590,6 +601,26 @@ test("share a loadout, list it, and open it in the Shared slot", async ({ page }
   await expect.poll(() => listQueries.at(-1)).toBe("");
   // Visitors can only add builds; deleting is the site owner's job from the command line.
   await expect(page.locator("#shared-build-list button", { hasText: /delete/i })).toHaveCount(0);
+
+  // Likes: Most liked puts the 4-like build first; the heart toggles and is remembered on reload.
+  await page.locator("#shared-builds-sort").selectOption("likes");
+  await expect.poll(() => listQueries.at(-1)).toBe("sort=likes");
+  await expect(cards.first().locator("h3")).toHaveText("<img src=x onerror=alert(1)>");
+  const heart = () => cards.first().locator("[data-like-shared]");
+  await expect(heart()).toHaveText("4");
+  await expect(heart()).toHaveAttribute("aria-pressed", "false");
+  await heart().click();
+  await expect(heart()).toHaveText("5");
+  await expect(heart()).toHaveAttribute("aria-pressed", "true");
+  await heart().click();
+  await expect(heart()).toHaveText("4");
+  await heart().click();
+  await expect(heart()).toHaveAttribute("aria-pressed", "true");
+  expect(likes).toEqual([true, false, true]);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator("#tab-community").click();
+  await expect(cards.nth(1).locator("[data-like-shared]")).toHaveAttribute("aria-pressed", "true");
+  await expect(cards.first().locator("[data-like-shared]")).toHaveAttribute("aria-pressed", "false");
 
   await cards.nth(1).locator("[data-open-shared]").click();
   await expect(page.locator("#tab-build")).toHaveAttribute("aria-selected", "true");

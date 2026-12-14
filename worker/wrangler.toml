@@ -7,6 +7,7 @@ compatibility_date = "2026-12-01"
 ALLOWED_ORIGINS = "https://uiopfish.github.io"
 DAILY_LIMIT_PER_IP = "5"
 DAILY_LIMIT_TOTAL = "300"
+DAILY_LIKE_LIMIT_PER_IP = "200"
 # Comma-separated words that may not appear in build names or usernames.
 BLOCKED_WORDS = ""
 

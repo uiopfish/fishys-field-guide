@@ -163,3 +163,48 @@ test("text cleaning keeps other scripts and tidies spacing", () => {
   assert.equal(cleanAuthor("ゆうこ", []), "ゆうこ");
   assert.deepEqual(parseBlockedWords(" Foo, b-a-r ,"), ["foo", "bar"]);
 });
+
+const like = (id, liked, options = {}) => call("POST", `/builds/${id}/like`, { body: { liked }, ...options });
+
+test("one like per IP per build, toggled idempotently", async () => {
+  const { build } = await (await share()).json();
+  assert.equal(build.likes, 0);
+  assert.deepEqual(await (await like(build.id, true)).json(), { id: build.id, liked: true, likes: 1 });
+  assert.equal((await (await like(build.id, true)).json()).likes, 1);
+  assert.equal((await (await like(build.id, true, { ip: "9.9.9.9" })).json()).likes, 2);
+  assert.equal((await (await like(build.id, false)).json()).likes, 1);
+  assert.equal((await (await like(build.id, false)).json()).likes, 1);
+  assert.equal((await (await call("GET", "/builds")).json()).builds[0].likes, 1);
+});
+
+test("likes are validated, rate limited, and refused from other sites", async () => {
+  const { build } = await (await share()).json();
+  assert.equal((await like(999, true)).status, 404);
+  assert.equal((await call("POST", `/builds/${build.id}/like`, { body: { liked: "yes" } })).status, 400);
+  assert.equal((await like(build.id, true, { origin: "https://evil.example" })).status, 403);
+  env.DAILY_LIKE_LIMIT_PER_IP = "2";
+  assert.equal((await like(build.id, true)).status, 200);
+  assert.equal((await like(build.id, false)).status, 200);
+  assert.equal((await like(build.id, true)).status, 429);
+});
+
+test("sorts by likes with stable paging, and deleting a build removes its likes", async () => {
+  const ids = [];
+  for (let level = 1; level <= 30; level++) {
+    ids.push((await (await share({ code: code([2, level, 0, 0, 0, 0, 0, [], [], []]) }, { ip: `ip-${level}` })).json()).build.id);
+  }
+  for (let voter = 0; voter < 3; voter++) await like(ids[4], true, { ip: `voter-${voter}` });
+  await like(ids[9], true, { ip: "voter-0" });
+  const first = await (await call("GET", "/builds?sort=likes")).json();
+  assert.deepEqual(first.builds.slice(0, 2).map(build => [build.id, build.likes]), [[ids[4], 3], [ids[9], 1]]);
+  assert.equal(first.builds[2].id, ids[29]);
+  const second = await (await call("GET", `/builds?sort=likes&before=${first.next}`)).json();
+  const seen = [...first.builds, ...second.builds].map(build => build.id);
+  assert.equal(seen.length, 30);
+  assert.equal(new Set(seen).size, 30);
+  assert.equal(second.next, null);
+  assert.equal((await (await call("GET", "/builds?sort=likes&before=1.2.3")).json()).builds.length, 24);
+
+  assert.equal((await call("DELETE", `/builds/${ids[4]}`, { headers: { Authorization: "Bearer admin-token" } })).status, 200);
+  assert.equal((await (await call("GET", "/builds?sort=likes")).json()).builds[0].id, ids[9]);
+});
