@@ -24,6 +24,8 @@ GitHub Pages does not require a cloud billing account for this deployment. The w
 
 Do not add a paid GitHub plan, metered external API, Git LFS storage, custom-domain purchase, or third-party deployment action with billing credentials if the strict no-cost property must remain intact.
 
+The optional shared builds feature is the one exception to "no hosted API". It uses a Cloudflare Worker and D1 database on Cloudflare's Free plan, which needs no payment method; going over its limits makes requests fail rather than creating a bill. The rest of the site works without it. Setup and its protections are described in [`worker/README.md`](../worker/README.md).
+
 ## One-time local tooling
 
 Install the Rust WebAssembly target and a `wasm-bindgen` CLI version matching `Cargo.toml`:

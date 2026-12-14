@@ -7,3 +7,6 @@
 /data/*.partial.jsonl
 /data/*.raw.jsonl.gz
 /data/official-api/
+/worker/node_modules
+/worker/.wrangler
+/worker/.dev.vars

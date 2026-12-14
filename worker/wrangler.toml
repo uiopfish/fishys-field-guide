@@ -1,0 +1,22 @@
+name = "fo2-shared-builds"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Only these origins may share or delete builds from a browser. Add your local test server if needed.
+[vars]
+ALLOWED_ORIGINS = "https://uiopfish.github.io"
+DAILY_LIMIT_PER_IP = "5"
+DAILY_LIMIT_TOTAL = "300"
+# Comma-separated words that may not appear in build names or usernames.
+BLOCKED_WORDS = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fo2-shared-builds"
+# Replace with the ID printed by `npx wrangler d1 create fo2-shared-builds`.
+database_id = "a738fd26-7b58-444c-8eb7-e0871f5d6b4e"
+
+# Secrets (never put these in this file):
+#   npx wrangler secret put TURNSTILE_SECRET
+#   npx wrangler secret put IP_HASH_SALT
+#   npx wrangler secret put ADMIN_TOKEN
