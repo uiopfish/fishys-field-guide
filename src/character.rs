@@ -746,32 +746,11 @@ fn confirmed_derived_stats(
         + set_stats.max_energy
         + active_stats.max_energy;
     let armor = attribute_points[1] * 5 + item_stats.armor + set_stats.armor + active_stats.armor;
+    // Exactly one attribute receives the "highest" bonus, even when several
+    // tie (owner-confirmed). Strength's own +1 per point is always counted, so
+    // the result does not depend on which tied attribute wins.
     let maximum_attribute_points = attribute_points.iter().copied().max().unwrap_or(0);
-    let highest_count = attribute_points
-        .iter()
-        .filter(|value| **value == maximum_attribute_points)
-        .count();
-    let attribute_attack_power = if maximum_attribute_points == 0
-        && attribute_points.iter().all(|points| *points == 0)
-    {
-        Some(0i64)
-    } else if highest_count == 1 {
-        let highest_index = attribute_points
-            .iter()
-            .position(|value| *value == maximum_attribute_points)
-            .expect("one final attribute is uniquely highest");
-        let strength_base = attribute_points[1];
-        let highest_bonus = attribute_points[highest_index] * 2;
-        Some(strength_base + highest_bonus)
-    } else {
-        issues.push(BuildIssue {
-            kind: BuildIssueKind::Unresolved,
-            source_slug: None,
-            message: "Attack Power is unresolved because multiple final attributes tie for highest"
-                .into(),
-        });
-        None
-    };
+    let attribute_attack_power = Some(attribute_points[1] + maximum_attribute_points * 2);
     let attack_power = attribute_attack_power.map(|attribute_contribution| {
         i64::from(BASE_ATTACK_POWER)
             + attribute_contribution
@@ -1608,6 +1587,35 @@ mod tests {
         assert_eq!(inspection.item_stats.armor, 5);
         assert_eq!(inspection.confirmed_derived_stats.attack_power, Some(130));
         assert_eq!(inspection.confirmed_derived_stats.armor, 155);
+    }
+
+    #[test]
+    fn tied_highest_attributes_grant_the_highest_bonus_only_once() {
+        let mut character = build(Vec::new());
+        character.allocated = AttributeAllocation {
+            stamina: 10,
+            strength: 10,
+            agility: 10,
+            intellect: 10,
+        };
+        let inspection = inspect_build(&character, &[], &[], &[]);
+        // Base 40 + Strength 10 + one highest bonus of 2 × 10.
+        assert_eq!(inspection.confirmed_derived_stats.attack_power, Some(70));
+        assert!(
+            !inspection
+                .issues
+                .iter()
+                .any(|issue| issue.message.contains("tie"))
+        );
+
+        character.allocated = AttributeAllocation {
+            stamina: 0,
+            strength: 0,
+            agility: 10,
+            intellect: 10,
+        };
+        let inspection = inspect_build(&character, &[], &[], &[]);
+        assert_eq!(inspection.confirmed_derived_stats.attack_power, Some(60));
     }
 
     #[test]

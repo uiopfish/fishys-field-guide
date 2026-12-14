@@ -334,7 +334,8 @@ pub struct PerPointEffect {
 
 /// Effects of spending one point in an attribute under the active sourced rules.
 /// Crit uses the observed numerator formula's exact marginal rate. The caller
-/// supplies `is_highest_allocated`; tie behavior is intentionally not guessed.
+/// supplies `is_highest_allocated`; when attributes tie, exactly one of them
+/// receives the highest bonus (owner-confirmed).
 pub fn per_allocated_point(attribute: Attribute, is_highest_allocated: bool) -> PerPointEffect {
     let mut effect = PerPointEffect {
         attack_power: 0,
@@ -600,7 +601,7 @@ mod tests {
     }
 
     #[test]
-    fn per_point_effects_do_not_assume_tie_behavior() {
+    fn per_point_effects_follow_highest_flag() {
         assert_eq!(
             per_allocated_point(Attribute::Strength, false).attack_power,
             1
