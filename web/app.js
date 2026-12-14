@@ -90,7 +90,8 @@ const state = {
   swapCache: new Map(),
   tooltipEvent: null,
   tooltipTarget: null,
-  tooltipRequestId: 0
+  tooltipRequestId: 0,
+  sharedBuilds: { builds: [], next: null, query: "", minLevel: null, maxLevel: null, loading: false, loaded: false, error: null, controller: null, decoded: new Map(), share: { widgetId: null, token: null, submitting: false } }
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -712,6 +713,7 @@ function setTab(name, { focus = false, updateHash = true } = {}) {
   if (name === "fishing") loadFishing();
   if (name === "zones") loadZones();
   if (name === "achievements") loadAchievements();
+  if (name === "community" && !state.sharedBuilds.loaded && !state.sharedBuilds.loading) loadSharedBuilds({ reset: true });
 }
 
 function initTabs() {
@@ -2579,11 +2581,11 @@ function itemSprite(slug, entry = null) {
 }
 
 // Returns the render URL, or null while any worn item's sprite is still unknown.
-function characterRenderUrl(equipment) {
+function characterRenderUrl(equipment, outfitSlots = state.outfit) {
   const equipped = new Map(equipment.filter(entry => !Number(entry.slot_index || 0)).map(entry => [entry.slot, entry.item_slug]));
   let pending = false;
   const layerFor = slot => {
-    const outfit = state.outfit[slotKey(`outfit-${slot}`, 0)];
+    const outfit = outfitSlots[slotKey(`outfit-${slot}`, 0)];
     const outfitSlug = outfit?.slug || outfit?.item_slug;
     const slug = outfitSlug || equipped.get(slot);
     if (!slug) return null;
@@ -3576,6 +3578,406 @@ function initDialog() {
   $('[data-close-skill-picker]').addEventListener("click", () => { state.skillPickerController?.abort(); skillPicker.close(); });
   skillPicker.addEventListener("click", event => { if (event.target === skillPicker) { state.skillPickerController?.abort(); skillPicker.close(); } });
   $("#skill-picker-search").addEventListener("input", debounce(loadPickerSkills, 250));
+}
+
+// ---------------------------------------------------------------------------
+// Shared builds (Cloudflare Worker in worker/, configured by <meta> tags in index.html)
+// ---------------------------------------------------------------------------
+
+const SHARED_BUILDS_API = (document.querySelector('meta[name="shared-builds-api"]')?.content || "").trim().replace(/\/+$/, "");
+const TURNSTILE_SITE_KEY = (document.querySelector('meta[name="turnstile-site-key"]')?.content || "").trim();
+const TURNSTILE_SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const SHARED_BUILD_AUTHOR_KEY = "shared-build-author";
+let turnstilePromise = null;
+
+function sharedBuildsEnabled() {
+  // HTTPS only, except a Worker running locally under `wrangler dev`.
+  return /^(https:\/\/[^/]+|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$)/.test(SHARED_BUILDS_API) && Boolean(TURNSTILE_SITE_KEY);
+}
+
+async function sharedBuildsRequest(path, options = {}) {
+  const response = await fetch(`${SHARED_BUILDS_API}${path}`, {
+    ...options,
+    credentials: "omit",
+    headers: { Accept: "application/json", ...(options.body ? { "Content-Type": "application/json" } : {}), ...options.headers }
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof body.error === "string" ? body.error : `Request failed (${response.status})`);
+  return body;
+}
+
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (!turnstilePromise) {
+    turnstilePromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = TURNSTILE_SCRIPT_URL;
+      script.async = true;
+      script.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error("The verification check did not start"));
+      script.onerror = () => { turnstilePromise = null; script.remove(); reject(new Error("Could not load the verification check")); };
+      document.head.append(script);
+    });
+  }
+  return turnstilePromise;
+}
+
+function compactOutfit(outfit) {
+  return Object.entries(outfit || {}).flatMap(([key, entry]) => {
+    const code = DATABASE_OUTFIT_SLOTS.findIndex(([, slot, index]) => slotKey(slot, index) === key);
+    const slug = entry?.slug || entry?.item_slug;
+    return code >= 0 && slug ? [[code, buildEntityId(slug, `Outfit ${slug}`)]] : [];
+  }).sort((left, right) => left[0] - right[0]);
+}
+
+async function expandOutfit(pairs) {
+  if (!Array.isArray(pairs) || !pairs.length) return {};
+  const resolved = await api("/api/build/resolve-ids", { method: "POST", body: JSON.stringify({ item_ids: pairs.map(([, itemId]) => itemId), skill_ids: [] }) });
+  return Object.fromEntries(pairs.flatMap(([code, itemId]) => {
+    const definition = DATABASE_OUTFIT_SLOTS[code];
+    const slug = resolved.items?.[String(itemId)];
+    return definition && slug ? [[slotKey(definition[1], definition[2]), { slug }]] : [];
+  }));
+}
+
+function describeLoadout(build) {
+  const items = Array.isArray(build.equipment) ? build.equipment.filter(Boolean).length : 0;
+  return `Level ${build.level ?? "?"} ${humanize(build.progression || "spawn")} · ${items} ${items === 1 ? "item" : "items"}`;
+}
+
+// The loadout being edited lives in the form; the others are stored in state.buildSlots.
+function loadoutForSharing(slot) {
+  if (slot === state.buildSlots.active) return { build: buildFromGuided(), outfit: structuredClone(state.outfit) };
+  const saved = state.buildSlots.slots[slot];
+  return saved?.build ? { build: migrateBuild(structuredClone(saved.build)), outfit: structuredClone(saved.outfit || {}) } : null;
+}
+
+function selectedShareSlot() {
+  return Number($("#share-build-slots input:checked")?.value) || 0;
+}
+
+function updateShareBuildButton() {
+  const share = state.sharedBuilds.share;
+  $("#share-build-confirm").disabled = !selectedShareSlot() || !share.token || share.submitting;
+}
+
+function setShareStatus(message) {
+  $("#share-build-status").textContent = message;
+}
+
+function resetShareTurnstile() {
+  const share = state.sharedBuilds.share;
+  share.token = null;
+  if (share.widgetId != null) window.turnstile?.reset(share.widgetId);
+  updateShareBuildButton();
+}
+
+async function openShareBuildDialog() {
+  if (!sharedBuildsEnabled()) return;
+  const share = state.sharedBuilds.share;
+  const defaultSlot = state.buildSlots.active <= BUILD_SLOT_COUNT ? state.buildSlots.active : state.buildSlots.previous || 1;
+  $("#share-build-slots").innerHTML = `<legend class="sr-only">Loadout to share</legend>` + Array.from({ length: BUILD_SLOT_COUNT }, (_, index) => {
+    const slot = index + 1;
+    const loadout = loadoutForSharing(slot);
+    return `<label${loadout ? "" : ' class="disabled"'}><input type="radio" name="share-build-slot" value="${slot}"${loadout ? "" : " disabled"}${loadout && slot === defaultSlot ? " checked" : ""}><strong>Build ${slot}${slot === state.buildSlots.active ? " (editing)" : ""}</strong><small>${escapeHtml(loadout ? describeLoadout(loadout.build) : "Empty")}</small></label>`;
+  }).join("");
+  if (!selectedShareSlot()) $("#share-build-slots input:not(:disabled)")?.click();
+  $("#share-build-name").value = "";
+  try { $("#share-build-author").value = localStorage.getItem(storageKey(SHARED_BUILD_AUTHOR_KEY)) || ""; } catch { /* Storage can be disabled. */ }
+  share.token = null;
+  share.submitting = false;
+  setShareStatus("");
+  updateShareBuildButton();
+  $("#share-build-dialog").showModal();
+  $("#share-build-name").focus();
+  try {
+    const turnstile = await loadTurnstile();
+    if (!$("#share-build-dialog").open || share.widgetId != null) return;
+    share.widgetId = turnstile.render("#share-turnstile", {
+      sitekey: TURNSTILE_SITE_KEY,
+      action: "share-build",
+      theme: document.documentElement.dataset.theme === "latte" ? "light" : "dark",
+      size: "flexible",
+      callback: token => { share.token = token; updateShareBuildButton(); },
+      "expired-callback": () => { share.token = null; updateShareBuildButton(); },
+      "error-callback": () => { share.token = null; updateShareBuildButton(); setShareStatus("The verification check failed. Close this window and try again."); }
+    });
+  } catch (error) {
+    setShareStatus(error.message);
+  }
+}
+
+function closeShareBuildDialog() {
+  const share = state.sharedBuilds.share;
+  if (share.widgetId != null) { window.turnstile?.remove(share.widgetId); share.widgetId = null; }
+  share.token = null;
+}
+
+async function submitShareBuild(event) {
+  event.preventDefault();
+  const share = state.sharedBuilds.share;
+  const slot = selectedShareSlot();
+  const loadout = slot ? loadoutForSharing(slot) : null;
+  if (!loadout || !share.token || share.submitting) return;
+  let code, outfit;
+  try {
+    code = encodeBuildCode(loadout.build);
+    outfit = compactOutfit(loadout.outfit);
+  } catch (error) {
+    setShareStatus(`This build can't be shared: ${error.message}`);
+    return;
+  }
+  const name = $("#share-build-name").value.trim();
+  const author = $("#share-build-author").value.trim();
+  share.submitting = true;
+  updateShareBuildButton();
+  setShareStatus("Sharing…");
+  try {
+    const result = await sharedBuildsRequest("/builds", { method: "POST", body: JSON.stringify({ code, outfit, name, author, turnstileToken: share.token }) });
+    store(SHARED_BUILD_AUTHOR_KEY, author);
+    $("#share-build-dialog").close("shared");
+    state.sharedBuilds.builds = [result.build, ...state.sharedBuilds.builds.filter(build => build.id !== result.build.id)];
+    if (sharedBuildFiltersActive()) { clearSharedBuildFilters(); state.sharedBuilds.loaded = false; }
+    setTab("community");
+    if (state.sharedBuilds.loaded) renderSharedBuilds();
+    toast(`Shared ${result.build.name ? `“${result.build.name}”` : `build ${slot}`}`);
+  } catch (error) {
+    setShareStatus(error.message);
+    resetShareTurnstile();
+  } finally {
+    share.submitting = false;
+    updateShareBuildButton();
+  }
+}
+
+const SHARED_BUILD_MAX_LEVEL = 120;
+
+// Paints the slider's filled stretch and readout. Thumbs at the ends of the track mean "no limit".
+function renderSharedBuildLevelRange() {
+  const minInput = $("#shared-builds-min-level");
+  const maxInput = $("#shared-builds-max-level");
+  const min = Number(minInput.value);
+  const max = Number(maxInput.value);
+  const percent = level => (level - 1) / (SHARED_BUILD_MAX_LEVEL - 1) * 100;
+  const range = $("#shared-builds-level-range");
+  range.style.setProperty("--range-start", `${percent(min)}%`);
+  range.style.setProperty("--range-end", `${percent(max)}%`);
+  // When the thumbs meet, keep the one that can still move on top: near the top end only the minimum can go down.
+  minInput.classList.toggle("on-top", min === max && min > SHARED_BUILD_MAX_LEVEL / 2);
+  const upper = max === SHARED_BUILD_MAX_LEVEL ? `${SHARED_BUILD_MAX_LEVEL}+` : String(max);
+  $("#shared-builds-level-value").textContent = min === max ? `Level ${min} only` : `${min} – ${upper}`;
+  minInput.setAttribute("aria-valuetext", `Level ${min}`);
+  maxInput.setAttribute("aria-valuetext", max === SHARED_BUILD_MAX_LEVEL ? "No maximum" : `Level ${max}`);
+}
+
+// Stops the thumbs crossing, then returns the filter: null at either end of the track.
+// When both thumbs sit on one level only the top one can be grabbed, so pushing it the "wrong" way
+// moves the other thumb instead, and the range can still open in either direction.
+function readSharedBuildLevelRange(moved) {
+  const minInput = $("#shared-builds-min-level");
+  const maxInput = $("#shared-builds-max-level");
+  const { minLevel: previousMin, maxLevel: previousMax } = state.sharedBuilds;
+  const wereTogether = (previousMin ?? 1) === (previousMax ?? SHARED_BUILD_MAX_LEVEL);
+  if (Number(minInput.value) > Number(maxInput.value)) {
+    if (wereTogether) {
+      const together = moved === minInput ? maxInput.value : minInput.value;
+      const other = moved === minInput ? maxInput : minInput;
+      other.value = moved.value;
+      moved.value = together;
+      other.focus();
+    } else if (moved === minInput) minInput.value = maxInput.value;
+    else maxInput.value = minInput.value;
+  }
+  const min = Number(minInput.value);
+  const max = Number(maxInput.value);
+  return { minLevel: min > 1 ? min : null, maxLevel: max < SHARED_BUILD_MAX_LEVEL ? max : null };
+}
+
+function sharedBuildFiltersActive() {
+  const { query, minLevel, maxLevel } = state.sharedBuilds;
+  return Boolean(query) || minLevel != null || maxLevel != null;
+}
+
+function clearSharedBuildFilters() {
+  Object.assign(state.sharedBuilds, { query: "", minLevel: null, maxLevel: null });
+  $("#shared-builds-search").value = "";
+  $("#shared-builds-min-level").value = 1;
+  $("#shared-builds-max-level").value = SHARED_BUILD_MAX_LEVEL;
+  renderSharedBuildLevelRange();
+}
+
+function sharedBuildTitle(build) {
+  return build.name || "Untitled build";
+}
+
+function sharedBuildCardMarkup(build) {
+  const date = new Date(build.createdAt * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  const items = Number(build.itemCount) || 0;
+  return `<article class="shared-build-card" data-shared-build="${escapeHtml(build.id)}">
+    <div class="shared-build-figure empty" data-shared-figure="${escapeHtml(build.id)}" role="img" aria-label="Character preview"></div>
+    <div class="shared-build-body">
+      <h3>${escapeHtml(sharedBuildTitle(build))}</h3>
+      <p class="shared-build-author">by ${build.author ? `<strong>${escapeHtml(build.author)}</strong>` : "Anonymous"}</p>
+      <p class="shared-build-meta">Level ${escapeHtml(build.level)} ${escapeHtml(humanize(build.progression))} · ${items} ${items === 1 ? "item" : "items"} · ${escapeHtml(date)}</p>
+      <div class="shared-build-actions">
+        <button class="button mini primary" type="button" data-open-shared="${escapeHtml(build.id)}">Open in Build Lab</button>
+        <button class="button mini secondary" type="button" data-copy-shared="${escapeHtml(build.id)}">Copy link</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderSharedBuilds() {
+  const { builds, next, loading, error } = state.sharedBuilds;
+  const filtered = sharedBuildFiltersActive();
+  const list = $("#shared-build-list");
+  if (!sharedBuildsEnabled()) {
+    list.innerHTML = '<div class="empty-state"><strong>Shared builds aren’t switched on yet.</strong><br>Check back soon.</div>';
+  } else if (error && !builds.length) {
+    list.innerHTML = `<div class="empty-state"><strong>Could not load shared builds.</strong><br>${escapeHtml(error)}</div>`;
+  } else if (!builds.length) {
+    list.innerHTML = loading ? '<div class="loading-card"></div>'.repeat(3) : `<div class="empty-state"><strong>${filtered ? "No shared builds match these filters." : "No builds have been shared yet."}</strong><br>${filtered ? "Try another name or a wider level range." : "Be the first: use Share build in the Build Lab."}</div>`;
+  } else {
+    list.innerHTML = builds.map(sharedBuildCardMarkup).join("");
+    builds.forEach(paintSharedBuildFigure);
+  }
+  const more = $("#more-shared-builds");
+  more.hidden = !next;
+  more.disabled = loading;
+  more.textContent = loading && builds.length ? "Loading…" : "Load more";
+}
+
+async function loadSharedBuilds({ reset = false } = {}) {
+  const shared = state.sharedBuilds;
+  if (!sharedBuildsEnabled()) { renderSharedBuilds(); return; }
+  if (shared.loading && !reset) return;
+  shared.controller?.abort();
+  const controller = new AbortController();
+  shared.controller = controller;
+  if (reset) { shared.builds = []; shared.next = null; }
+  shared.loading = true;
+  shared.error = null;
+  renderSharedBuilds();
+  const params = new URLSearchParams();
+  if (shared.query) params.set("q", shared.query);
+  if (shared.minLevel != null) params.set("minLevel", shared.minLevel);
+  if (shared.maxLevel != null) params.set("maxLevel", shared.maxLevel);
+  if (!reset && shared.next) params.set("before", shared.next);
+  try {
+    const page = await sharedBuildsRequest(`/builds${params.size ? `?${params}` : ""}`, { signal: controller.signal });
+    if (!Array.isArray(page.builds)) throw new Error("Unexpected response");
+    shared.builds = [...shared.builds, ...page.builds.filter(build => !shared.builds.some(existing => existing.id === build.id))];
+    shared.next = page.next ?? null;
+    shared.loaded = true;
+  } catch (error) {
+    if (error.name === "AbortError") return;
+    shared.error = error.message;
+  } finally {
+    if (shared.controller === controller) { shared.loading = false; renderSharedBuilds(); }
+  }
+}
+
+function decodeSharedBuild(build) {
+  const cache = state.sharedBuilds.decoded;
+  if (!cache.has(build.id)) {
+    const decoded = Promise.all([decodeBuildCode(build.code), expandOutfit(build.outfit)])
+      .then(([result, outfit]) => ({ build: result.build, outfit }));
+    decoded.catch(() => cache.delete(build.id));
+    cache.set(build.id, decoded);
+  }
+  return cache.get(build.id);
+}
+
+async function paintSharedBuildFigure(build) {
+  try {
+    const decoded = await decodeSharedBuild(build);
+    const slugs = [...decoded.build.equipment.map(entry => entry.item_slug), ...Object.values(decoded.outfit).map(entry => entry.slug)];
+    await Promise.all([...new Set(slugs)].filter(slug => !state.itemImages.has(slug)).map(async slug => {
+      const detail = await itemDetailForCompare(slug);
+      if (detail.item_type) state.itemTypes.set(slug, detail.item_type);
+    }));
+    const url = characterRenderUrl(decoded.build.equipment, decoded.outfit);
+    const figure = $(`[data-shared-figure="${CSS.escape(String(build.id))}"]`);
+    if (!url || !figure) return;
+    const image = new Image();
+    image.onload = () => { figure.style.backgroundImage = `url("${url}")`; figure.classList.remove("empty"); };
+    image.src = url;
+  } catch { /* The card still works without a preview. */ }
+}
+
+function findSharedBuild(id) {
+  return state.sharedBuilds.builds.find(build => String(build.id) === String(id));
+}
+
+async function openSharedBuild(id, button) {
+  const build = findSharedBuild(id);
+  if (!build) return;
+  button.disabled = true;
+  try {
+    const decoded = await decodeSharedBuild(build);
+    openInSharedSlot({ build: structuredClone(decoded.build), outfit: structuredClone(decoded.outfit) });
+    setTab("build");
+    toast(`Opened “${sharedBuildTitle(build)}” in the shared slot`);
+  } catch (error) {
+    toast(`Could not open this build: ${error.message}`);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function copySharedBuildLink(id) {
+  const build = findSharedBuild(id);
+  if (!build) return;
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.searchParams.set("build", build.code);
+  url.hash = "build";
+  try {
+    await copyText(url.toString(), $("#build-code"));
+    toast("Build link copied (gear, skills, and stats; outfits are only kept on this tab)");
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+function initSharedBuilds() {
+  const enabled = sharedBuildsEnabled();
+  $("#open-share-build").hidden = !enabled;
+  $$("[data-share-from-community]").forEach(button => {
+    button.hidden = !enabled;
+    button.addEventListener("click", () => { setTab("build"); openShareBuildDialog(); });
+  });
+  $("#open-share-build").addEventListener("click", openShareBuildDialog);
+  const dialog = $("#share-build-dialog");
+  $$("[data-close-share-build]").forEach(button => button.addEventListener("click", () => dialog.close("cancel")));
+  dialog.addEventListener("close", closeShareBuildDialog);
+  $("#share-build-slots").addEventListener("change", updateShareBuildButton);
+  $("#share-build-form").addEventListener("submit", submitShareBuild);
+
+  $("#shared-build-list").addEventListener("click", event => {
+    const open = event.target.closest("[data-open-shared]");
+    if (open) return openSharedBuild(open.dataset.openShared, open);
+    const copy = event.target.closest("[data-copy-shared]");
+    if (copy) copySharedBuildLink(copy.dataset.copyShared);
+  });
+  $("#shared-builds-search").addEventListener("input", debounce(event => {
+    state.sharedBuilds.query = event.target.value.trim().slice(0, 40);
+    loadSharedBuilds({ reset: true });
+  }, 350));
+  // The readout follows the thumb at once; the list reloads once dragging pauses.
+  const reloadForLevels = debounce(() => loadSharedBuilds({ reset: true }), 300);
+  const onLevelInput = event => {
+    const { minLevel, maxLevel } = readSharedBuildLevelRange(event.target);
+    renderSharedBuildLevelRange();
+    if (minLevel === state.sharedBuilds.minLevel && maxLevel === state.sharedBuilds.maxLevel) return;
+    Object.assign(state.sharedBuilds, { minLevel, maxLevel });
+    reloadForLevels();
+  };
+  $("#shared-builds-min-level").addEventListener("input", onLevelInput);
+  $("#shared-builds-max-level").addEventListener("input", onLevelInput);
+  renderSharedBuildLevelRange();
+  $("#refresh-shared-builds").addEventListener("click", () => loadSharedBuilds({ reset: true }));
+  $("#more-shared-builds").addEventListener("click", () => loadSharedBuilds());
+  if (state.activeTab === "community" && !state.sharedBuilds.loaded && !state.sharedBuilds.loading) loadSharedBuilds({ reset: true });
 }
 
 // ---------------------------------------------------------------------------
@@ -5023,6 +5425,7 @@ async function init() {
   initDialog();
   initGameTooltips();
   initSuggestionBox();
+  initSharedBuilds();
   $("#refresh-summary").addEventListener("click", loadSummary);
   loadSummary();
 }

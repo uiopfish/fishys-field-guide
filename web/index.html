@@ -6,6 +6,12 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#1e1e2e">
   <meta name="description" content="Explore Fantasy Online 2 data, inspect and share builds, and model grinding routes.">
+  <!-- Shared builds: the Cloudflare Worker URL (no trailing slash) and Turnstile site key from worker/README.md.
+       Add the Worker's origin to connect-src below too. Leave both empty to switch sharing off.
+       The script-src hash covers the inline theme script further down: update it if that script changes. -->
+  <meta name="shared-builds-api" content="https://fo2-shared-builds.cloudflare-tinderbox027.workers.dev">
+  <meta name="turnstile-site-key" content="0x4AAAAAAGuYAY8FaQ7c9kWx">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-8ttpo2FzhihxWqKFIquZpkI8k+iE9vcqytejyw8yrwE=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://art.fantasyonline2.com; connect-src 'self' https://fo2-shared-builds.cloudflare-tinderbox027.workers.dev https://api.web3forms.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Fishy’s Field Guide · Fantasy Online 2</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <script>
@@ -51,6 +57,8 @@
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
     <symbol id="i-rotate-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5"/></symbol>
   </svg>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -81,7 +89,7 @@
       <button class="nav-tab" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" data-tab="overview"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-compass"/></svg>Overview</button>
       <button class="nav-tab" id="tab-explorer" role="tab" aria-selected="false" aria-controls="panel-explorer" tabindex="-1" data-tab="explorer"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-search"/></svg>Data Explorer</button>
       <button class="nav-tab" id="tab-build" role="tab" aria-selected="false" aria-controls="panel-build" tabindex="-1" data-tab="build"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-shield"/></svg>Build Lab</button>
-
+      <button class="nav-tab" id="tab-community" role="tab" aria-selected="false" aria-controls="panel-community" tabindex="-1" data-tab="community"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-users"/></svg>Shared Builds</button>
       <button class="nav-tab" id="tab-grinding" role="tab" aria-selected="false" aria-controls="panel-grinding" tabindex="-1" data-tab="grinding"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-crosshair"/></svg>Grinding</button>
       <button class="nav-tab" id="tab-fishing" role="tab" aria-selected="false" aria-controls="panel-fishing" tabindex="-1" data-tab="fishing"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-fish"/></svg>Fishing</button>
       <button class="nav-tab" id="tab-zones" role="tab" aria-selected="false" aria-controls="panel-zones" tabindex="-1" data-tab="zones"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-map"/></svg>Zones</button>
@@ -141,7 +149,7 @@
     </section>
 
     <section class="tab-panel" id="panel-build" role="tabpanel" aria-labelledby="tab-build" data-panel="build" hidden>
-      <header class="page-heading"><div><p class="eyebrow">Character workshop</p><h1>Build Lab</h1><p>Edit the shared character build used by every model, then inspect it for invalid choices.</p></div></header>
+      <header class="page-heading"><div><p class="eyebrow">Character workshop</p><h1>Build Lab</h1><p>Edit the shared character build used by every model, then inspect it for invalid choices.</p></div><button class="button secondary" type="button" id="open-share-build" hidden><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg> Share build</button></header>
       <div class="lab-layout">
         <form class="card editor-card" id="build-form" novalidate>
           <div class="card-heading"><div><h2>Character</h2><p>Configure progression, attributes, and loadout</p></div><button class="text-button" type="button" data-reset="build">Reset example</button></div>
@@ -202,6 +210,24 @@
       </div>
     </section>
 
+
+    <section class="tab-panel" id="panel-community" role="tabpanel" aria-labelledby="tab-community" data-panel="community" hidden>
+      <header class="page-heading"><div><p class="eyebrow">Community</p><h1>Shared Builds</h1><p>Builds other players have shared. Opening one puts it in the Shared slot of the Build Lab, so your own loadouts are never touched.</p></div><button class="button secondary" type="button" data-share-from-community hidden><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg> Share one of yours</button></header>
+      <div class="shared-builds-toolbar">
+        <div class="field shared-builds-search"><label for="shared-builds-search">Search by build name or username</label><input id="shared-builds-search" type="search" maxlength="40" autocomplete="off" placeholder="e.g. tank, Fishy"></div>
+        <div class="field shared-builds-levels" role="group" aria-labelledby="shared-builds-level-label">
+          <div class="level-range-heading"><span class="shared-builds-level-label" id="shared-builds-level-label">Level</span><output id="shared-builds-level-value" for="shared-builds-min-level shared-builds-max-level">1 – 120</output></div>
+          <div class="level-range" id="shared-builds-level-range">
+            <div class="level-range-track" aria-hidden="true"><div class="level-range-fill"></div></div>
+            <input id="shared-builds-min-level" type="range" min="1" max="120" step="1" value="1" aria-label="Minimum level">
+            <input id="shared-builds-max-level" type="range" min="1" max="120" step="1" value="120" aria-label="Maximum level">
+          </div>
+        </div>
+        <button class="button mini secondary" type="button" id="refresh-shared-builds"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> Refresh</button>
+      </div>
+      <div id="shared-build-list" class="shared-build-grid" aria-live="polite"></div>
+      <div class="shared-builds-more"><button class="button secondary" type="button" id="more-shared-builds" hidden>Load more</button></div>
+    </section>
 
     <section class="tab-panel" id="panel-grinding" role="tabpanel" aria-labelledby="tab-grinding" data-panel="grinding" hidden>
       <header class="page-heading"><div><p class="eyebrow">Route planner</p><h1>Grinding</h1><p>Find the strongest farming targets for the current build, then inspect individual routes.</p></div></header>
@@ -407,6 +433,24 @@
         <fieldset class="save-shared-slots" id="save-shared-slots"><legend class="sr-only">Target build</legend></fieldset>
         <p class="save-shared-warning" id="save-shared-warning" role="status"></p>
         <div class="attribute-actions"><button class="button" type="submit" value="save" id="save-shared-confirm">Save</button><button class="button secondary" type="button" data-close-save-shared autofocus>Cancel</button><button class="button secondary danger-text" type="button" id="discard-shared">Discard shared build</button></div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="share-build-dialog" aria-labelledby="share-build-title" aria-describedby="share-build-message">
+    <form method="dialog" class="dialog-shell" id="share-build-form" novalidate>
+      <header class="dialog-header"><div><p class="eyebrow">Share build</p><h2 id="share-build-title">Share a loadout</h2></div><button class="close-button" type="button" data-close-share-build aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></header>
+      <div class="dialog-content">
+        <p id="share-build-message" class="confirm-message">Shared builds are public on the Shared Builds tab: their gear, outfit, skills, and stat points, and nothing else about you. <strong>Once shared, a build can’t be edited or deleted</strong>, so check it first.</p>
+        <fieldset class="save-shared-slots" id="share-build-slots"><legend class="sr-only">Loadout to share</legend></fieldset>
+        <div class="guided-grid two-columns share-build-fields">
+          <div class="field"><label for="share-build-name">Build name <span class="optional">optional</span></label><input id="share-build-name" type="text" maxlength="40" autocomplete="off" placeholder="Untitled build"></div>
+          <div class="field"><label for="share-build-author">Your username <span class="optional">optional</span></label><input id="share-build-author" type="text" maxlength="24" autocomplete="nickname" placeholder="Anonymous"></div>
+        </div>
+        <small class="share-build-hint">Letters, numbers, spaces, and simple punctuation. Leave the username blank to share anonymously.</small>
+        <div id="share-turnstile" class="share-turnstile"></div>
+        <p class="save-shared-warning" id="share-build-status" role="status"></p>
+        <div class="attribute-actions"><button class="button primary" type="submit" value="share" id="share-build-confirm" disabled>Share build</button><button class="button secondary" type="button" data-close-share-build>Cancel</button></div>
       </div>
     </form>
   </dialog>

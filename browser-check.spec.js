@@ -480,3 +480,120 @@ test("picker item tooltips show deltas against the equipped item and lazy build 
   await expect(tooltip.locator('.game-tooltip-lost .delta-chip[data-delta-key="stat-strength"]')).toHaveAttribute("data-tone", "bad");
   expect(consoleErrors).toEqual([]);
 });
+
+test("shared builds stay hidden until the Worker is configured", async ({ page }) => {
+  await page.route("http://127.0.0.1:4173/", async route => {
+    const response = await route.fetch();
+    const html = (await response.text()).replace(/<meta name="(shared-builds-api|turnstile-site-key)" content="[^"]*">/g, '<meta name="$1" content="">');
+    await route.fulfill({ response, body: html });
+  });
+  await page.goto("http://127.0.0.1:4173/#community", { waitUntil: "networkidle" });
+  await expect(page.locator("#shared-build-list")).toContainText("aren’t switched on");
+  await page.locator("#tab-build").click();
+  await expect(page.locator("#open-share-build")).toBeHidden();
+});
+
+test("share a loadout, list it, and open it in the Shared slot", async ({ page }) => {
+  const consoleErrors = [];
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  const API = "https://shared.test";
+  const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const stored = [{ id: 1, code: encode([2, 10, 0, 0, 0, 0, 0, [], [], []]), outfit: [], name: "<img src=x onerror=alert(1)>", author: null, level: 10, progression: "spawn", itemCount: 0, createdAt: 1765000000 }];
+  const posts = [];
+  const listQueries = [];
+  await page.route("http://127.0.0.1:4173/", async route => {
+    const response = await route.fetch();
+    const html = (await response.text())
+      .replace(/<meta name="shared-builds-api" content="[^"]*">/, `<meta name="shared-builds-api" content="${API}">`)
+      .replace(/<meta name="turnstile-site-key" content="[^"]*">/, '<meta name="turnstile-site-key" content="1x00000000000000000000AA">')
+      .replace(/(http-equiv="Content-Security-Policy" content="[^"]*?)connect-src [^;]*/, `$1connect-src 'self' ${API}`);
+    await route.fulfill({ response, body: html });
+  });
+  await page.route("https://challenges.cloudflare.com/**", route => route.fulfill({
+    contentType: "text/javascript",
+    body: "window.turnstile = { render(el, options) { setTimeout(() => options.callback('test-token'), 10); return 'widget'; }, reset() {}, remove() {} };"
+  }));
+  await page.route(`${API}/**`, async route => {
+    const request = route.request();
+    const headers = { "Access-Control-Allow-Origin": "http://127.0.0.1:4173", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "GET, POST" };
+    if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    if (request.method() === "GET") {
+      const params = new URL(request.url()).searchParams;
+      listQueries.push(params.toString());
+      const min = Number(params.get("minLevel") || 1);
+      const max = Number(params.get("maxLevel") || 120);
+      return route.fulfill({ headers, json: { builds: [...stored].reverse().filter(build => build.level >= min && build.level <= max), next: null } });
+    }
+    if (request.method() === "POST") {
+      const body = request.postDataJSON();
+      posts.push(body);
+      const build = { id: 2, code: body.code, outfit: body.outfit, name: body.name, author: body.author, level: 42, progression: "rebirth", itemCount: 3, createdAt: 1765100000 };
+      stored.push(build);
+      return route.fulfill({ status: 201, headers, json: { build } });
+    }
+    return route.fulfill({ status: 405, headers, json: { error: "Method not allowed" } });
+  });
+
+  await page.goto("http://127.0.0.1:4173/#build", { waitUntil: "networkidle" });
+  await expect(page.locator("#build-live-status")).toContainText(/Build valid|Valid/, { timeout: 30000 });
+  await page.locator("#open-share-build").click();
+  const dialog = page.locator("#share-build-dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('input[name="share-build-slot"][value="1"]')).toBeChecked();
+  await expect(dialog.locator('input[name="share-build-slot"][value="2"]')).toBeDisabled();
+  await dialog.locator("#share-build-name").fill("Test tank");
+  await dialog.locator("#share-build-author").fill("Fishy");
+  await expect(page.locator("#share-build-confirm")).toBeEnabled();
+  await page.locator("#share-build-confirm").click();
+
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("#tab-community")).toHaveAttribute("aria-selected", "true");
+  expect(posts).toHaveLength(1);
+  expect(posts[0]).toMatchObject({ name: "Test tank", author: "Fishy", turnstileToken: "test-token" });
+  expect(JSON.parse(Buffer.from(posts[0].code, "base64url").toString())[0]).toBe(2);
+  expect(Array.isArray(posts[0].outfit)).toBe(true);
+
+  const cards = page.locator(".shared-build-card");
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toContainText("Test tank");
+  await expect(cards.first()).toContainText("by Fishy");
+  // Names are always rendered as text, never as markup.
+  await expect(cards.nth(1).locator("h3")).toHaveText("<img src=x onerror=alert(1)>");
+  await expect(cards.nth(1).locator("img")).toHaveCount(0);
+  await expect(cards.nth(1)).toContainText("Anonymous");
+
+  // Level slider: 30–50 leaves only the level 42 build; the thumbs at the ends mean no limit.
+  const minThumb = page.locator("#shared-builds-min-level");
+  const maxThumb = page.locator("#shared-builds-max-level");
+  await expect(page.locator("#shared-builds-level-value")).toHaveText("1 – 120+");
+  await minThumb.fill("30");
+  await maxThumb.fill("50");
+  await expect(page.locator("#shared-builds-level-value")).toHaveText("30 – 50");
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText("Level 42");
+  await expect.poll(() => listQueries.at(-1)).toBe("minLevel=30&maxLevel=50");
+  // The thumbs cannot cross: dragging the minimum past the maximum stops at it.
+  await minThumb.fill("80");
+  await expect(minThumb).toHaveValue("50");
+  await expect(page.locator("#shared-builds-level-value")).toHaveText("Level 50 only");
+  await expect(page.locator("#shared-build-list")).toContainText("No shared builds match these filters.");
+  // With both thumbs on 50, pushing the top thumb down opens the range downwards instead of jamming.
+  await maxThumb.fill("40");
+  await expect(page.locator("#shared-builds-level-value")).toHaveText("40 – 50");
+  await expect(cards).toHaveCount(1);
+  // Keyboard works too: End sends the maximum back to "no limit".
+  await maxThumb.focus();
+  await page.keyboard.press("End");
+  await minThumb.fill("1");
+  await expect(page.locator("#shared-builds-level-value")).toHaveText("1 – 120+");
+  await expect(cards).toHaveCount(2);
+  await expect.poll(() => listQueries.at(-1)).toBe("");
+  // Visitors can only add builds; deleting is the site owner's job from the command line.
+  await expect(page.locator("#shared-build-list button", { hasText: /delete/i })).toHaveCount(0);
+
+  await cards.nth(1).locator("[data-open-shared]").click();
+  await expect(page.locator("#tab-build")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('#panel-build [data-build-slot="6"]')).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("#build-level")).toHaveValue("10");
+  expect(consoleErrors).toEqual([]);
+});

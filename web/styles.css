@@ -1077,8 +1077,8 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 .game-reset:hover, .game-reset:focus-visible { background: rgba(var(--red-rgb), .38); color: var(--text); }
 .game-reset svg { width: 16px; height: 16px; }
 
-#attribute-dialog, #reset-dialog { width: min(420px, calc(100% - 30px)); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--text); background: var(--base); }
-#attribute-dialog::backdrop, #reset-dialog::backdrop { background: rgba(var(--shadow-rgb), .7); backdrop-filter: blur(5px); }
+#attribute-dialog, #reset-dialog, #save-shared-dialog, #share-build-dialog { width: min(420px, calc(100% - 30px)); padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--text); background: var(--base); }
+#attribute-dialog::backdrop, #reset-dialog::backdrop, #save-shared-dialog::backdrop, #share-build-dialog::backdrop { background: rgba(var(--shadow-rgb), .7); backdrop-filter: blur(5px); }
 .attribute-available { margin: 0 0 16px; color: var(--subtext-1); font-size: 14px; }
 .attribute-available strong { color: var(--green); font-variant-numeric: tabular-nums; }
 .attribute-change { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 10px; }
@@ -1397,3 +1397,43 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
   .mob-detail-hero { flex-direction: column; align-items: center; }
 }
 .achievement-mob-name { font-size: 12px; color: var(--text); }
+/* Shared builds */
+.shared-builds-toolbar { display: flex; align-items: end; gap: 10px; margin-bottom: 16px; }
+.shared-builds-search { flex: 1 1 auto; max-width: 420px; }
+.shared-builds-levels { flex: 0 1 260px; min-width: 200px; }
+.level-range-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.shared-builds-level-label { color: var(--subtext-1); font-size: 12px; font-weight: 700; letter-spacing: .025em; }
+.level-range-heading output { color: var(--text); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Two native range inputs share one track; only their thumbs take the pointer. */
+.level-range { --range-start: 0%; --range-end: 100%; --thumb: 20px; position: relative; height: 43px; }
+.level-range-track { position: absolute; left: calc(var(--thumb) / 2); right: calc(var(--thumb) / 2); top: 50%; height: 6px; margin-top: -3px; border-radius: 99px; background: rgba(var(--lavender-rgb), .14); }
+.level-range-fill { position: absolute; top: 0; bottom: 0; left: var(--range-start); right: calc(100% - var(--range-end)); border-radius: inherit; background: var(--blue); }
+.level-range input[type="range"] { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; appearance: none; -webkit-appearance: none; pointer-events: none; }
+.level-range input[type="range"]:focus { outline: none; box-shadow: none; }
+.level-range input[type="range"].on-top { z-index: 2; }
+.level-range input[type="range"]::-webkit-slider-runnable-track { height: 100%; background: none; }
+.level-range input[type="range"]::-moz-range-track { background: none; }
+.level-range input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--thumb); height: var(--thumb); margin-top: calc((43px - var(--thumb)) / 2); border: 5px solid var(--blue); border-radius: 50%; background: var(--base); cursor: grab; pointer-events: auto; box-shadow: 0 1px 4px rgba(var(--shadow-rgb), .45); }
+.level-range input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); border: 5px solid var(--blue); border-radius: 50%; background: var(--base); cursor: grab; pointer-events: auto; box-shadow: 0 1px 4px rgba(var(--shadow-rgb), .45); }
+.level-range input[type="range"]:active::-webkit-slider-thumb { cursor: grabbing; }
+.level-range input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(var(--blue-rgb), .35); }
+.level-range input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(var(--blue-rgb), .35); }
+.shared-build-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.shared-build-card { min-width: 0; display: flex; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: linear-gradient(145deg, rgba(var(--surface-0-rgb), .8), rgba(var(--mantle-rgb), .75)); }
+.shared-build-figure { flex: 0 0 auto; width: 68px; aspect-ratio: 34 / 50; align-self: center; background-repeat: no-repeat; background-size: 300% 400%; background-position: 50% 66.667%; image-rendering: pixelated; }
+.shared-build-figure.empty { border: 1px dashed var(--line); border-radius: 6px; }
+.shared-build-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.shared-build-body h3 { margin: 0; font: 500 20px var(--font-display); overflow-wrap: anywhere; }
+.shared-build-author, .shared-build-meta { margin: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.shared-build-author strong { color: var(--subtext-1); }
+.shared-build-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+.shared-builds-more { display: flex; justify-content: center; margin-top: 16px; }
+#share-build-dialog { width: min(560px, calc(100% - 30px)); }
+.share-build-fields { margin-top: 12px; }
+.share-build-hint { display: block; margin-top: 6px; color: var(--faint); font-size: 11px; }
+.share-turnstile { min-height: 65px; margin-top: 12px; }
+.share-turnstile:empty { min-height: 0; }
+.field label .optional { margin-left: 4px; color: var(--faint); font-weight: 400; }
+.save-shared-slots label.disabled { cursor: not-allowed; opacity: .55; }
+@media (max-width: 1100px) { .shared-build-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 700px) { .shared-build-grid { grid-template-columns: 1fr; } .shared-builds-toolbar { flex-wrap: wrap; } }
