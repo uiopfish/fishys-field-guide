@@ -597,3 +597,23 @@ test("share a loadout, list it, and open it in the Shared slot", async ({ page }
   await expect(page.locator("#build-level")).toHaveValue("10");
   expect(consoleErrors).toEqual([]);
 });
+
+test("zone and fishing maps load under the Content-Security-Policy", async ({ page }) => {
+  const violations = [];
+  await page.exposeFunction("reportCspViolation", text => violations.push(text));
+  await page.addInitScript(() => document.addEventListener("securitypolicyviolation", event => window.reportCspViolation(`${event.violatedDirective} ${event.blockedURI}`)));
+  await page.goto("http://127.0.0.1:4173/#zones", { waitUntil: "networkidle" });
+  const map = page.locator(".zone-map-image").first();
+  await expect(map).toBeAttached({ timeout: 30000 });
+  await expect(map).toHaveAttribute("href", /^https:\/\/db\.fantasyonline2\.com\//);
+  // The map image must actually decode, not just be in the markup.
+  await expect.poll(() => map.evaluate(image => new Promise(resolve => {
+    const probe = new Image();
+    probe.onload = () => resolve(probe.naturalWidth > 0);
+    probe.onerror = () => resolve(false);
+    probe.src = image.getAttribute("href");
+  })), { timeout: 15000 }).toBe(true);
+  await page.locator("#tab-fishing").click();
+  await page.waitForLoadState("networkidle");
+  expect(violations).toEqual([]);
+});
