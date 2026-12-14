@@ -207,14 +207,25 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
   await expect(page.locator("#grind-skill-list")).not.toContainText("Waiting for Build Lab");
   await expect(page.locator("#grind-form [data-build-slot]:visible")).toHaveCount(6);
   await expect(page.locator("#grind-loadout-summary")).toContainText("Shared build · Level 1");
-  await expect(page.locator("#grind-auto-recovery")).toBeChecked();
-  await expect(page.locator("#grind-leaderboard-hide-unsurvivable")).toBeChecked();
-  await expect(page.locator("#grind-leaderboard-spawn-cap")).toBeChecked();
-  await expect(page.locator("#grind-leaderboard-seasonal")).toBeChecked();
+  for (const removed of ["#enc-hit", "#enc-assume-survival", "#grind-auto-recovery", "#grind-leaderboard-hide-unsurvivable", "#grind-leaderboard-spawn-cap", "#grind-leaderboard-seasonal", "#grind-leaderboard-recovery", "#grind-leaderboard-respawn"]) {
+    await expect(page.locator(removed)).toHaveCount(0);
+  }
   await expect(page.locator("#grind-leaderboard-travel")).toHaveValue("0.5");
   await expect(page.locator("#grind-result .grinding-table th", { hasText: "Kill time" })).toBeVisible();
+  await expect(page.locator("#grind-result .grind-pager").first()).toContainText("Page 1 of");
+  await page.locator('#grind-result .grind-pager [data-grind-page="50"]').first().click();
+  await expect(page.locator("#grind-result .grind-pager").first()).toContainText("Page 2 of", { timeout: 30000 });
+  await expect(page.locator("#grind-result .grinding-table tbody tr").first()).toContainText("51");
   await page.locator("#grind-result [data-grind-row]").first().click();
   await expect(page.locator("#detail-content")).toContainText("Kill cycle");
+  await page.locator("[data-close-dialog]").click();
+
+  await page.locator("#tab-explorer").click();
+  await page.locator("#entity-type").selectOption("mobs");
+  await page.locator("#entity-search").fill("Angry Skele");
+  await page.locator("#entity-list .entity-card", { hasText: "Angry Skele" }).first().click();
+  await expect(page.locator("#detail-content [data-mob-gold] table")).toBeVisible({ timeout: 30000 });
+  await expect(page.locator("#detail-content [data-mob-gold]")).toContainText("Gold / hour");
   await page.locator("[data-close-dialog]").click();
 
   expect(apiRequests).toEqual([]);
