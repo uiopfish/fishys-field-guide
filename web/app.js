@@ -2766,17 +2766,20 @@ function openAttributeDialog(attribute) {
   const allocated = Number(build.allocated?.[attribute]) || 0;
   const spent = ALLOCATED_ATTRIBUTES.reduce((sum, name) => sum + (Number(build.allocated?.[name]) || 0), 0);
   const unassigned = Math.max(0, allocationBudget(build.level, build.progression || "spawn") - spent);
-  // The last inspection can lag a just-applied change, so shift its total by the allocation made since.
-  const inspectedTotal = Number(state.buildInspection?.final_attributes?.[attribute]);
-  const inspectedAllocated = Number(state.buildInspectionBuild?.allocated?.[attribute]) || 0;
-  const total = Number.isFinite(inspectedTotal) ? inspectedTotal - inspectedAllocated + allocated : 20 + allocated;
+  // `total` is the raw sum (base + allocated + gear + set + buffs), which negative gear can push
+  // below zero; the game floors the shown attribute at zero, so only displayed values are floored.
+  // Rebuilding it from the breakdown also keeps it right when the last inspection lags a change.
+  const inspection = state.buildInspection;
+  const bonus = ["item_stats", "set_bonus_stats", "active_effect_stats"]
+    .reduce((sum, key) => sum + (Number(inspection?.[key]?.[attribute]) || 0), 0);
+  const total = 20 + allocated + bonus;
   state.attributeDialog = { attribute, allocated, unassigned, total, delta: 0 };
   const input = $("#attribute-dialog-input");
-  input.min = total - allocated;
-  input.max = total + unassigned;
+  input.min = Math.max(0, total - allocated);
+  input.max = Math.max(0, total + unassigned);
   $("#attribute-dialog-title").textContent = `Add ${humanize(attribute)}`;
   $("#attribute-dialog-name").textContent = humanize(attribute);
-  $("#attribute-dialog-current").textContent = total.toLocaleString();
+  $("#attribute-dialog-current").textContent = Math.max(0, total).toLocaleString();
   renderAttributeDialog();
   $("#attribute-dialog").showModal();
   input.select();
@@ -2791,7 +2794,7 @@ function setAttributeDialogDelta(delta) {
 
 function renderAttributeDialog({ keepInput = false } = {}) {
   const { total, delta } = state.attributeDialog;
-  if (!keepInput) $("#attribute-dialog-input").value = total + delta;
+  if (!keepInput) $("#attribute-dialog-input").value = Math.max(0, total + delta);
   // Available points preview what is left after this change, so lowering a stat frees points.
   $("#attribute-dialog-available").textContent = (state.attributeDialog.unassigned - delta).toLocaleString();
   const apply = $("#attribute-dialog-apply");

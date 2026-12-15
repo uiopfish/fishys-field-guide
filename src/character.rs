@@ -39,6 +39,19 @@ impl AttributeAllocation {
     }
 }
 
+impl AttributeTotals {
+    /// In-game attributes never drop below zero, however much negative gear
+    /// is stacked (e.g. a -50 Intellect item on a 20 Intellect character).
+    pub fn floored_at_zero(self) -> Self {
+        Self {
+            stamina: self.stamina.max(0),
+            strength: self.strength.max(0),
+            agility: self.agility.max(0),
+            intellect: self.intellect.max(0),
+        }
+    }
+}
+
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, serde::Deserialize, serde::Serialize,
 )]
@@ -572,12 +585,15 @@ pub fn inspect_build(
     }
 
     let base = i64::from(BASE_ATTRIBUTE_VALUE);
-    let requirement_attributes = AttributeTotals {
+    // Raw sums may go negative; each published total is floored at zero
+    // separately so later bonuses stack onto the true sum, not the floor.
+    let raw_requirement_attributes = AttributeTotals {
         stamina: base + i64::from(build.allocated.stamina) + item_stats.stamina,
         strength: base + i64::from(build.allocated.strength) + item_stats.strength,
         agility: base + i64::from(build.allocated.agility) + item_stats.agility,
         intellect: base + i64::from(build.allocated.intellect) + item_stats.intellect,
     };
+    let requirement_attributes = raw_requirement_attributes.floored_at_zero();
 
     for item in &equipped_items {
         validate_item_requirements(build, item, &mut issues);
@@ -651,31 +667,33 @@ pub fn inspect_build(
         intellect: pet_stats.intellect,
     };
     let self_cast_attributes = AttributeTotals {
-        stamina: requirement_attributes.stamina + morph_stats.stamina + pet_attributes.stamina,
-        strength: requirement_attributes.strength + morph_stats.strength + pet_attributes.strength,
-        agility: requirement_attributes.agility + morph_stats.agility + pet_attributes.agility,
-        intellect: requirement_attributes.intellect
+        stamina: raw_requirement_attributes.stamina + morph_stats.stamina + pet_attributes.stamina,
+        strength: raw_requirement_attributes.strength + morph_stats.strength + pet_attributes.strength,
+        agility: raw_requirement_attributes.agility + morph_stats.agility + pet_attributes.agility,
+        intellect: raw_requirement_attributes.intellect
             + morph_stats.intellect
             + pet_attributes.intellect,
-    };
+    }
+    .floored_at_zero();
     let selected_skills = inspect_skills(build, skills, self_cast_attributes, &mut issues);
     let active_effect_stats = aggregate_active_effect_stats(build, skills);
     let active_energy_regen = aggregate_active_regen(build, skills, EffectResource::Energy);
     let active_health_regen = aggregate_active_regen(build, skills, EffectResource::Health);
     let final_attributes = AttributeTotals {
-        stamina: requirement_attributes.stamina
+        stamina: raw_requirement_attributes.stamina
             + set_bonus_stats.stamina
             + active_effect_stats.stamina,
-        strength: requirement_attributes.strength
+        strength: raw_requirement_attributes.strength
             + set_bonus_stats.strength
             + active_effect_stats.strength,
-        agility: requirement_attributes.agility
+        agility: raw_requirement_attributes.agility
             + set_bonus_stats.agility
             + active_effect_stats.agility,
-        intellect: requirement_attributes.intellect
+        intellect: raw_requirement_attributes.intellect
             + set_bonus_stats.intellect
             + active_effect_stats.intellect,
-    };
+    }
+    .floored_at_zero();
     let confirmed_derived_stats = confirmed_derived_stats(
         build,
         &equipment_inspection,
@@ -1535,6 +1553,33 @@ mod tests {
             guild_level: None,
             uncapped_level: false,
         }
+    }
+
+    #[test]
+    fn negative_gear_cannot_push_attributes_below_zero() {
+        let items = vec![item(
+            "cursed-ring",
+            "Ring",
+            ItemStats {
+                intellect: Some(-50),
+                ..ItemStats::default()
+            },
+            ItemRequirements::default(),
+        )];
+        let inspection = inspect_build(
+            &build(vec![EquippedItem {
+                slot: EquipmentSlot::Ring,
+                slot_index: 0,
+                item_slug: "cursed-ring".into(),
+            }]),
+            &items,
+            &[],
+            &[],
+        );
+        assert_eq!(inspection.item_stats.intellect, -50);
+        assert_eq!(inspection.requirement_attributes.intellect, 0);
+        assert_eq!(inspection.self_cast_attributes.intellect, 0);
+        assert_eq!(inspection.final_attributes.intellect, 0);
     }
 
     #[test]
