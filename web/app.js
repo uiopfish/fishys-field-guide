@@ -583,6 +583,16 @@ function applyTheme(theme, persist = true) {
   if (persist) store("theme", selected);
 }
 
+function initDisplayMenu() {
+  const menu = $("#display-menu");
+  document.addEventListener("pointerdown", event => { if (!menu.contains(event.target)) menu.open = false; });
+  menu.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !menu.open) return;
+    menu.open = false;
+    $("summary", menu).focus();
+  });
+}
+
 function initThemeSwitcher() {
   const selector = $("#theme-select");
   if (!selector) return;
@@ -694,24 +704,53 @@ function setTab(name, { focus = false, updateHash = true } = {}) {
     button.tabIndex = selected ? 0 : -1;
   });
   $$("[data-panel]").forEach(item => { item.hidden = item !== panel; });
+  $("#menu-current").textContent = tab.textContent.trim();
   if (focus) tab.focus();
   if (updateHash) history.replaceState(null, "", `#${name}`);
   if (name === "explorer" && !state.explorer.records.length) loadEntities(true);
+  if (name === "overview") renderOverview();
   if (name === "fishing") loadFishing();
   if (name === "zones") loadZones();
   if (name === "achievements") loadAchievements();
   if (name === "community" && !state.sharedBuilds.loaded && !state.sharedBuilds.loading) loadSharedBuilds({ reset: true });
 }
 
+/** The tab list drops down from a menu button on narrow screens; on wide ones this has no visible effect. */
+function setMenuOpen(open) {
+  $(".tab-bar").classList.toggle("open", open);
+  $("#menu-toggle").setAttribute("aria-expanded", String(open));
+}
+
+function initMenu() {
+  const bar = $(".tab-bar");
+  const toggle = $("#menu-toggle");
+  toggle.addEventListener("click", () => setMenuOpen(!bar.classList.contains("open")));
+  bar.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !bar.classList.contains("open")) return;
+    setMenuOpen(false);
+    toggle.focus();
+  });
+  bar.addEventListener("focusout", event => { if (event.relatedTarget && !bar.contains(event.relatedTarget)) setMenuOpen(false); });
+  document.addEventListener("pointerdown", event => { if (!bar.contains(event.target)) setMenuOpen(false); });
+}
+
 function initTabs() {
+  initMenu();
   $$("[data-tab]").forEach((tab, index, tabs) => {
-    tab.addEventListener("click", () => setTab(tab.dataset.tab));
+    tab.addEventListener("click", () => {
+      const fromMenu = $(".tab-bar").classList.contains("open");
+      setTab(tab.dataset.tab);
+      setMenuOpen(false);
+      if (fromMenu) { $("#menu-toggle").focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "instant" }); }
+    });
     tab.addEventListener("keydown", event => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+      const inMenu = $(".tab-bar").classList.contains("open");
+      if (!inMenu && event.key.match(/Up|Down/)) return;
       event.preventDefault();
       let target = index;
-      if (event.key === "ArrowLeft") target = (index - 1 + tabs.length) % tabs.length;
-      if (event.key === "ArrowRight") target = (index + 1) % tabs.length;
+      if (event.key === "ArrowLeft" || event.key === "ArrowUp") target = (index - 1 + tabs.length) % tabs.length;
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") target = (index + 1) % tabs.length;
       if (event.key === "Home") target = 0;
       if (event.key === "End") target = tabs.length - 1;
       setTab(tabs[target].dataset.tab, { focus: true });
@@ -727,19 +766,19 @@ function icon(name, className = "icon") {
   return `<svg class="${className}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 }
 
-function summaryEntries(data) {
-  const iconMap = { items: "sword", mobs: "skull", skills: "sparkles", item_sets: "layers", itemsets: "layers", sets: "layers" };
-  const source = data?.counts && typeof data.counts === "object" ? data.counts : data;
-  if (!source || typeof source !== "object") return [];
-  return Object.entries(source)
-    .filter(([, value]) => typeof value === "number" || (value && typeof value.count === "number"))
-    .map(([key, value]) => ({ key, value: typeof value === "number" ? value : value.count, icon: iconMap[key.toLowerCase().replace(/-/g, "_")] || "database" }))
-    .slice(0, 8);
+const BROWSE_KINDS = [["items", "Items"], ["mobs", "Mobs"], ["skills", "Skills"], ["item-sets", "Item sets"], ["npcs", "NPCs"], ["quests", "Quests"], ["recipes", "Recipes"]];
+
+/** Links into the Data Explorer, one per record type, with how many records each has. */
+async function browseLinksMarkup(summary) {
+  const links = await Promise.all(BROWSE_KINDS.map(async ([type, label]) => {
+    const count = summary[type.replace("-", "_")] ?? await api(`/api/${type}?limit=1`).then(page => page.total, () => null);
+    return `<button type="button" data-browse="${type}">${label}${count == null ? "" : ` <span>${escapeHtml(Number(count).toLocaleString())}</span>`}</button>`;
+  }));
+  return links.join("");
 }
 
 async function loadSummary() {
   const region = $("#summary-state");
-  region.innerHTML = '<div class="stat-card skeleton-card"></div>'.repeat(4);
   const status = $("#api-status");
   status.className = "api-status";
   $(".status-text", status).textContent = "Checking archive…";
@@ -748,7 +787,6 @@ async function loadSummary() {
     if (data?.web_build_id !== EXPECTED_WEB_BUILD_ID) {
       throw new Error(`Frontend/backend build mismatch: expected ${EXPECTED_WEB_BUILD_ID}, received ${data?.web_build_id || "an older server"}. Stop every existing fo2-dps server and restart it.`);
     }
-    const entries = summaryEntries(data);
     const itemTypes = $("#item-types");
     if (itemTypes && Array.isArray(data?.item_types)) {
       itemTypes.innerHTML = data.item_types.map(type => `<option value="${escapeHtml(type)}"></option>`).join("");
@@ -759,18 +797,14 @@ async function loadSummary() {
       factionSelect.innerHTML = '<option value="">All factions (gold ranking only)</option>' + data.factions.map(faction => `<option value="${escapeHtml(faction)}">${escapeHtml(faction)}</option>`).join("");
       if (data.factions.includes(selectedFaction)) factionSelect.value = selectedFaction;
     }
-    region.innerHTML = entries.length ? entries.map(entry => `
-      <article class="stat-card">
-        <span class="stat-label">${escapeHtml(humanize(entry.key))}</span>
-        <strong class="stat-value">${escapeHtml(entry.value.toLocaleString())}</strong>
-        <span class="stat-detail">${icon(entry.icon)} Indexed records</span>
-      </article>`).join("") : '<div class="empty-state">The API responded, but no numeric summary fields were found.</div>';
+    region.innerHTML = await browseLinksMarkup(data);
     status.classList.add("online");
-    $(".status-text", status).textContent = `Archive online · ${data.web_build_id}`;
+    $(".status-text", status).textContent = "Archive online";
+    $("#data-version").textContent = `Version ${data.web_build_id}`;
   } catch (error) {
-    region.innerHTML = `<div class="notice error" style="grid-column:1/-1"><strong>Could not load the archive summary.</strong><br>${escapeHtml(error.message)}</div>`;
+    region.innerHTML = `<div class="notice error"><strong>Could not load the archive summary.</strong><br>${escapeHtml(error.message)}</div>`;
     status.classList.add("offline");
-    $(".status-text", status).textContent = "API unavailable";
+    $(".status-text", status).textContent = "Game data unavailable";
   }
 }
 
@@ -1861,7 +1895,10 @@ async function inspectBuildLive() {
     renderBuildCost(inspection);
     renderGameStats(inspection);
     renderBuildView();
+    renderOverview();
   } catch (error) {
+    $("#home-build").innerHTML = errorMarkup(error, "Could not load your build");
+    $("#home-mobs").innerHTML = '<p class="home-note">Mob rankings need a working build.</p>';
     status.textContent = "Validation unavailable";
     status.parentElement.classList.add("invalid");
     result.classList.remove("result-placeholder");
@@ -5566,8 +5603,254 @@ function initSuggestionBox() {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Overview: search across every record type, the current build, and its best mobs
+// ---------------------------------------------------------------------------
+
+const HOME_SEARCH_KINDS = ["items", "mobs", "quests", "npcs", "zones", "skills", "recipes", "item-sets", "achievements"];
+const HOME_SEARCH_PER_KIND = 4;
+const HOME_MOB_COUNT = 5;
+const home = { searchId: 0, active: -1, records: new Map(), mobsKey: null, mobsRequest: 0 };
+
+/** Lower is better: exact name, name start, word start, anywhere in the name, then other text. */
+function searchRank(name, term) {
+  const text = String(name || "").toLowerCase();
+  if (text === term) return 0;
+  if (text.startsWith(term)) return 1;
+  if (text.includes(` ${term}`)) return 2;
+  return text.includes(term) ? 3 : 4;
+}
+
+function homeSearchHint(type, record) {
+  if (type === "items") return [record.item_type, record.level_requirement ? `Lv ${record.level_requirement}` : null].filter(Boolean).join(" · ");
+  if (type === "mobs") return record.level == null ? "" : `Lv ${record.level}`;
+  if (type === "npcs") return record.zone || "";
+  if (type === "quests") return record.givers?.[0]?.zone_name || "";
+  if (type === "skills") return record.rank ? `Rank ${record.rank}` : "";
+  if (type === "zones") return record.typical_mob_level == null ? "" : `Mobs ~Lv ${Math.round(record.typical_mob_level)}`;
+  if (type === "achievements") return achievementCategoryLabel(record.category);
+  return "";
+}
+
+function closeHomeSearch() {
+  home.searchId += 1;
+  home.active = -1;
+  $("#home-search-results").hidden = true;
+  const input = $("#home-search-input");
+  input.setAttribute("aria-expanded", "false");
+  input.removeAttribute("aria-activedescendant");
+}
+
+async function runHomeSearch() {
+  const input = $("#home-search-input");
+  const region = $("#home-search-results");
+  const query = input.value.trim();
+  const term = query.toLowerCase();
+  if (term.length < 2) { closeHomeSearch(); return; }
+  const requestId = ++home.searchId;
+  const groups = await Promise.all(HOME_SEARCH_KINDS.map(async type => {
+    try {
+      const page = ["zones", "achievements"].includes(type)
+        ? await localExplorerPage(type, query, 0, 100)
+        : await api(`/api/${type}?${new URLSearchParams({ search: query, limit: 100, offset: 0 })}`);
+      const records = page.records
+        .map(record => ({ record, rank: searchRank(record.name, term) }))
+        .sort((a, b) => a.rank - b.rank);
+      return { type, total: page.total, rank: records[0]?.rank ?? Infinity, records: records.slice(0, HOME_SEARCH_PER_KIND).map(entry => entry.record) };
+    } catch { return { type, total: 0, failed: true, records: [] }; }
+  }));
+  if (requestId !== home.searchId) return;
+  const found = groups.filter(group => group.records.length).sort((a, b) => a.rank - b.rank);
+  home.records = new Map(found.flatMap(group => group.records.map(record => [`${group.type}:${record.slug}`, record])));
+  home.active = -1;
+  input.removeAttribute("aria-activedescendant");
+  let index = 0;
+  const option = (attributes, content) => `<button type="button" role="option" aria-selected="false" tabindex="-1" id="home-option-${index++}" ${attributes}>${content}</button>`;
+  region.innerHTML = found.length ? found.map(group => {
+    const label = BROWSE_KINDS.find(([type]) => type === group.type)?.[1] || humanize(group.type);
+    return `<div class="home-search-group" role="group" aria-label="${label}"><p>${label}</p>
+      ${group.records.map(record => option(
+        `data-home-result="${escapeHtml(`${group.type}:${record.slug}`)}"`,
+        `<span>${escapeHtml(record.name)}</span><small>${escapeHtml(homeSearchHint(group.type, record))}</small>`
+      )).join("")}
+      ${group.total > group.records.length ? option(`class="home-search-all" data-home-all="${group.type}"`, `See all ${escapeHtml(group.total.toLocaleString())}`) : ""}
+    </div>`;
+  }).join("") : `<p class="home-note">${groups.every(group => group.failed) ? "Search isn’t available right now." : `Nothing matches “${escapeHtml(query)}”.`}</p>`;
+  region.hidden = false;
+  region.scrollTop = 0;
+  input.setAttribute("aria-expanded", "true");
+}
+
+/** Open the Data Explorer on one record type, optionally already searched. */
+function browseExplorer(type, search = "") {
+  $("#entity-type").value = type;
+  $("#entity-search").value = search;
+  $("#item-type").value = "";
+  $("#item-type-field").hidden = type !== "items";
+  Object.assign(state.explorer, { type, search, itemType: "", records: [] });
+  setTab("explorer");
+  window.scrollTo({ top: 0 });
+}
+
+function chooseHomeResult(button) {
+  const query = $("#home-search-input").value.trim();
+  closeHomeSearch();
+  if (button.dataset.homeAll) { browseExplorer(button.dataset.homeAll, query); return; }
+  const key = button.dataset.homeResult;
+  const type = key.slice(0, key.indexOf(":"));
+  const record = home.records.get(key);
+  if (type === "zones") openZone(record.slug);
+  else if (type === "achievements") openAchievement(record);
+  else openDetail(record.slug, type);
+}
+
+function moveHomeSearch(step) {
+  const options = $$('[role="option"]', $("#home-search-results"));
+  if (!options.length) return;
+  home.active = home.active < 0 ? (step > 0 ? 0 : options.length - 1) : (home.active + step + options.length) % options.length;
+  options.forEach((option, index) => option.setAttribute("aria-selected", String(index === home.active)));
+  options[home.active].scrollIntoView({ block: "nearest" });
+  $("#home-search-input").setAttribute("aria-activedescendant", options[home.active].id);
+}
+
+function renderHomeBuild(inspection, build) {
+  const region = $("#home-build");
+  const equipped = build.equipment.length;
+  // Without gear there is nothing to rank, so the set-up prompt gets the whole row.
+  $("#home-mobs").hidden = !equipped;
+  region.classList.toggle("home-portrait", equipped > 0);
+  if (!equipped) {
+    region.innerHTML = `<h3>Set up your character</h3>
+      <p class="home-note">Enter your level and gear once. The guide then works out your stats, checks for mistakes, and ranks the best mobs for you. It’s saved in this browser.</p>
+      <div class="home-actions"><button class="button primary" type="button" data-home-go="build">Set up my build</button><button class="button secondary" type="button" data-home-go="community">Start from a shared build</button></div>`;
+    return;
+  }
+  const weapon = (inspection.equipment || []).find(item => item.slot === "main-hand");
+  const errors = buildValidationErrors().length;
+  const { active, slots } = state.buildSlots;
+  const saved = visibleBuildSlots().filter(slot => slot === active || slots[slot]);
+  const switcher = saved.length > 1 ? `<div class="home-slots" role="group" aria-label="Switch build">${saved.map(slot => `<button type="button" data-home-slot="${slot}" aria-pressed="${slot === active}" aria-label="${escapeHtml(slotLabel(slot))}" title="${escapeHtml(slotLabel(slot))}">${slot === SHARED_SLOT ? "Shared" : slot}</button>`).join("")}</div>` : "";
+  region.innerHTML = `${switcher}<div class="home-build-top">
+      <div class="character-view" role="img" aria-label="Character preview"><div class="character-sprite"></div></div>
+      <div>${switcher ? "" : `<h3>${escapeHtml(slotLabel(active))}</h3>`}
+        <p class="home-note">Level ${escapeHtml(inspection.level)} ${escapeHtml(humanize(inspection.progression))}<br>${escapeHtml(weapon?.name || "No weapon")}</p>
+        ${errors ? `<p class="home-warning">${errors} ${errors === 1 ? "problem" : "problems"} to fix</p>` : ""}
+        <button class="text-button" type="button" data-home-go="build">Open Build Lab</button></div>
+    </div>`;
+  paintCharacterView();
+}
+
+async function renderHomeMobs(inspection, build) {
+  const region = $("#home-mobs");
+  const heading = '<div class="home-card-heading"><h3>Best mobs for gold</h3><button class="text-button" type="button" data-home-go="grinding">Open Grinding</button></div>';
+  const armed = build.equipment.some(entry => entry.slot === "main-hand");
+  const problem = armed ? buildCombatProblem() : "Equip a weapon in the Build Lab to see which mobs earn you the most gold per hour.";
+  if (problem) {
+    home.mobsKey = null;
+    home.mobsRequest += 1;
+    region.innerHTML = `${heading}<p class="home-note">${escapeHtml(problem)}</p>`;
+    return;
+  }
+  const clicks = $("#grind-leaderboard-max-clicks").value.trim();
+  const body = JSON.stringify({
+    build,
+    assumptions: leaderboardAssumptions(),
+    ranking_metric: "expected_net_value_per_hour",
+    faction: null,
+    include_seasonal_mobs: true,
+    limit: HOME_MOB_COUNT,
+    offset: 0,
+    maximum_loot_clicks_per_hour: clicks === "" ? null : Math.max(0, Number(clicks))
+  });
+  if (body === home.mobsKey) return;
+  home.mobsKey = body;
+  const requestId = ++home.mobsRequest;
+  region.innerHTML = `${heading}<p class="home-note">Ranking mobs for your build…</p>`;
+  // The static site ranks on the main thread, so let the page paint first.
+  await new Promise(resolve => setTimeout(resolve, 50));
+  if (requestId !== home.mobsRequest) return;
+  try {
+    const data = await api("/api/grind/leaderboard", { method: "POST", body });
+    if (requestId !== home.mobsRequest) return;
+    const rows = data.leaderboard?.rows || [];
+    region.innerHTML = `${heading}${rows.length ? `<ol class="home-mobs">${rows.map((row, index) => `<li><button type="button" data-home-mob="${index}">
+        <span><strong>${escapeHtml(row.mob_name)}</strong><small>Lv ${escapeHtml(row.mob_level)}${row.estimate?.zone ? ` · ${escapeHtml(row.estimate.zone)}` : ""}${row.season ? ` · ${escapeHtml(row.season)} event` : ""}</small></span>
+        <span class="home-mob-gold">${escapeHtml(Math.round(row.known_gold_per_hour ?? 0).toLocaleString())}</span>
+      </button></li>`).join("")}</ol>
+      <p class="home-note">Gold per hour, assuming you survive every fight.</p>` : '<p class="home-note">No mobs could be ranked for this build.</p>'}`;
+    $$("[data-home-mob]", region).forEach(button => button.addEventListener("click", () => openGrindingBreakdown(rows[Number(button.dataset.homeMob)])));
+  } catch (error) {
+    if (requestId !== home.mobsRequest) return;
+    home.mobsKey = null;
+    region.innerHTML = `${heading}<p class="home-note">Could not rank mobs: ${escapeHtml(error.message)}</p>`;
+  }
+}
+
+async function renderHomeZones(level) {
+  const region = $("#home-zones");
+  try {
+    const { records } = await localExplorerPage("zones", "", 0, Infinity);
+    const near = records
+      .filter(zone => zone.typical_mob_level != null)
+      .sort((a, b) => Math.abs(a.typical_mob_level - level) - Math.abs(b.typical_mob_level - level))
+      .slice(0, 3);
+    region.innerHTML = near.length ? `<p>Mobs closest to level ${escapeHtml(level)}</p>${near.map(zone => `<button type="button" class="achievement-zone" data-home-zone="${escapeHtml(zone.slug)}">${escapeHtml(zone.name)}</button>`).join("")}` : "";
+  } catch { region.innerHTML = ""; }
+}
+
+async function renderHomeAchievements() {
+  const region = $("#home-achievements");
+  try {
+    const { records } = await localExplorerPage("achievements", "", 0, Infinity);
+    const done = readAchievementProgress();
+    const count = records.filter(item => done.has(item.id)).length;
+    region.innerHTML = `<p>${formatValue(count)} of ${formatValue(records.length)} done</p><span class="achievement-bar" aria-hidden="true"><span style="width:${records.length ? (100 * count / records.length).toFixed(1) : 0}%"></span></span>`;
+  } catch { region.innerHTML = ""; }
+}
+
+/** Runs when the tab opens and after each build inspection; does nothing while another tab is showing. */
+function renderOverview() {
+  const inspection = state.buildInspection;
+  if (state.activeTab !== "overview" || !inspection) return;
+  const build = state.buildInspectionBuild;
+  renderHomeBuild(inspection, build);
+  renderHomeMobs(inspection, build);
+  renderHomeZones(inspection.level);
+  renderHomeAchievements();
+}
+
+function initOverview() {
+  const input = $("#home-search-input");
+  const search = debounce(runHomeSearch, 200);
+  input.addEventListener("input", search);
+  input.addEventListener("focus", () => { if (input.value.trim()) runHomeSearch(); });
+  input.addEventListener("keydown", event => {
+    const open = !$("#home-search-results").hidden;
+    if (event.key === "Escape" && open) { event.preventDefault(); closeHomeSearch(); }
+    if (!open) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); moveHomeSearch(event.key === "ArrowDown" ? 1 : -1); }
+    if (event.key === "Enter") {
+      const options = $$('[role="option"]', $("#home-search-results"));
+      const option = options[Math.max(0, home.active)];
+      if (option) { event.preventDefault(); chooseHomeResult(option); }
+    }
+  });
+  document.addEventListener("pointerdown", event => { if (!event.target.closest("#home-search")) closeHomeSearch(); });
+  $("#home-search").addEventListener("focusout", event => { if (event.relatedTarget && !event.relatedTarget.closest("#home-search")) closeHomeSearch(); });
+  $("#panel-overview").addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.matches('[role="option"]')) chooseHomeResult(button);
+    else if (button.dataset.browse) browseExplorer(button.dataset.browse);
+    else if (button.dataset.homeGo) { setTab(button.dataset.homeGo); window.scrollTo({ top: 0 }); }
+    else if (button.dataset.homeSlot) switchBuildSlot(Number(button.dataset.homeSlot));
+    else if (button.dataset.homeZone) openZone(button.dataset.homeZone);
+  });
+}
+
 async function init() {
   initThemeSwitcher();
+  initDisplayMenu();
   initFishing();
   initZones();
   initAchievements();
@@ -5581,7 +5864,7 @@ async function init() {
   initGameTooltips();
   initSuggestionBox();
   initSharedBuilds();
-  $("#refresh-summary").addEventListener("click", loadSummary);
+  initOverview();
   loadSummary();
 }
 

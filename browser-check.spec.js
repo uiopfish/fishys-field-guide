@@ -17,7 +17,7 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
   await expect(page.locator("html")).toHaveAttribute("data-runtime", "static");
   await expect(page.locator("#api-status")).toHaveClass(/online/, { timeout: 30000 });
-  await expect(page.locator("#summary-state .stat-card")).toHaveCount(5);
+  await expect(page.locator("#summary-state [data-browse]")).toHaveCount(7);
   await expect(page.locator("#tab-encounter")).toHaveCount(0);
   await expect(page.locator("#panel-encounter")).toHaveCount(0);
 
@@ -38,7 +38,9 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
   const normalSlotHeight = (await page.locator('[data-slot="face"]').boundingBox()).height;
   const normalBoardHeight = (await page.locator("#loadout-equipment").boundingBox()).height;
   const normalFormHeight = (await page.locator("#build-form").boundingBox()).height;
+  await page.locator("#display-menu > summary").click();
   await page.locator(".yokou-toggle").click();
+  await page.keyboard.press("Escape");
   await expect(page.locator("#yokou-mode")).toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("data-yokou-mode", "true");
   const compactSlotHeight = (await page.locator('[data-slot="face"]').boundingBox()).height;
@@ -66,7 +68,9 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.locator("#yokou-mode")).toBeChecked();
   await page.locator("#tab-build").click();
+  await page.locator("#display-menu > summary").click();
   await page.locator(".yokou-toggle").click();
+  await page.keyboard.press("Escape");
   await expect(page.locator("#yokou-mode")).not.toBeChecked();
 
   const relicBox = await page.locator('[data-slot="relic"]').boundingBox();
@@ -698,4 +702,72 @@ test("data explorer lists NPCs, quests, recipes, zones, and achievements", async
   await expect(page.locator("#tab-achievements")).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#achievement-search")).toHaveValue("Level 10");
   expect(consoleErrors).toEqual([]);
+});
+
+test("overview searches every record type and shows the current build with its best mobs", async ({ page }) => {
+  const consoleErrors = [];
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  await expect(page.locator("#home-build")).toContainText("Set up your character", { timeout: 30000 });
+  await expect(page.locator("#home-mobs")).toBeHidden();
+  await expect(page.locator("#home-zones [data-home-zone]")).toHaveCount(3);
+
+  const search = page.locator("#home-search-input");
+  await search.fill("alien crab");
+  await expect(page.locator('#home-search-results [data-home-result="mobs:alien-crab-101"]')).toBeVisible();
+  await search.press("Escape");
+  await expect(page.locator("#home-search-results")).toBeHidden();
+  await search.fill("crab coast");
+  await expect(page.locator('#home-search-results [data-home-result^="zones:"]').first()).toContainText("Crab Coast");
+  await search.fill("alien crab");
+  await page.locator('[data-home-result="mobs:alien-crab-101"]').click();
+  await expect(page.locator("#detail-title")).toHaveText("Alien Crab");
+  await page.locator("[data-close-dialog]").click();
+  await search.fill("crab");
+  await page.locator('[data-home-all="mobs"]').click();
+  await expect(page.locator("#entity-type")).toHaveValue("mobs");
+  await expect(page.locator("#entity-search")).toHaveValue("crab");
+  await expect(page.locator("#explorer-count")).toContainText("46 records");
+
+  await page.evaluate(() => {
+    const build = JSON.parse(document.querySelector("#build-json").value);
+    localStorage.setItem("fo2-dps:build", JSON.stringify({ ...build, level: 40, equipment: [{ item_slug: "clam-shucker-551", slot: "main-hand", slot_index: 0 }] }));
+  });
+  await page.goto("http://127.0.0.1:4173/?geared", { waitUntil: "networkidle" });
+  await expect(page.locator("#home-build")).toContainText("Level 40", { timeout: 30000 });
+  await expect(page.locator("#home-mobs [data-home-mob]")).toHaveCount(5, { timeout: 30000 });
+  const mob = await page.locator("#home-mobs [data-home-mob] strong").first().textContent();
+  await page.locator("#home-mobs [data-home-mob]").first().click();
+  await expect(page.locator("#detail-dialog")).toContainText(mob);
+  await page.locator("[data-close-dialog]").click();
+
+  await page.evaluate(() => {
+    const build = JSON.parse(localStorage.getItem("fo2-dps:build"));
+    localStorage.setItem("fo2-dps:build-slots", JSON.stringify({ active: 1, previous: 1, slots: { 2: { build: { ...build, level: 60 }, outfit: {} } } }));
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator('[data-home-slot="2"]').click();
+  await expect(page.locator("#home-build")).toContainText("Level 60");
+  await expect(page.locator('[data-home-slot="2"]')).toHaveAttribute("aria-pressed", "true");
+  expect(consoleErrors).toEqual([]);
+});
+
+test("navigation collapses into a menu on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  const toggle = page.locator("#menu-toggle");
+  await expect(page.locator("#tab-zones")).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#tab-zones")).toBeHidden();
+  await toggle.click();
+  await page.locator("#tab-zones").click();
+  await expect(page.locator("#panel-zones")).toBeVisible();
+  await expect(page.locator("#tab-zones")).toBeHidden();
+  await expect(page.locator("#menu-current")).toHaveText("Zones");
+  await page.setViewportSize({ width: 901, height: 800 });
+  await expect(toggle).toBeHidden();
+  const overflow = await page.locator("#tab-list").evaluate(list => list.scrollWidth - list.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });

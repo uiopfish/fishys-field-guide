@@ -36,6 +36,8 @@
   <!-- Icon set: paths adapted from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Contributors. -->
   <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
     <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
     <symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></symbol>
@@ -75,18 +77,25 @@
       </div>
     </div>
     <div class="header-actions">
-      <button class="button secondary suggest-button" type="button" id="open-suggestion" hidden><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg><span class="suggest-label">Suggest</span></button>
-      <label class="yokou-toggle" for="yokou-mode"><input id="yokou-mode" type="checkbox"><span class="yokou-switch" aria-hidden="true"></span><span class="yokou-label">Yokou Mode</span></label>
-      <label class="theme-picker" for="theme-select"><span>Color scheme</span><select id="theme-select" aria-label="Catppuccin color scheme"><option value="latte">Latte</option><option value="frappe">Frappé</option><option value="macchiato">Macchiato</option><option value="mocha">Mocha</option></select></label>
       <div class="api-status" id="api-status" role="status">
         <span class="status-dot" aria-hidden="true"></span>
         <span class="status-text">Checking archive…</span>
       </div>
+      <button class="button secondary suggest-button" type="button" id="open-suggestion" hidden><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg><span class="suggest-label">Suggest</span></button>
+      <details class="display-menu" id="display-menu">
+        <summary class="button secondary"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span class="display-label">Display</span></summary>
+        <div class="display-panel card">
+          <label class="theme-picker" for="theme-select"><span>Color scheme</span><select id="theme-select" aria-label="Catppuccin color scheme"><option value="latte">Latte</option><option value="frappe">Frappé</option><option value="macchiato">Macchiato</option><option value="mocha">Mocha</option></select></label>
+          <label class="yokou-toggle" for="yokou-mode"><input id="yokou-mode" type="checkbox"><span class="yokou-switch" aria-hidden="true"></span><span class="yokou-label">Yokou Mode</span></label>
+          <p class="display-version" id="data-version"></p>
+        </div>
+      </details>
     </div>
   </header>
 
   <nav class="tab-bar" aria-label="Primary navigation">
-    <div class="tab-list" role="tablist" aria-label="Workbench sections">
+    <button class="menu-toggle" type="button" id="menu-toggle" aria-expanded="false" aria-controls="tab-list"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg><span class="sr-only">Menu: </span><span id="menu-current">Overview</span></button>
+    <div class="tab-list" id="tab-list" role="tablist" aria-label="Workbench sections">
       <button class="nav-tab" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" data-tab="overview"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-compass"/></svg>Overview</button>
       <button class="nav-tab" id="tab-explorer" role="tab" aria-selected="false" aria-controls="panel-explorer" tabindex="-1" data-tab="explorer"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-search"/></svg>Data Explorer</button>
       <button class="nav-tab" id="tab-build" role="tab" aria-selected="false" aria-controls="panel-build" tabindex="-1" data-tab="build"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-shield"/></svg>Build Lab</button>
@@ -100,36 +109,39 @@
 
   <main id="main-content" class="main-shell">
     <section class="tab-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
-      <div class="hero">
-        <div class="hero-copy">
-          <p class="kicker"><span></span>Made by Fish, for FO2 players</p>
-          <h1>Gear, mobs, and fish,<br><em>worked out.</em></h1>
-          <p class="hero-text">Look up any item, mob, or skill. Test a build before you farm for it. Then find out where your time pays best, whether that’s grinding mobs or fishing.</p>
-          <div class="hero-actions">
-            <button class="button primary" type="button" data-go="build">Open Build Lab <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
-            <button class="button secondary" type="button" data-go="explorer">Search the data</button>
-          </div>
+      <div class="home-hero">
+        <h1>Gear, mobs, and fish, <em>worked out.</em></h1>
+        <p>Look anything up, or pick up where you left off with your build.</p>
+        <div class="home-search" id="home-search">
+          <div class="input-with-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="home-search-input" type="search" role="combobox" aria-label="Search the whole guide" aria-expanded="false" aria-controls="home-search-results" aria-autocomplete="list" placeholder="Search items, mobs, quests, zones…" autocomplete="off" spellcheck="false"></div>
+          <div class="home-search-results" id="home-search-results" role="listbox" aria-label="Search results" hidden></div>
         </div>
-        <div class="sigil" aria-hidden="true"><div class="sigil-ring"><svg class="sigil-icon" aria-hidden="true"><use href="#i-fish"/></svg></div><div class="sigil-line"></div></div>
+        <div id="summary-state" class="home-browse" role="group" aria-label="Browse by type"></div>
       </div>
 
-      <section aria-labelledby="archive-heading" class="section-block">
-        <div class="section-heading">
-          <div><p class="eyebrow">Current data</p><h2 id="archive-heading">What’s in the guide</h2></div>
-          <button class="icon-button" type="button" id="refresh-summary" aria-label="Refresh archive summary" title="Refresh summary"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
-        </div>
-        <div id="summary-state" class="summary-grid" aria-live="polite">
-          <div class="stat-card skeleton-card"></div><div class="stat-card skeleton-card"></div><div class="stat-card skeleton-card"></div><div class="stat-card skeleton-card"></div>
+      <section aria-labelledby="home-character-heading" class="section-block">
+        <div class="section-heading"><h2 id="home-character-heading">Your character</h2></div>
+        <div class="home-character">
+          <div class="card home-card" id="home-build" aria-live="polite"><p class="home-note">Loading your build…</p></div>
+          <div class="card home-card" id="home-mobs" aria-live="polite"><p class="home-note">Waiting for your build…</p></div>
         </div>
       </section>
 
-      <section aria-labelledby="workflow-heading" class="section-block">
-        <div class="section-heading"><div><p class="eyebrow">Where to start</p><h2 id="workflow-heading">Pick what you’re after</h2></div></div>
-        <div class="workflow-grid">
-          <button class="workflow-card" type="button" data-go="explorer"><svg class="icon workflow-icon" aria-hidden="true"><use href="#i-search"/></svg><span><strong>Look something up</strong><small>Items, sets, skills, and mobs, straight from the game data.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
-          <button class="workflow-card" type="button" data-go="build"><svg class="icon workflow-icon" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Try out a build</strong><small>See your stats before you buy the gear or spend the points.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
-          <button class="workflow-card" type="button" data-go="grinding"><svg class="icon workflow-icon" aria-hidden="true"><use href="#i-crosshair"/></svg><span><strong>Plan a grind</strong><small>Rank mobs by gold, coins, or faction XP per hour.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
-          <button class="workflow-card" type="button" data-go="fishing"><svg class="icon workflow-icon" aria-hidden="true"><use href="#i-fish"/></svg><span><strong>Go fishing</strong><small>Find out what bites where with your rod and bait.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></button>
+      <section aria-labelledby="home-tools-heading" class="section-block">
+        <div class="section-heading"><h2 id="home-tools-heading">More to explore</h2></div>
+        <div class="tool-grid">
+          <article class="tool-card">
+            <button class="tool-card-link" type="button" data-go="achievements"><svg class="icon tool-icon" aria-hidden="true"><use href="#i-trophy"/></svg><span><strong>Achievements</strong><small>Tick off what you’ve earned and find what’s left.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button><div class="tool-card-extra" id="home-achievements"></div>
+          </article>
+          <article class="tool-card">
+            <button class="tool-card-link" type="button" data-go="zones"><svg class="icon tool-icon" aria-hidden="true"><use href="#i-map"/></svg><span><strong>Zones</strong><small>Maps with mob spawns, NPCs, shops, and quests.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button><div class="tool-card-extra" id="home-zones"></div>
+          </article>
+          <article class="tool-card">
+            <button class="tool-card-link" type="button" data-go="fishing"><svg class="icon tool-icon" aria-hidden="true"><use href="#i-fish"/></svg><span><strong>Fishing</strong><small>See what you can catch at each spot with your rod and bait.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+          </article>
+          <article class="tool-card">
+            <button class="tool-card-link" type="button" data-go="community"><svg class="icon tool-icon" aria-hidden="true"><use href="#i-users"/></svg><span><strong>Shared builds</strong><small>Browse other players’ builds and try them in the Build Lab.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+          </article>
         </div>
       </section>
     </section>
