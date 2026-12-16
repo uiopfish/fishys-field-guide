@@ -39,7 +39,7 @@ pub const ACHIEVEMENTS_DATA_PATH: &str = "data/achievements.json";
 
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
-pub const WEB_BUILD_ID: &str = "2026-12-11-zone-sprites-v4";
+pub const WEB_BUILD_ID: &str = "2026-12-15-explorer-v1";
 const DEFAULT_PAGE_SIZE: usize = 30;
 const MAX_PAGE_SIZE: usize = 100;
 const MAX_BUILD_ITEM_IDS: usize = 64;
@@ -471,6 +471,10 @@ fn paging(params: &BTreeMap<String, String>) -> (usize, usize) {
         .get("offset")
         .and_then(|value| value.parse().ok())
         .unwrap_or(0);
+    // The Data Explorer loads a whole list once and filters it in the browser.
+    if params.get("limit").is_some_and(|limit| limit == "all") {
+        return (offset, u32::MAX as usize);
+    }
     let limit = params
         .get("limit")
         .and_then(|value| value.parse().ok())
@@ -509,19 +513,43 @@ fn matches_skill_search(skill: &Skill, search: &str) -> bool {
         })
 }
 
+/// A skill's image comes from the item that teaches it. A rank no item teaches (often rank 1)
+/// borrows the image of the closest rank that has one.
 fn skill_image_url<'a>(data: &'a WebData, skill: &Skill) -> Option<&'a str> {
     let rank = skill.rank?;
-    let teaching_prefix = format!("teaches {} rank {rank}.", skill.name.to_ascii_lowercase());
+    let teaching_prefix = format!("teaches {} rank ", skill.name.to_ascii_lowercase());
     data.items
         .iter()
-        .find(|item| {
-            item.image_url.is_some()
-                && item.description.as_deref().is_some_and(|description| {
-                    description
-                        .to_ascii_lowercase()
-                        .starts_with(&teaching_prefix)
-                })
+        .filter_map(|item| {
+            let image = item.image_url.as_deref()?;
+            let description = item.description.as_deref()?.to_ascii_lowercase();
+            let (taught, _) = description
+                .strip_prefix(&teaching_prefix)?
+                .split_once('.')?;
+            Some((taught.parse::<u32>().ok()?.abs_diff(u32::from(rank)), image))
         })
+        .min_by_key(|(distance, _)| *distance)
+        .map(|(_, image)| image)
+}
+
+/// A set is pictured by its two-handed weapon (a bow for the archer sets), or else its first piece.
+fn item_set_image_url<'a>(data: &'a WebData, set: &ItemSet) -> Option<&'a str> {
+    set.pieces
+        .iter()
+        .filter(|piece| {
+            data.items.iter().any(|item| {
+                item.slug == piece.slug
+                    && (item.item_type.starts_with("Two-Hand") || item.item_type == "Bow")
+            })
+        })
+        .chain(&set.pieces)
+        .find_map(|piece| item_image_url(data, &piece.slug))
+}
+
+fn item_image_url<'a>(data: &'a WebData, slug: &str) -> Option<&'a str> {
+    data.items
+        .iter()
+        .find(|item| item.slug == slug)
         .and_then(|item| item.image_url.as_deref())
 }
 
@@ -584,7 +612,9 @@ fn list_items(data: &WebData, query: &str) -> Response {
                 "requirements": &item.requirements,
                 "stats": &item.stats,
                 "market_price": item.market_price,
-                "shop_price": item.shop_price
+                "shop_price": item.shop_price,
+                "rebirth": item.rebirth,
+                "ascension": item.ascension
             })
         })
         .collect();
@@ -635,6 +665,22 @@ fn item_accepts_web_slot(item: &Item, slot: &str) -> bool {
     }
 }
 
+/// Mob sprites by mob slug, taken from the zone spawn data.
+fn mob_sprites(data: &WebData) -> HashMap<&str, &str> {
+    let mut sprites = HashMap::new();
+    for spawn in data
+        .zones
+        .iter()
+        .flat_map(|zones| &zones.zones)
+        .flat_map(|zone| &zone.mob_spawns)
+    {
+        if let Some(url) = spawn.image_url.as_deref() {
+            sprites.entry(spawn.mob_slug.as_str()).or_insert(url);
+        }
+    }
+    sprites
+}
+
 fn list_mobs(data: &WebData, query: &str) -> Response {
     let params = query_params(query);
     let search = params
@@ -647,6 +693,7 @@ fn list_mobs(data: &WebData, query: &str) -> Response {
         .iter()
         .filter(|mob| matches_search(&mob.name, &mob.slug, &search))
         .collect();
+    let sprites = mob_sprites(data);
     let records = filtered
         .iter()
         .skip(offset)
@@ -654,7 +701,12 @@ fn list_mobs(data: &WebData, query: &str) -> Response {
         .map(|mob| json!({
             "slug": mob.slug, "name": mob.name, "level": mob.level, "health": mob.health,
             "damage": mob.damage, "attack_speed_ms": mob.attack_speed_ms, "attacks": mob.attacks,
-            "locations": mob.locations.len(), "drop_profiles": mob.drop_profiles.len()
+            "locations": mob.locations.len(), "drop_profiles": mob.drop_profiles.len(),
+            "image_url": sprites.get(mob.slug.as_str()),
+            "faction": mob.faction.as_ref().map(|faction| &faction.text),
+            "faction_xp": mob.faction_xp, "aggressive": mob.aggressive,
+            "boss_candidate": mob.boss_candidate, "season": mob.season,
+            "zones": mob.locations.iter().map(|location| &location.zone.text).collect::<Vec<_>>()
         }))
         .collect();
     page_response(records, filtered.len(), offset, limit)
@@ -739,7 +791,10 @@ fn list_item_sets(data: &WebData, query: &str) -> Response {
         .skip(offset)
         .take(limit)
         .map(|set| json!({
-            "slug": set.slug, "name": set.name, "pieces": set.pieces.len(), "tiers": set.bonuses.len()
+            "slug": set.slug, "name": set.name, "pieces": set.pieces.len(), "tiers": set.bonuses.len(),
+            "image_url": item_set_image_url(data, set),
+            "level_min": set.pieces.iter().filter_map(|piece| piece.level_requirement).min(),
+            "level_max": set.pieces.iter().filter_map(|piece| piece.level_requirement).max()
         }))
         .collect();
     page_response(records, filtered.len(), offset, limit)
@@ -814,6 +869,7 @@ fn zones_overview(data: &WebData) -> Response {
         return Response::json_error(404, "zone data is not loaded");
     };
     let order = zone_play_order(data);
+    let sprites = mob_sprites(data);
     let zones: Vec<Value> = zone_data
         .zones
         .iter()
@@ -828,6 +884,18 @@ fn zones_overview(data: &WebData) -> Response {
                 "level_requirement": zone.level_requirement,
                 "instanced": zone.instanced,
                 "map_url": zone.map_url,
+                // Pictured by its highest-ID boss. Only bosses with a kill achievement are
+                // marked, so a zone without one uses its mob with the most health.
+                "image_url": mobs
+                    .iter()
+                    .filter_map(|(mob, _)| {
+                        let url = *sprites.get(mob.slug.as_str())?;
+                        let id = mob.slug.rsplit('-').next()?.parse::<u32>().ok()?;
+                        let health = if mob.boss_candidate { None } else { mob.health };
+                        Some(((mob.boss_candidate, health, id), url))
+                    })
+                    .max()
+                    .map(|(_, url)| url),
                 "play_order": order.get(zone.slug.as_str()),
                 // Median mob level; instances list every difficulty's mobs, so none.
                 "typical_mob_level": (!zone.instanced)
@@ -1194,7 +1262,16 @@ fn item_set_detail(data: &WebData, slug: &str) -> Response {
     data.item_sets
         .iter()
         .find(|set| set.slug == slug)
-        .map(|set| Response::json(200, serde_json::to_value(set).unwrap()))
+        .map(|set| {
+            let mut value = serde_json::to_value(set).unwrap();
+            for piece in value["pieces"].as_array_mut().into_iter().flatten() {
+                let image = piece["slug"]
+                    .as_str()
+                    .and_then(|slug| item_image_url(data, slug));
+                piece["image_url"] = json!(image);
+            }
+            Response::json(200, value)
+        })
         .unwrap_or_else(|| Response::json_error(404, "item set not found"))
 }
 
@@ -1691,7 +1768,7 @@ fn zone_npcs(data: &WebData) -> impl Iterator<Item = (&zones::Zone, &zones::Npc)
 }
 
 fn npc_reference(zone: &zones::Zone, npc: &zones::Npc) -> Value {
-    json!({ "npc_slug": npc_slug(npc), "npc_name": npc.name, "zone_slug": zone.slug, "zone_name": zone.name })
+    json!({ "npc_slug": npc_slug(npc), "npc_name": npc.name, "npc_sprite": npc.sprite, "zone_slug": zone.slug, "zone_name": zone.name })
 }
 
 /// Quests with every NPC that gives them (a few quests have more than one giver).
@@ -2213,6 +2290,14 @@ mod tests {
             .unwrap();
         assert!(noob["mob_count"].as_u64().unwrap() >= 16);
         assert_eq!(noob["mob_level_min"], 1);
+        let sprites = mob_sprites(&data);
+        for (zone, mob) in [
+            ("crab-coast-2", "king-crab-35"),
+            ("kings-keep-36", "the-false-king-507"),
+        ] {
+            let zone = zones.iter().find(|entry| entry["slug"] == zone).unwrap();
+            assert_eq!(zone["image_url"].as_str(), sprites.get(mob).copied());
+        }
 
         let detail: Value = serde_json::from_str(
             &dispatch_json(&data, "GET", "/api/zones/noob-island-1", &[]).unwrap(),
@@ -2567,6 +2652,12 @@ mod tests {
         let detail = route(&data, "GET", "/api/skills/buff-rank-2", &[]);
         let detail: Value = serde_json::from_slice(&detail.body).unwrap();
         assert_eq!(detail["image_url"], "https://example.test/buff-rank-2.png");
+        let lower_rank = skill("buff-rank-2", 1, SkillEffectComponent::Morph);
+        assert_eq!(
+            skill_image_url(&data, &lower_rank),
+            Some("https://example.test/buff-rank-2.png"),
+            "a rank without its own teaching item borrows another rank's image"
+        );
 
         let response = route(
             &data,

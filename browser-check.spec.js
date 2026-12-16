@@ -22,8 +22,8 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
   await expect(page.locator("#panel-encounter")).toHaveCount(0);
 
   await page.locator("#tab-explorer").click();
-  await expect(page.locator("#entity-list .entity-card").first()).toBeVisible();
-  await page.locator("#entity-list .entity-card").first().click();
+  await expect(page.locator("#entity-list [data-explorer-row]").first()).toBeVisible();
+  await page.locator("#entity-list [data-explorer-row]").first().click();
   await expect(page.locator("#detail-dialog")).toBeVisible();
   await page.locator("[data-close-dialog]").click();
 
@@ -225,9 +225,9 @@ test("static Pages build runs without the Rust HTTP API", async ({ page }) => {
   await page.locator("[data-close-dialog]").click();
 
   await page.locator("#tab-explorer").click();
-  await page.locator("#entity-type").selectOption("mobs");
+  await page.locator('[data-explorer-type="mobs"]').click();
   await page.locator("#entity-search").fill("Angry Skele");
-  await page.locator("#entity-list .entity-card", { hasText: "Angry Skele" }).first().click();
+  await page.locator("#entity-list [data-explorer-row]", { hasText: "Angry Skele" }).first().click();
   await expect(page.locator("#detail-content [data-mob-gold] table")).toBeVisible({ timeout: 30000 });
   await expect(page.locator("#detail-content [data-mob-gold]")).toContainText("Gold / hour");
   await page.locator("[data-close-dialog]").click();
@@ -670,9 +670,9 @@ test("data explorer lists NPCs, quests, recipes, zones, and achievements", async
   await page.goto("http://127.0.0.1:4173/#explorer", { waitUntil: "networkidle" });
   await expect(page.locator("#api-status")).toHaveClass(/online/, { timeout: 30000 });
   const open = async (type, search, text) => {
-    await page.locator("#entity-type").selectOption(type);
+    await page.locator(`[data-explorer-type="${type}"]`).click();
     await page.locator("#entity-search").fill(search);
-    await page.locator("#entity-list .entity-card", { hasText: text }).first().click();
+    await page.locator("#entity-list [data-explorer-row]", { hasText: text }).first().click();
   };
 
   await open("npcs", "Shopkeep Sal", "Shopkeep Sal");
@@ -725,9 +725,9 @@ test("overview searches every record type and shows the current build with its b
   await page.locator("[data-close-dialog]").click();
   await search.fill("crab");
   await page.locator('[data-home-all="mobs"]').click();
-  await expect(page.locator("#entity-type")).toHaveValue("mobs");
+  await expect(page.locator('[data-explorer-type="mobs"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#entity-search")).toHaveValue("crab");
-  await expect(page.locator("#explorer-count")).toContainText("46 records");
+  await expect(page.locator("#explorer-count")).toContainText("46 of 470 mobs");
 
   await page.evaluate(() => {
     const build = JSON.parse(document.querySelector("#build-json").value);
@@ -770,4 +770,59 @@ test("navigation collapses into a menu on narrow screens", async ({ page }) => {
   await expect(toggle).toBeHidden();
   const overflow = await page.locator("#tab-list").evaluate(list => list.scrollWidth - list.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("data explorer filters, sorts, and shows images", async ({ page }) => {
+  const consoleErrors = [];
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  await page.goto("http://127.0.0.1:4173/#explorer", { waitUntil: "networkidle" });
+  const rows = page.locator("#entity-list [data-explorer-row]");
+  const count = page.locator("#explorer-count");
+  await expect(rows).toHaveCount(100, { timeout: 30000 });
+  await expect(count).toHaveText("3,644 items");
+  await expect(page.locator("#explorer-sort")).toHaveValue("id");
+  const ids = await rows.evaluateAll(list => list.map(row => Number(row.dataset.explorerRow.match(/\d+$/)[0])));
+  expect(ids).toEqual([...ids].sort((a, b) => a - b));
+  await expect.poll(() => rows.first().locator("img").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+
+  await page.locator('[data-explorer-category="Accessories"]').click();
+  await page.locator("#explorer-filter-type").selectOption("Ring");
+  await expect(count).toHaveText("67 of 3,644 items");
+  await page.locator("#explorer-sort").selectOption("crit");
+  await expect(page.locator("#explorer-direction")).toHaveText("High to low");
+  await expect(rows.first()).toContainText("Crit");
+  await page.locator("#explorer-level-max").fill("50");
+  await expect(count).not.toHaveText("67 of 3,644 items");
+  const levels = await rows.locator('td[data-label="Level"]').allTextContents();
+  expect(levels.every(level => level === "—" || Number(level) <= 50)).toBe(true);
+  await page.locator("#explorer-clear").click();
+  await expect(count).toHaveText("3,644 items");
+  const top = page.locator("#explorer-pager-top");
+  const bottom = page.locator("#explorer-pager-bottom");
+  const firstRow = await rows.first().getAttribute("data-explorer-row");
+  await expect(top).toContainText("Page 1 of 37");
+  await bottom.getByRole("button", { name: "Next" }).click();
+  await expect(top).toContainText("Page 2 of 37");
+  await expect(bottom).toContainText("101–200 of 3,644");
+  await expect(page.locator(".explorer-toolbar")).toBeInViewport();
+  await top.getByRole("button", { name: "Previous" }).click();
+  await expect(rows.first()).toHaveAttribute("data-explorer-row", firstRow);
+  await expect(top.getByRole("button", { name: "Previous" })).toBeDisabled();
+
+  await page.locator('[data-explorer-type="skills"]').click();
+  await page.locator("#entity-search").fill("sucker punch");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.locator("img")).toHaveCount(3);
+  await page.locator("#explorer-clear").click();
+
+  await page.locator('[data-explorer-type="item-sets"]').click();
+  await expect(top).toBeHidden();
+  await expect(count).toHaveText("21 item sets");
+  const staff = await page.evaluate(() => api("/api/items/staff-of-life-848").then(item => item.image_url));
+  await expect(rows.filter({ hasText: "Adept Mage" }).locator("img")).toHaveAttribute("src", staff);
+  await rows.filter({ hasText: "Adept Mage" }).click();
+  await expect(page.locator("#detail-content")).toContainText("Set bonuses");
+  await page.locator('#detail-content [data-detail-open="adept-mage-hat-783"]').click();
+  await expect(page.locator("#detail-content .detail-game-card")).toContainText("Adept Mage Set Bonus");
+  expect(consoleErrors).toEqual([]);
 });
