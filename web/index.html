@@ -147,18 +147,41 @@
     </section>
 
     <section class="tab-panel" id="panel-explorer" role="tabpanel" aria-labelledby="tab-explorer" data-panel="explorer" hidden>
-      <header class="page-heading">
-        <div><p class="eyebrow">Compendium</p><h1>Data Explorer</h1><p>Search the archive and inspect the source data behind every calculation.</p></div>
-        <div class="record-count" id="explorer-count" aria-live="polite">— records</div>
-      </header>
-      <div class="toolbar card">
-        <div class="field search-field"><label for="entity-search">Search records</label><div class="input-with-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="entity-search" type="search" placeholder="Name, slug, or keyword…" autocomplete="off"></div></div>
-        <div class="field"><label for="entity-type">Entity type</label><select id="entity-type"><option value="items">Items</option><option value="mobs">Mobs</option><option value="skills">Skills</option><option value="item-sets">Item sets</option><option value="npcs">NPCs</option><option value="quests">Quests</option><option value="recipes">Crafting recipes</option><option value="zones">Zones</option><option value="achievements">Achievements</option></select></div>
-        <div class="field" id="item-type-field"><label for="item-type">Item type</label><input id="item-type" type="text" list="item-types" placeholder="All types" autocomplete="off"><datalist id="item-types"></datalist></div>
+      <header class="page-heading"><div><p class="eyebrow">Compendium</p><h1>Data Explorer</h1><p>Every item, mob, skill, quest, and more. Filter the list, then open anything for its full details.</p></div><span class="shared-badge">Game data</span></header>
+      <div class="explorer-layout">
+        <aside class="card explorer-sidebar" aria-label="Search and filters">
+          <div class="field"><label class="sr-only" for="entity-search">Search records</label><input id="entity-search" type="search" placeholder="Search…" autocomplete="off"></div>
+          <div class="explorer-types" role="group" aria-label="Record type">
+            <button type="button" data-explorer-type="items" aria-pressed="true"><span>Items</span><small></small></button>
+            <button type="button" data-explorer-type="mobs" aria-pressed="false"><span>Mobs</span><small></small></button>
+            <button type="button" data-explorer-type="skills" aria-pressed="false"><span>Skills</span><small></small></button>
+            <button type="button" data-explorer-type="item-sets" aria-pressed="false"><span>Item sets</span><small></small></button>
+            <button type="button" data-explorer-type="npcs" aria-pressed="false"><span>NPCs</span><small></small></button>
+            <button type="button" data-explorer-type="quests" aria-pressed="false"><span>Quests</span><small></small></button>
+            <button type="button" data-explorer-type="recipes" aria-pressed="false"><span>Recipes</span><small></small></button>
+            <button type="button" data-explorer-type="zones" aria-pressed="false"><span>Zones</span><small></small></button>
+            <button type="button" data-explorer-type="achievements" aria-pressed="false"><span>Achievements</span><small></small></button>
+          </div>
+          <details class="explorer-filter-panel" id="explorer-filter-panel" open>
+            <summary>Filters</summary>
+            <div id="explorer-filters"></div>
+            <div class="explorer-level" id="explorer-level" role="group" aria-label="Level range" hidden><span>Level</span><input id="explorer-level-min" type="number" min="0" inputmode="numeric" placeholder="Min" aria-label="Minimum level"><span aria-hidden="true">–</span><input id="explorer-level-max" type="number" min="0" inputmode="numeric" placeholder="Max" aria-label="Maximum level"></div>
+          </details>
+        </aside>
+        <div class="result-column">
+          <div id="explorer-error" class="notice error" role="alert" hidden></div>
+          <div class="card explorer-results">
+            <div class="explorer-toolbar">
+              <strong id="explorer-count" aria-live="polite">Loading…</strong>
+              <button type="button" class="text-button" id="explorer-clear" hidden>Clear filters</button>
+              <div class="explorer-sort"><label for="explorer-sort">Sort by</label><select id="explorer-sort"></select><button type="button" class="button secondary" id="explorer-direction" title="Reverse the sort order">A to Z</button></div>
+            </div>
+            <nav class="explorer-pager" id="explorer-pager-top" aria-label="Pages, above the list" hidden></nav>
+            <div id="entity-list" aria-busy="false"></div>
+            <nav class="explorer-pager" id="explorer-pager-bottom" aria-label="Pages, below the list" hidden></nav>
+          </div>
+        </div>
       </div>
-      <div id="explorer-error" class="notice error" role="alert" hidden></div>
-      <div id="entity-list" class="entity-grid" aria-live="polite" aria-busy="false"></div>
-      <div class="load-more-wrap"><button class="button secondary" type="button" id="load-more" hidden>Load more records</button></div>
     </section>
 
     <section class="tab-panel" id="panel-build" role="tabpanel" aria-labelledby="tab-build" data-panel="build" hidden>

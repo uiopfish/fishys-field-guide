@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-11-zone-sprites-v4";
+const EXPECTED_WEB_BUILD_ID = "2026-12-15-explorer-v1";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -62,7 +62,7 @@ const THEMES = {
 
 const state = {
   activeTab: "overview",
-  explorer: { type: "items", search: "", itemType: "", offset: 0, limit: 24, total: 0, records: [], controller: null },
+  explorer: { type: "items", search: "", filters: {}, minLevel: null, maxLevel: null, sort: "id", direction: 1, page: 0, results: [], loadedType: null, requestId: 0 },
   grindMode: "leaderboard",
   grindSkillNames: [],
   grindLeaderboardRequest: null,
@@ -707,7 +707,10 @@ function setTab(name, { focus = false, updateHash = true } = {}) {
   $("#menu-current").textContent = tab.textContent.trim();
   if (focus) tab.focus();
   if (updateHash) history.replaceState(null, "", `#${name}`);
-  if (name === "explorer" && !state.explorer.records.length) loadEntities(true);
+  if (name === "explorer" && !state.explorer.loadedType) {
+    renderExplorer();
+    loadExplorerCounts();
+  }
   if (name === "overview") renderOverview();
   if (name === "fishing") loadFishing();
   if (name === "zones") loadZones();
@@ -787,10 +790,6 @@ async function loadSummary() {
     if (data?.web_build_id !== EXPECTED_WEB_BUILD_ID) {
       throw new Error(`Frontend/backend build mismatch: expected ${EXPECTED_WEB_BUILD_ID}, received ${data?.web_build_id || "an older server"}. Stop every existing fo2-dps server and restart it.`);
     }
-    const itemTypes = $("#item-types");
-    if (itemTypes && Array.isArray(data?.item_types)) {
-      itemTypes.innerHTML = data.item_types.map(type => `<option value="${escapeHtml(type)}"></option>`).join("");
-    }
     const factionSelect = $("#grind-leaderboard-faction");
     if (factionSelect && Array.isArray(data?.factions)) {
       const selectedFaction = factionSelect.value || readGrindingPreferences().faction || "";
@@ -808,121 +807,487 @@ async function loadSummary() {
   }
 }
 
-const EXPLORER_KINDS = { items: "Item", mobs: "Mob", skills: "Skill", "item-sets": "Item set", npcs: "NPC", quests: "Quest", recipes: "Recipe", zones: "Zone", achievements: "Achievement" };
-
-// Zones and achievements come from their tabs' full lists, filtered and paged here.
-const explorerLocalLists = new Map();
-async function localExplorerPage(type, search, offset, limit, signal) {
-  if (!explorerLocalLists.has(type)) {
-    const data = await api(type === "zones" ? "/api/zones" : "/api/achievements", { signal });
-    const records = type === "zones"
-      ? [...data.zones].sort((a, b) => (a.play_order ?? Infinity) - (b.play_order ?? Infinity))
-      : data.achievements.map(item => ({ ...item, slug: `achievement-${item.id}` }));
-    explorerLocalLists.set(type, records);
-  }
-  const term = search.toLowerCase();
-  const fields = record => type === "zones"
-    ? [record.name, record.slug, ...(record.mob_names || []), ...(record.npc_names || [])]
-    : [record.name, record.description, record.category, record.faction, record.water];
-  const matches = explorerLocalLists.get(type).filter(record => !term || fields(record).some(value => value && String(value).toLowerCase().includes(term)));
-  return { records: matches.slice(offset, offset + limit), total: matches.length, offset, limit };
-}
-
-function entityFacts(record, type) {
-  if (type === "npcs") return [["Zone", record.zone], ["Shop", record.shop_items == null ? null : `${record.shop_items} items`], ["Quests", record.quests || null], ["Recipes", record.recipes || null]].filter(([, value]) => value != null).slice(0, 3);
-  if (type === "quests") return [["Level", record.level ?? 0], ["Giver", record.givers?.[0]?.npc_name], ["Repeatable", record.repeatable ? "Yes" : null]].filter(([, value]) => value != null);
-  if (type === "recipes") return [["Cost", record.cost == null ? null : formatValue(record.cost)], ["Time", record.minutes == null ? null : craftTimeText(record.minutes)], ["Stations", record.stations?.length || null]].filter(([, value]) => value != null);
-  if (type === "zones") return [["Level", record.level_requirement || null], ["Mobs", record.mob_count], ["NPCs", record.npc_count]].filter(([, value]) => value != null);
-  if (type === "achievements") return [["Category", humanize(record.category)], ["Points", record.points]].filter(([, value]) => value != null);
-  const candidates = type === "items"
-    ? [["Type", record.item_type], ["Level", record.requirements?.level ?? record.level], ["Damage", record.damage_min != null ? `${record.damage_min}–${record.damage_max ?? record.damage_min}` : null]]
-    : type === "mobs"
-      ? [["Level", record.level], ["Health", record.health], ["Attacks", record.attacks == null ? null : record.attacks ? "Yes" : "No"]]
-      : type === "skills"
-        ? [["Rank", record.rank], ["Level", record.level_requirement], ["Energy", record.energy_cost]]
-        : [["Pieces", Array.isArray(record.pieces) ? record.pieces.length : record.pieces], ["Tiers", Array.isArray(record.bonuses) ? record.bonuses.length : record.tiers]];
-  return candidates.filter(([, value]) => value !== null && value !== undefined).slice(0, 3);
-}
-
-function renderEntities(append = false) {
-  const region = $("#entity-list");
-  const type = state.explorer.type;
-  const cards = state.explorer.records.map(record => {
-    const name = record.name || record.label || record.title || record.slug || "Unnamed record";
-    const facts = entityFacts(record, type);
-    return `<button class="entity-card" type="button" data-slug="${escapeHtml(record.slug || "")}">
-      <span class="entity-kind">${escapeHtml(EXPLORER_KINDS[type] || type)}</span>
-      <h2>${escapeHtml(name)}</h2>
-      <span class="entity-slug">${escapeHtml(record.slug || "No slug")}</span>
-      <span class="entity-facts">${facts.map(([label, value]) => `<span class="pill">${escapeHtml(label)} · ${escapeHtml(value)}</span>`).join("")}</span>
-    </button>`;
-  }).join("");
-  region.innerHTML = cards || '<div class="empty-state"><strong>No records found.</strong><br>Try a broader search or another entity type.</div>';
-  $$(".entity-card", region).forEach(card => card.addEventListener("click", () => {
-    if (type === "zones") openZone(card.dataset.slug);
-    else if (type === "achievements") openAchievement(state.explorer.records.find(record => record.slug === card.dataset.slug));
-    else openDetail(card.dataset.slug, type);
-  }));
-  $("#explorer-count").textContent = `${state.explorer.total.toLocaleString()} ${state.explorer.total === 1 ? "record" : "records"}`;
-  const more = $("#load-more");
-  more.hidden = state.explorer.records.length >= state.explorer.total;
-  more.disabled = false;
-  more.textContent = "Load more records";
-}
-
-async function loadEntities(reset = false) {
-  const explorer = state.explorer;
-  if (reset) { explorer.offset = 0; explorer.records = []; }
-  explorer.controller?.abort();
-  explorer.controller = new AbortController();
-  const region = $("#entity-list");
-  const errorBox = $("#explorer-error");
-  errorBox.hidden = true;
-  region.setAttribute("aria-busy", "true");
-  if (reset) region.innerHTML = '<div class="loading-card"></div>'.repeat(6);
-  else { $("#load-more").disabled = true; $("#load-more").textContent = "Loading…"; }
-  const params = new URLSearchParams({ search: explorer.search, limit: explorer.limit, offset: explorer.offset });
-  if (explorer.type === "items" && explorer.itemType) params.set("type", explorer.itemType);
-  try {
-    const data = ["zones", "achievements"].includes(explorer.type)
-      ? await localExplorerPage(explorer.type, explorer.search, explorer.offset, explorer.limit, explorer.controller.signal)
-      : await api(`/api/${explorer.type}?${params}`, { signal: explorer.controller.signal });
-    const records = Array.isArray(data?.records) ? data.records : [];
-    explorer.records = reset ? records : explorer.records.concat(records);
-    explorer.total = Number(data?.total ?? explorer.records.length);
-    explorer.offset = Number(data?.offset ?? explorer.offset) + Number(data?.limit ?? explorer.limit);
-    renderEntities(!reset);
-  } catch (error) {
-    if (error.name === "AbortError") return;
-    if (reset) region.innerHTML = "";
-    errorBox.textContent = `Could not load records: ${error.message}`;
-    errorBox.hidden = false;
-    $("#load-more").disabled = false;
-  } finally { region.setAttribute("aria-busy", "false"); }
-}
-
 function debounce(callback, delay = 350) {
   let timer;
   return (...args) => { clearTimeout(timer); timer = setTimeout(() => callback(...args), delay); };
 }
 
-function initExplorer() {
-  const search = $("#entity-search");
-  const itemType = $("#item-type");
-  const delayedLoad = debounce(() => loadEntities(true));
-  search.addEventListener("input", () => { state.explorer.search = search.value.trim(); delayedLoad(); });
-  itemType.addEventListener("input", () => { state.explorer.itemType = itemType.value.trim(); delayedLoad(); });
-  $("#entity-type").addEventListener("change", event => {
-    state.explorer.type = event.target.value;
-    $("#item-type-field").hidden = state.explorer.type !== "items";
-    loadEntities(true);
-  });
-  $("#load-more").addEventListener("click", () => loadEntities(false));
+const EXPLORER_KINDS = { items: "Item", mobs: "Mob", skills: "Skill", "item-sets": "Item set", npcs: "NPC", quests: "Quest", recipes: "Recipe", zones: "Zone", achievements: "Achievement" };
+
+// Each record type is loaded whole, once, and then searched, filtered, counted, and sorted here.
+const explorerLists = new Map();
+function explorerRecords(type) {
+  if (!explorerLists.has(type)) {
+    const list = type === "zones"
+      ? api("/api/zones").then(data => sortedZones(data.zones))
+      : type === "achievements"
+        ? api("/api/achievements").then(data => data.achievements.map(item => ({ ...item, slug: `achievement-${item.id}` })))
+        : api(`/api/${type}?limit=all`).then(data => data.records);
+    list.catch(() => explorerLists.delete(type));
+    explorerLists.set(type, list);
+  }
+  return explorerLists.get(type);
 }
 
-function objectFacts(data) {
-  if (!data || typeof data !== "object") return [];
-  return Object.entries(data).filter(([, value]) => ["string", "number", "boolean"].includes(typeof value)).slice(0, 9);
+async function localExplorerPage(type, search, offset, limit) {
+  const term = search.toLowerCase();
+  const matches = (await explorerRecords(type)).filter(record => explorerMatches(type, record, term));
+  return { records: matches.slice(offset, offset + limit), total: matches.length, offset, limit };
+}
+
+const ITEM_GROUPS = [
+  ["Weapons", ["One-Hand Sword", "One-Hand Hammer", "Axe", "Mace", "Wand", "Two-Hand Sword", "Two-Hand Hammer", "Two-Hand Axe", "Two-Hand Staff", "Spear", "Bow"]],
+  ["Armor", ["Head", "Face", "Shoulders", "Back", "Chest", "Legs", "Off-Hand"]],
+  ["Accessories", ["Ring", "Trinket", "Relic", "Guild", "Faction", "Mount", "Bag"]],
+  ["Implants", ["Implant"]],
+  ["Outfits", ["Outfit Head", "Outfit Face", "Outfit Shoulders", "Outfit Back", "Outfit Chest", "Outfit Legs", "Outfit Main Hand", "Outfit Off-Hand", "Outfit Mount", "Outfit Fight Line"]],
+  ["Consumables", ["Consumable"]],
+  ["Resources", ["Resource"]],
+  ["Fishing gear", ["Fishing Gear"]],
+  ["Tools", ["Mining Tool", "Wood Cutting Tool", "Unlocking Tool"]],
+  ["Housing", ["Housing"]],
+  ["Junk", ["Junk"]]
+];
+const ITEM_GROUP_BY_TYPE = new Map(ITEM_GROUPS.flatMap(([group, types]) => types.map(type => [type, group])));
+const itemGroup = item => ITEM_GROUP_BY_TYPE.get(item.item_type) || "Other";
+
+const iconImage = url => url ? `<img src="${escapeHtml(url)}" alt="" loading="lazy" width="36" height="36">` : "";
+const spriteImage = url => url ? spriteFaceMarkup(url) : "";
+const countText = value => value ? formatValue(value) : "—";
+const levelText = value => value ? formatValue(value) : "—";
+const unique = values => [...new Set(values.filter(Boolean))];
+const rangeText = (min, max) => min == null ? "—" : min === max || max == null ? formatValue(min) : `${formatValue(min)}–${formatValue(max)}`;
+const yesNo = (test, yes, no) => record => [test(record) ? yes : no];
+
+function itemStatsText(item) {
+  const parts = [];
+  if (item.damage_min != null) parts.push(`${rangeText(item.damage_min, item.damage_max)} Damage`);
+  for (const [key, label] of ITEM_TOOLTIP_STATS) if (item.stats?.[key] != null) parts.push(`${signedValue(item.stats[key])} ${label}`);
+  return parts.join(" · ") || "—";
+}
+
+function questObjectiveText(quest) {
+  const objective = quest.objective;
+  if (!objective?.name) return "—";
+  return `${humanize(objective.kind || "")} ${objective.count > 1 ? `${formatValue(objective.count)} × ` : ""}${objective.name}`.trim();
+}
+
+const secondsText = value => value == null ? "—" : `${formatValue(value)}s`;
+const LEVEL_SORT = value => ["level", "Level", value, 1];
+
+/**
+ * What the explorer shows per record type.
+ *   image(record)  markup for the thumbnail; sub(record)  the line under the name
+ *   level(record)  enables the level range filter
+ *   filters        [key, label, record => values]; the first is shown as a category list, the rest as dropdowns
+ *   columns        [label, record => text, modifier]
+ *   sorts          [key, label, record => value, default direction]; every type can also sort by ID (the default) and name
+ */
+const EXPLORER_TYPES = {
+  items: {
+    label: "Items", icon: "sword",
+    search: item => [item.name, item.slug],
+    image: item => iconImage(item.image_url),
+    sub: item => [item.item_type, item.ascension ? "Ascension" : item.rebirth ? "Rebirth" : null],
+    level: item => item.level_requirement || 0,
+    filters: [
+      ["group", "Category", item => [itemGroup(item)]],
+      ["type", "Type", item => [item.item_type]],
+      ["stat", "Has stat", item => ITEM_TOOLTIP_STATS.filter(([key]) => item.stats?.[key] != null).map(([, label]) => label)],
+      ["progression", "Progression", item => [item.ascension ? "Ascension" : item.rebirth ? "Rebirth" : "Spawn"]]
+    ],
+    columns: [
+      ["Level", item => levelText(item.level_requirement), "num"],
+      ["Stats", itemStatsText, "wide"],
+      ["Market price", item => countText(item.market_price), "num"],
+      ["Shop value", item => countText(item.shop_price), "num"]
+    ],
+    sorts: [
+      LEVEL_SORT(item => item.level_requirement || 0),
+      ["market", "Market price", item => item.market_price, -1],
+      ["shop", "Shop value", item => item.shop_price, -1],
+      ["damage", "Weapon damage", item => item.damage_max ?? item.damage_min, -1],
+      ...["armor", "stamina", "strength", "agility", "intellect", "attack_power", "crit"].map(key => [key, humanize(key), item => item.stats?.[key], -1])
+    ]
+  },
+  mobs: {
+    label: "Mobs", icon: "skull",
+    search: mob => [mob.name, mob.slug],
+    image: mob => spriteImage(mob.image_url),
+    sub: mob => [unique(mob.zones).join(", "), mob.boss_candidate ? "Boss" : null, mob.season ? `${mob.season} event` : null],
+    level: mob => mob.level || 0,
+    filters: [
+      ["behaviour", "Behaviour", mob => [mob.attacks === false ? "Doesn’t attack" : mob.aggressive ? "Aggressive" : "Passive", mob.boss_candidate && "Boss"].filter(Boolean)],
+      ["zone", "Zone", mob => unique(mob.zones)],
+      ["faction", "Faction", mob => unique([mob.faction])]
+    ],
+    columns: [
+      ["Level", mob => levelText(mob.level), "num"],
+      ["Health", mob => countText(mob.health), "num"],
+      ["Damage", mob => mob.attacks === false || !mob.damage ? "—" : rangeText(mob.damage.min, mob.damage.max), "num"],
+      ["Faction", mob => mob.faction || "—"]
+    ],
+    sorts: [
+      LEVEL_SORT(mob => mob.level),
+      ["health", "Health", mob => mob.health, -1],
+      ["damage", "Damage", mob => mob.attacks === false ? null : mob.damage?.max, -1]
+    ]
+  },
+  skills: {
+    label: "Skills", icon: "sparkles",
+    search: skill => [skill.name, skill.slug, `${skill.name} ${skill.rank}`, `${skill.name} rank ${skill.rank}`, skill.slug === "firoc-power-297" ? "firoctopus" : null],
+    image: skill => iconImage(skill.image_url),
+    sub: skill => [skill.rank ? `Rank ${skill.rank}` : null, unique(skill.effect_types || []).join(", ")],
+    level: skill => skill.level_requirement || 0,
+    filters: [["effect", "Effect", skill => unique(skill.effect_types || [])]],
+    columns: [
+      ["Level", skill => levelText(skill.level_requirement), "num"],
+      ["Energy", skill => countText(skill.energy_cost), "num"],
+      ["Cast time", skill => secondsText(skill.cast_time), "num"],
+      ["Cooldown", skill => secondsText(skill.cooldown?.Seconds), "num"]
+    ],
+    sorts: [LEVEL_SORT(skill => skill.level_requirement || 0), ["energy", "Energy", skill => skill.energy_cost, -1]]
+  },
+  "item-sets": {
+    label: "Item sets", icon: "layers",
+    search: set => [set.name, set.slug],
+    image: set => iconImage(set.image_url),
+    sub: () => [],
+    level: set => set.level_max || 0,
+    filters: [],
+    columns: [
+      ["Level", set => rangeText(set.level_min, set.level_max), "num"],
+      ["Pieces", set => countText(set.pieces), "num"],
+      ["Bonus tiers", set => countText(set.tiers), "num"]
+    ],
+    sorts: [LEVEL_SORT(set => set.level_max), ["pieces", "Pieces", set => set.pieces, -1]]
+  },
+  npcs: {
+    label: "NPCs", icon: "users",
+    search: npc => [npc.name, npc.zone, npc.slug],
+    image: npc => spriteImage(npcSpriteUrl(npc)),
+    sub: npc => [npc.zone],
+    filters: [
+      ["role", "Offers", npc => [npc.shop_items != null && "Shop", npc.quests > 0 && "Quests", npc.recipes > 0 && "Crafting"].filter(Boolean)],
+      ["zone", "Zone", npc => [npc.zone]]
+    ],
+    columns: [
+      ["Shop items", npc => countText(npc.shop_items), "num"],
+      ["Quests", npc => countText(npc.quests), "num"],
+      ["Recipes", npc => countText(npc.recipes), "num"]
+    ],
+    sorts: [["shop", "Shop items", npc => npc.shop_items, -1], ["quests", "Quests", npc => npc.quests, -1], ["recipes", "Recipes", npc => npc.recipes, -1]]
+  },
+  quests: {
+    label: "Quests", icon: "message",
+    search: quest => [quest.name, quest.summary, quest.objective?.name, ...quest.givers.flatMap(giver => [giver.npc_name, giver.zone_name]), ...(quest.reward_items || []).map(item => item.name)],
+    image: quest => spriteImage(npcSpriteUrl({ sprite: quest.givers[0]?.npc_sprite })),
+    sub: quest => [quest.givers[0]?.npc_name, quest.givers[0]?.zone_name, quest.repeatable ? "Repeatable" : null],
+    level: quest => quest.level || 0,
+    filters: [
+      ["kind", "Objective", quest => [quest.objective?.kind ? humanize(quest.objective.kind) : "Other"]],
+      ["zone", "Zone", quest => unique(quest.givers.map(giver => giver.zone_name))],
+      ["repeatable", "Repeatable", yesNo(quest => quest.repeatable, "Yes", "No")]
+    ],
+    columns: [
+      ["Level", quest => levelText(quest.level), "num"],
+      ["Objective", questObjectiveText, "wide"],
+      ["XP", quest => countText(quest.xp), "num"],
+      ["Gold", quest => countText(quest.gold), "num"]
+    ],
+    sorts: [LEVEL_SORT(quest => quest.level || 0), ["xp", "XP", quest => quest.xp, -1], ["gold", "Gold", quest => quest.gold, -1]]
+  },
+  recipes: {
+    label: "Recipes", icon: "database",
+    search: recipe => [recipe.name, ...(recipe.results || []).map(item => item.name), ...(recipe.ingredients || []).map(item => item.name), ...recipe.stations.map(station => station.npc_name)],
+    image: recipe => iconImage(recipe.icon_url),
+    sub: recipe => [recipe.stations[0]?.craft_type, recipe.stations[0]?.zone_name],
+    filters: [
+      ["zone", "Crafted in", recipe => unique(recipe.stations.map(station => station.zone_name))],
+      ["craft", "Craft", recipe => unique(recipe.stations.map(station => station.craft_type))]
+    ],
+    columns: [
+      ["Ingredients", recipe => (recipe.ingredients || []).map(item => `${item.quantity > 1 ? `${formatValue(item.quantity)} × ` : ""}${item.name}`).join(", ") || "—", "wide"],
+      ["Cost", recipe => countText(recipe.cost), "num"],
+      ["Time", recipe => craftTimeText(recipe.minutes), "num"]
+    ],
+    sorts: [["cost", "Cost", recipe => recipe.cost, -1], ["time", "Craft time", recipe => recipe.minutes, -1]]
+  },
+  zones: {
+    label: "Zones", icon: "map",
+    search: zone => [zone.name, zone.slug, ...(zone.mob_names || []), ...(zone.npc_names || [])],
+    image: zone => spriteImage(zone.image_url),
+    sub: zone => [zoneLevelText(zone)],
+    filters: [],
+    columns: [
+      ["Required level", zone => levelText(zone.level_requirement), "num"],
+      ["Mobs", zone => countText(zone.mob_count), "num"],
+      ["NPCs", zone => countText(zone.npc_count), "num"],
+      ["Shops", zone => countText(zone.shop_count), "num"],
+      ["Quests", zone => countText(zone.quest_count), "num"]
+    ],
+    sorts: [["order", "Play order", zone => zone.play_order, 1], ["mobs", "Mobs", zone => zone.mob_count, -1], ["npcs", "NPCs", zone => zone.npc_count, -1]]
+  },
+  achievements: {
+    label: "Achievements", icon: "trophy",
+    search: item => [item.name, item.description, item.category, item.faction, item.water],
+    image: item => iconImage(item.icon_url),
+    sub: item => [item.description],
+    filters: [["category", "Category", item => [achievementCategoryLabel(item.category)]]],
+    columns: [["Points", item => countText(item.points), "num"]],
+    sorts: [["points", "Points", item => item.points, -1]]
+  }
+};
+const EXPLORER_PAGE_SIZE = 100;
+
+/** The game's own ID, which every record's slug ends with. */
+function explorerId(record) {
+  const id = String(record.slug || "").match(/-(\d+)$/);
+  return id ? Number(id[1]) : null;
+}
+
+const explorerSorts = type => [["id", "ID", explorerId, 1], ["name", "Name", null, 1], ...EXPLORER_TYPES[type].sorts];
+
+function explorerMatches(type, record, term) {
+  return !term || EXPLORER_TYPES[type].search(record).some(value => value && String(value).toLowerCase().includes(term));
+}
+
+/** Records passing everything except, optionally, one filter (so that filter can count its own options). */
+function explorerFiltered(records, ignoredKey = null) {
+  const { type, filters, minLevel, maxLevel } = state.explorer;
+  const config = EXPLORER_TYPES[type];
+  const term = state.explorer.search.toLowerCase();
+  const active = config.filters.filter(([key]) => filters[key] && key !== ignoredKey);
+  return records.filter(record => {
+    if (config.level) {
+      const level = config.level(record);
+      if (minLevel != null && level < minLevel) return false;
+      if (maxLevel != null && level > maxLevel) return false;
+    }
+    return active.every(([key, , values]) => values(record).includes(filters[key])) && explorerMatches(type, record, term);
+  });
+}
+
+function explorerOptions(records, [key, , values]) {
+  const counts = new Map();
+  // Options with no match under the other filters drop out, except the one in use.
+  for (const record of explorerFiltered(records, key)) for (const value of values(record)) counts.set(value, (counts.get(value) || 0) + 1);
+  const selected = state.explorer.filters[key];
+  if (selected && !counts.has(selected)) counts.set(selected, 0);
+  const order = key === "group" ? ITEM_GROUPS.map(([group]) => group) : key === "category" ? ACHIEVEMENT_CATEGORIES.map(([, label]) => label) : null;
+  return [...counts].sort(([a], [b]) => order ? (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99) : a.localeCompare(b));
+}
+
+function explorerSorted(records) {
+  const { type, sort, direction } = state.explorer;
+  // Leading quotes and brackets don't count, so "[SSC] …" sorts under S instead of ahead of everything.
+  const names = new Map(records.map(record => [record, String(record.name || "").replace(/^[^\p{L}\p{N}]+/u, "")]));
+  const collator = new Intl.Collator(undefined, { numeric: true });
+  const byName = (a, b) => collator.compare(names.get(a), names.get(b));
+  const value = explorerSorts(type).find(([key]) => key === sort)?.[2];
+  if (!value) return [...records].sort((a, b) => direction * byName(a, b));
+  return [...records].sort((a, b) => {
+    const left = value(a), right = value(b);
+    // Records without the value always go last, whichever way the list is sorted.
+    if (left == null || right == null) return (left == null) - (right == null) || byName(a, b);
+    return direction * (left - right) || byName(a, b);
+  });
+}
+
+function renderExplorerTypes() {
+  $$("[data-explorer-type]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.explorerType === state.explorer.type)));
+}
+
+async function loadExplorerCounts() {
+  await Promise.all(Object.keys(EXPLORER_TYPES).map(async type => {
+    try {
+      const count = ["zones", "achievements"].includes(type) ? (await explorerRecords(type)).length : (await api(`/api/${type}?limit=1`)).total;
+      $(`[data-explorer-type="${type}"] small`).textContent = count.toLocaleString();
+    } catch { /* The type still works without its count. */ }
+  }));
+}
+
+function renderExplorerFilters(records) {
+  const { type, filters } = state.explorer;
+  const config = EXPLORER_TYPES[type];
+  const [primary, ...others] = config.filters;
+  const region = $("#explorer-filters");
+  const focused = document.activeElement?.closest?.("#explorer-filters") ? document.activeElement.id : null;
+  const categories = primary ? `<div class="explorer-categories" role="group" aria-label="${escapeHtml(primary[1])}">
+      <h3>${escapeHtml(primary[1])}</h3>
+      ${[["", explorerFiltered(records, primary[0]).length], ...explorerOptions(records, primary)].map(([value, count], index) => {
+        const selected = (filters[primary[0]] || "") === value;
+        return `<button type="button" class="achievement-category${selected ? " selected" : ""}" id="explorer-category-${index}" data-explorer-category="${escapeHtml(value)}" aria-pressed="${selected}"><span class="achievement-category-name">${escapeHtml(value || "All")}</span><span class="achievement-category-count">${formatValue(count)}</span></button>`;
+      }).join("")}
+    </div>` : "";
+  const dropdowns = others.map(filter => {
+    const [key, label] = filter;
+    const options = explorerOptions(records, filter);
+    return `<div class="field"><label for="explorer-filter-${key}">${escapeHtml(label)}</label><select id="explorer-filter-${key}" data-explorer-filter="${key}"><option value="">Any</option>${options.map(([value, count]) => `<option value="${escapeHtml(value)}"${filters[key] === value ? " selected" : ""}>${escapeHtml(value)} (${formatValue(count)})</option>`).join("")}</select></div>`;
+  }).join("");
+  region.innerHTML = categories + dropdowns;
+  $("#explorer-level").hidden = !config.level;
+  $("#explorer-filter-panel").hidden = !config.level && !config.filters.length;
+  if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
+}
+
+function explorerFiltersActive() {
+  const { search, filters, minLevel, maxLevel } = state.explorer;
+  return Boolean(search || Object.values(filters).some(Boolean) || minLevel != null || maxLevel != null);
+}
+
+function explorerRowMarkup(type, record) {
+  const config = EXPLORER_TYPES[type];
+  const id = explorerId(record);
+  const sub = [...config.sub(record), id == null ? null : `#${id}`].filter(Boolean).join(" · ");
+  const tooltip = type === "items" || type === "skills" ? ` data-tooltip-kind="${type === "items" ? "item" : "skill"}" data-tooltip-slug="${escapeHtml(record.slug)}"` : "";
+  const name = String(record.name || "").trim() || record.slug;
+  return `<tr data-explorer-row="${escapeHtml(record.slug)}">
+    <th scope="row"><button type="button" class="explorer-name"${tooltip}><span class="explorer-image" aria-hidden="true">${config.image(record) || icon(config.icon)}</span><span><strong>${escapeHtml(name)}</strong>${sub ? `<small>${escapeHtml(sub)}</small>` : ""}</span></button></th>
+    ${config.columns.map(([label, text, modifier = ""]) => {
+      const value = text(record);
+      return `<td class="${modifier}${value === "—" ? " empty" : ""}" data-label="${escapeHtml(label)}">${escapeHtml(value)}</td>`;
+    }).join("")}
+  </tr>`;
+}
+
+function explorerPagerMarkup(page, pages, total) {
+  const first = page * EXPLORER_PAGE_SIZE + 1;
+  return `<button type="button" class="button secondary" data-explorer-page="${page - 1}" ${page === 0 ? "disabled" : ""}>${icon("arrow-left")} Previous</button>
+    <span>Page ${formatValue(page + 1)} of ${formatValue(pages)}<small>${formatValue(first)}–${formatValue(Math.min(first + EXPLORER_PAGE_SIZE - 1, total))} of ${formatValue(total)}</small></span>
+    <button type="button" class="button secondary" data-explorer-page="${page + 1}" ${page >= pages - 1 ? "disabled" : ""}>Next ${icon("arrow-right")}</button>`;
+}
+
+function renderExplorerRows() {
+  const { type, results, page } = state.explorer;
+  const config = EXPLORER_TYPES[type];
+  const start = page * EXPLORER_PAGE_SIZE;
+  $("#entity-list").innerHTML = results.length
+    ? `<table class="explorer-table"><thead><tr><th scope="col">Name</th>${config.columns.map(([label, , modifier = ""]) => `<th scope="col" class="${modifier}">${escapeHtml(label)}</th>`).join("")}</tr></thead><tbody>${results.slice(start, start + EXPLORER_PAGE_SIZE).map(record => explorerRowMarkup(type, record)).join("")}</tbody></table>`
+    : '<div class="achievement-empty"><p>Nothing matches these filters.</p></div>';
+  const pages = Math.ceil(results.length / EXPLORER_PAGE_SIZE);
+  $$(".explorer-pager").forEach(pager => {
+    pager.hidden = pages < 2;
+    pager.innerHTML = pages < 2 ? "" : explorerPagerMarkup(page, pages, results.length);
+  });
+}
+
+/** Turn the page. Using the bottom pager also scrolls back to the start of the list. */
+function setExplorerPage(page, pager) {
+  const step = page > state.explorer.page ? 1 : -1;
+  state.explorer.page = page;
+  hideGameTooltip();
+  renderExplorerRows();
+  const next = $$("[data-explorer-page]", pager)[step > 0 ? 1 : 0];
+  (next.disabled ? $("[data-explorer-page]:not(:disabled)", pager) : next)?.focus({ preventScroll: true });
+  if (pager.id === "explorer-pager-bottom") $(".explorer-results").scrollIntoView({ block: "start", behavior: "instant" });
+}
+
+/** Apply the current search, filters, and sort. Loads the record type first if needed. */
+async function renderExplorer() {
+  const explorer = state.explorer;
+  const requestId = ++explorer.requestId;
+  const config = EXPLORER_TYPES[explorer.type];
+  const region = $("#entity-list");
+  const errorBox = $("#explorer-error");
+  renderExplorerTypes();
+  $("#explorer-sort").innerHTML = explorerSorts(explorer.type).map(([key, label]) => `<option value="${key}"${key === explorer.sort ? " selected" : ""}>${escapeHtml(label)}</option>`).join("");
+  $("#explorer-direction").textContent = explorer.sort === "name" ? (explorer.direction > 0 ? "A to Z" : "Z to A") : explorer.direction > 0 ? "Low to high" : "High to low";
+  $("#explorer-clear").hidden = !explorerFiltersActive();
+  region.setAttribute("aria-busy", "true");
+  if (explorer.loadedType !== explorer.type) {
+    $("#explorer-filters").innerHTML = "";
+    $("#explorer-level").hidden = true;
+    $("#explorer-count").textContent = "Loading…";
+    $$(".explorer-pager").forEach(pager => { pager.hidden = true; });
+    region.innerHTML = loadingMarkup(`Loading ${config.label.toLowerCase()}…`);
+  }
+  try {
+    const records = await explorerRecords(explorer.type);
+    if (requestId !== explorer.requestId) return;
+    explorer.loadedType = explorer.type;
+    explorer.results = explorerSorted(explorerFiltered(records));
+    errorBox.hidden = true;
+    $("#explorer-count").textContent = explorer.results.length === records.length
+      ? `${formatValue(records.length)} ${config.label.toLowerCase()}`.replace("npcs", "NPCs")
+      : `${formatValue(explorer.results.length)} of ${formatValue(records.length)} ${config.label.toLowerCase()}`.replace("npcs", "NPCs");
+    renderExplorerFilters(records);
+    renderExplorerRows();
+  } catch (error) {
+    if (requestId !== explorer.requestId) return;
+    explorer.loadedType = null;
+    region.innerHTML = "";
+    $("#explorer-count").textContent = "";
+    errorBox.textContent = `Could not load ${config.label.toLowerCase()}: ${error.message}`;
+    errorBox.hidden = false;
+  } finally {
+    if (requestId === explorer.requestId) region.setAttribute("aria-busy", "false");
+  }
+}
+
+function updateExplorer(changes) {
+  Object.assign(state.explorer, changes, { page: 0 });
+  renderExplorer();
+}
+
+function clearExplorerFilters() {
+  $("#entity-search").value = "";
+  $("#explorer-level-min").value = "";
+  $("#explorer-level-max").value = "";
+  return { search: "", filters: {}, minLevel: null, maxLevel: null };
+}
+
+/** Switch record type. The search carries over; filters and sorting belong to each type. */
+function setExplorerType(type, search = state.explorer.search) {
+  const cleared = clearExplorerFilters();
+  $("#entity-search").value = search;
+  updateExplorer({ ...cleared, type, search, sort: "id", direction: 1 });
+}
+
+function initExplorer() {
+  const search = $("#entity-search");
+  search.addEventListener("input", debounce(() => updateExplorer({ search: search.value.trim() }), 150));
+  const level = debounce(() => {
+    const read = selector => $(selector).value === "" ? null : Number($(selector).value);
+    updateExplorer({ minLevel: read("#explorer-level-min"), maxLevel: read("#explorer-level-max") });
+  }, 250);
+  $("#explorer-level").addEventListener("input", level);
+  // On narrow screens the filters start folded so the list is reachable.
+  $("#explorer-filter-panel").open = !window.matchMedia("(max-width: 900px)").matches;
+  $$("[data-explorer-type]").forEach(button => button.addEventListener("click", () => setExplorerType(button.dataset.explorerType)));
+  $("#explorer-filters").addEventListener("click", event => {
+    const button = event.target.closest("[data-explorer-category]");
+    if (!button) return;
+    const key = EXPLORER_TYPES[state.explorer.type].filters[0][0];
+    const filters = { ...state.explorer.filters, [key]: button.dataset.explorerCategory };
+    // An item type outside the new category would leave an empty list.
+    if (key === "group") delete filters.type;
+    updateExplorer({ filters });
+  });
+  $("#explorer-filters").addEventListener("change", event => {
+    const key = event.target.dataset.explorerFilter;
+    if (key) updateExplorer({ filters: { ...state.explorer.filters, [key]: event.target.value } });
+  });
+  $("#explorer-clear").addEventListener("click", () => { updateExplorer(clearExplorerFilters()); search.focus(); });
+  $("#explorer-sort").addEventListener("change", event => {
+    const sort = event.target.value;
+    updateExplorer({ sort, direction: explorerSorts(state.explorer.type).find(([key]) => key === sort)?.[3] ?? 1 });
+  });
+  $("#explorer-direction").addEventListener("click", () => updateExplorer({ direction: -state.explorer.direction }));
+  $$(".explorer-pager").forEach(pager => pager.addEventListener("click", event => {
+    const button = event.target.closest("[data-explorer-page]");
+    if (button) setExplorerPage(Number(button.dataset.explorerPage), pager);
+  }));
+  $("#entity-list").addEventListener("click", event => {
+    const row = event.target.closest("[data-explorer-row]");
+    if (!row) return;
+    const { type, results } = state.explorer;
+    const slug = row.dataset.explorerRow;
+    hideGameTooltip();
+    if (type === "zones") openZone(slug);
+    else if (type === "achievements") openAchievement(results.find(record => record.slug === slug));
+    else openDetail(slug, type);
+  });
 }
 
 function formatPercent(value) {
@@ -1029,14 +1394,14 @@ async function openDetail(slug, explicitType = state.explorer.type) {
     if (requestId !== detailRequestId) return;
     const record = type === "npcs" ? data.npc : data;
     $("#detail-title").textContent = type === "npcs" ? npcName(data.npc) : data?.name || data?.label || slug;
-    const facts = objectFacts(type === "items" ? { ...data, sources: undefined } : data);
-    const factsMarkup = facts.length ? `<div class="detail-facts">${facts.map(([key, value]) => `<div class="detail-fact"><span>${escapeHtml(humanize(key))}</span><strong>${escapeHtml(formatValue(value, key))}</strong></div>`).join("")}</div>` : "";
     const summary = type === "mobs" ? mobDetailMarkup(data)
       : type === "npcs" ? `${npcDetailMarkup(data.npc, data.zone)}<p class="mob-detail-places detail-open-zone"><button type="button" class="achievement-zone" data-detail-zone="${escapeHtml(data.zone.slug)}">Open ${escapeHtml(data.zone.name)} in Zones</button></p>`
       : type === "quests" ? questDetailMarkup(data)
       : type === "recipes" ? recipeDetailMarkup(data)
-      : type === "items" ? `${factsMarkup}${itemSourcesMarkup(data.sources)}`
-      : factsMarkup;
+      : type === "items" ? `<div class="detail-game-card">${itemTooltipMarkup(data)}</div>${itemSourcesMarkup(data.sources)}`
+      : type === "skills" ? `<div class="detail-game-card">${skillTooltipMarkup(data)}</div>`
+      : type === "item-sets" ? itemSetDetailMarkup(data)
+      : "";
     $("#detail-content").innerHTML = `${summary}
       <details class="raw-result"><summary>Full record JSON</summary><pre>${escapeHtml(pretty(type === "items" ? { ...data, sources: undefined } : record))}</pre></details>`;
     $("#detail-content").scrollTop = 0;
@@ -1105,6 +1470,13 @@ function recipeDetailMarkup(recipe) {
 }
 
 /** The item dialog's "where to get it / used in" sections. */
+function itemSetDetailMarkup(set) {
+  const pieces = set.pieces.map(piece => `<li>${iconImage(piece.image_url)}<span>${itemLink(piece.slug, piece.name)}<small>${escapeHtml(piece.item_type || "")}${piece.level_requirement ? ` · Lv ${formatValue(piece.level_requirement)}` : ""}</small></span></li>`);
+  const bonuses = set.bonuses.map(bonus => `<tr><th>${formatValue(bonus.required_pieces)} pieces</th><td>${escapeHtml(bonus.effects.map(effect => `${effect.value} ${effect.stat}`).join(" · "))}</td></tr>`);
+  return `${detailSection("Set bonuses", `<div class="table-wrap"><table class="mob-drop-table set-bonus-table"><tbody>${bonuses.join("")}</tbody></table></div><p class="mob-detail-note">Only the highest tier you reach applies.</p>`)}
+    ${detailSection("Pieces", `<ul class="set-piece-list">${pieces.join("")}</ul>`, set.pieces.length)}`;
+}
+
 function itemSourcesMarkup(sources) {
   if (!sources) return "";
   const list = rows => `<ul class="detail-link-list">${rows.join("")}</ul>`;
@@ -5683,11 +6055,7 @@ async function runHomeSearch() {
 
 /** Open the Data Explorer on one record type, optionally already searched. */
 function browseExplorer(type, search = "") {
-  $("#entity-type").value = type;
-  $("#entity-search").value = search;
-  $("#item-type").value = "";
-  $("#item-type-field").hidden = type !== "items";
-  Object.assign(state.explorer, { type, search, itemType: "", records: [] });
+  setExplorerType(type, search);
   setTab("explorer");
   window.scrollTo({ top: 0 });
 }
