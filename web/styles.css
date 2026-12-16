@@ -814,6 +814,8 @@ pre { margin: 0; padding: 17px; border-top: 1px solid var(--line); background: r
 .toast { max-width: 360px; padding: 11px 14px; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--surface-0); box-shadow: var(--shadow); font-size: 12px; animation: toast-in .2s ease both; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+.support-link { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.support-link:hover, .support-link:focus-visible { color: var(--text); text-decoration-color: currentColor; }
 
 :focus-visible { outline: 2px solid var(--gold-pale); outline-offset: 3px; }
 @media (min-width: 901px) {
