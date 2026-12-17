@@ -105,7 +105,7 @@ def build(item, name, rank, rest, kind):
         comps = parse_components(rest)
         if not comps:
             comps.append({'Unknown': {'text': rest}})
-        if kind == 'Pet effect':
+        if kind == 'Pet':
             comps.append('Pet')
         effect = {'effect_type': kind, 'details': rest, 'components': comps}
     if dur_text:
@@ -144,13 +144,13 @@ for item in items:
         unresolved.append((item['slug'], d[:100]))
         continue
     if name.startswith('Pet '):
-        kind = 'Pet effect'
+        kind = 'Pet'
     elif name.endswith('Teleport') or 'teleport' in item['slug']:
         kind = 'Teleport'
         if not name.endswith('Teleport'):
             name = f'{name} Teleport'
     else:
-        kind = 'Timed effect'
+        kind = 'Buff'
     rec = build(item, name, rank, rest, kind)
     added.append(rec)
     supp_keys.add(key(name, rank))
