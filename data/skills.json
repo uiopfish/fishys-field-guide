@@ -228,7 +228,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility +20 · Morph effect",
         "components": [
           {
@@ -284,7 +284,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Move speed 0",
         "components": [
           {
@@ -337,7 +337,7 @@
     "energy_cost": 60,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Attack power +60 · Strength +5 · Morph effect",
         "components": [
           {
@@ -399,7 +399,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "500 energy lost every 5 seconds",
         "components": [
           {
@@ -464,7 +464,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "3,500 energy gained every 3 seconds",
         "components": [
           {
@@ -708,7 +708,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -10,000",
         "components": [
           {
@@ -720,7 +720,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -10,000 · Move speed -10",
         "components": [
           {
@@ -781,7 +781,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -20,000 · Move speed -15",
         "components": [
           {
@@ -846,7 +846,7 @@
     "energy_cost": 2000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +80 · Attack speed -300 · Crit +4",
         "components": [
           {
@@ -922,7 +922,7 @@
     "energy_cost": 800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor +20,000",
         "components": [
           {
@@ -1443,7 +1443,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Damage absorption +2",
         "components": [
           {
@@ -1455,7 +1455,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "20,000 health restored every 5 seconds",
         "components": [
           {
@@ -1514,7 +1514,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Attack power -400 · Crit -8",
         "components": [
           {
@@ -1575,7 +1575,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Attack power -750 · Crit -16",
         "components": [
           {
@@ -1636,7 +1636,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -8,000",
         "components": [
           {
@@ -1691,7 +1691,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -18,000",
         "components": [
           {
@@ -1746,7 +1746,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "20–40 health lost every 2 seconds",
         "components": [
           {
@@ -1904,7 +1904,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -12,000 · Attack power -400 · Crit -12 · 300 energy lost every 5 seconds",
         "components": [
           {
@@ -1981,7 +1981,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Crit -8 · 200–300 health lost every 8 seconds",
         "components": [
           {
@@ -2049,7 +2049,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -20,000",
         "components": [
           {
@@ -2113,7 +2113,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Attack power +300 · Crit +7 · Morph effect",
         "components": [
           {
@@ -2319,7 +2319,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "15–75 health lost every 6 seconds",
         "components": [
           {
@@ -2381,7 +2381,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "180–340 health lost every 6 seconds",
         "components": [
           {
@@ -2443,7 +2443,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "340–500 health lost every 6 seconds",
         "components": [
           {
@@ -2601,7 +2601,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Attack power -200",
         "components": [
           {
@@ -2656,7 +2656,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Attack power -510",
         "components": [
           {
@@ -2711,7 +2711,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Attack power -1,000",
         "components": [
           {
@@ -2770,7 +2770,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Strength +20 · Morph effect",
         "components": [
           {
@@ -2826,7 +2826,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "75 energy lost every 3 seconds",
         "components": [
           {
@@ -3037,7 +3037,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "200 energy lost every 5 seconds",
         "components": [
           {
@@ -3096,7 +3096,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "325 energy lost every 5 seconds",
         "components": [
           {
@@ -3155,7 +3155,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "550 energy lost every 5 seconds",
         "components": [
           {
@@ -3218,7 +3218,7 @@
     "energy_cost": 700,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "300–600 health restored every 15 seconds",
         "components": [
           {
@@ -3237,7 +3237,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +220",
         "components": [
           {
@@ -3296,7 +3296,7 @@
     "energy_cost": 2000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility +35 · Intellect +35 · Stamina +50 · Strength +35 · Morph effect",
         "components": [
           {
@@ -3374,7 +3374,7 @@
     "energy_cost": 1500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility +20 · Intellect +20 · Stamina +35 · Strength +20 · Morph effect",
         "components": [
           {
@@ -3631,7 +3631,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility +1 · Intellect +1 · Stamina +1 · Strength +1 · Morph effect",
         "components": [
           {
@@ -3709,7 +3709,7 @@
     "energy_cost": 2000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility +35 · Intellect +35 · Stamina +35 · Strength +50 · Morph effect",
         "components": [
           {
@@ -3787,7 +3787,7 @@
     "energy_cost": 1500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility +20 · Intellect +20 · Stamina +20 · Strength +35 · Morph effect",
         "components": [
           {
@@ -4103,7 +4103,7 @@
     "energy_cost": 1000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Attack power +700 · 500–1,000 health restored every 20 seconds · Morph effect",
         "components": [
           {
@@ -4320,7 +4320,7 @@
     "energy_cost": 2000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Damage absorption +4",
         "components": [
           {
@@ -4379,7 +4379,7 @@
     "energy_cost": 2000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Damage absorption +3",
         "components": [
           {
@@ -4438,7 +4438,7 @@
     "energy_cost": 600,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor -8,000 · Attack power +1,200",
         "components": [
           {
@@ -4497,7 +4497,7 @@
     "energy_cost": 500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Attack power +200 · 50–100 health restored every 15 seconds · Morph effect",
         "components": [
           {
@@ -4564,7 +4564,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "150–250 health restored every 6 seconds · Morph effect",
         "components": [
           {
@@ -4727,7 +4727,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Intellect +20 · Morph effect",
         "components": [
           {
@@ -4829,7 +4829,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Move speed +40",
         "components": [
           {
@@ -4932,7 +4932,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "320 energy lost every 8 seconds",
         "components": [
           {
@@ -4991,7 +4991,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "460 energy lost every 8 seconds",
         "components": [
           {
@@ -5150,7 +5150,7 @@
     "energy_cost": 4000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Damage absorption +5",
         "components": [
           {
@@ -5209,7 +5209,7 @@
     "energy_cost": 2000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility +35 · Intellect +50 · Stamina +35 · Strength +35 · Morph effect",
         "components": [
           {
@@ -5287,7 +5287,7 @@
     "energy_cost": 1500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility +20 · Intellect +35 · Stamina +20 · Strength +20 · Morph effect",
         "components": [
           {
@@ -5535,7 +5535,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Crit -10 · 180 energy lost every 3 seconds",
         "components": [
           {
@@ -5598,7 +5598,7 @@
     "energy_cost": 10,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Morph effect",
         "components": [
           "Morph"
@@ -5652,7 +5652,7 @@
     "energy_cost": 2000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +820 · 600–1,500 health restored every 15 seconds",
         "components": [
           {
@@ -5772,7 +5772,7 @@
     "energy_cost": 1800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +200 · Crit +14",
         "components": [
           {
@@ -5837,7 +5837,7 @@
     "energy_cost": 60,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Crit +3",
         "components": [
           {
@@ -5849,7 +5849,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +10",
         "components": [
           {
@@ -5908,7 +5908,7 @@
     "energy_cost": 120,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Crit +4",
         "components": [
           {
@@ -5920,7 +5920,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +20",
         "components": [
           {
@@ -5979,7 +5979,7 @@
     "energy_cost": 220,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Crit +5",
         "components": [
           {
@@ -5991,7 +5991,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +30",
         "components": [
           {
@@ -6050,7 +6050,7 @@
     "energy_cost": 2200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +400 · Crit +18",
         "components": [
           {
@@ -6115,7 +6115,7 @@
     "energy_cost": 520,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Crit +7",
         "components": [
           {
@@ -6127,7 +6127,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +60",
         "components": [
           {
@@ -6186,7 +6186,7 @@
     "energy_cost": 1200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Crit +12",
         "components": [
           {
@@ -6198,7 +6198,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +100",
         "components": [
           {
@@ -6257,7 +6257,7 @@
     "energy_cost": 36,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Crit +2",
         "components": [
           {
@@ -6316,7 +6316,7 @@
     "energy_cost": 1500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Crit +13 · 300 energy gained every 5 seconds",
         "components": [
           {
@@ -7060,7 +7060,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Armor +2,000 · Morph effect",
         "components": [
           {
@@ -7125,7 +7125,7 @@
     "energy_cost": 160,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Attack power +200 · Morph effect",
         "components": [
           {
@@ -7138,7 +7138,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "240 energy gained every 10 seconds",
         "components": [
           {
@@ -7201,7 +7201,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Attack power +700 · 480 energy gained every 12 seconds · Morph effect",
         "components": [
           {
@@ -7409,7 +7409,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Move speed +180",
         "components": [
           {
@@ -7516,7 +7516,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Stamina +20 · Morph effect",
         "components": [
           {
@@ -7572,7 +7572,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Attack power -300 · 300 energy lost every 8 seconds",
         "components": [
           {
@@ -7641,7 +7641,7 @@
     "energy_cost": 1800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +500 · Crit +3",
         "components": [
           {
@@ -7706,7 +7706,7 @@
     "energy_cost": 50,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +40",
         "components": [
           {
@@ -7765,7 +7765,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +80",
         "components": [
           {
@@ -7824,7 +7824,7 @@
     "energy_cost": 2200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +1,000 · Crit +6",
         "components": [
           {
@@ -7889,7 +7889,7 @@
     "energy_cost": 220,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +120",
         "components": [
           {
@@ -7948,7 +7948,7 @@
     "energy_cost": 440,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +240",
         "components": [
           {
@@ -8007,7 +8007,7 @@
     "energy_cost": 36,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +20",
         "components": [
           {
@@ -8066,7 +8066,7 @@
     "energy_cost": 1200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +300",
         "components": [
           {
@@ -8226,7 +8226,7 @@
     "energy_cost": 600,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Crit +7",
         "components": [
           {
@@ -8238,7 +8238,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "200 energy gained every 10 seconds",
         "components": [
           {
@@ -8297,7 +8297,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Crit -15",
         "components": [
           {
@@ -8352,7 +8352,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Attack power -600",
         "components": [
           {
@@ -8413,7 +8413,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +65,000",
         "components": [
           {
@@ -8466,7 +8466,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Attack power +80 · Attack speed -150 · Morph effect",
         "components": [
           {
@@ -8485,7 +8485,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "10–40 health restored every 3 seconds",
         "components": [
           {
@@ -8545,7 +8545,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Armor +3,200 · 100 energy gained every 8 seconds · Morph effect",
         "components": [
           {
@@ -8615,7 +8615,7 @@
     "energy_cost": 600,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Agility +15 · Intellect +15 · Stamina +15 · Strength +15 · Pet effect",
         "components": [
           {
@@ -8693,7 +8693,7 @@
     "energy_cost": 600,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Agility +20 · Intellect +20 · Stamina +20 · Strength +20 · Pet effect",
         "components": [
           {
@@ -8776,7 +8776,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +400 · 300–400 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -8854,7 +8854,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +800 · 350–500 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -8937,7 +8937,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +3 · 50 energy gained every 5 seconds · Pet effect",
         "components": [
           {
@@ -9017,7 +9017,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +3 · 60 energy gained every 5 seconds · Pet effect",
         "components": [
           {
@@ -9092,7 +9092,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +5 · 80–160 health restored every 7 seconds · Pet effect",
         "components": [
           {
@@ -9170,7 +9170,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +6 · 100–180 health restored every 7 seconds · Pet effect",
         "components": [
           {
@@ -9248,7 +9248,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "80–100 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -9320,7 +9320,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "90–100 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -9387,7 +9387,7 @@
     "energy_cost": 50,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +2 · 30–60 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -9460,7 +9460,7 @@
     "energy_cost": 50,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +3 · 40–70 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -9533,7 +9533,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Agility +3 · Intellect +3 · Stamina +3 · Strength +3 · Pet effect",
         "components": [
           {
@@ -9611,7 +9611,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Agility +5 · Intellect +5 · Stamina +5 · Strength +5 · Pet effect",
         "components": [
           {
@@ -9689,7 +9689,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Agility +8 · Intellect +8 · Stamina +8 · Strength +8 · Pet effect",
         "components": [
           {
@@ -9767,7 +9767,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Agility +10 · Intellect +10 · Stamina +10 · Strength +10 · Pet effect",
         "components": [
           {
@@ -9845,7 +9845,7 @@
     "energy_cost": 600,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Stamina +20 · Pet effect",
         "components": [
           {
@@ -9905,7 +9905,7 @@
     "energy_cost": 600,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Agility +20 · Pet effect",
         "components": [
           {
@@ -9965,7 +9965,7 @@
     "energy_cost": 600,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Strength +20 · Pet effect",
         "components": [
           {
@@ -10025,7 +10025,7 @@
     "energy_cost": 600,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Intellect +20 · Pet effect",
         "components": [
           {
@@ -10090,7 +10090,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +1,800 · Pet effect",
         "components": [
           {
@@ -10155,7 +10155,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +2,400 · Pet effect",
         "components": [
           {
@@ -10220,7 +10220,7 @@
     "energy_cost": 600,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +5,000 · 360 energy gained every 7 seconds · Pet effect",
         "components": [
           {
@@ -10295,7 +10295,7 @@
     "energy_cost": 600,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +6,000 · 390 energy gained every 7 seconds · Pet effect",
         "components": [
           {
@@ -10370,7 +10370,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +900 · 250–300 health restored every 7 seconds · Pet effect",
         "components": [
           {
@@ -10448,7 +10448,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +1,200 · 300–375 health restored every 7 seconds · Pet effect",
         "components": [
           {
@@ -10526,7 +10526,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "10–20 health restored every 6 seconds · Pet effect",
         "components": [
           {
@@ -10598,7 +10598,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "12–24 health restored every 6 seconds · Pet effect",
         "components": [
           {
@@ -10675,7 +10675,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +14 · 180–420 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -10758,7 +10758,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +16 · 220–460 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -10841,7 +10841,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +600 · 440 energy gained every 6 seconds · Pet effect",
         "components": [
           {
@@ -10921,7 +10921,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +860 · 480 energy gained every 6 seconds · Pet effect",
         "components": [
           {
@@ -10996,7 +10996,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +6 · 100–600 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -11074,7 +11074,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +8 · 100–700 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -11157,7 +11157,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +10 · 350 energy gained every 5 seconds · Pet effect",
         "components": [
           {
@@ -11237,7 +11237,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +14 · 400 energy gained every 5 seconds · Pet effect",
         "components": [
           {
@@ -11312,7 +11312,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +8,500 · Pet effect",
         "components": [
           {
@@ -11377,7 +11377,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +10,000 · Pet effect",
         "components": [
           {
@@ -11447,7 +11447,7 @@
     "energy_cost": 800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +5 · 250 energy gained every 5 seconds · Pet effect",
         "components": [
           {
@@ -11527,7 +11527,7 @@
     "energy_cost": 800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +5 · 275 energy gained every 5 seconds · Pet effect",
         "components": [
           {
@@ -11597,7 +11597,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Pet effect",
         "components": [
           "Pet"
@@ -11651,7 +11651,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Pet effect",
         "components": [
           "Pet"
@@ -11710,7 +11710,7 @@
     "energy_cost": 800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack speed -150 · Crit +8 · Pet effect",
         "components": [
           {
@@ -11781,7 +11781,7 @@
     "energy_cost": 800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack speed -300 · Crit +8 · Pet effect",
         "components": [
           {
@@ -11852,7 +11852,7 @@
     "energy_cost": 800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +520 · Attack speed -200 · Pet effect",
         "components": [
           {
@@ -11928,7 +11928,7 @@
     "energy_cost": 800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +7 · 200–480 health restored every 6 seconds · Pet effect",
         "components": [
           {
@@ -12011,7 +12011,7 @@
     "energy_cost": 800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +200 · Crit +16 · Pet effect",
         "components": [
           {
@@ -12087,7 +12087,7 @@
     "energy_cost": 800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +200 · 440 energy gained every 7 seconds · Pet effect",
         "components": [
           {
@@ -12177,7 +12177,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +12,000 · Attack power +600 · Attack speed -250 · Crit +8 · 300 energy gained every 6 seconds · Pet effect",
         "components": [
           {
@@ -12285,7 +12285,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +16,000 · Attack power +800 · Attack speed -300 · Crit +12 · 380 energy gained every 6 seconds · Pet effect",
         "components": [
           {
@@ -12378,7 +12378,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +6 · Pet effect",
         "components": [
           {
@@ -12443,7 +12443,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Crit +7 · Pet effect",
         "components": [
           {
@@ -12508,7 +12508,7 @@
     "energy_cost": 500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "420 energy gained every 10 seconds · Pet effect",
         "components": [
           {
@@ -12577,7 +12577,7 @@
     "energy_cost": 500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "440 energy gained every 10 seconds · Pet effect",
         "components": [
           {
@@ -12646,7 +12646,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack speed -250 · 500 energy gained every 7 seconds · Pet effect",
         "components": [
           {
@@ -12721,7 +12721,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack speed -300 · 550 energy gained every 7 seconds · Pet effect",
         "components": [
           {
@@ -12801,7 +12801,7 @@
     "energy_cost": 500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +9,000 · 100–400 health restored every 10 seconds · Pet effect",
         "components": [
           {
@@ -12884,7 +12884,7 @@
     "energy_cost": 500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +11,000 · 120–380 health restored every 10 seconds · Pet effect",
         "components": [
           {
@@ -12967,7 +12967,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +1,000 · Crit +10 · Pet effect",
         "components": [
           {
@@ -13043,7 +13043,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +1,300 · Crit +14 · Pet effect",
         "components": [
           {
@@ -13114,7 +13114,7 @@
     "energy_cost": 500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +520 · Pet effect",
         "components": [
           {
@@ -13179,7 +13179,7 @@
     "energy_cost": 500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +580 · Pet effect",
         "components": [
           {
@@ -13244,7 +13244,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +280 · 80–160 health restored every 7 seconds · Pet effect",
         "components": [
           {
@@ -13322,7 +13322,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +320 · 100–180 health restored every 7 seconds · Pet effect",
         "components": [
           {
@@ -13400,7 +13400,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +4,000 · 100–200 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -13478,7 +13478,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +5,000 · 100–220 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -13556,7 +13556,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "80 energy gained every 5 seconds · Pet effect",
         "components": [
           {
@@ -13625,7 +13625,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "150 energy gained every 5 seconds · Pet effect",
         "components": [
           {
@@ -13694,7 +13694,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "300 energy gained every 5 seconds · Pet effect",
         "components": [
           {
@@ -13763,7 +13763,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +10,000 · 350 energy gained every 6 seconds · Pet effect",
         "components": [
           {
@@ -13838,7 +13838,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +13,000 · 425 energy gained every 6 seconds · Pet effect",
         "components": [
           {
@@ -13913,7 +13913,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +1,000 · Pet effect",
         "components": [
           {
@@ -13978,7 +13978,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +1,200 · Pet effect",
         "components": [
           {
@@ -14043,7 +14043,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +550 · Attack speed -250 · Pet effect",
         "components": [
           {
@@ -14114,7 +14114,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +650 · Attack speed -300 · Pet effect",
         "components": [
           {
@@ -14180,7 +14180,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Max health +666 · Pet effect",
         "components": [
           {
@@ -14240,7 +14240,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Max health +999 · Pet effect",
         "components": [
           {
@@ -14305,7 +14305,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +20,000 · Attack power +600 · Pet effect",
         "components": [
           {
@@ -14376,7 +14376,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +25,000 · Attack power +700 · Pet effect",
         "components": [
           {
@@ -14452,7 +14452,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +180 · 70 energy gained every 5 seconds · Pet effect",
         "components": [
           {
@@ -14532,7 +14532,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +200 · 75 energy gained every 5 seconds · Pet effect",
         "components": [
           {
@@ -14607,7 +14607,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +4,000 · Attack power +800 · Crit +4 · Pet effect",
         "components": [
           {
@@ -14684,7 +14684,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +6,000 · Attack power +900 · Crit +7 · Pet effect",
         "components": [
           {
@@ -14766,7 +14766,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +4,000 · Attack power +130 · Pet effect",
         "components": [
           {
@@ -14842,7 +14842,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +5,000 · Attack power +150 · Pet effect",
         "components": [
           {
@@ -14913,7 +14913,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +80 · Pet effect",
         "components": [
           {
@@ -14978,7 +14978,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +100 · Pet effect",
         "components": [
           {
@@ -15043,7 +15043,7 @@
     "energy_cost": 500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +20,000 · Move speed -20 · Pet effect",
         "components": [
           {
@@ -15114,7 +15114,7 @@
     "energy_cost": 500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +24,000 · Move speed -20 · Pet effect",
         "components": [
           {
@@ -15185,7 +15185,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +100 · Crit +8 · Pet effect",
         "components": [
           {
@@ -15256,7 +15256,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +180 · Crit +9 · Pet effect",
         "components": [
           {
@@ -15327,7 +15327,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +500 · Attack speed -300 · Crit +5 · Pet effect",
         "components": [
           {
@@ -15404,7 +15404,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +600 · Attack speed -350 · Crit +10 · Pet effect",
         "components": [
           {
@@ -15486,7 +15486,7 @@
     "energy_cost": 800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +10,000 · 320 energy gained every 7 seconds · Pet effect",
         "components": [
           {
@@ -15566,7 +15566,7 @@
     "energy_cost": 800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +14,000 · 320 energy gained every 7 seconds · Pet effect",
         "components": [
           {
@@ -15636,7 +15636,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor -200 · Attack speed -100 · Pet effect",
         "components": [
           {
@@ -15702,7 +15702,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor -100 · Attack speed -100 · Pet effect",
         "components": [
           {
@@ -15773,7 +15773,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +30 · Pet effect",
         "components": [
           {
@@ -15838,7 +15838,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +40 · Pet effect",
         "components": [
           {
@@ -15903,7 +15903,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "15 energy gained every 6 seconds · Pet effect",
         "components": [
           {
@@ -15972,7 +15972,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "18 energy gained every 6 seconds · Pet effect",
         "components": [
           {
@@ -16041,7 +16041,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +380 · Pet effect",
         "components": [
           {
@@ -16106,7 +16106,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +420 · Pet effect",
         "components": [
           {
@@ -16176,7 +16176,7 @@
     "energy_cost": 800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +350 · Crit +3 · Pet effect",
         "components": [
           {
@@ -16252,7 +16252,7 @@
     "energy_cost": 800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +380 · Crit +4 · Pet effect",
         "components": [
           {
@@ -16323,7 +16323,7 @@
     "energy_cost": 600,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +20,000 · Attack power +360 · Pet effect",
         "components": [
           {
@@ -16394,7 +16394,7 @@
     "energy_cost": 600,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +22,000 · Attack power +400 · Pet effect",
         "components": [
           {
@@ -16465,7 +16465,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +10,000 · 300–400 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -16543,7 +16543,7 @@
     "energy_cost": 250,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +20,000 · 350–500 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -16621,7 +16621,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +8,000 · 300 energy gained every 6 seconds · Pet effect",
         "components": [
           {
@@ -16696,7 +16696,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Armor +10,000 · 350 energy gained every 6 seconds · Pet effect",
         "components": [
           {
@@ -16771,7 +16771,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack speed -100 · Crit +4 · Pet effect",
         "components": [
           {
@@ -16842,7 +16842,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack speed -100 · Crit +5 · Pet effect",
         "components": [
           {
@@ -16913,7 +16913,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "20–50 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -16985,7 +16985,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "120–260 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -17057,7 +17057,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "180–420 health restored every 5 seconds · Pet effect",
         "components": [
           {
@@ -17129,7 +17129,7 @@
     "energy_cost": 1000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +900 · Pet effect",
         "components": [
           {
@@ -17194,7 +17194,7 @@
     "energy_cost": 1000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +1,000 · Pet effect",
         "components": [
           {
@@ -17254,7 +17254,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Agility +2 · Intellect +2 · Stamina +2 · Strength +2 · Pet effect",
         "components": [
           {
@@ -17332,7 +17332,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Agility +4 · Intellect +4 · Stamina +4 · Strength +4 · Pet effect",
         "components": [
           {
@@ -17415,7 +17415,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +200 · Pet effect",
         "components": [
           {
@@ -17480,7 +17480,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +320 · Pet effect",
         "components": [
           {
@@ -17545,7 +17545,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +680 · Pet effect",
         "components": [
           {
@@ -17610,7 +17610,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +60 · Crit +5 · Pet effect",
         "components": [
           {
@@ -17681,7 +17681,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +160 · Crit +8 · Pet effect",
         "components": [
           {
@@ -17752,7 +17752,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Pet",
         "details": "Attack power +320 · Crit +12 · Pet effect",
         "components": [
           {
@@ -17814,7 +17814,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Crit -7 · 160–300 health lost every 5 seconds",
         "components": [
           {
@@ -17882,7 +17882,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Crit -14 · 390–540 health lost every 5 seconds",
         "components": [
           {
@@ -17948,7 +17948,7 @@
     "energy_cost": 80,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Attack power +80 · Crit +4 · Morph effect",
         "components": [
           {
@@ -18008,7 +18008,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility +5 · Armor +1,000 · Intellect +5 · Stamina +5 · Strength +5 · Morph effect",
         "components": [
           {
@@ -18092,7 +18092,7 @@
     "energy_cost": 1800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Armor +10,000 · Attack power +2,200 · Morph effect",
         "components": [
           {
@@ -18158,7 +18158,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Attack power +200 · Morph effect",
         "components": [
           {
@@ -18218,7 +18218,7 @@
     "energy_cost": 900,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Attack power +600 · Morph effect",
         "components": [
           {
@@ -18278,7 +18278,7 @@
     "energy_cost": 600,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +360 · Attack speed -400 · Crit -8",
         "components": [
           {
@@ -18763,7 +18763,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Move speed 0",
         "components": [
           {
@@ -18822,7 +18822,7 @@
     "energy_cost": 1000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Armor +10,000 · Crit +20 · Morph effect",
         "components": [
           {
@@ -18888,7 +18888,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Crit +8 · Morph effect",
         "components": [
           {
@@ -18948,7 +18948,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Crit +16 · Morph effect",
         "components": [
           {
@@ -19004,7 +19004,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -5,000 · 380 energy lost every 5 seconds",
         "components": [
           {
@@ -19069,7 +19069,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -10,000 · 700 energy lost every 5 seconds",
         "components": [
           {
@@ -19134,7 +19134,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -30,000 · 350–550 health lost every 6 seconds",
         "components": [
           {
@@ -19242,7 +19242,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "450 energy lost every 5 seconds",
         "components": [
           {
@@ -19301,7 +19301,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "750 energy lost every 5 seconds",
         "components": [
           {
@@ -19358,7 +19358,7 @@
     "energy_cost": 1000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +240",
         "components": [
           {
@@ -19417,7 +19417,7 @@
     "energy_cost": 6000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "480 energy gained every 8 seconds",
         "components": [
           {
@@ -19433,7 +19433,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +150",
         "components": [
           {
@@ -19492,7 +19492,7 @@
     "energy_cost": 120,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "30 energy gained every 6 seconds",
         "components": [
           {
@@ -19555,7 +19555,7 @@
     "energy_cost": 240,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "60 energy gained every 8 seconds",
         "components": [
           {
@@ -19618,7 +19618,7 @@
     "energy_cost": 7000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "640 energy gained every 8 seconds",
         "components": [
           {
@@ -19634,7 +19634,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +300",
         "components": [
           {
@@ -19693,7 +19693,7 @@
     "energy_cost": 400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "140 energy gained every 10 seconds",
         "components": [
           {
@@ -19756,7 +19756,7 @@
     "energy_cost": 2000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "320 energy gained every 8 seconds",
         "components": [
           {
@@ -19772,7 +19772,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +100",
         "components": [
           {
@@ -19831,7 +19831,7 @@
     "energy_cost": 80,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "20 energy gained every 5 seconds",
         "components": [
           {
@@ -19894,7 +19894,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Armor +14,000 · Max health +5,000 · 220–380 health restored every 5 seconds · Morph effect",
         "components": [
           {
@@ -19973,7 +19973,7 @@
     "energy_cost": 200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Armor +10,000 · Crit +10 · Morph effect",
         "components": [
           {
@@ -20035,7 +20035,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "100–140 health lost every 6 seconds",
         "components": [
           {
@@ -20054,7 +20054,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Crit -4",
         "components": [
           {
@@ -20109,7 +20109,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Crit -6",
         "components": [
           {
@@ -20121,7 +20121,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "180–240 health lost every 6 seconds",
         "components": [
           {
@@ -20183,7 +20183,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -8,000 · Attack power -375",
         "components": [
           {
@@ -20244,7 +20244,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -16,000 · Attack power -700",
         "components": [
           {
@@ -20303,7 +20303,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility -10 · Armor +8,000 · Morph effect",
         "components": [
           {
@@ -20365,7 +20365,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Attack power -90 · Crit -4",
         "components": [
           {
@@ -20426,7 +20426,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Attack power -320 · Crit -7",
         "components": [
           {
@@ -20487,7 +20487,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Attack power -600 · Crit -14",
         "components": [
           {
@@ -20605,7 +20605,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -10,000 · Attack power -200",
         "components": [
           {
@@ -20666,7 +20666,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -20,000 · Attack power -340",
         "components": [
           {
@@ -20767,7 +20767,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -12,000 · 60–120 health lost every 5 seconds",
         "components": [
           {
@@ -21024,7 +21024,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "100 energy lost every 8 seconds",
         "components": [
           {
@@ -21083,7 +21083,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "160 energy lost every 8 seconds",
         "components": [
           {
@@ -21142,7 +21142,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "220 energy lost every 8 seconds",
         "components": [
           {
@@ -21343,7 +21343,7 @@
     "energy_cost": 70,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility -5 · Intellect -5 · Stamina +10 · Strength +10 · Morph effect",
         "components": [
           {
@@ -21669,7 +21669,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Attack power -200",
         "components": [
           {
@@ -21724,7 +21724,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Attack power -300",
         "components": [
           {
@@ -21779,7 +21779,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Attack power -600",
         "components": [
           {
@@ -21838,7 +21838,7 @@
     "energy_cost": 4000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "270–620 health restored every 5 seconds",
         "components": [
           {
@@ -21857,7 +21857,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Crit -2",
         "components": [
           {
@@ -21916,7 +21916,7 @@
     "energy_cost": 100,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "10–20 health restored every 5 seconds",
         "components": [
           {
@@ -21982,7 +21982,7 @@
     "energy_cost": 300,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "15–40 health restored every 5 seconds",
         "components": [
           {
@@ -22048,7 +22048,7 @@
     "energy_cost": 4500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "360–900 health restored every 5 seconds",
         "components": [
           {
@@ -22067,7 +22067,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Crit -3",
         "components": [
           {
@@ -22126,7 +22126,7 @@
     "energy_cost": 800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "30–140 health restored every 5 seconds",
         "components": [
           {
@@ -22192,7 +22192,7 @@
     "energy_cost": 2800,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "100–350 health restored every 5 seconds",
         "components": [
           {
@@ -22211,7 +22211,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Crit -1",
         "components": [
           {
@@ -22270,7 +22270,7 @@
     "energy_cost": 1200,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor +15,000 · Attack power +150",
         "components": [
           {
@@ -22335,7 +22335,7 @@
     "energy_cost": 40,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor +600",
         "components": [
           {
@@ -22394,7 +22394,7 @@
     "energy_cost": 2400,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor +24,000 · Attack power +200",
         "components": [
           {
@@ -22459,7 +22459,7 @@
     "energy_cost": 10,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor +300",
         "components": [
           {
@@ -22518,7 +22518,7 @@
     "energy_cost": 80,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor +1,200",
         "components": [
           {
@@ -22577,7 +22577,7 @@
     "energy_cost": 180,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor +2,200",
         "components": [
           {
@@ -22636,7 +22636,7 @@
     "energy_cost": 3000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor +36,000 · Attack power +350",
         "components": [
           {
@@ -22701,7 +22701,7 @@
     "energy_cost": 660,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor +6,000 · Attack power +100",
         "components": [
           {
@@ -22762,7 +22762,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -8,000",
         "components": [
           {
@@ -22817,7 +22817,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Crit -15",
         "components": [
           {
@@ -22932,7 +22932,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "100–150 health lost every 7 seconds",
         "components": [
           {
@@ -22951,7 +22951,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Armor -5,000",
         "components": [
           {
@@ -23010,7 +23010,7 @@
     "energy_cost": 2500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "340 energy gained every 5 seconds",
         "components": [
           {
@@ -23026,7 +23026,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Crit -6",
         "components": [
           {
@@ -23038,7 +23038,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor -10,000",
         "components": [
           {
@@ -23097,7 +23097,7 @@
     "energy_cost": 650,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor +7,000",
         "components": [
           {
@@ -23109,7 +23109,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "120–200 health restored every 5 seconds",
         "components": [
           {
@@ -23175,7 +23175,7 @@
     "energy_cost": 750,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor +12,000",
         "components": [
           {
@@ -23187,7 +23187,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "180–320 health restored every 5 seconds",
         "components": [
           {
@@ -23253,7 +23253,7 @@
     "energy_cost": 1500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor +20,000",
         "components": [
           {
@@ -23265,7 +23265,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "300–500 health restored every 5 seconds",
         "components": [
           {
@@ -23331,7 +23331,7 @@
     "energy_cost": 600,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "50–100 health restored every 5 seconds",
         "components": [
           {
@@ -23350,7 +23350,7 @@
         ]
       },
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Armor +3,000",
         "components": [
           {
@@ -23973,7 +23973,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "140–240 health lost every 3 seconds",
         "components": [
           {
@@ -24039,7 +24039,7 @@
     "energy_cost": 2000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Buff",
         "details": "Attack power +180 · Attack speed -300",
         "components": [
           {
@@ -24098,7 +24098,7 @@
     "energy_cost": 40,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility +2 · Crit +1 · Morph effect",
         "components": [
           {
@@ -24208,7 +24208,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Crit -6 · 180–240 health lost every 6 seconds",
         "components": [
           {
@@ -24276,7 +24276,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "Crit -8 · 240–300 health lost every 6 seconds",
         "components": [
           {
@@ -24348,7 +24348,7 @@
     "energy_cost": 2000,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility +50 · Intellect +35 · Stamina +35 · Strength +35 · Morph effect",
         "components": [
           {
@@ -24426,7 +24426,7 @@
     "energy_cost": 1500,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility +35 · Intellect +20 · Stamina +20 · Strength +20 · Morph effect",
         "components": [
           {
@@ -24498,7 +24498,7 @@
     "energy_cost": 70,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Morph",
         "details": "Agility +10 · Intellect +10 · Stamina -5 · Strength -5 · Morph effect",
         "components": [
           {
@@ -24572,7 +24572,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "220–360 health lost every 6 seconds",
         "components": [
           {
@@ -24634,7 +24634,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Timed effect",
+        "effect_type": "Debuff",
         "details": "450–600 health lost every 6 seconds",
         "components": [
           {

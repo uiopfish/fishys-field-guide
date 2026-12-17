@@ -64,7 +64,7 @@ fn parse_component(kind: &str, text: &str) -> Option<SkillEffectComponent> {
             )?,
         }),
         "Teleport" if text == "Teleports the caster." => Some(Teleport),
-        "Timed effect" => timed_component(text),
+        "Pet" | "Morph" | "Buff" | "Debuff" | "Timed effect" => timed_component(text),
         _ => None,
     }
 }

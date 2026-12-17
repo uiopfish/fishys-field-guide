@@ -33,7 +33,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Pet effect",
+        "effect_type": "Pet",
         "details": "Crosses roads for loot, not questions. Gain 20 Intellect. Effect duration: 30 minutes per activation.",
         "components": [
           {
@@ -81,7 +81,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Pet effect",
+        "effect_type": "Pet",
         "details": "Crosses roads for loot, not questions. Gain 20 Agility. Effect duration: 30 minutes per activation.",
         "components": [
           {
@@ -129,7 +129,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Pet effect",
+        "effect_type": "Pet",
         "details": "Crosses roads for loot, not questions. Gain 20 Stamina. Effect duration: 30 minutes per activation.",
         "components": [
           {
@@ -177,7 +177,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Pet effect",
+        "effect_type": "Pet",
         "details": "Crosses roads for loot, not questions. Gain 20 Strength. Effect duration: 30 minutes per activation.",
         "components": [
           {
@@ -230,7 +230,7 @@
     "energy_cost": null,
     "effects": [
       {
-        "effect_type": "Pet effect",
+        "effect_type": "Pet",
         "details": "He may be small, but he's got bone to pick. Gain 40 Attack Power for 30 minutes.",
         "components": [
           {

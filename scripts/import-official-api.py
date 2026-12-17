@@ -263,6 +263,32 @@ ATTRIBUTE_NAMES = {"agi": "Agility", "int": "Intellect", "sta": "Stamina", "str"
 PROGRESSION = {1: "Rebirth", 2: "Ascension"}
 
 
+def is_beneficial(component):
+    if "Periodic" in component:
+        return component["Periodic"]["direction"] == "Gain"
+    modifier = component["TimedStatModifier"]
+    # Attack speed is the time between attacks, so lower is better.
+    return modifier["value"] < 0 if modifier["stat"] == "Attack speed" else modifier["value"] > 0
+
+
+def timed_effect_type(components):
+    """Pet and morph effects first; then Buff if anything helps, else Debuff (Burn, Root)."""
+    if "Pet" in components:
+        return "Pet"
+    if "Morph" in components:
+        return "Morph"
+    return "Buff" if any(is_beneficial(component) for component in components) else "Debuff"
+
+
+def merge_drawbacks(effects):
+    """A buff's drawback (Trade Off's armor loss) is part of the buff, not a debuff."""
+    if any(effect["effect_type"] == "Buff" for effect in effects):
+        for effect in effects:
+            if effect["effect_type"] == "Debuff":
+                effect["effect_type"] = "Buff"
+    return effects
+
+
 def timed_effect(attributes, record_id):
     unknown = set(attributes) - set(SKILL_STATS) - SKILL_IGNORED_KEYS
     if unknown:
@@ -299,7 +325,7 @@ def timed_effect(attributes, record_id):
     if "pet" in attributes:
         parts.append("Pet effect")
         components.append("Pet")
-    return {"effect_type": "Timed effect", "details": " · ".join(parts), "components": components}
+    return {"effect_type": timed_effect_type(components), "details": " · ".join(parts), "components": components}
 
 
 def skill_effect(effect, record_id):
@@ -354,6 +380,7 @@ def convert_skill(record):
         {"label": "Energy cost", "value": number(record["ec"]) if record["ec"] else "None"},
     ]
     effects = [skill_effect(effect, record["id"]) for effect in sorted(record.get("ses") or [], key=lambda e: e["id"])]
+    merge_drawbacks(effects)
     return {
         "name": name_of(record),
         "slug": slugify(name_of(record), record["id"]),
