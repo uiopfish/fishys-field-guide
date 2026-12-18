@@ -62,7 +62,7 @@ const THEMES = {
 
 const state = {
   activeTab: "overview",
-  explorer: { type: "items", search: "", filters: {}, minLevel: null, maxLevel: null, sort: "id", direction: 1, page: 0, results: [], loadedType: null, requestId: 0 },
+  explorer: { type: "all", search: "", filters: {}, minLevel: null, maxLevel: null, sort: "id", direction: 1, page: 0, results: [], loadedType: null, requestId: 0 },
   grindMode: "leaderboard",
   grindSkillNames: [],
   grindLeaderboardRequest: null,
@@ -818,7 +818,9 @@ const EXPLORER_KINDS = { items: "Item", mobs: "Mob", skills: "Skill", "item-sets
 const explorerLists = new Map();
 function explorerRecords(type) {
   if (!explorerLists.has(type)) {
-    const list = type === "zones"
+    const list = type === "all"
+      ? Promise.all(EXPLORER_OWN_TYPES.map(async kind => (await explorerRecords(kind)).map(record => ({ ...record, _type: kind })))).then(lists => lists.flat())
+      : type === "zones"
       ? api("/api/zones").then(data => sortedZones(data.zones))
       : type === "achievements"
         ? api("/api/achievements").then(data => data.achievements.map(item => ({ ...item, slug: `achievement-${item.id}` })))
@@ -1038,6 +1040,22 @@ const EXPLORER_TYPES = {
     sorts: [["points", "Points", item => item.points, -1]]
   }
 };
+// "All" searches every type at once; each row still looks and opens like its own type.
+// It has no filters: to filter, pick the type itself.
+const EXPLORER_OWN_TYPES = Object.keys(EXPLORER_TYPES);
+const ownType = record => EXPLORER_TYPES[record._type];
+EXPLORER_TYPES.all = {
+  label: "Records", icon: "search",
+  search: record => ownType(record).search(record),
+  image: record => ownType(record).image(record),
+  sub: record => ownType(record).sub(record),
+  filters: [],
+  columns: [
+    ["Type", record => EXPLORER_KINDS[record._type]],
+    ["Level", record => levelText(ownType(record).level?.(record) || null), "num"]
+  ],
+  sorts: [LEVEL_SORT(record => ownType(record).level?.(record) ?? null)]
+};
 const EXPLORER_PAGE_SIZE = 100;
 
 /** The game's own ID, which every record's slug ends with. */
@@ -1099,12 +1117,15 @@ function renderExplorerTypes() {
 }
 
 async function loadExplorerCounts() {
-  await Promise.all(Object.keys(EXPLORER_TYPES).map(async type => {
+  await Promise.all(EXPLORER_OWN_TYPES.map(async type => {
     try {
       const count = ["zones", "achievements"].includes(type) ? (await explorerRecords(type)).length : (await api(`/api/${type}?limit=1`)).total;
       $(`[data-explorer-type="${type}"] small`).textContent = count.toLocaleString();
-    } catch { /* The type still works without its count. */ }
-  }));
+      return count;
+    } catch { return null; /* The type still works without its count. */ }
+  })).then(counts => {
+    if (counts.every(count => count != null)) $('[data-explorer-type="all"] small').textContent = counts.reduce((a, b) => a + b, 0).toLocaleString();
+  });
 }
 
 function renderExplorerFilters(records) {
@@ -1138,12 +1159,14 @@ function explorerFiltersActive() {
 
 function explorerRowMarkup(type, record) {
   const config = EXPLORER_TYPES[type];
+  const kind = record._type || type;
+  const own = EXPLORER_TYPES[kind];
   const id = explorerId(record);
   const sub = [...config.sub(record), id == null ? null : `#${id}`].filter(Boolean).join(" · ");
-  const tooltip = type === "items" || type === "skills" ? ` data-tooltip-kind="${type === "items" ? "item" : "skill"}" data-tooltip-slug="${escapeHtml(record.slug)}"` : "";
+  const tooltip = kind === "items" || kind === "skills" ? ` data-tooltip-kind="${kind === "items" ? "item" : "skill"}" data-tooltip-slug="${escapeHtml(record.slug)}"` : "";
   const name = String(record.name || "").trim() || record.slug;
-  return `<tr data-explorer-row="${escapeHtml(record.slug)}">
-    <th scope="row"><button type="button" class="explorer-name"${tooltip}><span class="explorer-image" aria-hidden="true">${config.image(record) || icon(config.icon)}</span><span><strong>${escapeHtml(name)}</strong>${sub ? `<small>${escapeHtml(sub)}</small>` : ""}</span></button></th>
+  return `<tr data-explorer-row="${escapeHtml(record.slug)}" data-explorer-kind="${kind}">
+    <th scope="row"><button type="button" class="explorer-name"${tooltip}><span class="explorer-image" aria-hidden="true">${config.image(record) || icon(own.icon)}</span><span><strong>${escapeHtml(name)}</strong>${sub ? `<small>${escapeHtml(sub)}</small>` : ""}</span></button></th>
     ${config.columns.map(([label, text, modifier = ""]) => {
       const value = text(record);
       return `<td class="${modifier}${value === "—" ? " empty" : ""}" data-label="${escapeHtml(label)}">${escapeHtml(value)}</td>`;
@@ -1281,11 +1304,12 @@ function initExplorer() {
   $("#entity-list").addEventListener("click", event => {
     const row = event.target.closest("[data-explorer-row]");
     if (!row) return;
-    const { type, results } = state.explorer;
+    const { results } = state.explorer;
     const slug = row.dataset.explorerRow;
+    const type = row.dataset.explorerKind;
     hideGameTooltip();
     if (type === "zones") openZone(slug);
-    else if (type === "achievements") openAchievement(results.find(record => record.slug === slug));
+    else if (type === "achievements") openAchievement(results.find(record => record.slug === slug && (record._type || type) === type));
     else openDetail(slug, type);
   });
 }
