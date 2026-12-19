@@ -59,6 +59,8 @@
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.33 2q2 0 3.67-.8a1 1 0 0 1 1.4.92v10.76a1 1 0 0 1-.4.8A6 6 0 0 1 16.33 16c-2.33 0-4.33-2-7.33-2q-2.5 0-5 1"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.29l4.27-3.66a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.66a1 1 0 0 0 1.52-.29z"/><path d="M5 21h14"/></symbol>
     <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
@@ -104,6 +106,8 @@
       <button class="nav-tab" id="tab-fishing" role="tab" aria-selected="false" aria-controls="panel-fishing" tabindex="-1" data-tab="fishing"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-fish"/></svg>Fishing</button>
       <button class="nav-tab" id="tab-zones" role="tab" aria-selected="false" aria-controls="panel-zones" tabindex="-1" data-tab="zones"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-map"/></svg>Zones</button>
       <button class="nav-tab" id="tab-achievements" role="tab" aria-selected="false" aria-controls="panel-achievements" tabindex="-1" data-tab="achievements"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-trophy"/></svg>Achievements</button>
+      <button class="nav-tab" id="tab-guilds" role="tab" aria-selected="false" aria-controls="panel-guilds" tabindex="-1" data-tab="guilds"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-flag"/></svg>Guilds</button>
+      <button class="nav-tab" id="tab-leaderboard" role="tab" aria-selected="false" aria-controls="panel-leaderboard" tabindex="-1" data-tab="leaderboard"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-crown"/></svg>Leaderboard</button>
     </div>
   </nav>
 
@@ -354,6 +358,34 @@
           <div id="achievement-list" aria-live="polite"><div class="result-loading"><div><div class="spinner"></div>Loading achievements…</div></div></div>
         </div>
       </div>
+    </section>
+
+    <section class="tab-panel" id="panel-guilds" role="tabpanel" aria-labelledby="tab-guilds" data-panel="guilds" hidden>
+      <header class="page-heading"><div><p class="eyebrow">Guild hall</p><h1>Guilds</h1><p>Levels, donations, and full member rosters for the top guilds and every guild seen in Guild Warfare.</p></div><span class="shared-badge" id="guilds-updated">Game server data</span></header>
+      <div class="guilds-layout">
+        <aside class="card guild-list-card" aria-labelledby="guild-list-heading">
+          <div class="card-heading"><div><h2 id="guild-list-heading">Guilds</h2><p id="guild-list-count">Loading…</p></div></div>
+          <div class="field"><label class="sr-only" for="guild-search">Search guilds</label><input id="guild-search" type="search" placeholder="Search guilds or members…" autocomplete="off"></div>
+          <div id="guild-list" class="guild-list" role="listbox" aria-label="Guilds"></div>
+          <p class="guild-missing"><strong>Can’t find your guild?</strong> <span data-guild-suggest-wrap hidden><button type="button" class="text-button" data-suggest-guild>Send a suggestion</button> or </span>DM <strong class="discord-name">uiopfish</strong> on Discord to get it added!</p>
+        </aside>
+        <div class="result-column">
+          <div id="guilds-error" class="notice error" role="alert" hidden></div>
+          <div id="guild-detail" aria-live="polite"><div class="result-loading"><div><div class="spinner"></div>Loading guilds…</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-leaderboard" role="tabpanel" aria-labelledby="tab-leaderboard" data-panel="leaderboard" hidden>
+      <header class="page-heading"><div><p class="eyebrow">Hall of fame</p><h1>Leaderboard</h1><p>The top 500 characters, ranked by level, then achievement points. “r” marks a level reached after one rebirth, “a” after two (ascension).</p></div><span class="shared-badge" id="players-updated">Game server data</span></header>
+      <div id="players-error" class="notice error" role="alert" hidden></div>
+      <section class="card ranking-card" aria-labelledby="players-heading">
+        <div class="card-heading"><div><h2 id="players-heading">Top 500</h2><p id="players-count">Loading…</p></div></div>
+        <div class="ranking-toolbar">
+          <div class="field"><label class="sr-only" for="player-search">Search players or guilds</label><input id="player-search" type="search" placeholder="Search players or guilds…" autocomplete="off"></div>
+        </div>
+        <div id="player-table"><div class="result-loading"><div><div class="spinner"></div>Loading players…</div></div></div>
+      </section>
     </section>
 
     <section class="tab-panel" id="panel-fishing" role="tabpanel" aria-labelledby="tab-fishing" data-panel="fishing" hidden>

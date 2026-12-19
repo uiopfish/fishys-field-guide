@@ -36,6 +36,7 @@ use crate::zones::{self, ZoneData};
 pub const FISHING_DATA_PATH: &str = "data/fishing.json";
 pub const ZONES_DATA_PATH: &str = "data/zones.json";
 pub const ACHIEVEMENTS_DATA_PATH: &str = "data/achievements.json";
+pub const RANKINGS_DATA_PATH: &str = "data/rankings.json";
 
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
@@ -368,6 +369,7 @@ fn route(data: &WebData, method: &str, target: &str, body: &[u8]) -> Response {
                 content_type: "image/png",
                 body: FAVICON_PNG.to_vec(),
             },
+            "/data/rankings.json" => rankings_file(),
             "/api/summary" => summary(data),
             "/api/items" => list_items(data, query),
             "/api/mobs" => list_mobs(data, query),
@@ -404,6 +406,23 @@ fn route(data: &WebData, method: &str, target: &str, body: &[u8]) -> Response {
         };
     }
     Response::json_error(405, "method not allowed")
+}
+
+/// Guild and player rankings live outside the game-data bundle (they refresh daily), so the
+/// local server reads the file on each request; the static site serves the same file.
+fn rankings_file() -> Response {
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Ok(body) = std::fs::read(RANKINGS_DATA_PATH) {
+        return Response {
+            status: 200,
+            content_type: "application/json; charset=utf-8",
+            body,
+        };
+    }
+    Response::json_error(
+        404,
+        "rankings data is missing; run scripts/fetch-rankings.py --write",
+    )
 }
 
 fn summary(data: &WebData) -> Response {

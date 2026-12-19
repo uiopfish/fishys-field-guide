@@ -715,6 +715,8 @@ function setTab(name, { focus = false, updateHash = true } = {}) {
   if (name === "fishing") loadFishing();
   if (name === "zones") loadZones();
   if (name === "achievements") loadAchievements();
+  if (name === "guilds") loadGuilds();
+  if (name === "leaderboard") loadPlayers();
   if (name === "community" && !state.sharedBuilds.loaded && !state.sharedBuilds.loading) loadSharedBuilds({ reset: true });
 }
 
@@ -5962,6 +5964,15 @@ function initSuggestionBox() {
   const showError = message => { error.textContent = message; error.hidden = !message; };
   opener.hidden = false;
   opener.addEventListener("click", () => { showError(""); dialog.showModal(); $("#suggestion-message").focus(); });
+  // "Can't find your guild?" on the Guilds tab opens the same form, ready for a guild name.
+  $("[data-guild-suggest-wrap]").hidden = false;
+  $("[data-suggest-guild]").addEventListener("click", () => {
+    opener.click();
+    $("#suggestion-category").value = "Data";
+    const message = $("#suggestion-message");
+    if (!message.value.trim()) message.value = "Please add the guild: ";
+    message.setSelectionRange(message.value.length, message.value.length);
+  });
   $$("[data-close-suggestion]").forEach(button => button.addEventListener("click", () => dialog.close()));
   dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   $("#suggestion-message").addEventListener("input", () => showError(""));
@@ -6240,12 +6251,565 @@ function initOverview() {
   });
 }
 
+/* ---- Guilds and Players ----
+ * Both tabs read data/rankings.json, a daily snapshot written by scripts/fetch-rankings.py. The site
+ * never calls the game API itself. The file stays out of the game-data bundle so the daily refresh
+ * does not touch it.
+ */
+const rankingsState = {
+  data: null,
+  promise: null,
+  guildSearch: "",
+  selectedGuild: null,
+  rosterSearch: "",
+  rosterSort: { key: "rank", dir: "desc" },
+  playerSearch: "",
+  playerSort: { key: "position", dir: "asc" }
+};
+
+function loadRankings() {
+  if (!rankingsState.promise) {
+    rankingsState.promise = fetch(versionedAsset("./data/rankings.json"), { headers: { Accept: "application/json" } })
+      .then(response => {
+        if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+        return response.json();
+      })
+      .then(data => {
+        const guildOf = new Map();
+        for (const guild of data.guilds) for (const member of guild.members) guildOf.set(member.name.toLowerCase(), guild.name);
+        const topRank = new Map(data.top_guilds.map((name, index) => [name.toLowerCase(), index + 1]));
+        const playerRank = new Map(data.players.map(player => [player.name.toLowerCase(), player.rank]));
+        const spriteOf = new Map(data.guilds.flatMap(guild => guild.members.filter(member => member.sprite).map(member => [member.name.toLowerCase(), member.sprite])));
+        rankingsState.data = { ...data, guildOf, topRank, playerRank, spriteOf };
+        const updated = `Updated ${rankingsDate(data.fetched_at)}`;
+        $("#guilds-updated").textContent = updated;
+        $("#players-updated").textContent = updated;
+        return rankingsState.data;
+      })
+      .catch(error => { rankingsState.promise = null; throw error; });
+  }
+  return rankingsState.promise;
+}
+
+function rankingsDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
+const relativeTimeFormat = typeof Intl.RelativeTimeFormat === "function" ? new Intl.RelativeTimeFormat(undefined, { numeric: "auto" }) : null;
+
+/**
+ * "Today", "yesterday", "3 days ago": measured from the snapshot time rather than now, so an old
+ * snapshot still reads correctly. Rosters refresh once a day, so nothing finer than a day is shown.
+ */
+function lastActiveText(value, reference) {
+  const minutes = (new Date(reference).getTime() - new Date(value).getTime()) / 60000;
+  if (!Number.isFinite(minutes)) return "—";
+  if (minutes < 1440) return "Today";
+  const units = [["year", 525600], ["month", 43200], ["day", 1440]];
+  const [unit, size] = units.find(([, size]) => minutes >= size);
+  const amount = Math.floor(minutes / size);
+  const text = relativeTimeFormat ? relativeTimeFormat.format(-amount, unit) : `${amount} ${unit}${amount === 1 ? "" : "s"} ago`;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/*
+ * Player figures come from the game's art server, which renders a sprite string into a 3x4 sheet
+ * (34x50 frames, cached by its CDN for a year). Figures only load once their row scrolls into view,
+ * so a 240-member roster does not ask for every render at once.
+ */
+function playerFigureMarkup(sprite, className = "") {
+  const url = sprite ? `${CHARACTER_RENDER_URL}?${new URLSearchParams({ f: sprite })}` : "";
+  return `<span class="player-figure ${className}${url ? "" : " empty"}"${url ? ` data-figure="${escapeHtml(url)}"` : ""} aria-hidden="true"></span>`;
+}
+
+const figureObserver = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    figureObserver.unobserve(entry.target);
+    loadPlayerFigure(entry.target);
+  }
+}, { rootMargin: "200px 0px" }) : null;
+
+function loadPlayerFigure(figure) {
+  const url = figure.dataset.figure;
+  if (!url) return;
+  const image = new Image();
+  image.onload = () => { figure.style.backgroundImage = `url("${url}")`; figure.classList.add("loaded"); };
+  image.onerror = () => figure.classList.add("empty");
+  image.src = url;
+}
+
+function observePlayerFigures(root) {
+  root.querySelectorAll(".player-figure[data-figure]").forEach(figure => figureObserver ? figureObserver.observe(figure) : loadPlayerFigure(figure));
+}
+
+const GUILD_RANK_NAMES = { 8: "Leader", 4: "Officer", 3: "Veteran", 2: "Member", 1: "Initiate" };
+
+/** Level with its rebirth marker: 100r after one rebirth, 100a after two (ascension). */
+function rebirthLevel(level, rebirth) {
+  const suffix = rebirth >= 2 ? "a" : rebirth === 1 ? "r" : "";
+  return `${formatValue(level ?? 0)}${suffix}`;
+}
+
+/** Sorts reborn characters above any level reached without the rebirth. */
+const rebirthLevelKey = entry => (entry.rebirth || 0) * 1000 + (entry.level || 0);
+
+function guildRankLabel(rank) {
+  return GUILD_RANK_NAMES[rank] || `Rank ${formatValue(rank ?? 0)}`;
+}
+
+function sortRows(rows, { key, dir }, value) {
+  const sign = dir === "asc" ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const left = value(a, key);
+    const right = value(b, key);
+    if (typeof left === "string" || typeof right === "string") return sign * String(left ?? "").localeCompare(String(right ?? ""), undefined, { sensitivity: "base" });
+    return sign * ((left ?? -Infinity) - (right ?? -Infinity));
+  });
+}
+
+function sortableHeader(label, key, sort, group, numeric = true) {
+  const active = sort.key === key;
+  const ariaSort = active ? (sort.dir === "asc" ? "ascending" : "descending") : "none";
+  const arrow = active ? (sort.dir === "asc" ? " ▲" : " ▼") : "";
+  return `<th scope="col" aria-sort="${ariaSort}"${numeric ? "" : ' class="text-col"'}><button type="button" class="sort-button" data-sort-group="${group}" data-sort-key="${key}">${escapeHtml(label)}${arrow}</button></th>`;
+}
+
+function toggleSort(sort, key, defaultDir) {
+  if (sort.key === key) sort.dir = sort.dir === "asc" ? "desc" : "asc";
+  else { sort.key = key; sort.dir = defaultDir; }
+}
+
+/* -- Guilds -- */
+
+async function loadGuilds() {
+  const error = $("#guilds-error");
+  try {
+    const data = await loadRankings();
+    error.hidden = true;
+    let stored = {};
+    try { stored = JSON.parse(readStored("guilds", {})) || {}; } catch { stored = {}; }
+    if (!rankingsState.selectedGuild) {
+      const remembered = data.guilds.find(guild => guild.name === stored.selected);
+      rankingsState.selectedGuild = (remembered || data.guilds[0])?.name ?? null;
+    }
+    renderGuildList();
+    renderGuildDetail();
+  } catch (failure) {
+    error.textContent = `Could not load guilds: ${failure.message || failure}`;
+    error.hidden = false;
+    $("#guild-detail").innerHTML = "";
+    $("#guild-list-count").textContent = "Unavailable";
+  }
+}
+
+function renderGuildList() {
+  const data = rankingsState.data;
+  const region = $("#guild-list");
+  if (!data || !region) return;
+  const term = rankingsState.guildSearch.trim().toLowerCase();
+  const matches = data.guilds.map(guild => {
+    if (!term || guild.name.toLowerCase().includes(term)) return { guild, hit: null };
+    const member = guild.members.find(entry => entry.name.toLowerCase().includes(term));
+    return member ? { guild, hit: `Member: ${member.name}` } : null;
+  }).filter(Boolean);
+  $("#guild-list-count").textContent = term ? `${matches.length} of ${data.guilds.length} guilds` : `${data.guilds.length} guilds, by level`;
+  region.innerHTML = matches.length ? matches.map(({ guild, hit }) => {
+    const selected = guild.name === rankingsState.selectedGuild;
+    const top = data.topRank.get(guild.name.toLowerCase());
+    const control = guildWarfareRole(guild.name);
+    const tags = [
+      `<span class="zone-tag level">Lv ${formatValue(guild.level)}</span>`,
+      top ? `<span class="zone-tag gold">#${top}</span>` : "",
+      control ? `<span class="zone-tag instance">${escapeHtml(control.short)}</span>` : ""
+    ].join("");
+    return `<button type="button" class="zone-entry${selected ? " selected" : ""}" role="option" aria-selected="${selected}" data-guild="${escapeHtml(guild.name)}">
+      <strong>${escapeHtml(guild.name)}</strong>
+      <span class="zone-entry-tags">${tags}</span>
+      <small>${formatValue(guild.member_count)} members · ${formatCompact(guild.total_donations)} donated</small>
+      ${hit ? `<em>${escapeHtml(hit)}</em>` : ""}
+    </button>`;
+  }).join("") : '<p class="sheet-empty">No guild or member matches that search.</p>';
+}
+
+function formatCompact(value) {
+  if (typeof value !== "number") return "—";
+  return value.toLocaleString(undefined, { notation: "compact", maximumFractionDigits: 1 });
+}
+
+/** The guild's part in Guild Warfare, from the snapshot's warfare state. */
+function guildWarfareRole(name) {
+  const key = name.toLowerCase();
+  for (const zone of rankingsState.data?.warfare || []) {
+    const zoneName = humanize(zone.zone || "a zone");
+    if ((zone.controlling_guild || "").toLowerCase() === key) return { short: `Holds ${zoneName}`, long: `Controls ${zoneName} in Guild Warfare` };
+    if ((zone.top_guilds || []).some(guild => guild.toLowerCase() === key)) return { short: `Contesting ${zoneName}`, long: `Contending for ${zoneName} in Guild Warfare` };
+  }
+  return null;
+}
+
+function selectGuild(name) {
+  rankingsState.selectedGuild = name;
+  rankingsState.rosterSearch = "";
+  store("guilds", JSON.stringify({ selected: name }));
+  renderGuildList();
+  renderGuildDetail();
+}
+
+function openGuild(name) {
+  rankingsState.selectedGuild = name;
+  rankingsState.rosterSearch = "";
+  rankingsState.guildSearch = "";
+  $("#guild-search").value = "";
+  store("guilds", JSON.stringify({ selected: name }));
+  setTab("guilds");
+  window.scrollTo({ top: 0 });
+}
+
+function renderGuildDetail() {
+  const data = rankingsState.data;
+  const region = $("#guild-detail");
+  if (!data || !region) return;
+  const guild = data.guilds.find(entry => entry.name === rankingsState.selectedGuild);
+  if (!guild) { region.innerHTML = '<p class="sheet-empty">Pick a guild.</p>'; return; }
+  const top = data.topRank.get(guild.name.toLowerCase());
+  const role = guildWarfareRole(guild.name);
+  const facts = [
+    `Level ${formatValue(guild.level)}`,
+    top ? `#${top} on the guild leaderboard` : "",
+    `${formatValue(guild.member_count)} members`,
+    guild.approved ? `Founded ${rankingsDate(guild.approved)}` : "",
+    role?.long || ""
+  ].filter(Boolean).map(text => `<span>${escapeHtml(text)}</span>`).join("");
+  const leader = guild.members.find(member => member.rank === 8);
+  const inTop = guild.members.filter(member => data.playerRank.has(member.name.toLowerCase())).length;
+  const rebirths = guild.members.filter(member => member.rebirth > 0).length;
+  const stats = [
+    ["Total donations", formatValue(guild.total_donations)],
+    ["Active today", `${formatValue(guild.members.filter(member => lastActiveText(member.last_updated, guild.fetched_at) === "Today").length)} of ${formatValue(guild.members.length)}`],
+    ["Reborn members", `${formatValue(rebirths)} of ${formatValue(guild.members.length)}`],
+    ["In the top 500", formatValue(inTop)]
+  ].map(([label, value]) => `<div class="guild-stat"><small>${escapeHtml(label)}</small><strong>${escapeHtml(value)}</strong></div>`).join("");
+  region.innerHTML = `<section class="card zone-card" aria-labelledby="guild-title">
+      <div class="card-heading guild-heading"><div><h2 id="guild-title">${escapeHtml(guild.name)}</h2><p class="zone-facts">${facts}</p></div>${leader ? `<button type="button" class="guild-leader" data-player-card="${escapeHtml(leader.name)}">${playerFigureMarkup(leader.sprite, "large")}<span class="guild-leader-name">${escapeHtml(leader.name)}<small>Leader</small></span></button>` : ""}</div>
+      <div class="guild-stats">${stats}</div>
+    </section>
+    <section class="card zone-card" aria-labelledby="guild-roster-heading">
+      <div class="card-heading"><div><h2 id="guild-roster-heading">Roster</h2><p id="guild-roster-count"></p></div>
+        <div class="field roster-search"><label class="sr-only" for="guild-roster-search">Filter members</label><input id="guild-roster-search" type="search" placeholder="Filter members…" autocomplete="off" value="${escapeHtml(rankingsState.rosterSearch)}"></div></div>
+      <div id="guild-roster"></div>
+      <p class="mob-detail-note">Snapshot taken ${escapeHtml(rankingsDate(guild.fetched_at))}. “Last active” is the character’s last save on the game server.</p>
+    </section>`;
+  observePlayerFigures(region);
+  renderGuildRoster();
+}
+
+function renderGuildRoster() {
+  const data = rankingsState.data;
+  const guild = data?.guilds.find(entry => entry.name === rankingsState.selectedGuild);
+  const region = $("#guild-roster");
+  if (!guild || !region) return;
+  const term = rankingsState.rosterSearch.trim().toLowerCase();
+  const sort = rankingsState.rosterSort;
+  const showWarfare = guild.members.some(member => member.warfare_xp > 0);
+  const filtered = guild.members.filter(member => !term || member.name.toLowerCase().includes(term));
+  const value = (member, key) => key === "last_updated" ? new Date(member.last_updated).getTime() : key === "top" ? (data.playerRank.get(member.name.toLowerCase()) ?? null) : key === "level" ? rebirthLevelKey(member) : member[key];
+  let rows = sortRows(filtered, sort, value);
+  // Ties fall back to the guild's own order: rank, rebirth, then level.
+  if (sort.key === "top") rows = [...rows.filter(member => value(member, "top") != null), ...rows.filter(member => value(member, "top") == null)];
+  $("#guild-roster-count").textContent = term ? `${rows.length} of ${guild.members.length} members` : `${guild.members.length} members · click a column to sort`;
+  region.innerHTML = rows.length ? `<div class="table-wrap"><table class="stat-table ranking-table"><thead><tr>
+      ${sortableHeader("Member", "name", sort, "roster", false)}
+      ${sortableHeader("Guild rank", "rank", sort, "roster")}
+      ${sortableHeader("Level", "level", sort, "roster")}
+      ${showWarfare ? sortableHeader("Warfare XP", "warfare_xp", sort, "roster") : ""}
+      ${sortableHeader("Top 500", "top", sort, "roster")}
+      ${sortableHeader("Last active", "last_updated", sort, "roster")}
+    </tr></thead><tbody>${rows.map(member => {
+      const top = data.playerRank.get(member.name.toLowerCase());
+      return `<tr${member.rank === 8 ? ' class="leader-row"' : ""}>
+        <th scope="row"><button type="button" class="player-name" data-player-card="${escapeHtml(member.name)}">${playerFigureMarkup(member.sprite)}<span>${escapeHtml(member.name)}</span></button></th>
+        <td>${member.rank === 8 ? `<strong>${guildRankLabel(member.rank)}</strong>` : guildRankLabel(member.rank)}</td>
+        <td>${rebirthLevel(member.level, member.rebirth)}</td>
+        ${showWarfare ? `<td>${formatValue(member.warfare_xp)}</td>` : ""}
+        <td>${top ? `<button type="button" class="table-link" data-open-player="${escapeHtml(member.name)}">#${top}</button>` : "—"}</td>
+        <td title="${escapeHtml(member.last_updated ? new Date(member.last_updated).toLocaleString() : "")}">${escapeHtml(lastActiveText(member.last_updated, guild.fetched_at))}</td>
+      </tr>`;
+    }).join("")}</tbody></table></div>` : '<p class="sheet-empty">No member matches that filter.</p>';
+  observePlayerFigures(region);
+}
+
+function initGuilds() {
+  $("#guild-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-guild]");
+    if (button) selectGuild(button.dataset.guild);
+  });
+  const refilter = debounce(renderGuildList, 120);
+  $("#guild-search").addEventListener("input", event => { rankingsState.guildSearch = event.target.value; refilter(); });
+  const detail = $("#guild-detail");
+  const refilterRoster = debounce(renderGuildRoster, 120);
+  detail.addEventListener("input", event => {
+    if (event.target.id !== "guild-roster-search") return;
+    rankingsState.rosterSearch = event.target.value;
+    refilterRoster();
+  });
+  detail.addEventListener("click", event => {
+    const sortButton = event.target.closest('[data-sort-group="roster"]');
+    if (sortButton) {
+      const key = sortButton.dataset.sortKey;
+      toggleSort(rankingsState.rosterSort, key, ["name", "top"].includes(key) ? "asc" : "desc");
+      renderGuildRoster();
+      return;
+    }
+    const player = event.target.closest("[data-open-player]");
+    if (player) openPlayer(player.dataset.openPlayer);
+  });
+}
+
+/* -- Players -- */
+
+async function loadPlayers() {
+  const error = $("#players-error");
+  try {
+    await loadRankings();
+    error.hidden = true;
+    renderPlayers();
+  } catch (failure) {
+    error.textContent = `Could not load players: ${failure.message || failure}`;
+    error.hidden = false;
+    $("#player-table").innerHTML = "";
+    $("#players-count").textContent = "Unavailable";
+  }
+}
+
+function openPlayer(name) {
+  rankingsState.playerSearch = name;
+  $("#player-search").value = name;
+  setTab("leaderboard");
+  window.scrollTo({ top: 0 });
+}
+
+function renderPlayers() {
+  const data = rankingsState.data;
+  const region = $("#player-table");
+  if (!data || !region) return;
+  const term = rankingsState.playerSearch.trim().toLowerCase();
+  const sort = rankingsState.playerSort;
+  const guildOf = player => data.guildOf.get(player.name.toLowerCase()) ?? null;
+  const filtered = data.players.filter(player => !term || player.name.toLowerCase().includes(term) || (guildOf(player) || "").toLowerCase().includes(term));
+  const value = (player, key) => key === "position" ? player.rank : key === "guild" ? (guildOf(player) ?? "\uffff") : key === "level" ? rebirthLevelKey(player) : player[key];
+  const rows = sortRows(filtered, sort, value);
+  const known = data.players.filter(guildOf).length;
+  $("#players-count").textContent = `${term ? `${rows.length} of ` : ""}${data.players.length} players · guild shown for the ${formatValue(known)} found in a tracked guild roster`;
+  region.innerHTML = rows.length ? `<div class="table-wrap"><table class="stat-table ranking-table"><thead><tr>
+      ${sortableHeader("#", "position", sort, "players")}
+      ${sortableHeader("Player", "name", sort, "players", false)}
+      ${sortableHeader("Level", "level", sort, "players")}
+      ${sortableHeader("Achievement pts", "achievement_points", sort, "players")}
+      ${sortableHeader("Guild", "guild", sort, "players", false)}
+    </tr></thead><tbody>${rows.map(player => {
+      const guild = guildOf(player);
+      return `<tr>
+        <td class="rank-cell">${player.rank <= 3 ? `<strong>${player.rank}</strong>` : formatValue(player.rank)}</td>
+        <th scope="row"><button type="button" class="player-name" data-player-card="${escapeHtml(player.name)}">${playerFigureMarkup(data.spriteOf.get(player.name.toLowerCase()))}<span>${escapeHtml(player.name)}</span></button></th>
+        <td>${rebirthLevel(player.level, player.rebirth)}</td>
+        <td>${formatValue(player.achievement_points)}</td>
+        <td class="text-col">${guild ? `<button type="button" class="table-link" data-open-guild="${escapeHtml(guild)}">${escapeHtml(guild)}</button>` : '<span class="faint">—</span>'}</td>
+      </tr>`;
+    }).join("")}</tbody></table></div>` : '<p class="sheet-empty">No player or guild matches that search.</p>';
+  observePlayerFigures(region);
+}
+
+function initPlayers() {
+  const refilter = debounce(renderPlayers, 120);
+  $("#player-search").addEventListener("input", event => { rankingsState.playerSearch = event.target.value; refilter(); });
+  $("#player-table").addEventListener("click", event => {
+    const sortButton = event.target.closest('[data-sort-group="players"]');
+    if (sortButton) {
+      const key = sortButton.dataset.sortKey;
+      toggleSort(rankingsState.playerSort, key, ["position", "name", "guild"].includes(key) ? "asc" : "desc");
+      renderPlayers();
+      return;
+    }
+    const guild = event.target.closest("[data-open-guild]");
+    if (guild) openGuild(guild.dataset.openGuild);
+  });
+}
+
+/* -- Player dialog and "copy this look" --
+ * A member's sprite string is the same layer list the Build Lab sends to the art server: base
+ * features (body, eyes, hair, morph) plus one layer per visible piece, named after the item's icon
+ * (`/items/<layer>-icon.png`). Outfit pieces map onto the Build Lab's outfit slots; pieces that are
+ * regular gear (no outfit over that slot) are listed but not copied, since outfit slots only take
+ * outfit items. Body, eyes, and hair are not items, so the Build Lab cannot copy them.
+ */
+const BASE_SPRITE_LAYER = /^(body|eyes|hair|advanced-hair|morph)-/;
+let spriteItemIndexPromise = null;
+
+function spriteItemIndex() {
+  if (!spriteItemIndexPromise) {
+    spriteItemIndexPromise = api("/api/items?limit=all").then(data => {
+      const index = new Map();
+      for (const item of data.records || []) {
+        const sprite = itemSprite(item.slug, item);
+        if (!sprite) continue;
+        const outfit = (item.item_type || "").startsWith("Outfit ");
+        // Prefer the outfit item when gear and an outfit share an icon.
+        if (!index.has(sprite) || (outfit && !(index.get(sprite).item_type || "").startsWith("Outfit "))) index.set(sprite, item);
+      }
+      return index;
+    }).catch(error => { spriteItemIndexPromise = null; throw error; });
+  }
+  return spriteItemIndexPromise;
+}
+
+function outfitSlotForType(itemType) {
+  return `outfit-${itemType.slice("Outfit ".length).toLowerCase().replace(/\s+/g, "-")}`;
+}
+
+/** Splits a sprite string into base features, outfit pieces (by Build Lab slot), and visible gear. */
+function readPlayerLook(sprite, index) {
+  const look = { base: [], outfit: {}, gear: [], unknown: [] };
+  if (!sprite) return look;
+  const layers = [...new Set(sprite.split("_").map(layer => layer.split("!")[0].replace(/-[ua]$/, "")))];
+  for (const layer of layers) {
+    if (BASE_SPRITE_LAYER.test(layer)) { look.base.push(layer); continue; }
+    const item = index.get(layer);
+    if (!item) { look.unknown.push(layer); continue; }
+    if ((item.item_type || "").startsWith("Outfit ")) look.outfit[slotKey(outfitSlotForType(item.item_type), 0)] = item;
+    else look.gear.push(item);
+  }
+  return look;
+}
+
+function playerRecord(name) {
+  const data = rankingsState.data;
+  const key = name.toLowerCase();
+  const guildName = data.guildOf.get(key) || null;
+  const guild = guildName ? data.guilds.find(entry => entry.name === guildName) : null;
+  const member = guild?.members.find(entry => entry.name.toLowerCase() === key) || null;
+  const ranked = data.players.find(entry => entry.name.toLowerCase() === key) || null;
+  return { name: member?.name || ranked?.name || name, guild, member, ranked };
+}
+
+async function openPlayerDialog(name) {
+  if (!rankingsState.data) return;
+  const player = playerRecord(name);
+  const { guild, member, ranked } = player;
+  const dialog = $("#detail-dialog");
+  ++detailRequestId;
+  const requestId = detailRequestId;
+  $("#detail-kind").textContent = "Player";
+  $("#detail-title").textContent = player.name;
+  const level = member || ranked;
+  const facts = [
+    ["Level", level ? rebirthLevel(level.level, level.rebirth) : "—"],
+    ["Top 500", ranked ? `#${formatValue(ranked.rank)}` : "Not ranked"],
+    ["Achievement points", ranked ? formatValue(ranked.achievement_points) : "—"],
+    ["Guild", guild ? `<button type="button" class="zone-inline-link" data-player-guild="${escapeHtml(guild.name)}">${escapeHtml(guild.name)}</button>` : "Not in a tracked guild", true],
+    ["Guild rank", member ? guildRankLabel(member.rank) : "—"],
+    ["Last active", member ? lastActiveText(member.last_updated, guild.fetched_at) : "—"],
+    ...(member?.warfare_xp ? [["Guild Warfare XP", formatValue(member.warfare_xp)]] : [])
+  ].map(([label, value, html]) => `<div class="detail-fact"><span>${escapeHtml(label)}</span><strong>${html ? value : escapeHtml(value)}</strong></div>`).join("");
+  const url = member?.sprite ? `${CHARACTER_RENDER_URL}?${new URLSearchParams({ f: member.sprite })}` : "";
+  const facings = url ? ["front", "left", "back", "right"].map(facing => `<span class="player-facing" style="background-image: url('${escapeHtml(url)}'); background-position: 50% ${CHARACTER_FACING_ROWS[facing] * 100 / 3}%" title="${humanize(facing)}"></span>`).join("") : "";
+  $("#detail-content").innerHTML = `<div class="player-card">
+      ${facings ? `<div class="player-facings" role="img" aria-label="${escapeHtml(player.name)}’s character, from four sides">${facings}</div>` : ""}
+      <div class="detail-facts player-facts">${facts}</div>
+    </div>
+    <section class="player-look" id="player-look" aria-labelledby="player-look-heading">
+      <h3 id="player-look-heading">Look</h3>
+      ${member?.sprite ? '<div class="result-loading compact"><div><div class="spinner"></div>Reading outfit…</div></div>' : `<p class="mob-detail-note">${ranked && !guild ? "This player is not in a tracked guild roster, so their look is unknown. The top-500 list does not include sprites." : "No look recorded for this player."}</p>`}
+    </section>`;
+  $("#detail-content").scrollTop = 0;
+  if (!dialog.open) dialog.showModal();
+  if (!member?.sprite) return;
+  try {
+    const index = await spriteItemIndex();
+    if (requestId !== detailRequestId) return;
+    renderPlayerLook(player, readPlayerLook(member.sprite, index));
+  } catch (error) {
+    if (requestId === detailRequestId) $("#player-look").innerHTML = `<h3 id="player-look-heading">Look</h3>${errorMarkup(error, "Could not read this outfit")}`;
+  }
+}
+
+function renderPlayerLook(player, look) {
+  const region = $("#player-look");
+  if (!region) return;
+  const outfitRows = OUTFIT_SLOTS.map(([slot, index, label]) => {
+    const item = look.outfit[slotKey(slot, index)];
+    return item ? `<tr><th scope="row">${escapeHtml(label)}</th><td>${itemLink(item.slug, item.name)}</td></tr>` : "";
+  }).join("");
+  const pieces = Object.keys(look.outfit).length;
+  const morph = look.base.find(layer => layer.startsWith("morph-"));
+  const notes = [
+    morph ? `Shown morphed (${escapeHtml(humanize(morph.replace(/^morph-/, "")))}), so the outfit underneath may not be visible.` : "",
+    look.gear.length ? "Gear shows wherever no outfit covers the slot; it is listed but not copied, since outfit slots only take outfit items." : "",
+    "Body colour, eyes, and hair are not items, so the Build Lab keeps its own."
+  ].filter(Boolean);
+  region.innerHTML = `<h3 id="player-look-heading">Look</h3>
+    ${pieces ? `<div class="table-wrap"><table class="mob-drop-table player-look-table"><thead><tr><th>Outfit slot</th><th>Item</th></tr></thead><tbody>${outfitRows}</tbody></table></div>` : '<p class="mob-detail-note">No outfit pieces: this player shows their gear.</p>'}
+    ${look.gear.length ? `<p class="player-gear"><span>Visible gear</span>${look.gear.map(item => itemLink(item.slug, item.name)).join('<span aria-hidden="true"> · </span>')}</p>` : ""}
+    <p class="mob-detail-note">${notes.join(" ")}</p>
+    ${pieces ? `<div class="player-copy" id="player-copy">
+      <button type="button" class="button primary" data-copy-look>${icon("layers")} Try this outfit in the Build Lab</button>
+      <p class="mob-detail-note">Opens in the shared build with your current gear, so none of your saved builds change. Save it to a build from there if you want to keep it.</p>
+    </div>` : ""}`;
+  region._look = look;
+  region._player = player.name;
+}
+
+/**
+ * Opens the outfit in the Build Lab's shared slot, the same place share links open, so trying a look
+ * never overwrites a saved build. The current build's gear and stats come along, so the preview shows
+ * the outfit on your own character; the shared slot's Save and Discard buttons then keep or drop it.
+ */
+function copyPlayerLook() {
+  const region = $("#player-look");
+  const look = region?._look;
+  if (!look) return;
+  const outfit = {};
+  for (const [key, item] of Object.entries(look.outfit)) {
+    outfit[key] = { slug: item.slug, name: item.name, image_url: item.image_url, item_type: item.item_type };
+    state.itemNames.set(item.slug, item.name);
+    if (item.image_url) state.itemImages.set(item.slug, item.image_url);
+    if (item.item_type) state.itemTypes.set(item.slug, item.item_type);
+  }
+  openInSharedSlot({ build: buildFromGuided(), outfit });
+  renderSlotBoard(buildFromGuided().equipment);
+  $("#detail-dialog").close();
+  setTab("build");
+  setLoadoutTab("outfit");
+  window.scrollTo({ top: 0 });
+  toast(`Trying on ${region._player}’s outfit in the shared build`);
+}
+
+function initPlayerDialog() {
+  const dialog = $("#detail-dialog");
+  dialog.addEventListener("click", event => {
+    if (event.target.closest("[data-copy-look]")) { copyPlayerLook(); return; }
+    const guild = event.target.closest("[data-player-guild]");
+    if (guild) { dialog.close(); openGuild(guild.dataset.playerGuild); }
+  });
+  // Rosters and the leaderboard open the dialog from a player's name or figure.
+  for (const selector of ["#guild-detail", "#player-table"]) {
+    $(selector).addEventListener("click", event => {
+      const button = event.target.closest("[data-player-card]");
+      if (button) openPlayerDialog(button.dataset.playerCard);
+    });
+  }
+}
+
 async function init() {
   initThemeSwitcher();
   initDisplayMenu();
   initFishing();
   initZones();
   initAchievements();
+  initGuilds();
+  initPlayers();
+  initPlayerDialog();
   initYokouMode();
   initTabs();
   initExplorer();

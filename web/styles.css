@@ -279,8 +279,8 @@ code { color: var(--gold-pale); font-family: var(--font-mono); font-size: .9em; 
 
 .tab-bar { position: sticky; top: 0; z-index: 20; border-block: 1px solid var(--line); background: rgba(var(--crust-rgb), .86); backdrop-filter: blur(16px); }
 .tab-list { max-width: var(--max); margin: auto; padding: 0 32px; display: flex; overflow-x: auto; scrollbar-width: thin; }
-.nav-tab { position: relative; flex: 0 0 auto; border: 0; background: transparent; color: var(--muted); padding: 15px 21px; cursor: pointer; font-size: 13px; font-weight: 650; letter-spacing: .01em; }
-.nav-tab::after { content: ""; position: absolute; bottom: -1px; left: 20px; right: 20px; height: 2px; background: var(--gold); transform: scaleX(0); transition: transform .2s ease; box-shadow: 0 0 9px rgba(var(--mauve-rgb), .45); }
+.nav-tab { position: relative; flex: 0 0 auto; border: 0; background: transparent; color: var(--muted); padding: 15px 14px; cursor: pointer; font-size: 13px; font-weight: 650; letter-spacing: .01em; }
+.nav-tab::after { content: ""; position: absolute; bottom: -1px; left: 13px; right: 13px; height: 2px; background: var(--gold); transform: scaleX(0); transition: transform .2s ease; box-shadow: 0 0 9px rgba(var(--mauve-rgb), .45); }
 .nav-tab[aria-selected="true"] { color: var(--gold-pale); }
 .nav-tab[aria-selected="true"]::after { transform: scaleX(1); }
 .tab-icon { width: 15px; height: 15px; margin-right: 7px; color: var(--gold); }
@@ -1471,6 +1471,7 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
 /* Navigation: tighter tabs on small desktops, then a menu once they no longer fit */
 .menu-toggle { display: none; }
 @media (max-width: 1120px) { .tab-list { padding-inline: 24px; } .nav-tab { padding-inline: 9px; } .nav-tab::after { left: 9px; right: 9px; } .tab-icon { margin-right: 5px; } }
+@media (min-width: 901px) and (max-width: 1240px) { .tab-icon { display: none; } }
 @media (max-width: 900px) {
   .menu-toggle { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 32px; border: 0; background: transparent; color: var(--gold-pale); font-size: 14px; font-weight: 650; text-align: left; cursor: pointer; }
   .menu-toggle .icon { width: 20px; height: 20px; color: var(--gold); }
@@ -1556,3 +1557,75 @@ footer { max-width: var(--max); margin: auto; padding: 23px 32px; border-top: 1p
   .explorer-table td.empty { display: none; }
   .explorer-sort { margin-left: 0; }
 }
+
+/* ---- Guilds and Players ---- */
+.guilds-layout { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.guilds-layout .result-column, #guild-detail { display: grid; gap: 18px; min-width: 0; }
+.guild-list-card { position: sticky; top: 16px; display: grid; gap: 12px; padding: 18px; max-height: calc(100vh - 32px); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.guild-list-card .card-heading { margin-bottom: 0; }
+.guild-list { display: grid; gap: 6px; align-content: start; overflow-y: auto; padding-right: 4px; }
+.zone-tag.gold { border-color: rgba(var(--yellow-rgb), .45); color: var(--gold-pale); }
+.guild-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.guild-stat { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 7px; background: rgba(var(--crust-rgb), .3); min-width: 0; }
+.guild-stat small { color: var(--faint); font-size: 9px; text-transform: uppercase; letter-spacing: .08em; }
+.guild-stat strong { color: var(--gold-pale); font: 500 18px var(--font-display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.roster-search { min-width: 180px; }
+.ranking-card { padding: 18px; min-width: 0; }
+.ranking-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.ranking-toolbar .field { flex: 1 1 260px; max-width: 420px; }
+.ranking-table th.text-col, .ranking-table td.text-col { text-align: left; }
+.ranking-table tbody th { font-weight: 600; text-align: left; }
+.ranking-table .rank-cell { text-align: right; width: 1%; }
+.ranking-table tr.leader-row th { color: var(--gold-pale); }
+.ranking-table .faint { color: var(--faint); }
+.sort-button { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; white-space: nowrap; }
+.sort-button:hover, .sort-button:focus-visible { color: var(--text); }
+th[aria-sort="ascending"] .sort-button, th[aria-sort="descending"] .sort-button { color: var(--gold-pale); }
+@media (max-width: 900px) {
+  .guilds-layout { grid-template-columns: 1fr; }
+  .guild-list-card { position: static; max-height: 360px; }
+}
+@media (max-width: 600px) {
+  .guild-stats { grid-template-columns: 1fr 1fr; }
+  .roster-search { min-width: 0; width: 100%; }
+  #guild-detail .card-heading { flex-wrap: wrap; }
+}
+/* Player figures: one front-facing frame of the art server's 3x4 sheet (34x50 per frame). */
+.player-name { display: inline-flex; align-items: center; gap: 10px; }
+.player-figure { flex: 0 0 auto; width: 34px; height: 50px; margin: -6px 0; background-repeat: no-repeat; background-size: 300% 400%; background-position: 50% 66.667%; image-rendering: pixelated; opacity: 0; transition: opacity .2s ease; }
+.player-figure.loaded { opacity: 1; }
+.player-figure.empty { opacity: 1; border: 1px dashed var(--line); border-radius: 6px; transform: scale(.7); }
+.player-figure.large { width: 68px; height: 100px; margin: 0; }
+.player-figure.large.empty { transform: none; }
+.guild-heading { align-items: center; }
+.guild-leader { display: flex; align-items: center; gap: 10px; margin: 0; padding: 4px 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.guild-leader:hover, .guild-leader:focus-visible { border-color: rgba(var(--blue-rgb), .55); }
+.guild-leader-name { display: grid; gap: 2px; color: var(--gold-pale); font: 500 15px var(--font-display); text-align: right; }
+.guild-leader-name small { color: var(--faint); font-family: inherit; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+@media (prefers-reduced-motion: reduce) { .player-figure { transition: none; } }
+.ranking-table th, .ranking-table td { vertical-align: middle; }
+.ranking-table tbody th, .ranking-table tbody td { padding-block: 5px; }
+.ranking-table .player-figure { margin: 0; }
+
+/* Player names open the player dialog. */
+button.player-name { padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+button.player-name:hover span, button.player-name:focus-visible span { color: var(--gold-pale); text-decoration: underline; }
+.ranking-table tr.leader-row button.player-name { color: var(--gold-pale); }
+.player-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; margin-bottom: 18px; }
+.player-facings { display: grid; grid-template-columns: repeat(2, 68px); gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(var(--crust-rgb), .3); }
+.player-facing { width: 68px; height: 100px; background-repeat: no-repeat; background-size: 300% 400%; image-rendering: pixelated; }
+.player-facts { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin-bottom: 0; }
+.player-look h3 { margin: 0 0 10px; font: 500 20px var(--font-display); }
+.player-look .result-loading.compact { min-height: 120px; }
+.player-gear { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; margin: 12px 0 0; font-size: 12px; }
+.player-gear > span:first-child { margin-right: 4px; color: var(--faint); font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+.player-copy { display: grid; gap: 10px; margin-top: 14px; }
+@media (max-width: 600px) {
+  .player-card { grid-template-columns: 1fr; }
+  .player-facings { grid-template-columns: repeat(4, 68px); justify-content: center; }
+}
+.player-look-table th, .player-look-table td { text-align: left; }
+.guild-missing { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.5; }
+.guild-missing strong { color: var(--text); }
+.guild-missing .text-button { padding: 0; font-size: inherit; }
+.guild-missing .discord-name { color: var(--gold-pale); }
