@@ -8,8 +8,8 @@ use crate::db::{Item, ItemSet, Skill, load_skills};
 use crate::fishing::FishingData;
 use crate::mobs::Mob;
 use crate::web::{
-    ACHIEVEMENTS_DATA_PATH, FISHING_DATA_PATH, WEB_BUILD_ID, WEB_BUNDLE_SCHEMA_VERSION, WebBundle,
-    WebData, ZONES_DATA_PATH, dispatch_json,
+    ACHIEVEMENTS_DATA_PATH, FISHING_DATA_PATH, RANKINGS_DATA_PATH, WEB_BUILD_ID,
+    WEB_BUNDLE_SCHEMA_VERSION, WebBundle, WebData, ZONES_DATA_PATH, dispatch_json,
 };
 use crate::zones::ZoneData;
 
@@ -75,6 +75,9 @@ pub fn assemble_pages() -> Result<()> {
     let wasm_binary = fs::read(WASM_BINARY_PATH)
         .with_context(|| format!("{WASM_BINARY_PATH} is missing; generate the WebAssembly bindings before assembling pages"))?;
     let styles = fs::read("web/styles.css")?;
+    let rankings = fs::read(RANKINGS_DATA_PATH).with_context(|| {
+        format!("{RANKINGS_DATA_PATH} is missing; run scripts/fetch-rankings.py --write")
+    })?;
 
     let app_js = stamp_static_asset_versions(
         &fs::read_to_string("web/app.js")?,
@@ -82,6 +85,7 @@ pub fn assemble_pages() -> Result<()> {
             ("./pkg/fo2_dps.js", content_version(&wasm_js)),
             ("./pkg/fo2_dps_bg.wasm", content_version(&wasm_binary)),
             ("./data/app-data.v1.json", content_version(&bundle_bytes)),
+            ("./data/rankings.json", content_version(&rankings)),
         ],
     )?;
     let index = stamp_index_asset_versions(
@@ -92,6 +96,7 @@ pub fn assemble_pages() -> Result<()> {
 
     fs::create_dir_all(format!("{DIST_DIR}/data"))?;
     fs::write(DIST_BUNDLE_PATH, &bundle_bytes)?;
+    fs::write(format!("{DIST_DIR}/data/rankings.json"), &rankings)?;
     fs::write(format!("{DIST_DIR}/styles.css"), &styles)?;
     fs::write(format!("{DIST_DIR}/app.js"), app_js)?;
     fs::write(format!("{DIST_DIR}/.nojekyll"), [])?;
