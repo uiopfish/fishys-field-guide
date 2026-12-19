@@ -6264,8 +6264,32 @@ const rankingsState = {
   rosterSearch: "",
   rosterSort: { key: "rank", dir: "desc" },
   playerSearch: "",
-  playerSort: { key: "position", dir: "asc" }
+  playerSort: { key: "position", dir: "asc" },
+  // Table or grid, shared by the roster and the leaderboard and remembered in this browser.
+  view: (() => { try { return localStorage.getItem(storageKey("rankings-view")) === "grid" ? "grid" : "table"; } catch { return "table"; } })()
 };
+
+const ROSTER_SORTS = [["rank", "desc", "Guild rank"], ["level", "desc", "Level"], ["top", "asc", "Top 500 position"], ["last_updated", "desc", "Recently active"], ["warfare_xp", "desc", "Warfare XP"], ["name", "asc", "Name"]];
+const PLAYER_SORTS = [["position", "asc", "Rank"], ["level", "desc", "Level"], ["achievement_points", "desc", "Achievement points"], ["guild", "asc", "Guild"], ["name", "asc", "Name"]];
+
+function viewSwitchMarkup() {
+  const option = (view, label, iconName) => `<button type="button" data-rankings-view="${view}" aria-pressed="${rankingsState.view === view}">${icon(iconName)}<span>${label}</span></button>`;
+  return `<div class="view-switch" role="group" aria-label="Layout">${option("table", "Table", "list")}${option("grid", "Grid", "grid")}</div>`;
+}
+
+function setRankingsView(view) {
+  rankingsState.view = view === "grid" ? "grid" : "table";
+  store("rankings-view", rankingsState.view);
+  $$("[data-rankings-view]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.rankingsView === rankingsState.view)));
+  renderGuildRoster();
+  renderPlayers();
+}
+
+/** Grid view has no column headers, so a select takes over sorting; it shares the table's sort state. */
+function gridSortMarkup(group, sorts, sort) {
+  return `<label class="grid-sort"><span>Sort by</span><select data-sort-select="${group}">${sorts.map(([key, , label]) => `<option value="${key}"${sort.key === key ? " selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select>
+    <button type="button" class="text-button" data-sort-reverse="${group}" title="Reverse the order">${sort.dir === "asc" ? "Ascending ▲" : "Descending ▼"}</button></label>`;
+}
 
 function loadRankings() {
   if (!rankingsState.promise) {
@@ -6497,7 +6521,7 @@ function renderGuildDetail() {
     </section>
     <section class="card zone-card" aria-labelledby="guild-roster-heading">
       <div class="card-heading"><div><h2 id="guild-roster-heading">Roster</h2><p id="guild-roster-count"></p></div>
-        <div class="field roster-search"><label class="sr-only" for="guild-roster-search">Filter members</label><input id="guild-roster-search" type="search" placeholder="Filter members…" autocomplete="off" value="${escapeHtml(rankingsState.rosterSearch)}"></div></div>
+        <div class="roster-tools">${viewSwitchMarkup()}<div class="field roster-search"><label class="sr-only" for="guild-roster-search">Filter members</label><input id="guild-roster-search" type="search" placeholder="Filter members…" autocomplete="off" value="${escapeHtml(rankingsState.rosterSearch)}"></div></div></div>
       <div id="guild-roster"></div>
       <p class="mob-detail-note">Snapshot taken ${escapeHtml(rankingsDate(guild.fetched_at))}. “Last active” is the character’s last save on the game server.</p>
     </section>`;
@@ -6518,7 +6542,22 @@ function renderGuildRoster() {
   let rows = sortRows(filtered, sort, value);
   // Ties fall back to the guild's own order: rank, rebirth, then level.
   if (sort.key === "top") rows = [...rows.filter(member => value(member, "top") != null), ...rows.filter(member => value(member, "top") == null)];
-  $("#guild-roster-count").textContent = term ? `${rows.length} of ${guild.members.length} members` : `${guild.members.length} members · click a column to sort`;
+  $("#guild-roster-count").textContent = term ? `${rows.length} of ${guild.members.length} members` : `${guild.members.length} members${rankingsState.view === "table" ? " · click a column to sort" : ""}`;
+  if (rankingsState.view === "grid") {
+    const sorts = ROSTER_SORTS.filter(([key]) => key !== "warfare_xp" || showWarfare);
+    region.innerHTML = `${gridSortMarkup("roster", sorts, sort)}${rows.length ? `<div class="player-grid">${rows.map(member => {
+      const top = data.playerRank.get(member.name.toLowerCase());
+      const extra = [top ? `#${top} overall` : "", lastActiveText(member.last_updated, guild.fetched_at), showWarfare && member.warfare_xp ? `${formatValue(member.warfare_xp)} warfare XP` : ""].filter(Boolean).join(" · ");
+      return `<button type="button" class="player-tile${member.rank === 8 ? " leader" : ""}" data-player-card="${escapeHtml(member.name)}" title="${escapeHtml(`${member.name} · ${guildRankLabel(member.rank)} · ${extra}`)}">
+        ${playerFigureMarkup(member.sprite, "large")}
+        <strong>${escapeHtml(member.name)}</strong>
+        <span class="tile-line"><span class="tile-level">${rebirthLevel(member.level, member.rebirth)}</span> · ${escapeHtml(guildRankLabel(member.rank))}</span>
+        <small class="tile-faint">${escapeHtml(extra)}</small>
+      </button>`;
+    }).join("")}</div>` : '<p class="sheet-empty">No member matches that filter.</p>'}`;
+    observePlayerFigures(region);
+    return;
+  }
   region.innerHTML = rows.length ? `<div class="table-wrap"><table class="stat-table ranking-table"><thead><tr>
       ${sortableHeader("Member", "name", sort, "roster", false)}
       ${sortableHeader("Guild rank", "rank", sort, "roster")}
@@ -6602,6 +6641,20 @@ function renderPlayers() {
   const rows = sortRows(filtered, sort, value);
   const known = data.players.filter(guildOf).length;
   $("#players-count").textContent = `${term ? `${rows.length} of ` : ""}${data.players.length} players · guild shown for the ${formatValue(known)} found in a tracked guild roster`;
+  if (rankingsState.view === "grid") {
+    region.innerHTML = `${gridSortMarkup("players", PLAYER_SORTS, sort)}${rows.length ? `<div class="player-grid">${rows.map(player => {
+      const guild = guildOf(player);
+      return `<button type="button" class="player-tile" data-player-card="${escapeHtml(player.name)}" title="${escapeHtml(`#${player.rank} ${player.name} · ${formatValue(player.achievement_points)} achievement points · ${guild || "no tracked guild"}`)}">
+        <span class="tile-rank">#${formatValue(player.rank)}</span>
+        ${playerFigureMarkup(data.spriteOf.get(player.name.toLowerCase()), "large")}
+        <strong>${escapeHtml(player.name)}</strong>
+        <span class="tile-line"><span class="tile-level">${rebirthLevel(player.level, player.rebirth)}</span> · ${formatValue(player.achievement_points)} pts</span>
+        <small class="tile-faint">${escapeHtml(guild || "No tracked guild")}</small>
+      </button>`;
+    }).join("")}</div>` : '<p class="sheet-empty">No player or guild matches that search.</p>'}`;
+    observePlayerFigures(region);
+    return;
+  }
   region.innerHTML = rows.length ? `<div class="table-wrap"><table class="stat-table ranking-table"><thead><tr>
       ${sortableHeader("#", "position", sort, "players")}
       ${sortableHeader("Player", "name", sort, "players", false)}
@@ -6621,7 +6674,31 @@ function renderPlayers() {
   observePlayerFigures(region);
 }
 
+function initRankingsView() {
+  $$("[data-rankings-view]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.rankingsView === rankingsState.view)));
+  document.addEventListener("click", event => {
+    const viewButton = event.target.closest("[data-rankings-view]");
+    if (viewButton) { setRankingsView(viewButton.dataset.rankingsView); return; }
+    const reverse = event.target.closest("[data-sort-reverse]");
+    if (!reverse) return;
+    const roster = reverse.dataset.sortReverse === "roster";
+    const sort = roster ? rankingsState.rosterSort : rankingsState.playerSort;
+    sort.dir = sort.dir === "asc" ? "desc" : "asc";
+    roster ? renderGuildRoster() : renderPlayers();
+  });
+  document.addEventListener("change", event => {
+    const select = event.target.closest("[data-sort-select]");
+    if (!select) return;
+    const roster = select.dataset.sortSelect === "roster";
+    const sorts = roster ? ROSTER_SORTS : PLAYER_SORTS;
+    const [key, dir] = sorts.find(([value]) => value === select.value) || sorts[0];
+    if (roster) { rankingsState.rosterSort = { key, dir }; renderGuildRoster(); }
+    else { rankingsState.playerSort = { key, dir }; renderPlayers(); }
+  });
+}
+
 function initPlayers() {
+  initRankingsView();
   const refilter = debounce(renderPlayers, 120);
   $("#player-search").addEventListener("input", event => { rankingsState.playerSearch = event.target.value; refilter(); });
   $("#player-table").addEventListener("click", event => {

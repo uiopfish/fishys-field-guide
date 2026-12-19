@@ -1629,3 +1629,41 @@ button.player-name:hover span, button.player-name:focus-visible span { color: va
 .guild-missing strong { color: var(--text); }
 .guild-missing .text-button { padding: 0; font-size: inherit; }
 .guild-missing .discord-name { color: var(--gold-pale); }
+
+/* ---- Table / grid layout for rosters and the leaderboard ---- */
+.view-switch { display: inline-flex; flex: 0 0 auto; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: rgba(var(--crust-rgb), .4); }
+.view-switch button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; border: 0; border-radius: 6px; padding: 6px 12px; background: transparent; color: var(--muted); cursor: pointer; font: inherit; font-size: 12px; font-weight: 650; }
+.view-switch button .icon { width: 14px; height: 14px; }
+.view-switch button[aria-pressed="true"] { background: rgba(var(--lavender-rgb), .16); color: var(--gold-pale); }
+.view-switch button:focus-visible { outline: 2px solid var(--gold-pale); outline-offset: 1px; }
+.roster-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.ranking-toolbar { align-items: center; justify-content: space-between; }
+.grid-sort { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: var(--muted); font-size: 11px; }
+.grid-sort select { width: auto; min-height: 34px; padding-block: 4px; }
+.player-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+.player-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 10px 8px 9px; border: 1px solid var(--line); border-radius: 8px; background: rgba(var(--crust-rgb), .3); color: var(--text); font: inherit; text-align: center; cursor: pointer; min-width: 0; }
+.player-tile:hover, .player-tile:focus-visible { border-color: rgba(var(--blue-rgb), .55); }
+.player-tile .player-figure.large { margin-bottom: 4px; }
+.player-tile strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.player-tile .tile-line { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--subtext-1); font-size: 11px; }
+.player-tile .tile-level { color: var(--gold-pale); font-weight: 700; }
+.player-tile small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--subtext-1); font-size: 10px; }
+.player-tile small.tile-faint { color: var(--faint); }
+.player-tile.leader { border-color: rgba(var(--yellow-rgb), .45); background: rgba(var(--yellow-rgb), .05); }
+.tile-rank { position: absolute; top: 6px; left: 8px; color: var(--muted); font-size: 10px; font-weight: 700; }
+@media (max-width: 600px) {
+  .player-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  .roster-tools { justify-content: stretch; width: 100%; }
+  .view-switch button span { display: none; }
+}
+/* Yokou mode (wide screens only): native-size figures and narrow cards, about a third of the scrolling. */
+@media (min-width: 901px) {
+  :root[data-yokou-mode="true"] .player-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }
+  :root[data-yokou-mode="true"] .player-tile { gap: 1px; padding: 7px 5px 6px; }
+  :root[data-yokou-mode="true"] .player-tile .player-figure.large { width: 34px; height: 50px; margin-bottom: 2px; }
+  :root[data-yokou-mode="true"] .player-tile strong { font-size: 11px; }
+  :root[data-yokou-mode="true"] .player-tile .tile-line { font-size: 10px; }
+  :root[data-yokou-mode="true"] .player-tile small { font-size: 9px; }
+  :root[data-yokou-mode="true"] .tile-rank { top: 4px; left: 6px; font-size: 9px; }
+  :root[data-yokou-mode="true"] .grid-sort { margin-bottom: 8px; }
+}
