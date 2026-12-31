@@ -822,7 +822,7 @@ fn confirmed_derived_stats(
     });
     let total_agility = u32::try_from(final_attributes.agility).ok();
     let total_intellect = u32::try_from(final_attributes.intellect).ok();
-    let direct_crit = u32::try_from(item_stats.crit + set_stats.crit + active_stats.crit).ok();
+    let direct_crit = i32::try_from(item_stats.crit + set_stats.crit + active_stats.crit).ok();
     let displayed_crit_percent =
         total_agility
             .zip(total_intellect)
@@ -2405,7 +2405,7 @@ mod tests {
             skill_slug: "buff".into(),
             role: ActiveSkillRole::Buff,
         });
-        let skills = vec![buff];
+        let mut skills = vec![buff];
         let inspection = inspect_build(&selected, &[], &[], &skills);
         assert!(inspection.is_valid());
         assert_eq!(inspection.skills[0].skill_name, "Buff");
@@ -2419,6 +2419,15 @@ mod tests {
             inspection.confirmed_derived_stats.displayed_crit_percent,
             Some(118.0 / 14.0)
         );
+
+        // A crit penalty bigger than the gear's crit still resolves, along with DPS.
+        skills[0].effects[0].components = vec![SkillEffectComponent::TimedStatModifier {
+            stat: "Crit".into(),
+            value: -4,
+        }];
+        let derived = inspect_build(&selected, &[], &[], &skills).confirmed_derived_stats;
+        assert_eq!(derived.displayed_crit_percent, Some(90.0 / 14.0 - 4.0));
+        assert!(derived.expected_basic_attack_dps.is_some());
 
         selected.active_skill_effects[0].role = ActiveSkillRole::Pet;
         let inspection = inspect_build(&selected, &[], &[], &skills);
