@@ -67,6 +67,7 @@
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
     <symbol id="i-rotate-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5"/></symbol>
+    <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
   </svg>
   <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -107,6 +108,7 @@
       <button class="nav-tab" id="tab-grinding" role="tab" aria-selected="false" aria-controls="panel-grinding" tabindex="-1" data-tab="grinding"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-crosshair"/></svg>Grinding</button>
       <button class="nav-tab" id="tab-fishing" role="tab" aria-selected="false" aria-controls="panel-fishing" tabindex="-1" data-tab="fishing"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-fish"/></svg>Fishing</button>
       <button class="nav-tab" id="tab-zones" role="tab" aria-selected="false" aria-controls="panel-zones" tabindex="-1" data-tab="zones"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-map"/></svg>Zones</button>
+      <button class="nav-tab" id="tab-housing" role="tab" aria-selected="false" aria-controls="panel-housing" tabindex="-1" data-tab="housing"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-house"/></svg>Housing</button>
       <button class="nav-tab" id="tab-achievements" role="tab" aria-selected="false" aria-controls="panel-achievements" tabindex="-1" data-tab="achievements"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-trophy"/></svg>Achievements</button>
       <button class="nav-tab" id="tab-guilds" role="tab" aria-selected="false" aria-controls="panel-guilds" tabindex="-1" data-tab="guilds"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-flag"/></svg>Guilds</button>
       <button class="nav-tab" id="tab-leaderboard" role="tab" aria-selected="false" aria-controls="panel-leaderboard" tabindex="-1" data-tab="leaderboard"><svg class="icon tab-icon" aria-hidden="true"><use href="#i-crown"/></svg>Leaderboard</button>
@@ -144,6 +146,9 @@
           </article>
           <article class="tool-card">
             <button class="tool-card-link" type="button" data-go="fishing"><svg class="icon tool-icon" aria-hidden="true"><use href="#i-fish"/></svg><span><strong>Fishing</strong><small>See what you can catch at each spot with your rod and bait.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+          </article>
+          <article class="tool-card">
+            <button class="tool-card-link" type="button" data-go="housing"><svg class="icon tool-icon" aria-hidden="true"><use href="#i-house"/></svg><span><strong>Housing</strong><small>Try out a layout for your Mirabella Meadows plot.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
           </article>
           <article class="tool-card">
             <button class="tool-card-link" type="button" data-go="community"><svg class="icon tool-icon" aria-hidden="true"><use href="#i-users"/></svg><span><strong>Shared builds</strong><small>Browse other players’ builds and try them in the Build Lab.</small></span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
@@ -331,6 +336,45 @@
       </div>
     </section>
 
+    <section class="tab-panel" id="panel-housing" role="tabpanel" aria-labelledby="tab-housing" data-panel="housing" hidden>
+      <header class="page-heading"><div><p class="eyebrow">Mirabella Meadows</p><h1>Housing playground</h1><p>Lay out your plot with real pieces at their real size before you craft anything.</p></div></header>
+      <div id="housing-error" class="notice error" role="alert" hidden></div>
+      <div id="housing-shared" class="notice housing-shared" hidden><span>You are viewing a shared plot. Your own layouts are untouched.</span><button class="button primary mini" type="button" id="housing-shared-save">Save to my plots</button><button class="button secondary mini" type="button" id="housing-shared-close">Close</button></div>
+      <div id="housing-workspace" class="housing-layout" hidden>
+        <aside class="card housing-side" aria-labelledby="housing-pieces-heading">
+          <h2 id="housing-pieces-heading">Pieces</h2>
+          <div class="field"><label class="sr-only" for="housing-search">Search pieces</label><input id="housing-search" type="search" placeholder="Search pieces…" autocomplete="off"></div>
+          <div id="housing-categories" class="housing-categories" role="group" aria-label="Piece category"></div>
+          <div id="housing-palette" class="housing-palette" role="group" aria-label="Pieces"></div>
+        </aside>
+        <div class="card housing-stage">
+          <div class="housing-toolbar" role="group" aria-label="Plot tools">
+            <button class="button secondary mini" type="button" data-housing-tool="select" aria-pressed="true">Move</button>
+            <button class="button secondary mini" type="button" data-housing-tool="garden" aria-pressed="false">Garden beds</button>
+            <span class="housing-gap"></span>
+            <button class="button secondary mini" type="button" data-housing-action="undo"><svg class="icon" aria-hidden="true"><use href="#i-rotate-ccw"/></svg> Undo</button><button class="button secondary mini" type="button" data-housing-action="redo"><svg class="icon" aria-hidden="true"><use href="#i-rotate-cw"/></svg> Redo</button>
+            <button class="button secondary mini" type="button" data-housing-action="duplicate">Duplicate</button><button class="button secondary mini" type="button" data-housing-action="forward">Forward</button><button class="button secondary mini" type="button" data-housing-action="back">Back</button><button class="button secondary mini" type="button" data-housing-action="delete">Delete</button>
+            <span class="housing-gap"></span>
+            <button class="button secondary mini" type="button" data-housing-action="clear">Clear</button><button class="button secondary mini" type="button" data-housing-action="share"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg> Share</button>
+          </div>
+          <div id="housing-crops" class="housing-crops" hidden>
+            <div id="housing-crop-choices" class="housing-categories" role="group" aria-label="What to plant"></div>
+            <button class="button secondary mini" type="button" data-housing-action="plant-all">Plant in every bed</button>
+          </div>
+          <input id="housing-share-url" type="text" readonly aria-label="Plot link" hidden>
+          <p id="housing-hint" class="housing-hint" role="status"></p>
+          <svg id="housing-plot" class="housing-plot" tabindex="0" role="application" aria-label="Plot editor" aria-describedby="housing-hint"></svg>
+          <div class="housing-options"><label class="housing-grid-label"><input id="housing-grid-toggle" type="checkbox" checked> Show garden grid</label><label class="housing-grid-label">Pieces snap to <select id="housing-snap"></select></label></div>
+        </div>
+        <aside class="card housing-side housing-details" aria-label="Plot details">
+          <div class="field"><label for="housing-plot-select">Plot</label><select id="housing-plot-select"></select></div>
+          <svg id="housing-map" class="housing-map" viewBox="384 192 3360 2592" aria-hidden="true"></svg>
+          <h2>On this plot</h2>
+          <div id="housing-summary"></div>
+        </aside>
+      </div>
+    </section>
+
     <section class="tab-panel" id="panel-achievements" role="tabpanel" aria-labelledby="tab-achievements" data-panel="achievements" hidden>
       <header class="page-heading"><div><p class="eyebrow">Trophy case</p><h1>Achievements</h1><p>Tick off what you have earned, and find where to hunt the bosses and mob tabs you still need.</p></div><span class="shared-badge">Saved in this browser</span></header>
       <div class="achievements-layout">
@@ -511,6 +555,16 @@
       <div class="dialog-content">
         <p id="reset-dialog-message" class="confirm-message">All <strong id="reset-dialog-points">0</strong> assigned points in <strong id="reset-dialog-build">build 1</strong> go back to unassigned.</p>
         <div class="attribute-actions"><button class="button danger" type="submit" value="reset">Reset points</button><button class="button secondary" type="button" data-close-reset autofocus>Cancel</button></div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="housing-dialog" aria-labelledby="housing-dialog-title" aria-describedby="housing-dialog-message">
+    <form method="dialog" class="dialog-shell">
+      <header class="dialog-header"><div><p class="eyebrow">Housing</p><h2 id="housing-dialog-title">Clear this plot?</h2></div><button class="close-button" type="button" data-close-housing-dialog aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></header>
+      <div class="dialog-content">
+        <p id="housing-dialog-message" class="confirm-message"></p>
+        <div class="attribute-actions"><button class="button danger" type="submit" value="confirm" id="housing-dialog-confirm">Clear plot</button><button class="button secondary" type="button" data-close-housing-dialog autofocus>Cancel</button></div>
       </div>
     </form>
   </dialog>

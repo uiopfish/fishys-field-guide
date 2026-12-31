@@ -1,0 +1,1133 @@
+{
+ "source": "https://db.fantasyonline2.com/housing",
+ "sprite_base": "https://art.fantasyonline2.com/textures/housing/exteriors",
+ "crop_sprite_base": "https://art.fantasyonline2.com/textures/housing/crops",
+ "map_url": "https://db.fantasyonline2.com/game/maps/content/mirabella-meadows-7f30886b7307c3c5.webp",
+ "tile": 32,
+ "max_beds": 18,
+ "plots": [
+  {
+   "id": 1,
+   "x": 528,
+   "y": 336,
+   "columns": 11,
+   "rows": 11
+  },
+  {
+   "id": 2,
+   "x": 1040,
+   "y": 336,
+   "columns": 11,
+   "rows": 11
+  },
+  {
+   "id": 3,
+   "x": 1424,
+   "y": 336,
+   "columns": 11,
+   "rows": 11
+  },
+  {
+   "id": 4,
+   "x": 2640,
+   "y": 272,
+   "columns": 11,
+   "rows": 11
+  },
+  {
+   "id": 5,
+   "x": 3024,
+   "y": 272,
+   "columns": 11,
+   "rows": 11
+  },
+  {
+   "id": 6,
+   "x": 2128,
+   "y": 560,
+   "columns": 14,
+   "rows": 9
+  },
+  {
+   "id": 7,
+   "x": 3312,
+   "y": 688,
+   "columns": 13,
+   "rows": 11
+  },
+  {
+   "id": 8,
+   "x": 528,
+   "y": 720,
+   "columns": 11,
+   "rows": 10
+  },
+  {
+   "id": 9,
+   "x": 1520,
+   "y": 816,
+   "columns": 14,
+   "rows": 9
+  },
+  {
+   "id": 10,
+   "x": 2128,
+   "y": 880,
+   "columns": 14,
+   "rows": 9
+  },
+  {
+   "id": 11,
+   "x": 2736,
+   "y": 880,
+   "columns": 17,
+   "rows": 8
+  },
+  {
+   "id": 12,
+   "x": 1232,
+   "y": 912,
+   "columns": 8,
+   "rows": 15
+  },
+  {
+   "id": 13,
+   "x": 720,
+   "y": 1072,
+   "columns": 11,
+   "rows": 10
+  },
+  {
+   "id": 14,
+   "x": 2736,
+   "y": 1168,
+   "columns": 20,
+   "rows": 7
+  },
+  {
+   "id": 15,
+   "x": 464,
+   "y": 1552,
+   "columns": 12,
+   "rows": 14
+  },
+  {
+   "id": 16,
+   "x": 880,
+   "y": 1552,
+   "columns": 11,
+   "rows": 14
+  },
+  {
+   "id": 17,
+   "x": 2864,
+   "y": 1552,
+   "columns": 8,
+   "rows": 16
+  },
+  {
+   "id": 18,
+   "x": 3280,
+   "y": 1552,
+   "columns": 12,
+   "rows": 11
+  },
+  {
+   "id": 19,
+   "x": 1360,
+   "y": 1712,
+   "columns": 9,
+   "rows": 15
+  },
+  {
+   "id": 20,
+   "x": 1680,
+   "y": 1712,
+   "columns": 9,
+   "rows": 15
+  },
+  {
+   "id": 21,
+   "x": 2384,
+   "y": 1712,
+   "columns": 14,
+   "rows": 11
+  },
+  {
+   "id": 22,
+   "x": 3280,
+   "y": 1936,
+   "columns": 12,
+   "rows": 11
+  },
+  {
+   "id": 23,
+   "x": 528,
+   "y": 2032,
+   "columns": 12,
+   "rows": 10
+  },
+  {
+   "id": 24,
+   "x": 2128,
+   "y": 2192,
+   "columns": 11,
+   "rows": 15
+  },
+  {
+   "id": 25,
+   "x": 2512,
+   "y": 2192,
+   "columns": 10,
+   "rows": 15
+  },
+  {
+   "id": 26,
+   "x": 1040,
+   "y": 2320,
+   "columns": 14,
+   "rows": 11
+  },
+  {
+   "id": 27,
+   "x": 1520,
+   "y": 2320,
+   "columns": 14,
+   "rows": 11
+  },
+  {
+   "id": 28,
+   "x": 2992,
+   "y": 2352,
+   "columns": 14,
+   "rows": 11
+  },
+  {
+   "id": 29,
+   "x": 528,
+   "y": 2384,
+   "columns": 12,
+   "rows": 10
+  }
+ ],
+ "pieces": [
+  {
+   "id": 21490,
+   "slug": "anvil-horizontal-21490",
+   "name": "Anvil (Horizontal)",
+   "category": "Decorations",
+   "sprite": "anvil-horizontal",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 10,
+   "coins": 2500
+  },
+  {
+   "id": 21491,
+   "slug": "anvil-vertical-21491",
+   "name": "Anvil (Vertical)",
+   "category": "Decorations",
+   "sprite": "anvil-vertical",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 10,
+   "coins": 2500
+  },
+  {
+   "id": 21492,
+   "slug": "large-closed-barrel-21492",
+   "name": "Large Closed Barrel",
+   "category": "Decorations",
+   "sprite": "barrel-big-closed",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 6,
+   "coins": 1250
+  },
+  {
+   "id": 21493,
+   "slug": "large-open-barrel-21493",
+   "name": "Large Open Barrel",
+   "category": "Decorations",
+   "sprite": "barrel-big-open",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 8,
+   "coins": 1500
+  },
+  {
+   "id": 21494,
+   "slug": "small-closed-barrel-21494",
+   "name": "Small Closed Barrel",
+   "category": "Decorations",
+   "sprite": "barrel-small-closed",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 100
+  },
+  {
+   "id": 21495,
+   "slug": "small-open-barrel-21495",
+   "name": "Small Open Barrel",
+   "category": "Decorations",
+   "sprite": "barrel-small-open",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 3,
+   "coins": 300
+  },
+  {
+   "id": 21496,
+   "slug": "stacked-crates-21496",
+   "name": "Stacked Crates",
+   "category": "Decorations",
+   "sprite": "box-center",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 3,
+   "coins": 300
+  },
+  {
+   "id": 21497,
+   "slug": "apple-crates-21497",
+   "name": "Apple Crates",
+   "category": "Decorations",
+   "sprite": "boxes-apples",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 5,
+   "coins": 1000
+  },
+  {
+   "id": 21498,
+   "slug": "crates-and-sack-21498",
+   "name": "Crates and Sack",
+   "category": "Decorations",
+   "sprite": "boxes-bag",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 6,
+   "coins": 1250
+  },
+  {
+   "id": 21499,
+   "slug": "potato-crates-21499",
+   "name": "Potato Crates",
+   "category": "Decorations",
+   "sprite": "boxes-potatoes",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 4,
+   "coins": 500
+  },
+  {
+   "id": 21500,
+   "slug": "potted-red-flower-21500",
+   "name": "Potted Red Flower",
+   "category": "Decorations",
+   "sprite": "flower-pot-red",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 8,
+   "coins": 1500
+  },
+  {
+   "id": 21501,
+   "slug": "potted-white-flower-21501",
+   "name": "Potted White Flower",
+   "category": "Decorations",
+   "sprite": "flower-pot-white",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 4,
+   "coins": 500
+  },
+  {
+   "id": 21502,
+   "slug": "potted-yellow-flower-21502",
+   "name": "Potted Yellow Flower",
+   "category": "Decorations",
+   "sprite": "flower-pot-yellow",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 6,
+   "coins": 1250
+  },
+  {
+   "id": 21503,
+   "slug": "thatched-house-with-garage-21503",
+   "name": "Thatched House with Garage",
+   "category": "Houses",
+   "sprite": "house-medium-garage",
+   "width": 192,
+   "height": 213,
+   "door_x": 48,
+   "gardening_level": 6,
+   "coins": 20000
+  },
+  {
+   "id": 21504,
+   "slug": "blue-roof-house-21504",
+   "name": "Blue-Roof House",
+   "category": "Houses",
+   "sprite": "house-medium-roof-blue",
+   "width": 160,
+   "height": 192,
+   "door_x": 80,
+   "gardening_level": 6,
+   "coins": 20000
+  },
+  {
+   "id": 21505,
+   "slug": "small-thatched-house-21505",
+   "name": "Small Thatched House",
+   "category": "Houses",
+   "sprite": "house-small",
+   "width": 96,
+   "height": 96,
+   "door_x": 48,
+   "gardening_level": 2,
+   "coins": 4000
+  },
+  {
+   "id": 21506,
+   "slug": "long-wooden-bench-21506",
+   "name": "Long Wooden Bench",
+   "category": "Decorations",
+   "sprite": "long-bench",
+   "width": 64,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 8,
+   "coins": 1500
+  },
+  {
+   "id": 21507,
+   "slug": "small-wooden-bench-21507",
+   "name": "Small Wooden Bench",
+   "category": "Decorations",
+   "sprite": "small-bench",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 5,
+   "coins": 1000
+  },
+  {
+   "id": 21508,
+   "slug": "chopping-stump-21508",
+   "name": "Chopping Stump",
+   "category": "Decorations",
+   "sprite": "stump-axe",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 6,
+   "coins": 1250
+  },
+  {
+   "id": 21509,
+   "slug": "tree-stump-21509",
+   "name": "Tree Stump",
+   "category": "Decorations",
+   "sprite": "stump-center",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 3,
+   "coins": 300
+  },
+  {
+   "id": 21510,
+   "slug": "clay-vase-21510",
+   "name": "Clay Vase",
+   "category": "Decorations",
+   "sprite": "vase-center",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 6,
+   "coins": 1250
+  },
+  {
+   "id": 21511,
+   "slug": "firewood-stack-21511",
+   "name": "Firewood Stack",
+   "category": "Decorations",
+   "sprite": "wood-pile",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 3,
+   "coins": 300
+  },
+  {
+   "id": 22069,
+   "slug": "candy-cane-22069",
+   "name": "Candy Cane",
+   "category": "Holiday",
+   "sprite": "holiday-candy-cane",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 1000
+  },
+  {
+   "id": 22070,
+   "slug": "decorated-holiday-tree-22070",
+   "name": "Decorated Holiday Tree",
+   "category": "Holiday",
+   "sprite": "holiday-decorated-tree",
+   "width": 64,
+   "height": 128,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 1000
+  },
+  {
+   "id": 22071,
+   "slug": "gingerbread-house-22071",
+   "name": "Gingerbread House",
+   "category": "Holiday",
+   "sprite": "holiday-gingerbread-house",
+   "width": 96,
+   "height": 160,
+   "door_x": 48,
+   "gardening_level": 2,
+   "coins": 1000
+  },
+  {
+   "id": 22072,
+   "slug": "green-present-bundle-22072",
+   "name": "Green Present Bundle",
+   "category": "Holiday",
+   "sprite": "holiday-present-bundle-green",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 1000
+  },
+  {
+   "id": 22073,
+   "slug": "red-present-bundle-22073",
+   "name": "Red Present Bundle",
+   "category": "Holiday",
+   "sprite": "holiday-present-bundle-red",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 1000
+  },
+  {
+   "id": 22074,
+   "slug": "white-present-bundle-22074",
+   "name": "White Present Bundle",
+   "category": "Holiday",
+   "sprite": "holiday-present-bundle-white",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 1000
+  },
+  {
+   "id": 22075,
+   "slug": "green-small-present-22075",
+   "name": "Green Small Present",
+   "category": "Holiday",
+   "sprite": "holiday-present-small-green",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 1000
+  },
+  {
+   "id": 22076,
+   "slug": "red-small-present-22076",
+   "name": "Red Small Present",
+   "category": "Holiday",
+   "sprite": "holiday-present-small-red",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 1000
+  },
+  {
+   "id": 22077,
+   "slug": "white-small-present-22077",
+   "name": "White Small Present",
+   "category": "Holiday",
+   "sprite": "holiday-present-small-white",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 1000
+  },
+  {
+   "id": 22078,
+   "slug": "green-tall-present-22078",
+   "name": "Green Tall Present",
+   "category": "Holiday",
+   "sprite": "holiday-present-tall-green",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 1000
+  },
+  {
+   "id": 22079,
+   "slug": "red-tall-present-22079",
+   "name": "Red Tall Present",
+   "category": "Holiday",
+   "sprite": "holiday-present-tall-red",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 1000
+  },
+  {
+   "id": 22080,
+   "slug": "white-tall-present-22080",
+   "name": "White Tall Present",
+   "category": "Holiday",
+   "sprite": "holiday-present-tall-white",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 1000
+  },
+  {
+   "id": 22081,
+   "slug": "snowy-cottage-22081",
+   "name": "Snowy Cottage",
+   "category": "Holiday",
+   "sprite": "holiday-small-snow-house",
+   "width": 96,
+   "height": 96,
+   "door_x": 48,
+   "gardening_level": 2,
+   "coins": 1000
+  },
+  {
+   "id": 22082,
+   "slug": "snowman-22082",
+   "name": "Snowman",
+   "category": "Holiday",
+   "sprite": "holiday-snowman",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 1000
+  },
+  {
+   "id": 22091,
+   "slug": "fence-end-bottom-22091",
+   "name": "Fence End (Bottom)",
+   "category": "Fences",
+   "sprite": "fence-end-bottom",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 100
+  },
+  {
+   "id": 22092,
+   "slug": "fence-end-left-22092",
+   "name": "Fence End (Left)",
+   "category": "Fences",
+   "sprite": "fence-end-left",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 1,
+   "coins": 50
+  },
+  {
+   "id": 22093,
+   "slug": "fence-end-right-22093",
+   "name": "Fence End (Right)",
+   "category": "Fences",
+   "sprite": "fence-end-right",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 1,
+   "coins": 50
+  },
+  {
+   "id": 22094,
+   "slug": "fence-end-top-22094",
+   "name": "Fence End (Top)",
+   "category": "Fences",
+   "sprite": "fence-end-top",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 100
+  },
+  {
+   "id": 22095,
+   "slug": "fence-corner-bottom-left-22095",
+   "name": "Fence Corner (Bottom Left)",
+   "category": "Fences",
+   "sprite": "fence-left-bottom-corner",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 3,
+   "coins": 250
+  },
+  {
+   "id": 22096,
+   "slug": "fence-corner-top-left-22096",
+   "name": "Fence Corner (Top Left)",
+   "category": "Fences",
+   "sprite": "fence-left-top-corner",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 3,
+   "coins": 250
+  },
+  {
+   "id": 22097,
+   "slug": "fence-horizontal-22097",
+   "name": "Fence (Horizontal)",
+   "category": "Fences",
+   "sprite": "fence-middle-horizontal",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 1,
+   "coins": 50
+  },
+  {
+   "id": 22098,
+   "slug": "fence-vertical-22098",
+   "name": "Fence (Vertical)",
+   "category": "Fences",
+   "sprite": "fence-middle-vertical",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 100
+  },
+  {
+   "id": 22099,
+   "slug": "fence-corner-bottom-right-22099",
+   "name": "Fence Corner (Bottom Right)",
+   "category": "Fences",
+   "sprite": "fence-right-bottom-corner",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 3,
+   "coins": 250
+  },
+  {
+   "id": 22100,
+   "slug": "fence-corner-top-right-22100",
+   "name": "Fence Corner (Top Right)",
+   "category": "Fences",
+   "sprite": "fence-right-top-corner",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 3,
+   "coins": 250
+  },
+  {
+   "id": 22101,
+   "slug": "spiked-fence-22101",
+   "name": "Spiked Fence",
+   "category": "Fences",
+   "sprite": "fence-spikes",
+   "width": 96,
+   "height": 64,
+   "door_x": null,
+   "gardening_level": 10,
+   "coins": 2500
+  },
+  {
+   "id": 22102,
+   "slug": "medium-forge-house-22102",
+   "name": "Medium Forge House",
+   "category": "Houses",
+   "sprite": "house-medium-forge",
+   "width": 192,
+   "height": 224,
+   "door_x": 144,
+   "gardening_level": 10,
+   "coins": 50000
+  },
+  {
+   "id": 22103,
+   "slug": "medium-long-house-22103",
+   "name": "Medium Long House",
+   "category": "Houses",
+   "sprite": "house-medium-long",
+   "width": 160,
+   "height": 96,
+   "door_x": 80,
+   "gardening_level": 5,
+   "coins": 15000
+  },
+  {
+   "id": 22104,
+   "slug": "small-stone-house-22104",
+   "name": "Small Stone House",
+   "category": "Houses",
+   "sprite": "house-small-stone",
+   "width": 96,
+   "height": 96,
+   "door_x": 48,
+   "gardening_level": 4,
+   "coins": 10000
+  },
+  {
+   "id": 22105,
+   "slug": "sword-boxes-22105",
+   "name": "Sword Boxes",
+   "category": "Decorations",
+   "sprite": "sword-boxes",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 10,
+   "coins": 2500
+  },
+  {
+   "id": 22106,
+   "slug": "sword-rack-22106",
+   "name": "Sword Rack",
+   "category": "Decorations",
+   "sprite": "sword-rack",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 5,
+   "coins": 1000
+  },
+  {
+   "id": 22112,
+   "slug": "archery-target-22112",
+   "name": "Archery Target",
+   "category": "Decorations",
+   "sprite": "archery-target",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 10,
+   "coins": 2500
+  },
+  {
+   "id": 22113,
+   "slug": "leafy-bush-22113",
+   "name": "Leafy Bush",
+   "category": "Decorations",
+   "sprite": "bush",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 6,
+   "coins": 1250
+  },
+  {
+   "id": 22114,
+   "slug": "cross-and-grave-marker-22114",
+   "name": "Cross and Grave Marker",
+   "category": "Decorations",
+   "sprite": "grave-cross-small",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 10,
+   "coins": 2500
+  },
+  {
+   "id": 22115,
+   "slug": "grave-cross-22115",
+   "name": "Grave Cross",
+   "category": "Decorations",
+   "sprite": "grave-cross",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 4,
+   "coins": 500
+  },
+  {
+   "id": 22116,
+   "slug": "small-grave-marker-22116",
+   "name": "Small Grave Marker",
+   "category": "Decorations",
+   "sprite": "grave-small",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 2,
+   "coins": 100
+  },
+  {
+   "id": 22117,
+   "slug": "tombstone-and-grave-marker-22117",
+   "name": "Tombstone and Grave Marker",
+   "category": "Decorations",
+   "sprite": "grave-tombstone-small",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 8,
+   "coins": 1500
+  },
+  {
+   "id": 22118,
+   "slug": "small-red-roof-stone-house-22118",
+   "name": "Small Red-Roof Stone House",
+   "category": "Houses",
+   "sprite": "house-small-stone-roof-red",
+   "width": 96,
+   "height": 96,
+   "door_x": 48,
+   "gardening_level": 8,
+   "coins": 30000
+  },
+  {
+   "id": 22119,
+   "slug": "small-red-roof-white-house-22119",
+   "name": "Small Red-Roof White House",
+   "category": "Houses",
+   "sprite": "house-small-white-roof-red",
+   "width": 72,
+   "height": 108,
+   "door_x": 26,
+   "gardening_level": 10,
+   "coins": 50000
+  },
+  {
+   "id": 22120,
+   "slug": "green-roof-stone-house-22120",
+   "name": "Green-Roof Stone House",
+   "category": "Houses",
+   "sprite": "house-stone-roof-green",
+   "width": 82,
+   "height": 140,
+   "door_x": 31,
+   "gardening_level": 8,
+   "coins": 30000
+  },
+  {
+   "id": 22121,
+   "slug": "red-roof-stone-house-22121",
+   "name": "Red-Roof Stone House",
+   "category": "Houses",
+   "sprite": "house-stone-roof-red",
+   "width": 82,
+   "height": 140,
+   "door_x": 31,
+   "gardening_level": 10,
+   "coins": 50000
+  },
+  {
+   "id": 22122,
+   "slug": "fallen-log-22122",
+   "name": "Fallen Log",
+   "category": "Decorations",
+   "sprite": "log",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 3,
+   "coins": 300
+  },
+  {
+   "id": 22123,
+   "slug": "large-rock-with-plant-22123",
+   "name": "Large Rock with Plant",
+   "category": "Decorations",
+   "sprite": "rock-large-plant",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 8,
+   "coins": 1500
+  },
+  {
+   "id": 22124,
+   "slug": "medium-and-small-rocks-22124",
+   "name": "Medium and Small Rocks",
+   "category": "Decorations",
+   "sprite": "rock-medium-small",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 4,
+   "coins": 500
+  },
+  {
+   "id": 22125,
+   "slug": "medium-rock-22125",
+   "name": "Medium Rock",
+   "category": "Decorations",
+   "sprite": "rock-medium",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 4,
+   "coins": 500
+  },
+  {
+   "id": 22126,
+   "slug": "scarecrow-22126",
+   "name": "Scarecrow",
+   "category": "Decorations",
+   "sprite": "scarecrow",
+   "width": 22,
+   "height": 24,
+   "door_x": null,
+   "gardening_level": 10,
+   "coins": 2500
+  },
+  {
+   "id": 22127,
+   "slug": "large-stone-22127",
+   "name": "Large Stone",
+   "category": "Decorations",
+   "sprite": "stone-large",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 8,
+   "coins": 1500
+  },
+  {
+   "id": 22128,
+   "slug": "small-stone-22128",
+   "name": "Small Stone",
+   "category": "Decorations",
+   "sprite": "stone-small",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 4,
+   "coins": 500
+  },
+  {
+   "id": 22129,
+   "slug": "sword-box-22129",
+   "name": "Sword Box",
+   "category": "Decorations",
+   "sprite": "sword-box",
+   "width": 32,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 8,
+   "coins": 1500
+  },
+  {
+   "id": 22130,
+   "slug": "large-firewood-stack-22130",
+   "name": "Large Firewood Stack",
+   "category": "Decorations",
+   "sprite": "wood-pile-large",
+   "width": 40,
+   "height": 32,
+   "door_x": null,
+   "gardening_level": 8,
+   "coins": 1500
+  }
+ ],
+ "crops": [
+  {
+   "id": 22044,
+   "name": "Eyeball Berry",
+   "sprite": "crop-eyeball-berry",
+   "size": 64,
+   "gardening_level": 1,
+   "seed_coins": 20
+  },
+  {
+   "id": 22048,
+   "name": "Boneana",
+   "sprite": "crop-boneana",
+   "size": 64,
+   "gardening_level": 2,
+   "seed_coins": 50
+  },
+  {
+   "id": 22046,
+   "name": "Crabapple",
+   "sprite": "crop-crabapple",
+   "size": 64,
+   "gardening_level": 3,
+   "seed_coins": 100
+  },
+  {
+   "id": 22061,
+   "name": "Toetatoe",
+   "sprite": "crop-toetato",
+   "size": 64,
+   "gardening_level": 4,
+   "seed_coins": 200
+  },
+  {
+   "id": 22087,
+   "name": "Eggyplant",
+   "sprite": "crop-eggy-plant",
+   "size": 64,
+   "gardening_level": 5,
+   "seed_coins": 300
+  },
+  {
+   "id": 22088,
+   "name": "Cowbage",
+   "sprite": "crop-cowbage",
+   "size": 64,
+   "gardening_level": 6,
+   "seed_coins": 600
+  },
+  {
+   "id": 22089,
+   "name": "Ogrion",
+   "sprite": "crop-ogrion",
+   "size": 64,
+   "gardening_level": 7,
+   "seed_coins": 1200
+  },
+  {
+   "id": 22090,
+   "name": "Mental Melon",
+   "sprite": "crop-mental-melon",
+   "size": 64,
+   "gardening_level": 9,
+   "seed_coins": 2400
+  }
+ ]
+}

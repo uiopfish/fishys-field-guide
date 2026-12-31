@@ -224,7 +224,7 @@ def convert_item(record):
         "slug": slugify(name_of(record), record["id"]),
         "item_type": kind,
         "description": flatten(description) or None,
-        "image_url": ART.format(record["sfn"]) if record.get("sfn") else None,
+        "image_url": ART.format(re.sub(r"^housing-", "", record["sfn"])) if record.get("sfn") else None,
         "implant_slot": IMPLANT_SLOTS[record["st"]] if kind == "Implant" else None,
         "damage_min": stats.get("mnd") if attack_speed else None,
         "damage_max": stats.get("mxd") if attack_speed else None,

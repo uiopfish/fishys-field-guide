@@ -30,17 +30,19 @@ use crate::grinding::{
     apply_build_to_grinding, compare_grinding, estimate_grinding, grinding_leaderboard_for_faction,
     known_gold_per_hour,
 };
+use crate::housing::{self, HousingData};
 use crate::mobs::Mob;
 use crate::zones::{self, ZoneData};
 
 pub const FISHING_DATA_PATH: &str = "data/fishing.json";
 pub const ZONES_DATA_PATH: &str = "data/zones.json";
 pub const ACHIEVEMENTS_DATA_PATH: &str = "data/achievements.json";
+pub const HOUSING_DATA_PATH: &str = "data/housing.json";
 pub const RANKINGS_DATA_PATH: &str = "data/rankings.json";
 
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
-pub const WEB_BUILD_ID: &str = "2026-12-15-explorer-v1";
+pub const WEB_BUILD_ID: &str = "2026-12-31-housing-v3";
 const DEFAULT_PAGE_SIZE: usize = 30;
 const MAX_PAGE_SIZE: usize = 100;
 const MAX_BUILD_ITEM_IDS: usize = 64;
@@ -60,11 +62,12 @@ pub struct WebData {
     fishing: Option<FishingData>,
     zones: Option<ZoneData>,
     achievements: Option<AchievementData>,
+    housing: Option<HousingData>,
     /// Item slug -> lowest NPC shop price, from the zone data.
     shop_prices: ShopPrices,
 }
 
-pub const WEB_BUNDLE_SCHEMA_VERSION: u32 = 5;
+pub const WEB_BUNDLE_SCHEMA_VERSION: u32 = 6;
 
 #[derive(Debug, serde::Deserialize, serde::Serialize)]
 pub struct WebBundle {
@@ -77,6 +80,7 @@ pub struct WebBundle {
     pub fishing: FishingData,
     pub zones: ZoneData,
     pub achievements: AchievementData,
+    pub housing: HousingData,
 }
 
 impl WebData {
@@ -101,6 +105,7 @@ impl WebData {
             fishing: None,
             zones: None,
             achievements: None,
+            housing: None,
             shop_prices: BTreeMap::new(),
         }
     }
@@ -130,6 +135,13 @@ impl WebData {
         Ok(self)
     }
 
+    /// Attach the housing plots and pieces after checking their item links.
+    pub fn with_housing(mut self, housing: HousingData) -> std::result::Result<Self, String> {
+        housing::validate(&housing, &self.items)?;
+        self.housing = Some(housing);
+        Ok(self)
+    }
+
     pub fn from_bundle(bundle: WebBundle) -> std::result::Result<Self, String> {
         if bundle.schema_version != WEB_BUNDLE_SCHEMA_VERSION {
             return Err(format!(
@@ -146,7 +158,8 @@ impl WebData {
         Self::new(bundle.items, bundle.item_sets, bundle.skills, bundle.mobs)
             .with_fishing(bundle.fishing)?
             .with_zones(bundle.zones)?
-            .with_achievements(bundle.achievements)
+            .with_achievements(bundle.achievements)?
+            .with_housing(bundle.housing)
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -158,13 +171,16 @@ impl WebData {
         let fishing = load_json(FISHING_DATA_PATH)?;
         let zones = load_json(ZONES_DATA_PATH)?;
         let achievements = load_json(ACHIEVEMENTS_DATA_PATH)?;
+        let housing = load_json(HOUSING_DATA_PATH)?;
         Self::new(items, item_sets, skills, mobs)
             .with_fishing(fishing)
             .map_err(|error| anyhow::anyhow!("{FISHING_DATA_PATH}: {error}"))?
             .with_zones(zones)
             .map_err(|error| anyhow::anyhow!("{ZONES_DATA_PATH}: {error}"))?
             .with_achievements(achievements)
-            .map_err(|error| anyhow::anyhow!("{ACHIEVEMENTS_DATA_PATH}: {error}"))
+            .map_err(|error| anyhow::anyhow!("{ACHIEVEMENTS_DATA_PATH}: {error}"))?
+            .with_housing(housing)
+            .map_err(|error| anyhow::anyhow!("{HOUSING_DATA_PATH}: {error}"))
     }
 }
 
@@ -381,6 +397,7 @@ fn route(data: &WebData, method: &str, target: &str, body: &[u8]) -> Response {
             "/api/fishing" => fishing_overview(data),
             "/api/zones" => zones_overview(data),
             "/api/achievements" => achievements_list(data),
+            "/api/housing" => housing_overview(data),
             _ if path.starts_with("/api/zones/") => zone_detail(data, &path[11..]),
             _ if path.starts_with("/api/items/") => item_detail(data, &path[11..]),
             _ if path.starts_with("/api/mobs/") => mob_detail(data, &path[10..]),
@@ -450,7 +467,7 @@ fn summary(data: &WebData) -> Response {
             "item_types": data.item_types,
             "factions": factions,
             "web_build_id": WEB_BUILD_ID,
-            "capabilities": ["builds", "grinding", "comparisons", "fishing", "zones", "achievements"]
+            "capabilities": ["builds", "grinding", "comparisons", "fishing", "zones", "achievements", "housing"]
         }),
     )
 }
@@ -1001,6 +1018,13 @@ fn zone_play_order(data: &WebData) -> HashMap<&str, usize> {
         .enumerate()
         .map(|(index, (_, _, _, _, slug))| (slug, index))
         .collect()
+}
+
+fn housing_overview(data: &WebData) -> Response {
+    match &data.housing {
+        Some(housing) => Response::json(200, json!(housing)),
+        None => Response::json_error(404, "housing data is not loaded"),
+    }
 }
 
 /// Every achievement, with boss and mob-tab entries carrying the mob's level, the zones
@@ -2134,6 +2158,7 @@ mod tests {
             fishing: None,
             zones: None,
             achievements: None,
+            housing: None,
             shop_prices: BTreeMap::new(),
         }
     }
@@ -2146,6 +2171,34 @@ mod tests {
                 "const EXPECTED_WEB_BUILD_ID = \"{WEB_BUILD_ID}\";"
             )),
             "web/app.js EXPECTED_WEB_BUILD_ID must equal WEB_BUILD_ID ({WEB_BUILD_ID})"
+        );
+    }
+
+    #[test]
+    fn housing_route_serves_every_plot_and_placeable_piece() {
+        let data = WebData::load().unwrap();
+        let body: Value =
+            serde_json::from_str(&dispatch_json(&data, "GET", "/api/housing", &[]).unwrap())
+                .unwrap();
+        assert_eq!(body["plots"].as_array().unwrap().len(), 29);
+        assert_eq!(body["crops"].as_array().unwrap().len(), 8);
+        let pieces = body["pieces"].as_array().unwrap();
+        assert!(pieces.len() >= 71, "only {} pieces", pieces.len());
+        let forge = pieces
+            .iter()
+            .find(|piece| piece["name"] == "Medium Forge House")
+            .unwrap();
+        assert_eq!(
+            (&forge["width"], &forge["height"]),
+            (&json!(192), &json!(224))
+        );
+        assert_eq!(forge["gardening_level"], 10);
+        assert!(
+            pieces
+                .iter()
+                .filter(|piece| piece["category"] == "Houses")
+                .all(|piece| piece["door_x"].is_u64()),
+            "every house has a door"
         );
     }
 

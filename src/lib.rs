@@ -4,6 +4,7 @@ pub mod effects;
 pub mod encounter;
 pub mod fishing;
 pub mod grinding;
+pub mod housing;
 pub mod mechanics;
 pub mod mobs;
 pub mod rotation;

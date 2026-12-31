@@ -1,6 +1,6 @@
 "use strict";
 
-const EXPECTED_WEB_BUILD_ID = "2026-12-15-explorer-v1";
+const EXPECTED_WEB_BUILD_ID = "2026-12-31-housing-v3";
 const STATIC_RUNTIME = document.documentElement.dataset.runtime === "static";
 // Filled in by `fo2-dps assemble-pages` with content hashes, so a browser never pairs a new page with stale cached files.
 const STATIC_ASSET_VERSIONS = {};
@@ -715,6 +715,7 @@ function setTab(name, { focus = false, updateHash = true } = {}) {
   if (name === "fishing") loadFishing();
   if (name === "zones") loadZones();
   if (name === "achievements") loadAchievements();
+  if (name === "housing") loadHousing();
   if (name === "guilds") loadGuilds();
   if (name === "leaderboard") loadPlayers();
   if (name === "community" && !state.sharedBuilds.loaded && !state.sharedBuilds.loading) loadSharedBuilds({ reset: true });
@@ -6878,12 +6879,681 @@ function initPlayerDialog() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Housing playground: design a Mirabella Meadows plot. Pieces sit at pixel positions from the plot's
+// top-left corner and snap to a fine grid; garden beds sit on the 32 px tile grid.
+// ---------------------------------------------------------------------------
+
+const HOUSING_CATEGORIES = ["Houses", "Decorations", "Fences", "Holiday"];
+const HOUSING_MARGIN = 2;        // tiles of the neighborhood shown around the plot
+const HOUSING_MARGIN_TOP = 5;    // more behind it, where roofs can reach
+const HOUSING_BASE_TILES = 2;    // only this much of a tall piece, its floor, has to be on the plot
+const HOUSING_DOOR_TILES = 2;    // open ground a door needs in front of it
+const HOUSING_MAX_LAYER = 5;
+const HOUSING_MAX_PIECES = 400;
+const HOUSING_HISTORY = 100;
+const HOUSING_SNAPS = [1, 2, 4, 8, 16, 32]; // pixels
+
+const housingState = {
+  data: null, loading: false, pieces: new Map(), crops: new Map(),
+  plot: 1,
+  layouts: {},                    // plot id -> { pieces: [{ id, x, y, z }] in pixels, beds: ["x,y"], crops: { "x,y": id } }
+  shared: null,                   // { plot, layout } while a share link is open; never saved by itself
+  snap: 8,                        // the game's own step is not published
+  tool: "select", crop: null, armed: null, ghost: null, selected: null, drag: null,
+  undo: [], redo: [], search: "", category: "All"
+};
+
+function emptyHousingLayout() { return { pieces: [], beds: [], crops: {} }; }
+
+function housingPlot() {
+  const id = housingState.shared?.plot ?? housingState.plot;
+  return housingState.data.plots.find(plot => plot.id === id) || housingState.data.plots[0];
+}
+
+function housingLayout() {
+  if (housingState.shared) return housingState.shared.layout;
+  return housingState.layouts[housingState.plot] ||= emptyHousingLayout();
+}
+
+function housingPlotSize(plot) {
+  return { width: plot.columns * housingState.data.tile, height: plot.rows * housingState.data.tile };
+}
+
+function housingSpriteUrl(piece) { return `${housingState.data.sprite_base}/${piece.sprite}.png`; }
+
+/** How much of a piece stands on the ground, measured up from its bottom edge. */
+function housingBase(piece) { return Math.min(piece.height, HOUSING_BASE_TILES * housingState.data.tile); }
+
+/** The nearest snap position that keeps the piece's floor on the plot; what is above may pass the back edge. */
+function snapHousing(piece, x, y, plot = housingPlot()) {
+  const { width, height } = housingPlotSize(plot), { snap } = housingState;
+  const fit = (value, least, most) => Math.max(Math.ceil(least / snap), Math.min(Math.floor(most / snap), Math.round(value / snap))) * snap || 0;
+  return { x: fit(x, 0, width - piece.width), y: fit(y, housingBase(piece) - piece.height, height - piece.height) };
+}
+
+function fitsHousingPlot(piece, plot = housingPlot()) {
+  const { width, height } = housingPlotSize(plot);
+  return piece.width <= width && housingBase(piece) <= height;
+}
+
+/** Drops anything unknown, malformed, or outside the plot, so stored and shared layouts are safe to draw. */
+function cleanHousingLayout(layout, plot) {
+  const { width, height } = housingPlotSize(plot), { tile } = housingState.data;
+  const inside = (x, y, w, h) => Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x + w <= width && y + h <= height;
+  const pieces = (Array.isArray(layout?.pieces) ? layout.pieces : []).filter(entry => {
+    const piece = housingState.pieces.get(entry?.id);
+    return Boolean(piece) && inside(entry.x, entry.y + piece.height - housingBase(piece), piece.width, housingBase(piece));
+  }).slice(0, HOUSING_MAX_PIECES).map(({ id, x, y, z }) => ({ id, x, y, z: Number.isInteger(z) ? Math.max(-HOUSING_MAX_LAYER, Math.min(HOUSING_MAX_LAYER, z)) : 0 }));
+  const beds = [...new Set(Array.isArray(layout?.beds) ? layout.beds : [])].filter(bed => {
+    const match = /^(\d+),(\d+)$/.exec(bed);
+    return match && inside(Number(match[1]) * tile, Number(match[2]) * tile, tile, tile);
+  }).slice(0, housingState.data.max_beds);
+  const crops = Object.fromEntries(beds.filter(bed => housingState.crops.has(layout.crops?.[bed])).map(bed => [bed, layout.crops[bed]]));
+  return { pieces, beds, crops };
+}
+
+/** Layouts first stored whole tiles, with small sprites centred on their tile's bottom edge. */
+function housingTilesToPixels(layout) {
+  const { tile } = housingState.data;
+  const pieces = (Array.isArray(layout?.pieces) ? layout.pieces : []).filter(entry => housingState.pieces.has(entry?.id)).map(entry => {
+    const { width, height } = housingState.pieces.get(entry.id);
+    return { ...entry, x: entry.x * tile + Math.floor((Math.ceil(width / tile) * tile - width) / 2), y: (entry.y + Math.ceil(height / tile)) * tile - height };
+  });
+  return { ...layout, pieces };
+}
+
+function storeHousing() {
+  if (housingState.shared) return;
+  const layouts = Object.fromEntries(Object.entries(housingState.layouts).filter(([, layout]) => layout.pieces.length || layout.beds.length));
+  store("housing", JSON.stringify({ unit: "px", snap: housingState.snap, plot: housingState.plot, layouts }));
+}
+
+// Share code: version.plot.pieces.beds, all base 36. Pieces are id-x-y-layer (layer offset to stay
+// positive); beds are x-y, or x-y-crop when planted. Version 1 placed
+// pieces by tile and 2 by pixel; 3 gives the top of their floor, which unlike y is never negative.
+function housingRoof(id) {
+  const piece = housingState.pieces.get(id);
+  return piece ? piece.height - housingBase(piece) : 0;
+}
+
+function encodeHousingCode(plotId, layout) {
+  const base = value => value.toString(36);
+  const pieces = layout.pieces.map(entry => [entry.id, entry.x, entry.y + housingRoof(entry.id), entry.z + HOUSING_MAX_LAYER].map(base).join("-")).join("_");
+  const beds = layout.beds.map(bed => [...bed.split(",").map(Number), ...(layout.crops[bed] ? [layout.crops[bed]] : [])].map(base).join("-")).join("_");
+  return `3.${base(plotId)}.${pieces}.${beds}`;
+}
+
+function decodeHousingCode(code) {
+  const parts = String(code).split(".");
+  if (parts.length !== 4 || !["1", "2", "3"].includes(parts[0])) throw new Error("This plot link is not valid");
+  const plot = housingState.data.plots.find(entry => entry.id === parseInt(parts[1], 36));
+  if (!plot) throw new Error("This plot link points to an unknown plot");
+  const rows = text => (text ? text.split("_").map(row => row.split("-").map(value => parseInt(value, 36))) : []);
+  const layout = {
+    pieces: rows(parts[2]).map(([id, x, y, z]) => ({ id, x, y: parts[0] === "3" ? y - housingRoof(id) : y, z: z - HOUSING_MAX_LAYER })),
+    beds: rows(parts[3]).map(([x, y]) => `${x},${y}`),
+    crops: Object.fromEntries(rows(parts[3]).filter(row => row.length > 2).map(([x, y, crop]) => [`${x},${y}`, crop]))
+  };
+  return { plot: plot.id, layout: cleanHousingLayout(parts[0] === "1" ? housingTilesToPixels(layout) : layout, plot) };
+}
+
+function housingShareUrl() {
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.searchParams.set("plot", encodeHousingCode(housingPlot().id, housingLayout()));
+  url.hash = "housing";
+  return url.toString();
+}
+
+function clearHousingShareParam() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("plot");
+  history.replaceState(null, "", url);
+}
+
+function snapshotHousing() { return JSON.stringify(housingLayout()); }
+
+function setHousingLayout(layout) {
+  if (housingState.shared) housingState.shared.layout = layout;
+  else housingState.layouts[housingState.plot] = layout;
+}
+
+/** Records the layout as it was before a change. */
+function pushHousingUndo(before) {
+  if (before === snapshotHousing()) return;
+  housingState.undo.push(before);
+  if (housingState.undo.length > HOUSING_HISTORY) housingState.undo.shift();
+  housingState.redo = [];
+  storeHousing();
+}
+
+function changeHousing(change) {
+  const before = snapshotHousing();
+  change(housingLayout());
+  pushHousingUndo(before);
+  renderHousingPlot();
+}
+
+function stepHousingHistory(from, to) {
+  if (!housingState[from].length) return;
+  housingState[to].push(snapshotHousing());
+  setHousingLayout(JSON.parse(housingState[from].pop()));
+  housingState.selected = null;
+  storeHousing();
+  renderHousingPlot();
+}
+
+function resetHousingEditing() {
+  Object.assign(housingState, { undo: [], redo: [], selected: null, armed: null, ghost: null, drag: null, tool: "select" });
+}
+
+/** Pieces and crops in paint order: layer first, then whatever stands further down the plot. */
+function housingStandingMarkup(layout, plot) {
+  const crops = Object.entries(layout.crops).map(([bed, id]) => {
+    const [x, y] = bed.split(",").map(Number);
+    return { z: 0, bottom: (y + 1) * housingState.data.tile, markup: housingCropMarkup(housingState.crops.get(id), plot, x, y) };
+  });
+  const pieces = layout.pieces.map((entry, index) => ({
+    z: entry.z,
+    bottom: entry.y + housingState.pieces.get(entry.id).height,
+    markup: housingSpriteMarkup(entry, plot, `class="housing-piece${index === housingState.selected ? " selected" : ""}" data-housing-index="${index}"`)
+  }));
+  return [...crops, ...pieces].sort((a, b) => a.z - b.z || a.bottom - b.bottom).map(item => item.markup).join("");
+}
+
+/** The fully grown stage: the last of the four squares in a crop's strip. */
+function housingGrownCrop(crop, attributes) {
+  return `<svg ${attributes} viewBox="${crop.size * 3} 0 ${crop.size} ${crop.size}"><image href="${escapeHtml(`${housingState.data.crop_sprite_base}/${crop.sprite}.png`)}" width="${crop.size * 4}" height="${crop.size}"/></svg>`;
+}
+
+function housingCropMarkup(crop, plot, x, y) {
+  const tile = housingState.data.tile;
+  // Rooted near the bottom of the bed and centred on it; the leaves reach over the tile above.
+  const left = plot.x + (x + .5) * tile - crop.size / 2, top = plot.y + (y + 1) * tile - 5 - crop.size;
+  return housingGrownCrop(crop, `class="housing-crop" data-housing-crop-at="${x},${y}" x="${left}" y="${top}" width="${crop.size}" height="${crop.size}"`);
+}
+
+function housingFloor(entry) {
+  const piece = housingState.pieces.get(entry.id), height = housingBase(piece);
+  return { x: entry.x, y: entry.y + piece.height - height, width: piece.width, height };
+}
+
+/** The ground a house's door needs clear, or null for a piece without a door. */
+function housingDoorway(entry) {
+  const piece = housingState.pieces.get(entry.id), { tile } = housingState.data;
+  return piece.door_x == null ? null : { x: entry.x + piece.door_x - tile / 2, y: entry.y + piece.height, width: tile, height: HOUSING_DOOR_TILES * tile };
+}
+
+/** How many floors and beds overlap, and which houses have something in front of their door. */
+function housingConflicts(layout) {
+  const { tile } = housingState.data;
+  const meets = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  const boxes = [
+    ...layout.pieces.map(housingFloor),
+    ...layout.beds.map(bed => { const [x, y] = bed.split(",").map(Number); return { x: x * tile, y: y * tile, width: tile, height: tile }; })
+  ];
+  return {
+    overlaps: boxes.filter((a, index) => boxes.some((b, other) => other !== index && meets(a, b))).length,
+    blocked: layout.pieces.filter(entry => { const doorway = housingDoorway(entry); return doorway && boxes.some(box => meets(doorway, box)); })
+  };
+}
+
+function housingSpriteMarkup(entry, plot, attributes = "") {
+  const piece = housingState.pieces.get(entry.id);
+  const box = `x="${plot.x + entry.x}" y="${plot.y + entry.y}" width="${piece.width}" height="${piece.height}"`;
+  return `<g ${attributes}><rect class="housing-hit" ${box}/><image href="${escapeHtml(housingSpriteUrl(piece))}" ${box}/></g>`;
+}
+
+function renderHousingPlot() {
+  const { data } = housingState;
+  if (!data) return;
+  const plot = housingPlot(), layout = housingLayout(), tile = data.tile;
+  const margin = HOUSING_MARGIN * tile, top = HOUSING_MARGIN_TOP * tile, width = plot.columns * tile, height = plot.rows * tile;
+  const svg = $("#housing-plot");
+  svg.setAttribute("viewBox", `${plot.x - margin} ${plot.y - top} ${width + margin * 2} ${height + top + margin}`);
+  svg.style.aspectRatio = `${width + margin * 2} / ${height + top + margin}`;
+  svg.style.setProperty("--plot-ratio", (width + margin * 2) / (height + top + margin));
+  svg.classList.toggle("placing", Boolean(housingState.armed) || housingState.tool === "garden");
+  if (!$(".housing-ground", svg)) {
+    svg.innerHTML = `<defs><pattern id="housing-grid" patternUnits="userSpaceOnUse" width="${tile}" height="${tile}"><path d="M ${tile} 0 H 0 V ${tile}"/></pattern></defs>
+      <image class="housing-ground" href="${escapeHtml(data.map_url)}" x="0" y="0" width="4096" height="3072"/>
+      <g class="housing-area"></g><g class="housing-beds"></g><g class="housing-pieces"></g><g class="housing-overlay"></g>`;
+    $("#housing-grid", svg).setAttribute("x", plot.x % tile);
+    $("#housing-grid", svg).setAttribute("y", plot.y % tile);
+  }
+  const showGrid = $("#housing-grid-toggle").checked;
+  $(".housing-area", svg).innerHTML = `<rect class="housing-border" x="${plot.x}" y="${plot.y}" width="${width}" height="${height}"/>${showGrid ? `<rect fill="url(#housing-grid)" x="${plot.x}" y="${plot.y}" width="${width}" height="${height}"/>` : ""}`;
+  $(".housing-beds", svg).innerHTML = layout.beds.map(bed => {
+    const [x, y] = bed.split(",").map(Number);
+    const left = plot.x + x * tile, top = plot.y + y * tile;
+    return `<g class="housing-bed"><rect x="${left + 1}" y="${top + 1}" width="${tile - 2}" height="${tile - 2}" rx="5"/><path d="M ${left + 6} ${top + 10} h 20 M ${left + 6} ${top + 17} h 20 M ${left + 6} ${top + 24} h 20"/></g>`;
+  }).join("");
+  $(".housing-pieces", svg).innerHTML = housingStandingMarkup(layout, plot);
+  renderHousingOverlay();
+  renderHousingTools();
+  renderHousingSummary();
+}
+
+/** The selection outline and the piece about to be placed. Redrawn on its own while the pointer moves. */
+function renderHousingOverlay() {
+  const plot = housingPlot(), layout = housingLayout();
+  const box = (area, className) => area ? `<rect class="${className}" x="${plot.x + area.x}" y="${plot.y + area.y}" width="${area.width}" height="${area.height}"/>` : "";
+  const entry = layout.pieces[housingState.selected];
+  const { blocked } = housingConflicts(layout);
+  let markup = blocked.map(house => box(housingDoorway(house), "housing-doorway blocked")).join("");
+  if (entry) markup += box(housingFloor(entry), "housing-floor") + (blocked.includes(entry) ? "" : box(housingDoorway(entry), "housing-doorway"));
+  if (entry) {
+    const { width, height } = housingState.pieces.get(entry.id);
+    markup += `<rect class="housing-selection" x="${plot.x + entry.x}" y="${plot.y + entry.y}" width="${width}" height="${height}"/>`;
+  }
+  if (housingState.armed && housingState.ghost) {
+    const ghost = { id: housingState.armed, ...housingState.ghost };
+    markup += box(housingFloor(ghost), "housing-floor") + box(housingDoorway(ghost), "housing-doorway");
+  }
+  if (housingState.armed && housingState.ghost) markup += housingSpriteMarkup({ id: housingState.armed, ...housingState.ghost }, plot, 'class="housing-ghost"');
+  $("#housing-plot .housing-overlay").innerHTML = markup;
+}
+
+function renderHousingTools() {
+  const layout = housingLayout(), entry = layout.pieces[housingState.selected];
+  $$("[data-housing-tool]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.housingTool === housingState.tool && !housingState.armed)));
+  $$("[data-housing-piece]").forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.housingPiece) === housingState.armed)));
+  const disabled = {
+    undo: !housingState.undo.length, redo: !housingState.redo.length, clear: !layout.pieces.length && !layout.beds.length,
+    duplicate: !entry, delete: !entry, forward: !entry || entry.z >= HOUSING_MAX_LAYER, back: !entry || entry.z <= -HOUSING_MAX_LAYER
+  };
+  for (const [action, off] of Object.entries(disabled)) $(`[data-housing-action="${action}"]`).disabled = off;
+  const gardening = housingState.tool === "garden" && !housingState.armed;
+  $("#housing-crops").hidden = !gardening;
+  $$("[data-housing-crop]").forEach(button => button.setAttribute("aria-pressed", String((Number(button.dataset.housingCrop) || null) === housingState.crop)));
+  const crop = housingState.crops.get(housingState.crop);
+  $('[data-housing-action="plant-all"]').disabled = !crop || layout.beds.every(bed => layout.crops[bed] === crop.id);
+  const armed = housingState.pieces.get(housingState.armed);
+  const hint = armed ? `Placing ${armed.name}: click the plot, or use the arrow keys and Enter. Esc to stop.`
+    : crop && gardening ? `Click or drag to plant ${crop.name}. Bare ground gets a bed too. Start on one to pull it up. ${layout.beds.length} of ${housingState.data.max_beds} beds used.`
+    : gardening ? `Click or drag to add garden beds, or start on a bed to remove. ${layout.beds.length} of ${housingState.data.max_beds} used.`
+    : entry ? `${housingState.pieces.get(entry.id).name} selected: drag it or use the arrow keys. Delete removes it.`
+    : "Pick a piece, then click the plot to place it.";
+  $("#housing-hint").textContent = hint;
+}
+
+function renderHousingSummary() {
+  const layout = housingLayout();
+  const counts = new Map();
+  layout.pieces.forEach((entry, index) => {
+    const row = counts.get(entry.id) || { count: 0, first: index };
+    row.count += 1;
+    counts.set(entry.id, row);
+  });
+  let coins = 0, level = 0;
+  const unknown = [];
+  const rows = [...counts].map(([id, row]) => ({ piece: housingState.pieces.get(id), ...row })).sort((a, b) => a.piece.name.localeCompare(b.piece.name));
+  for (const { piece, count } of rows) {
+    if (piece.coins == null) unknown.push(piece.name);
+    else { coins += piece.coins * count; level = Math.max(level, piece.gardening_level || 0); }
+  }
+  const planted = new Map();
+  Object.values(layout.crops).forEach(id => planted.set(id, (planted.get(id) || 0) + 1));
+  const crops = housingState.data.crops.filter(crop => planted.has(crop.id)).map(crop => ({ crop, count: planted.get(crop.id) }));
+  let seeds = 0;
+  for (const { crop, count } of crops) { seeds += crop.seed_coins * count; level = Math.max(level, crop.gardening_level); }
+  const { overlaps, blocked } = housingConflicts(layout);
+  $("#housing-summary").innerHTML = rows.length || layout.beds.length ? `
+    <dl class="housing-totals"><div><dt>Pieces</dt><dd>${layout.pieces.length}</dd></div><div><dt>Garden beds</dt><dd>${layout.beds.length}/${housingState.data.max_beds}</dd></div><div><dt>Gardening level</dt><dd>${level || "–"}</dd></div><div><dt>Crafting coins</dt><dd>${formatValue(coins)}</dd></div>${crops.length ? `<div><dt>Seed coins</dt><dd>${formatValue(seeds)}</dd></div>` : ""}</dl>
+    ${overlaps ? `<p class="housing-note">${overlaps} pieces or beds overlap. The game may not allow that.</p>` : ""}
+    ${blocked.length ? `<p class="housing-note">Something blocks the door of ${escapeHtml([...new Set(blocked.map(entry => housingState.pieces.get(entry.id).name))].join(", "))}. Doors need ${HOUSING_DOOR_TILES} open tiles in front.</p>` : ""}
+    ${unknown.length ? `<p class="housing-note">No crafting cost known for ${escapeHtml(unknown.join(", "))}.</p>` : ""}
+    <ul class="housing-placed">${rows.map(({ piece, count, first }) => `<li><button type="button" data-housing-select="${first}"><img src="${escapeHtml(housingSpriteUrl(piece))}" alt="" loading="lazy"><span>${escapeHtml(piece.name)}</span><strong>×${count}</strong></button></li>`).join("")}${crops.map(({ crop, count }) => `<li class="housing-planted">${housingGrownCrop(crop, 'aria-hidden="true"')}<span>${escapeHtml(crop.name)}</span><strong>×${count}</strong></li>`).join("")}</ul>`
+    : '<p class="sheet-empty">Nothing placed yet.</p>';
+}
+
+function renderHousingPalette() {
+  const term = housingState.search.trim().toLowerCase();
+  const plot = housingPlot();
+  const matches = housingState.data.pieces.filter(piece => (housingState.category === "All" || piece.category === housingState.category) && piece.name.toLowerCase().includes(term));
+  $("#housing-palette").innerHTML = matches.map(piece => {
+    const fits = fitsHousingPlot(piece, plot);
+    const facts = [`${piece.width}×${piece.height}`, piece.gardening_level ? `Lv ${piece.gardening_level}` : ""].filter(Boolean).join(" · ");
+    return `<button type="button" class="housing-choice" data-housing-piece="${piece.id}" aria-pressed="${piece.id === housingState.armed}"${fits ? "" : ' disabled title="Too big for this plot"'}><span class="housing-thumb"><img src="${escapeHtml(housingSpriteUrl(piece))}" alt="" loading="lazy" draggable="false"></span><strong>${escapeHtml(piece.name)}</strong><small>${facts}</small></button>`;
+  }).join("") || '<p class="sheet-empty">No piece matches that search.</p>';
+  $$("[data-housing-category]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.housingCategory === housingState.category)));
+}
+
+function renderHousing() {
+  const { data, shared } = housingState;
+  const select = $("#housing-plot-select");
+  select.innerHTML = data.plots.map(plot => {
+    const layout = housingState.layouts[plot.id];
+    const used = layout && (layout.pieces.length || layout.beds.length);
+    return `<option value="${plot.id}">Plot ${plot.id} · ${plot.columns}×${plot.rows}${used ? " · saved" : ""}</option>`;
+  }).join("");
+  select.value = String(housingPlot().id);
+  select.disabled = Boolean(shared);
+  $("#housing-shared").hidden = !shared;
+  const plots = $("#housing-map");
+  plots.innerHTML = `<image href="${escapeHtml(data.map_url)}" width="4096" height="3072"/>${data.plots.map(plot => `<g data-housing-plot="${plot.id}" class="${plot.id === housingPlot().id ? "selected" : ""}"><rect x="${plot.x}" y="${plot.y}" width="${plot.columns * data.tile}" height="${plot.rows * data.tile}"/><text x="${plot.x + plot.columns * data.tile / 2}" y="${plot.y + plot.rows * data.tile / 2}">${plot.id}</text></g>`).join("")}`;
+  renderHousingPalette();
+  renderHousingPlot();
+}
+
+function selectHousingPlot(id) {
+  if (housingState.shared || id === housingState.plot || !housingState.data.plots.some(plot => plot.id === id)) return;
+  housingState.plot = id;
+  resetHousingEditing();
+  storeHousing();
+  renderHousing();
+}
+
+function armHousingPiece(id, { keyboard = false } = {}) {
+  housingState.armed = housingState.armed === id && !keyboard ? null : id;
+  housingState.tool = "select";
+  housingState.selected = null;
+  housingState.ghost = null;
+  if (housingState.armed && keyboard) {
+    const piece = housingState.pieces.get(id), { width, height } = housingPlotSize(housingPlot());
+    housingState.ghost = snapHousing(piece, (width - piece.width) / 2, (height - piece.height) / 2);
+    $("#housing-plot").focus({ preventScroll: true });
+  }
+  renderHousingPlot();
+}
+
+function placeHousingPiece() {
+  const { armed, ghost } = housingState;
+  if (!armed || !ghost) return;
+  if (housingLayout().pieces.length >= HOUSING_MAX_PIECES) { toast(`A layout holds up to ${HOUSING_MAX_PIECES} pieces`); return; }
+  // Clicking twice on one spot should not stack two copies of the same piece.
+  if (housingLayout().pieces.some(entry => entry.id === armed && entry.x === ghost.x && entry.y === ghost.y)) return;
+  changeHousing(layout => layout.pieces.push({ id: armed, x: ghost.x, y: ghost.y, z: 0 }));
+}
+
+function housingAction(action) {
+  const { selected } = housingState;
+  const entry = housingLayout().pieces[selected];
+  if (action === "undo") stepHousingHistory("undo", "redo");
+  else if (action === "redo") stepHousingHistory("redo", "undo");
+  else if (action === "clear") openHousingDialog("clear");
+  else if (action === "plant-all") changeHousing(layout => { for (const bed of layout.beds) layout.crops[bed] = housingState.crop; });
+  else if (action === "share") {
+    const url = housingShareUrl(), field = $("#housing-share-url");
+    field.value = url;
+    field.hidden = false;
+    copyText(url, field).then(() => toast("Plot link copied"), () => toast("Copy the link from the box"));
+  } else if (!entry) return;
+  else if (action === "delete") {
+    housingState.selected = null;
+    changeHousing(layout => layout.pieces.splice(selected, 1));
+  } else if (action === "duplicate") {
+    if (housingLayout().pieces.length >= HOUSING_MAX_PIECES) return;
+    const { width, height } = housingState.pieces.get(entry.id), plot = housingPlotSize(housingPlot());
+    // Flush beside the original, so fences join up; below it, or on top of it, when there is no room.
+    const spot = entry.x + width * 2 <= plot.width ? { x: entry.x + width } : entry.y + height * 2 <= plot.height ? { y: entry.y + height } : {};
+    housingState.selected = housingLayout().pieces.length;
+    changeHousing(layout => layout.pieces.push({ ...entry, ...spot }));
+  } else if (action === "forward" || action === "back") {
+    changeHousing(() => { entry.z = Math.max(-HOUSING_MAX_LAYER, Math.min(HOUSING_MAX_LAYER, entry.z + (action === "forward" ? 1 : -1))); });
+  }
+}
+
+function openHousingDialog(action) {
+  const dialog = $("#housing-dialog");
+  dialog.returnValue = "";
+  dialog.dataset.action = action;
+  const plot = housingPlot().id;
+  $("#housing-dialog-title").textContent = action === "clear" ? "Clear this plot?" : `Replace your plot ${plot}?`;
+  $("#housing-dialog-message").textContent = action === "clear" ? "Every piece and garden bed is removed. You can still undo it." : `You already have a layout saved on plot ${plot}. Saving the shared one replaces it.`;
+  $("#housing-dialog-confirm").textContent = action === "clear" ? "Clear plot" : "Replace";
+  dialog.showModal();
+}
+
+function closeSharedHousing(save) {
+  const { plot, layout } = housingState.shared;
+  housingState.shared = null;
+  if (save) { housingState.plot = plot; housingState.layouts[plot] = layout; }
+  resetHousingEditing();
+  storeHousing();
+  clearHousingShareParam();
+  renderHousing();
+  if (save) toast(`Saved to plot ${plot}`);
+}
+
+/** The pointer in pixels from the plot's corner; it can lie outside the plot. */
+function housingPointAt(event) {
+  const svg = $("#housing-plot"), matrix = svg.getScreenCTM();
+  if (!matrix) return null;
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+  const plot = housingPlot();
+  return { x: point.x - plot.x, y: point.y - plot.y };
+}
+
+function moveHousingGhost(event) {
+  const at = housingPointAt(event), piece = housingState.pieces.get(housingState.armed);
+  if (!at || !piece) return;
+  const next = snapHousing(piece, at.x - piece.width / 2, at.y - piece.height / 2);
+  if (housingState.ghost?.x === next.x && housingState.ghost?.y === next.y) return;
+  housingState.ghost = next;
+  renderHousingOverlay();
+}
+
+function paintHousingBed(event) {
+  const at = housingPointAt(event), plot = housingPlot(), layout = housingLayout(), { drag } = housingState;
+  const x = Math.floor(at.x / housingState.data.tile), y = Math.floor(at.y / housingState.data.tile);
+  if (x < 0 || y < 0 || x >= plot.columns || y >= plot.rows) return;
+  const key = `${x},${y}`, index = layout.beds.indexOf(key);
+  const { crop } = housingState;
+  // With a crop chosen, starting on that crop pulls it up; otherwise starting on a bed removes the bed.
+  drag.erase ??= crop ? layout.crops[key] === crop : index >= 0;
+  if (drag.erase && crop) {
+    if (layout.crops[key] !== crop) return;
+    delete layout.crops[key];
+  } else if (drag.erase && index >= 0) {
+    layout.beds.splice(index, 1);
+    delete layout.crops[key];
+  } else if (!drag.erase && index < 0) {
+    if (layout.beds.length >= housingState.data.max_beds) {
+      if (!drag.warned) toast(`A plot holds up to ${housingState.data.max_beds} garden beds`);
+      drag.warned = true;
+      return;
+    }
+    layout.beds.push(key);
+    if (crop) layout.crops[key] = crop;
+  } else if (!drag.erase && crop && layout.crops[key] !== crop) layout.crops[key] = crop;
+  else return;
+  renderHousingPlot();
+}
+
+function initHousingPlotControls() {
+  const svg = $("#housing-plot");
+  svg.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || !housingState.data || housingState.drag) return;
+    svg.focus({ preventScroll: true });
+    if (housingState.armed) { moveHousingGhost(event); placeHousingPiece(); return; }
+    const before = snapshotHousing();
+    if (housingState.tool === "garden") {
+      housingState.drag = { kind: "beds", pointer: event.pointerId, before };
+      svg.setPointerCapture(event.pointerId);
+      paintHousingBed(event);
+      return;
+    }
+    const target = event.target.closest("[data-housing-index]");
+    housingState.selected = target ? Number(target.dataset.housingIndex) : null;
+    if (target) {
+      const at = housingPointAt(event), entry = housingLayout().pieces[housingState.selected];
+      housingState.drag = { kind: "piece", pointer: event.pointerId, before, dx: at.x - entry.x, dy: at.y - entry.y };
+      svg.setPointerCapture(event.pointerId);
+    }
+    renderHousingPlot();
+  });
+  svg.addEventListener("pointermove", event => {
+    if (!housingState.data) return;
+    if (housingState.armed) { moveHousingGhost(event); return; }
+    const { drag } = housingState;
+    if (!drag || drag.pointer !== event.pointerId) return;
+    if (drag.kind === "beds") { paintHousingBed(event); return; }
+    const entry = housingLayout().pieces[housingState.selected], at = housingPointAt(event);
+    const next = snapHousing(housingState.pieces.get(entry.id), at.x - drag.dx, at.y - drag.dy);
+    if (next.x === entry.x && next.y === entry.y) return;
+    Object.assign(entry, next);
+    renderHousingPlot();
+  });
+  const end = event => {
+    const { drag } = housingState;
+    if (!drag || drag.pointer !== event.pointerId) return;
+    housingState.drag = null;
+    pushHousingUndo(drag.before);
+    renderHousingTools();
+  };
+  svg.addEventListener("pointerup", end);
+  svg.addEventListener("pointercancel", end);
+  svg.addEventListener("pointerleave", () => {
+    if (housingState.armed && housingState.ghost) { housingState.ghost = null; renderHousingOverlay(); }
+  });
+  svg.addEventListener("keydown", event => {
+    if (!housingState.data || housingState.drag) return;
+    const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    const entry = housingLayout().pieces[housingState.selected];
+    if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())) {
+      event.preventDefault();
+      housingAction(event.key.toLowerCase() === "y" || event.shiftKey ? "redo" : "undo");
+    } else if (event.ctrlKey || event.metaKey || event.altKey) return;
+    else if (move && housingState.armed) {
+      event.preventDefault();
+      const ghost = housingState.ghost || { x: 0, y: 0 };
+      housingState.ghost = snapHousing(housingState.pieces.get(housingState.armed), ghost.x + move[0] * housingState.snap, ghost.y + move[1] * housingState.snap);
+      renderHousingOverlay();
+    } else if (move && entry) {
+      event.preventDefault();
+      changeHousing(() => Object.assign(entry, snapHousing(housingState.pieces.get(entry.id), entry.x + move[0] * housingState.snap, entry.y + move[1] * housingState.snap)));
+    } else if (event.key === "Enter" && housingState.armed) {
+      event.preventDefault();
+      placeHousingPiece();
+    } else if ((event.key === "Delete" || event.key === "Backspace") && entry) {
+      event.preventDefault();
+      housingAction("delete");
+    } else if (event.key.toLowerCase() === "d" && entry) housingAction("duplicate");
+  });
+}
+
+function initHousing() {
+  initHousingPlotControls();
+  $("#panel-housing").addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !housingState.data) return;
+    if (event.target.id === "housing-search" && event.target.value) return;
+    Object.assign(housingState, { armed: null, ghost: null, selected: null, tool: "select" });
+    renderHousingPlot();
+  });
+  const palette = $("#housing-palette");
+  let paletteDrag = null;
+  palette.addEventListener("click", event => {
+    const button = event.target.closest("[data-housing-piece]");
+    if (button) armHousingPiece(Number(button.dataset.housingPiece), { keyboard: event.detail === 0 });
+  });
+  // With a mouse, a piece can also be dragged straight from the list onto the plot.
+  palette.addEventListener("pointerdown", event => {
+    const button = event.target.closest("[data-housing-piece]");
+    if (button && !button.disabled && event.button === 0 && event.pointerType === "mouse") paletteDrag = { id: Number(button.dataset.housingPiece), x: event.clientX, y: event.clientY, active: false };
+  });
+  window.addEventListener("pointermove", event => {
+    if (!paletteDrag) return;
+    if (!paletteDrag.active && Math.hypot(event.clientX - paletteDrag.x, event.clientY - paletteDrag.y) > 6) {
+      paletteDrag.active = true;
+      if (housingState.armed !== paletteDrag.id) armHousingPiece(paletteDrag.id);
+    }
+  });
+  window.addEventListener("pointerup", event => {
+    const drag = paletteDrag;
+    paletteDrag = null;
+    if (!drag?.active) return;
+    if (event.target.closest?.("#housing-plot")) { moveHousingGhost(event); placeHousingPiece(); }
+    Object.assign(housingState, { armed: null, ghost: null });
+    renderHousingPlot();
+    // Releasing on the button it started from still fires a click, which would arm the piece again.
+    if (event.target.closest?.("#housing-palette")) window.addEventListener("click", click => click.stopPropagation(), { capture: true, once: true });
+  });
+  $("#housing-search").addEventListener("input", event => { housingState.search = event.target.value; if (housingState.data) renderHousingPalette(); });
+  $("#housing-plot-select").addEventListener("change", event => selectHousingPlot(Number(event.target.value)));
+  $("#housing-map").addEventListener("click", event => {
+    const plot = event.target.closest("[data-housing-plot]");
+    if (plot) selectHousingPlot(Number(plot.dataset.housingPlot));
+  });
+  $("#housing-grid-toggle").addEventListener("change", renderHousingPlot);
+  $("#housing-snap").addEventListener("change", event => { housingState.snap = Number(event.target.value); storeHousing(); });
+  $("#panel-housing").addEventListener("click", event => {
+    if (!housingState.data) return;
+    const category = event.target.closest("[data-housing-category]");
+    if (category) { housingState.category = category.dataset.housingCategory; renderHousingPalette(); return; }
+    const tool = event.target.closest("[data-housing-tool]");
+    if (tool) { Object.assign(housingState, { tool: tool.dataset.housingTool, armed: null, ghost: null, selected: null }); renderHousingPlot(); return; }
+    const crop = event.target.closest("[data-housing-crop]");
+    if (crop) { housingState.crop = Number(crop.dataset.housingCrop) || null; renderHousingTools(); return; }
+    const action = event.target.closest("[data-housing-action]");
+    if (action) { housingAction(action.dataset.housingAction); return; }
+    const placed = event.target.closest("[data-housing-select]");
+    if (placed) {
+      Object.assign(housingState, { selected: Number(placed.dataset.housingSelect), armed: null, ghost: null, tool: "select" });
+      $("#housing-plot").focus({ preventScroll: true });
+      renderHousingPlot();
+    }
+  });
+  $("#housing-shared-save").addEventListener("click", () => {
+    const existing = housingState.layouts[housingState.shared.plot];
+    if (existing && (existing.pieces.length || existing.beds.length)) openHousingDialog("replace");
+    else closeSharedHousing(true);
+  });
+  $("#housing-shared-close").addEventListener("click", () => closeSharedHousing(false));
+  const dialog = $("#housing-dialog");
+  $$("[data-close-housing-dialog]").forEach(button => button.addEventListener("click", () => dialog.close("cancel")));
+  dialog.addEventListener("close", () => {
+    if (dialog.returnValue !== "confirm") return;
+    if (dialog.dataset.action === "replace") { closeSharedHousing(true); return; }
+    housingState.selected = null;
+    changeHousing(layout => { Object.assign(layout, emptyHousingLayout()); });
+  });
+}
+
+async function loadHousing() {
+  if (housingState.data || housingState.loading) return;
+  housingState.loading = true;
+  const failure = $("#housing-error");
+  failure.hidden = true;
+  try {
+    const data = await api("/api/housing");
+    housingState.data = data;
+    housingState.pieces = new Map(data.pieces.map(piece => [piece.id, piece]));
+    housingState.crops = new Map(data.crops.map(crop => [crop.id, crop]));
+    let saved = null;
+    try { saved = JSON.parse(readStored("housing", null)); } catch { /* Start fresh when the saved layouts are unreadable. */ }
+    for (const plot of data.plots) {
+      if (saved?.layouts?.[plot.id]) housingState.layouts[plot.id] = cleanHousingLayout(saved.unit === "px" ? saved.layouts[plot.id] : housingTilesToPixels(saved.layouts[plot.id]), plot);
+    }
+    if (HOUSING_SNAPS.includes(saved?.snap)) housingState.snap = saved.snap;
+    $("#housing-snap").innerHTML = HOUSING_SNAPS.map(step => `<option value="${step}">${step} px${step === data.tile ? " (garden grid)" : ""}</option>`).join("");
+    $("#housing-snap").value = String(housingState.snap);
+    if (data.plots.some(plot => plot.id === saved?.plot)) housingState.plot = saved.plot;
+    const code = new URL(window.location.href).searchParams.get("plot");
+    if (code) {
+      try { housingState.shared = decodeHousingCode(code); }
+      catch (error) { toast(error.message); clearHousingShareParam(); }
+    }
+    $("#housing-categories").innerHTML = ["All", ...HOUSING_CATEGORIES].map(name => `<button type="button" data-housing-category="${name}" aria-pressed="${name === "All"}">${name}</button>`).join("");
+    $("#housing-crop-choices").innerHTML = `<button type="button" data-housing-crop="" aria-pressed="true">Empty bed</button>` + data.crops.map(crop => `<button type="button" data-housing-crop="${crop.id}" aria-pressed="false" title="Gardening ${crop.gardening_level} · ${formatValue(crop.seed_coins)} coins per seed">${housingGrownCrop(crop, 'aria-hidden="true"')}${escapeHtml(crop.name)}</button>`).join("");
+    renderHousing();
+    $("#housing-workspace").hidden = false;
+  } catch (error) {
+    failure.textContent = `Could not load housing: ${error.message}`;
+    failure.hidden = false;
+  } finally {
+    housingState.loading = false;
+  }
+}
+
 async function init() {
   initThemeSwitcher();
   initDisplayMenu();
   initFishing();
   initZones();
   initAchievements();
+  initHousing();
   initGuilds();
   initPlayers();
   initPlayerDialog();

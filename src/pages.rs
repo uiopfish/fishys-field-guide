@@ -6,9 +6,10 @@ use sha2::{Digest, Sha256};
 use crate::achievements::AchievementData;
 use crate::db::{Item, ItemSet, Skill, load_skills};
 use crate::fishing::FishingData;
+use crate::housing::HousingData;
 use crate::mobs::Mob;
 use crate::web::{
-    ACHIEVEMENTS_DATA_PATH, FISHING_DATA_PATH, RANKINGS_DATA_PATH, WEB_BUILD_ID,
+    ACHIEVEMENTS_DATA_PATH, FISHING_DATA_PATH, HOUSING_DATA_PATH, RANKINGS_DATA_PATH, WEB_BUILD_ID,
     WEB_BUNDLE_SCHEMA_VERSION, WebBundle, WebData, ZONES_DATA_PATH, dispatch_json,
 };
 use crate::zones::ZoneData;
@@ -25,6 +26,7 @@ pub fn build_web_bundle() -> Result<()> {
     let fishing: FishingData = load_json(FISHING_DATA_PATH)?;
     let zones: ZoneData = load_json(ZONES_DATA_PATH)?;
     let achievements: AchievementData = load_json(ACHIEVEMENTS_DATA_PATH)?;
+    let housing: HousingData = load_json(HOUSING_DATA_PATH)?;
 
     let bundle = WebBundle {
         schema_version: WEB_BUNDLE_SCHEMA_VERSION,
@@ -36,6 +38,7 @@ pub fn build_web_bundle() -> Result<()> {
         fishing,
         zones,
         achievements,
+        housing,
     };
     verify_bundle(&bundle)?;
 
