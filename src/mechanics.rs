@@ -74,16 +74,18 @@ pub fn crit_after_addition(current_percent: f64, addition_percent: f64) -> Optio
     )
 }
 
+/// `direct_crit` may be negative: Rapid Fire takes 8 Crit away. A penalty larger
+/// than everything else is assumed to leave 0% rather than a negative chance.
 pub fn displayed_crit_from_total_attributes(
     total_agility: u32,
     total_intellect: u32,
-    direct_crit: u32,
+    direct_crit: i32,
 ) -> f64 {
     let raw_crit = (CRIT_FORMULA_OFFSET + f64::from(total_agility) + f64::from(total_intellect))
         / CRIT_ATTRIBUTE_POINTS_PER_PERCENT
         + f64::from(direct_crit);
-    crit_after_addition(0.0, raw_crit)
-        .expect("attribute and direct Crit contributions are nonnegative and finite")
+    crit_after_addition(0.0, raw_crit.max(0.0))
+        .expect("the clamped Crit total is nonnegative and finite")
 }
 
 /// Confirmed only through the linear region ending at 40% Dodge.
@@ -522,6 +524,11 @@ mod tests {
         assert_eq!(displayed_crit_from_total_attributes(20, 20, 0), 90.0 / 14.0);
         assert_eq!(displayed_crit_from_total_attributes(98, 20, 0), 12.0);
         assert_eq!(displayed_crit_from_total_attributes(873, 141, 61), 108.5);
+        assert_eq!(
+            displayed_crit_from_total_attributes(49, 49, -4),
+            148.0 / 14.0 - 4.0
+        );
+        assert_eq!(displayed_crit_from_total_attributes(20, 20, -8), 0.0);
     }
 
     #[test]
