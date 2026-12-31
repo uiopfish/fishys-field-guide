@@ -826,3 +826,188 @@ test("data explorer filters, sorts, and shows images", async ({ page }) => {
   await expect(page.locator("#detail-content .detail-game-card")).toContainText("Adept Mage Set Bonus");
   expect(consoleErrors).toEqual([]);
 });
+
+test("housing playground places, moves, saves, and shares a plot", async ({ page, context }) => {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("http://127.0.0.1:4173/#housing");
+  await expect(page.locator("#housing-workspace")).toBeVisible({ timeout: 30000 });
+  await expect(page.locator("#housing-plot-select option")).toHaveCount(29);
+  const plot = page.locator("#housing-plot");
+  const pieces = page.locator(".housing-piece");
+  // Client position of a tile's centre on the plot, a pixel off so that it never falls midway between snaps.
+  const tile = (x, y) => plot.evaluate((svg, [column, row]) => {
+    const border = svg.querySelector(".housing-border");
+    const point = new DOMPoint(border.x.baseVal.value + (column + .5) * 32 + 1, border.y.baseVal.value + (row + .5) * 32 + 1).matrixTransform(svg.getScreenCTM());
+    return { x: point.x, y: point.y };
+  }, [x, y]);
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem("fo2-dps:housing")));
+  const choose = name => page.locator("#housing-palette").getByRole("button", { name }).first().click();
+
+  // Click to place, twice, then stop.
+  await plot.scrollIntoViewIfNeeded();
+  await choose("Scarecrow");
+  let at = await tile(2, 3);
+  await page.mouse.click(at.x, at.y);
+  at = await tile(4, 3);
+  await page.mouse.click(at.x, at.y);
+  await page.keyboard.press("Escape");
+  await expect(pieces).toHaveCount(2);
+  expect((await stored()).layouts[1].pieces.map(({ x, y }) => [x, y])).toEqual([[72, 104], [136, 104]]);
+
+  // Drag one across the plot: it snaps to 8 px, and one undo puts it back.
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  at = await tile(7, 6);
+  await page.mouse.move(at.x, at.y, { steps: 6 });
+  await page.mouse.up();
+  expect((await stored()).layouts[1].pieces[1]).toMatchObject({ x: 232, y: 200 });
+  await page.keyboard.press("Control+z");
+  expect((await stored()).layouts[1].pieces[1]).toMatchObject({ x: 136, y: 104 });
+
+  // Arrow keys move by the chosen snap.
+  at = await tile(4, 3);
+  await page.mouse.click(at.x, at.y);
+  await page.keyboard.press("ArrowRight");
+  expect((await stored()).layouts[1].pieces[1].x).toBe(144);
+  await page.locator("#housing-snap").selectOption("4");
+  await plot.focus();
+  await page.keyboard.press("ArrowLeft");
+  expect((await stored()).layouts[1].pieces[1].x).toBe(140);
+  await page.locator("#housing-snap").selectOption("8");
+
+  // Drag a house from the list. It cannot leave the plot.
+  await page.locator("#housing-search").fill("medium forge");
+  await page.locator("[data-housing-piece]").hover();
+  await page.mouse.down();
+  at = await tile(10, 10);
+  await page.mouse.move(at.x, at.y, { steps: 8 });
+  await page.mouse.up();
+  await expect(pieces).toHaveCount(3);
+  expect((await stored()).layouts[1].pieces[2]).toMatchObject({ x: 160, y: 128 });
+  await expect(page.locator("#housing-summary")).toContainText("55,000");
+  await page.locator("#housing-search").fill("");
+
+  // Garden beds stop at 18.
+  await page.locator('[data-housing-tool="garden"]').click();
+  for (const row of [0, 1]) {
+    at = await tile(0, row);
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    at = await tile(10, row);
+    await page.mouse.move(at.x, at.y, { steps: 40 });
+    await page.mouse.up();
+  }
+  await expect(page.locator(".housing-bed")).toHaveCount(18);
+
+  // Crops: fill every bed, replant one, pull one up, and dig nothing past the limit.
+  await page.locator("#housing-crop-choices").getByRole("button", { name: "Boneana" }).click();
+  await page.locator('[data-housing-action="plant-all"]').click();
+  const crops = page.locator(".housing-crop");
+  await expect(crops).toHaveCount(18);
+  await page.locator("#housing-crop-choices").getByRole("button", { name: "Cowbage" }).click();
+  at = await tile(1, 0);
+  await page.mouse.click(at.x, at.y);
+  await expect(crops).toHaveCount(18);
+  expect((await stored()).layouts[1].crops["1,0"]).toBe(22088);
+  await expect(page.locator("#housing-summary")).toContainText("1,450");
+  await page.mouse.click(at.x, at.y);
+  await expect(crops).toHaveCount(17);
+  await expect(page.locator(".housing-bed")).toHaveCount(18);
+  await page.keyboard.press("Control+z");
+  await expect(crops).toHaveCount(18);
+  at = await tile(9, 9);
+  await page.mouse.click(at.x, at.y);
+  await expect(page.locator(".housing-bed")).toHaveCount(18);
+  // Removing a bed takes its crop with it.
+  await page.locator("#housing-crop-choices").getByRole("button", { name: "Empty bed" }).click();
+  at = await tile(0, 0);
+  await page.mouse.click(at.x, at.y);
+  await expect(page.locator(".housing-bed")).toHaveCount(17);
+  await expect(crops).toHaveCount(17);
+  await page.keyboard.press("Control+z");
+  await expect(crops).toHaveCount(18);
+
+  // Keyboard placing works without a pointer.
+  await page.locator("#housing-palette").getByRole("button", { name: "Snowman" }).focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(pieces).toHaveCount(4);
+
+  // The layout survives a reload.
+  await page.reload();
+  await expect(pieces).toHaveCount(4, { timeout: 30000 });
+  await expect(page.locator(".housing-bed")).toHaveCount(18);
+
+  // A shared link opens apart from the visitor's own layouts until they save it.
+  await page.locator('[data-housing-action="share"]').click();
+  const link = await page.locator("#housing-share-url").inputValue();
+  await page.locator('[data-housing-action="clear"]').click();
+  await page.locator("#housing-dialog-confirm").click();
+  await expect(pieces).toHaveCount(0);
+  await choose("Scarecrow");
+  at = await tile(1, 1);
+  await page.mouse.click(at.x, at.y);
+  await page.goto(link);
+  await expect(page.locator("#housing-shared")).toBeVisible({ timeout: 30000 });
+  await expect(pieces).toHaveCount(4);
+  await expect(crops).toHaveCount(18);
+  expect((await stored()).layouts[1].pieces).toHaveLength(1);
+  await page.locator("#housing-shared-save").click();
+  await page.locator("#housing-dialog-confirm").click();
+  await expect(page.locator("#housing-shared")).toBeHidden();
+  expect((await stored()).layouts[1].pieces).toHaveLength(4);
+  expect(new URL(page.url()).searchParams.has("plot")).toBe(false);
+
+  // A roof may pass the back edge while the floor stays on the plot, and links keep that.
+  await page.evaluate(() => localStorage.setItem("fo2-dps:housing", JSON.stringify({ unit: "px", plot: 1, layouts: { 1: { pieces: [{ id: 21504, x: 0, y: 0, z: 0 }], beds: [], crops: {} } } })));
+  await page.reload();
+  await expect(pieces).toHaveCount(1, { timeout: 30000 });
+  at = await tile(2, 3);
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  at = await tile(2, -4);
+  await page.mouse.move(at.x, at.y, { steps: 5 });
+  await page.mouse.up();
+  expect((await stored()).layouts[1].pieces[0]).toMatchObject({ x: 0, y: -128 });
+  // The door (x 80) needs the two tiles below the floor: rows 2 and 3, columns 2 and 3 of the bed grid.
+  await expect(page.locator(".housing-doorway")).toHaveCount(1);
+  await page.locator('[data-housing-tool="garden"]').click();
+  at = await tile(2, 4);
+  await page.mouse.click(at.x, at.y);
+  await expect(page.locator(".housing-doorway.blocked")).toHaveCount(0);
+  at = await tile(2, 3);
+  await page.mouse.click(at.x, at.y);
+  await expect(page.locator(".housing-doorway.blocked")).toHaveCount(1);
+  await expect(page.locator("#housing-summary")).toContainText("blocks the door of Blue-Roof House");
+  await page.locator('[data-housing-action="share"]').click();
+  await page.goto(await page.locator("#housing-share-url").inputValue());
+  await expect(page.locator("#housing-shared")).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(".housing-piece image")).toHaveAttribute("y", String(336 - 128));
+  await page.locator("#housing-shared-close").click();
+
+  // Links and saves from before crops existed still open.
+  await page.evaluate(() => localStorage.setItem("fo2-dps:housing", JSON.stringify({ plot: 1, layouts: { 1: { pieces: [{ id: 22126, x: 2, y: 3, z: 0 }], beds: ["2,2"] } } })));
+  await page.reload();
+  await expect(page.locator(".housing-bed")).toHaveCount(1, { timeout: 30000 });
+  await expect(crops).toHaveCount(0);
+  await expect(page.locator(".housing-piece image")).toHaveAttribute("x", String(528 + 69));
+  await page.goto("http://127.0.0.1:4173/?plot=1.1..3-3_4-3#housing");
+  await expect(page.locator(".housing-bed")).toHaveCount(2, { timeout: 30000 });
+  await page.locator("#housing-shared-close").click();
+
+  // Another plot has its own layout, and a broken link is ignored.
+  await page.locator("#housing-plot-select").selectOption("14");
+  await expect(pieces).toHaveCount(0);
+  await page.goto("http://127.0.0.1:4173/?plot=1.zz.x.y#housing");
+  await expect(page.locator("#housing-workspace")).toBeVisible({ timeout: 30000 });
+  await expect(page.locator("#housing-shared")).toBeHidden();
+
+  // Nothing overflows on a phone.
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
